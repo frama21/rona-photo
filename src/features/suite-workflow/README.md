@@ -38,8 +38,8 @@ Used by:
 
 Target layout is `tests/{unit-test,integration-test,e2e-test}`; only `integration-test` is used.
 
-- `pnpm test:integration`
-- `pnpm exec vitest run src/features/suite-workflow`
+- `bun run test:integration`
+- `bunx vitest run src/features/suite-workflow`
 
 There is no e2e spec in the feature; `e2e/xbrowser/smoke.spec.ts` opens the dialog from Settings > About.
 

@@ -55,9 +55,9 @@ Depended on by:
 Target layout is `tests/{unit-test,integration-test,e2e-test}`. There is no `integration-test` folder yet.
 
 ```
-pnpm test:unit
-pnpm exec vitest run src/features/export
-pnpm exec playwright test --project=flows src/features/export/tests/e2e-test
+bun run test:unit
+bunx vitest run src/features/export
+bunx playwright test --project=flows src/features/export/tests/e2e-test
 ```
 
 E2E specs: `export-dialog`, `export-parity`, `export-privacy`, `export-source`, `mobile-export`.

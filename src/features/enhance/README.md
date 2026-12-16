@@ -44,12 +44,12 @@ Depended on by: `src/app/modals/constants/modal-host.constants.ts` collects `mod
 Target layout is `tests/{unit-test,integration-test,e2e-test}`. Today only `tests/unit-test/stores` exists.
 
 ```
-pnpm test:unit
-pnpm exec vitest run src/features/enhance
+bun run test:unit
+bunx vitest run src/features/enhance
 ```
 
 There are no integration or e2e tests here yet. If `tests/e2e-test` is added, run it with
-`pnpm exec playwright test --project=flows src/features/enhance/tests/e2e-test`.
+`bunx playwright test --project=flows src/features/enhance/tests/e2e-test`.
 
 ## Removing this feature
 

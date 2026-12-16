@@ -122,7 +122,7 @@ ASVS 5.0 (May 2025) organises requirements in 17 chapters and three levels. Chap
 | V10 OAuth and OIDC                      | No      | —     | None                                                                                                                                                                                                                                                                                                                                                                                            | —              |
 | V11 Cryptography                        | Limited | L1    | WebCrypto SHA-256 for model integrity; no secrets or keys stored; no custom crypto                                                                                                                                                                                                                                                                                                              | TC-135         |
 | V12 Secure Communication                | Yes     | L1    | HTTPS only, HSTS; no mixed content; no third-party origins                                                                                                                                                                                                                                                                                                                                      | TC-016         |
-| V13 Configuration                       | Yes     | L2    | Header and CSP snapshots (SRS-NFR-010, done); hardened build; no debug in production; dependency and build configuration controls (SRS-NFR-014, done: `pnpm audit`/SBOM); frozen-lockfile installs and manual `pnpm verify:deploy` post-deploy checks (SRS-NFR-019, done); no automated secret scanning (not in place)                                                                          | TC-016, TC-158 |
+| V13 Configuration                       | Yes     | L2    | Header and CSP snapshots (SRS-NFR-010, done); hardened build; no debug in production; dependency and build configuration controls (SRS-NFR-014, done: `bun audit`/SBOM); frozen-lockfile installs and manual `bun run verify:deploy` post-deploy checks (SRS-NFR-019, done); no automated secret scanning (not in place)                                                                        | TC-016, TC-158 |
 | V14 Data Protection                     | Yes     | L2    | Data inventory, privacy defaults, no telemetry, export privacy, user-controlled deletion (§8)                                                                                                                                                                                                                                                                                                   | TC-143, TC-156 |
 | V15 Secure Coding and Architecture      | Yes     | L2    | Layered architecture, boundaries, dependency policy, SBOM, safe defaults, threat-model reviews                                                                                                                                                                                                                                                                                                  | TC-005, TC-146 |
 | V16 Security Logging and Error Handling | Adapted | L2    | No server logs; typed errors, fail closed, sanitised in-memory diagnostics; no sensitive data in errors                                                                                                                                                                                                                                                                                         | TC-134, TC-149 |
@@ -130,18 +130,18 @@ ASVS 5.0 (May 2025) organises requirements in 17 chapters and three levels. Chap
 
 ### 5.2 OWASP Top 10:2025
 
-| Category                                   | Relevance to RONA                           | Controls                                                                                                               |
-| ------------------------------------------ | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| A01 Broken Access Control                  | Local only: file permission scope           | FS Access scoped to chosen folder; read-only fallback (V8)                                                             |
-| A02 Security Misconfiguration              | **High** — headers, CSP, isolation, hosting | §6; header/CSP snapshots (done, SRS-NFR-010); document-scoped CSP rule; post-deploy checks (done, SRS-NFR-019)         |
-| A03 Software Supply Chain Failures         | **High** — npm, CI, WASM libs, models       | §9; lockfile, blocked scripts, `pnpm audit`, SBOM (all done, SRS-NFR-014). _Provenance: proposed, not yet implemented_ |
-| A04 Cryptographic Failures                 | Low                                         | HTTPS/HSTS; SHA-256 via WebCrypto; nothing sensitive stored                                                            |
-| A05 Injection                              | Medium — DOM XSS, hostile parse input       | Encoding, no sinks, bounded parsers (SRS-NFR-013/018, done). _Trusted Types: planned (SRS-NFR-012)_                    |
-| A06 Insecure Design                        | Medium                                      | Threat model (§4), privacy by design, fail-closed rules                                                                |
-| A07 Authentication Failures                | N/A                                         | —                                                                                                                      |
-| A08 Software or Data Integrity Failures    | **High** — models, updates, data files      | Model manifest hashing; SW update rules; additive schema and validation; sidecar hydration                             |
-| A09 Security Logging and Alerting Failures | Adapted                                     | Local diagnostics only (done); no remote alerting by design. _CSP violation listener: planned (SRS-NFR-012)_           |
-| A10 Mishandling of Exceptional Conditions  | **High** — parsers, storage, GPU            | Typed errors; no silent catch; checksummed shards, recovery from `.bak`, edit journal; resource-exhaustion handling    |
+| Category                                   | Relevance to RONA                           | Controls                                                                                                              |
+| ------------------------------------------ | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| A01 Broken Access Control                  | Local only: file permission scope           | FS Access scoped to chosen folder; read-only fallback (V8)                                                            |
+| A02 Security Misconfiguration              | **High** — headers, CSP, isolation, hosting | §6; header/CSP snapshots (done, SRS-NFR-010); document-scoped CSP rule; post-deploy checks (done, SRS-NFR-019)        |
+| A03 Software Supply Chain Failures         | **High** — npm, CI, WASM libs, models       | §9; lockfile, blocked scripts, `bun audit`, SBOM (all done, SRS-NFR-014). _Provenance: proposed, not yet implemented_ |
+| A04 Cryptographic Failures                 | Low                                         | HTTPS/HSTS; SHA-256 via WebCrypto; nothing sensitive stored                                                           |
+| A05 Injection                              | Medium — DOM XSS, hostile parse input       | Encoding, no sinks, bounded parsers (SRS-NFR-013/018, done). _Trusted Types: planned (SRS-NFR-012)_                   |
+| A06 Insecure Design                        | Medium                                      | Threat model (§4), privacy by design, fail-closed rules                                                               |
+| A07 Authentication Failures                | N/A                                         | —                                                                                                                     |
+| A08 Software or Data Integrity Failures    | **High** — models, updates, data files      | Model manifest hashing; SW update rules; additive schema and validation; sidecar hydration                            |
+| A09 Security Logging and Alerting Failures | Adapted                                     | Local diagnostics only (done); no remote alerting by design. _CSP violation listener: planned (SRS-NFR-012)_          |
+| A10 Mishandling of Exceptional Conditions  | **High** — parsers, storage, GPU            | Typed errors; no silent catch; checksummed shards, recovery from `.bak`, edit journal; resource-exhaustion handling   |
 
 ### 5.3 Other references
 
@@ -263,32 +263,32 @@ OWASP Top 10:2025 ranks software supply chain failures third; this is the area w
 
 ### 9.1 Dependency policy
 
-| Rule                                                                                                                                                                                                                             | Enforcement                           |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| A dependency needs an ADR: need, alternatives (incl. platform APIs), size, maintenance activity, licence, security history                                                                                                       | PR checklist, ADR                     |
-| **Forbidden:** `radix-ui`, `@radix-ui/*`, `@tanstack/*`, `reka-ui` (owner decision) and unmaintained packages                                                                                                                    | `pnpm check:deps` (SRS-ARC-013)       |
-| Exact/locked versions; lockfile committed; installs use `--frozen-lockfile`                                                                                                                                                      | `Dockerfile`, review                  |
-| **Lifecycle scripts blocked** by default: pnpm 12 runs no dependency build script unless `allowBuilds` in `pnpm-workspace.yaml` lists it `true` (only `lefthook`, for the git hook), and an unreviewed new one fails the install | `pnpm-workspace.yaml`                 |
-| **Delay adoption of brand-new releases** (cool-down) using the package manager's minimum-release-age setting where available, or the update bot's delay; verify support in the pnpm version used                                 | Not configured (no update bot)        |
-| `pnpm audit` before a release (no high/critical in production dependencies)                                                                                                                                                      | By hand (SRS-NFR-014)                 |
-| SBOM (CycloneDX) generated per release and attached                                                                                                                                                                              | By hand: `pnpm sbom` (SRS-NFR-014)    |
-| Review lockfile diffs for new packages and new install scripts                                                                                                                                                                   | PR checklist                          |
-| Native-like code (LibRaw WASM, ONNX Runtime): pinned versions, monthly CVE review, no unmaintained forks                                                                                                                         | Calendar item + ADR                   |
-| Licences checked (CC-BY-4.0 attribution for the denoise model retained)                                                                                                                                                          | `pnpm check:models`, `NOTICE`, TC-148 |
+| Rule                                                                                                                                                                                            | Enforcement                              |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| A dependency needs an ADR: need, alternatives (incl. platform APIs), size, maintenance activity, licence, security history                                                                      | PR checklist, ADR                        |
+| **Forbidden:** `radix-ui`, `@radix-ui/*`, `@tanstack/*`, `reka-ui` (owner decision) and unmaintained packages                                                                                   | `bun run check:deps` (SRS-ARC-013)       |
+| Exact/locked versions; lockfile committed; installs use `--frozen-lockfile`                                                                                                                     | `Dockerfile`, review                     |
+| **Lifecycle scripts blocked**: bun runs a dependency's install script only when `trustedDependencies` in `package.json` lists it (only `lefthook`, for the git hook)                            | `package.json`                           |
+| **Delay adoption of brand-new releases** (cool-down) using the package manager's minimum-release-age setting where available, or the update bot's delay; verify support in the bun version used | Not configured (no update bot)           |
+| `bun audit` before a release (no high/critical in production dependencies)                                                                                                                      | By hand (SRS-NFR-014)                    |
+| SBOM (CycloneDX) generated per release and attached                                                                                                                                             | By hand: `bun run sbom` (SRS-NFR-014)    |
+| Review lockfile diffs for new packages and new install scripts                                                                                                                                  | PR checklist                             |
+| Native-like code (LibRaw WASM, ONNX Runtime): pinned versions, monthly CVE review, no unmaintained forks                                                                                        | Calendar item + ADR                      |
+| Licences checked (CC-BY-4.0 attribution for the denoise model retained)                                                                                                                         | `bun run check:models`, `NOTICE`, TC-148 |
 
 ### 9.2 Build hardening (solo maintainer, no CI service)
 
-There is no CI service configured for this repo (PRD A-15): every gate (`pnpm run ci`, the
-slower suites, `pnpm audit`/`pnpm sbom`) runs locally, on demand, before a commit or a release —
+There is no CI service configured for this repo (PRD A-15): every gate (`bun run ci`, the
+slower suites, `bun audit`/`bun run sbom`) runs locally, on demand, before a commit or a release —
 none of it runs automatically on push/PR, and no secret scanner runs anywhere (there is no
 pre-commit secret scan either; see `lefthook.yml`). The controls below apply regardless of CI:
 
-| Control                                                                                                                                              | Why                        |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| Deploy by hand from a local checkout of the protected branch; no stored long-lived deploy token in any CI service                                    | Stolen deploy token        |
-| Branch protection on `main`                                                                                                                          | Unauthorised changes       |
-| 2FA on hosting, registry, repository and email accounts; recovery codes stored offline                                                               | Account takeover           |
-| `pnpm verify:deploy <url>` (headers, isolation, model hashes) and the `deploy` Playwright project (`DEPLOY_URL=<url>`, RAW smoke) after every deploy | Misconfiguration/tampering |
+| Control                                                                                                                                                 | Why                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Deploy by hand from a local checkout of the protected branch; no stored long-lived deploy token in any CI service                                       | Stolen deploy token        |
+| Branch protection on `main`                                                                                                                             | Unauthorised changes       |
+| 2FA on hosting, registry, repository and email accounts; recovery codes stored offline                                                                  | Account takeover           |
+| `bun run verify:deploy <url>` (headers, isolation, model hashes) and the `deploy` Playwright project (`DEPLOY_URL=<url>`, RAW smoke) after every deploy | Misconfiguration/tampering |
 
 A secret scanner (e.g. gitleaks), signed commits and tags, and automated CI hardening (pinned actions, least-privilege
 tokens, required checks) are not currently in place — flagged here rather than claimed.
@@ -299,14 +299,14 @@ The model manifest (`src/core/ai/model-manifest.data.json`, read through `src/co
 
 ## 10. Secure development lifecycle
 
-| Practice                     | Detail                                                                                                                                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Threat-model review triggers | New file format or parser, new dependency, new browser API, change to CSP/headers/service worker/persistence, any new outbound request (should be none)                                     |
-| Security requirements in PRs | Security section of the PR checklist (doc 06 Appendix B): bounded input, no egress, no unsafe sink, no new dependency without ADR                                                           |
-| Static analysis              | oxlint (`jsx-a11y`, `react/jsx-no-target-blank`, `rona/*` boundary rules), TypeScript strictness, local SonarQube (`pnpm sonar`); Semgrep OSS rules and CodeQL are proposed, not configured |
-| Secure defaults              | Export privacy, read-only on unknown schema, fail-closed integrity checks                                                                                                                   |
-| Code review                  | Solo project: the developer self-reviews with the checklist and `pnpm run ci` acts as independent reviewer; **an external security review before the v2 launch is recommended**             |
-| Knowledge                    | Keep the gotchas list (SRS-CON) and this document current                                                                                                                                   |
+| Practice                     | Detail                                                                                                                                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Threat-model review triggers | New file format or parser, new dependency, new browser API, change to CSP/headers/service worker/persistence, any new outbound request (should be none)                                        |
+| Security requirements in PRs | Security section of the PR checklist (doc 06 Appendix B): bounded input, no egress, no unsafe sink, no new dependency without ADR                                                              |
+| Static analysis              | oxlint (`jsx-a11y`, `react/jsx-no-target-blank`, `rona/*` boundary rules), TypeScript strictness, local SonarQube (`bun run sonar`); Semgrep OSS rules and CodeQL are proposed, not configured |
+| Secure defaults              | Export privacy, read-only on unknown schema, fail-closed integrity checks                                                                                                                      |
+| Code review                  | Solo project: the developer self-reviews with the checklist and `bun run ci` acts as independent reviewer; **an external security review before the v2 launch is recommended**                 |
+| Knowledge                    | Keep the gotchas list (SRS-CON) and this document current                                                                                                                                      |
 
 ## 11. Security testing plan
 
@@ -319,7 +319,7 @@ The model manifest (`src/core/ai/model-manifest.data.json`, read through `src/co
 | ReDoS and limits            | Pathological XMP/preset/LUT strings and huge drag-drop trees complete within time and memory bounds                                   | TC-157                 | R3    |
 | XSS payload corpus          | Names/EXIF/keywords/watermark text such as `<img src=x onerror=…>`, `"><svg/onload=…>`, bidi controls render as inert text            | TC-012, TC-157         | R2    |
 | Unsafe sinks                | Review of `src/` for forbidden sinks; Trusted Types trial (no lint rule is configured)                                                | TC-012                 | All   |
-| Dependency and supply chain | Forbidden-dependency guard; `pnpm audit`; SBOM; frozen install with blocked scripts                                                   | TC-005, TC-146, TC-158 | R4    |
+| Dependency and supply chain | Forbidden-dependency guard; `bun audit`; SBOM; frozen install with blocked scripts                                                    | TC-005, TC-146, TC-158 | R4    |
 | Model integrity             | Tampered model → unavailable, heuristic fallback, message                                                                             | TC-032, TC-135         | R4    |
 | Service worker              | Update never mid-edit; cache cleanup; recovery SW documented                                                                          | TC-125, TC-127         | R2    |
 | Export privacy              | GPS omitted by default; warning shown; camera info and location are independent switches                                              | TC-156                 | R4    |
@@ -369,7 +369,7 @@ Published: the policy page `public/security/index.html` (served at `/security`, 
 - [ ] All SEC-R tests green; no open S1/S2 security defect.
 - [ ] CSP `<meta>` equals snapshot; no site-wide CSP header; header set matches hosting config.
 - [ ] `crossOriginIsolated === true` and RAW decode verified on the deployed origin.
-- [ ] `pnpm audit` clean (prod); SBOM attached; lockfile diff reviewed; no new install scripts.
+- [ ] `bun audit` clean (prod); SBOM attached; lockfile diff reviewed; no new install scripts.
 - [ ] Model hashes match manifest; attributions present.
 - [ ] Zero-egress test green on the release build.
 - [ ] Scanner grade recorded; `security.txt` current (not expired).
@@ -383,7 +383,7 @@ Published: the policy page `public/security/index.html` (served at `/security`, 
 | Worker scripts are not covered by the document CSP / Trusted Types                                 | Low    | Same-origin, hashed, versioned; no user string reaches dynamic-code paths                                                        |
 | Host or CI compromise can replace code and manifests together                                      | Medium | Account hardening, provenance, post-deploy checks, external review                                                               |
 | Users can share files or exports containing private data by choice                                 | Low    | Export privacy default and warning; user responsibility beyond that                                                              |
-| Solo maintainer (no independent human review)                                                      | Medium | `pnpm run ci` as reviewer, checklists, external review before launch                                                             |
+| Solo maintainer (no independent human review)                                                      | Medium | `bun run ci` as reviewer, checklists, external review before launch                                                              |
 | Without a secure context (plain HTTP) there are no cross-tab locks and no shard checksums          | Low    | Serve over HTTPS (§6.2); the version check on save and the JSON backups still apply                                              |
 | `style-src 'unsafe-inline'`                                                                        | Low    | Evaluate `style-src-elem`/`style-src-attr` split (§6.1)                                                                          |
 | MCP bridge port taken by another local process (MCP-1)                                             | Low    | See "Audit 2026-11-29" below: needs local code execution as a user on the same machine; accepted                                 |
@@ -404,7 +404,7 @@ Published: the policy page `public/security/index.html` (served at `/security`, 
 | IN-1  | Untrusted input | Catalog: shape-checked by `catalogStatus` (corrupt or newer schema is never written); paths are only compared or read through handle lookups. DB: loaded as the user's own data, fields not shape-checked beyond migrations. XMP/sidecars: parsed with regexes (image metadata with exifreader), no `innerHTML`, `eval` or `dangerouslySetInnerHTML` in app code.                                                                                                                                                                                                                                                                               | Low                   | Accepted; the browser sandbox and handle rules bound the damage.                                                                                                                       |
 | HDR-1 | Headers         | CSP is a `<meta>` (no `frame-ancestors`; `X-Frame-Options: DENY` covers it), `connect-src` allows only the default bridge port 41173 in production, `style-src 'unsafe-inline'` stays (see above). `firebase.json`, `security-headers.config.ts` and the Dockerfile's nginx send the same cross-origin isolation, nosniff, no-referrer and Permissions-Policy headers; HSTS is sent by Firebase only (nginx sits behind a TLS proxy).                                                                                                                                                                                                           | Info                  | Verified. A custom bridge port works in dev only.                                                                                                                                      |
 | SEC-1 | Secrets         | No secrets in the repository (`.env.example` only has non-secret defaults; `SONAR_TOKEN` lives in the untracked `.env`); `localStorage` holds settings only.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Info                  | Verified.                                                                                                                                                                              |
-| DEP-1 | Dependencies    | `pnpm audit`: no known vulnerabilities (2026-11-29).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Info                  | Clean.                                                                                                                                                                                 |
+| DEP-1 | Dependencies    | `bun audit`: no known vulnerabilities (2026-11-29).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Info                  | Clean.                                                                                                                                                                                 |
 
 ## Appendix A — Reference header configuration (Firebase Hosting, illustrative)
 
@@ -457,19 +457,18 @@ Preferred-Languages: en, id
 Policy: https://rona.frama.my.id/security
 ```
 
-## Appendix C — install hardening (pnpm 12)
+## Appendix C — install hardening (bun 1.4)
 
-```yaml
-# pnpm-workspace.yaml: dependency build scripts are denied unless listed true
-allowBuilds:
-  lefthook: true # installs the git pre-commit hook
-  esbuild: false # prebuilt binary comes from an optional package
-  exifreader: false
-  protobufjs: false
-  unrs-resolver: false
+```jsonc
+// package.json: only the dependencies listed here may run an install script
+"trustedDependencies": [
+  "lefthook" // installs the git pre-commit hook
+]
+// esbuild, exifreader and protobufjs stay blocked: their prebuilt binaries come from optional packages
 ```
 
-The Docker build installs with `pnpm install --frozen-lockfile`; there is no CI service (§9.2).
+Security pins for transitive dependencies are the `overrides` in `package.json`. The Docker build installs with
+`bun install --frozen-lockfile`; there is no CI service (§9.2).
 
 ## Appendix D — Revision history
 
@@ -480,6 +479,6 @@ The Docker build installs with `pnpm install --frozen-lockfile`; there is no CI 
 | 0.3     | 2026-09-23 | §6.3 Trusted Types trialled (SRS-NFR-012, TC-144): report-only header live everywhere, violations feed diagnostics, e2e trial run against real LibRaw RAW decode + ONNX Auto-Enhance. Finding: neither library's WASM glue violates; only the app's own `Worker` construction and `navigator.serviceWorker.register()` do, both same-origin/hashed. Enforcement deferred pending one narrowly-scoped `createScriptURL` policy.                                                                                                           |
 | 0.4     | 2026-09-23 | CI/CD hardening completed (SRS-NFR-019, TC-158): secret scanning (gitleaks) on every push/PR; canary deploy now gated to the protected branch and runs post-deploy verification (`scripts/verify-deployment.ts` for headers/isolation/model hashes, a Playwright RAW-decode smoke against the live URL). V13/A02 updated from "planned" to done.                                                                                                                                                                                         |
 | 0.5     | 2026-09-24 | §6.3: Trusted Types default policy (`src/app/services/trusted-types-policy.service.ts`) narrowed by sink — same-origin script URLs, `DOMParser` HTML, WASM-glue `Function`/`eval` — after Safari reported the page's script URLs, XMP parsing and glue code. Report-Only header scoped to documents (`/`, `/index.html`), no longer sent to workers. Trial test now expects zero violations. Still report-only.                                                                                                                          |
-| 0.6     | 2026-11-29 | Audit E5-6 (§14 "Audit 2026-11-29"): MCP bridge (then described as the Claude Code bridge), folder access, export paths, headers, untrusted input, secrets, `pnpm audit`. Fixed MCP-2, FS-1, FS-2; MCP-1 (no pairing code) accepted as Low.                                                                                                                                                                                                                                                                                              |
+| 0.6     | 2026-11-29 | Audit E5-6 (§14 "Audit 2026-11-29"): MCP bridge (then described as the Claude Code bridge), folder access, export paths, headers, untrusted input, secrets, `bun audit`. Fixed MCP-2, FS-1, FS-2; MCP-1 (no pairing code) accepted as Low.                                                                                                                                                                                                                                                                                               |
 | 0.7     | 2026-12-13 | Brought in line with the code: the bridge is described as an MCP bridge for any AI agent (ADR-0047); documents-only Trusted Types header list (`/welcome`, `/p/**`); `frame-ancestors`, forbidden-sink and static-analysis rows state what is actually configured; routes are paths, not hashes; `pnpm-workspace.yaml` build-script list.                                                                                                                                                                                                |
 | 0.8     | 2026-12-16 | Brought in line with the code: edit journal, shard checksums, backups and conflict copies, one checked copy per model, service-worker caches; input limits, name handling, deletion and supply-chain rows state what is actually enforced.                                                                                                                                                                                                                                                                                               |

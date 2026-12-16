@@ -40,9 +40,9 @@ Used by:
 
 Target layout is `tests/{unit-test,integration-test,e2e-test}`.
 
-- `pnpm test:unit` / `pnpm test:integration`
-- `pnpm exec vitest run src/features/diagnostics`
-- `pnpm exec playwright test --project=flows src/features/diagnostics/tests/e2e-test`
+- `bun run test:unit` / `bun run test:integration`
+- `bunx vitest run src/features/diagnostics`
+- `bunx playwright test --project=flows src/features/diagnostics/tests/e2e-test`
 
 ## Removing this feature
 

@@ -472,7 +472,7 @@ its August numbers came from a different input decode and a selection-contaminat
 | Overfitting   | at the selected epoch, val − train L1 well under r2_big's 0.025, and test − val ≈ 0                      |
 | Attribution   | in the sweep, keep a round-3 change only if removing it worsens test ΔE2000 by more than the seed spread |
 
-If it passes: ship the fp16 export, run `pnpm models:manifest`, and copy the recommended
+If it passes: ship the fp16 export, run `bun run models:manifest`, and copy the recommended
 `CNN_TRUST` into `src/core/ai/constants/auto-enhance-cnn.constants.ts` (README "Shipping a new checkpoint").
 
 ## R3.6 Still open

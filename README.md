@@ -116,46 +116,46 @@ Projects save automatically with atomic writes and backup recovery, and every fi
 
 ### Prerequisites
 
-- **Node.js ≥ 22.23.4** and **pnpm ≥ 12** (`corepack enable` picks up the exact pnpm version pinned in `package.json`)
+- **Node.js ≥ 22.23.4** and **bun ≥ 1.4.5** (the exact version is pinned in `package.json`)
 - **Chrome/Edge 120+** is recommended for development (folder binding). Firefox and Safari use browser-storage projects.
 
 ### Run
 
 ```bash
-pnpm install
-pnpm dev           # http://localhost:5173 + LAN URL printed as "Network"
+bun install
+bun run dev           # http://localhost:5173 + LAN URL printed as "Network"
 ```
 
 **First edit to export in 60 seconds:** **New project** → drop photos into the import dialog → double-click a photo → drag _Exposure_ → `⌘⇧E`.
 
 ### Scripts
 
-| Script                                  | Description                                                                                                                                                                                         |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                              | Vite dev server (COOP/COEP headers pre-configured for WASM)                                                                                                                                         |
-| `pnpm build`                            | Type-check + production build + PWA assets + the MCP server package (`dist/mcp`)                                                                                                                    |
-| `pnpm preview`                          | Serve the production build locally (this is where the CSP is validated)                                                                                                                             |
-| `pnpm test`                             | Vitest, every `*.test.ts(x)` (unit and integration)                                                                                                                                                 |
-| `pnpm test:unit` / `test:integration`   | Vitest on `tests/unit-test/` (and `src/test`) only / on `tests/integration-test/` only                                                                                                              |
-| `pnpm test:all`                         | `test` + `test:e2e` + `test:flows`                                                                                                                                                                  |
-| `pnpm test:e2e`                         | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                                       |
-| `pnpm lint` / `lint:fix`                | oxlint (`.oxlintrc.json`) incl. the layer and module boundary rules as custom rules in `oxlint/` (ADR-0020); `pnpm test:lint` tests them                                                            |
-| `pnpm typecheck`                        | `tsc -b`: the app, `src/core` on its own (no JSX, Vite or React types), the Node configs and the MCP server                                                                                         |
-| `pnpm format`                           | Prettier                                                                                                                                                                                            |
-| `pnpm check`                            | All guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard and lint-rule self-tests                         |
-| `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` (`pnpm ci` alone is a pnpm built-in): the whole local quality gate                             |
-| `pnpm check:size`                       | Per-chunk gzip budgets (`scripts/size-budget.json`) and the initial-JS budget                                                                                                                       |
-| `pnpm test:headless`                    | The engine in a page without React or the app (`e2e/headless/`)                                                                                                                                     |
-| `pnpm test:flows`                       | User-journey flows on the dev server, plus the phone export flow on a WebKit iPhone profile                                                                                                         |
-| `pnpm test:golden` / `test:perf`        | Golden-image render tests / production performance baseline                                                                                                                                         |
-| `pnpm test:visual` / `test:pwa`         | Screenshot baselines (3 widths × 2 themes × 2 languages) / offline journey on the production build; component docs are the suite design system's Storybook (`design-system/` at the workspace root) |
-| `pnpm test:xbrowser`                    | Firefox and WebKit end-to-end runs                                                                                                                                                                  |
-| `pnpm brand` / `pnpm icons`             | Draw the logo, icons and `brand-overview.png` into `docs/assets/brand` (Playwright Chromium; ADR-0035) / copy the icons and favicon into `public/`                                                  |
-| `pnpm models:manifest` / `check:models` | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (see `src/core/ai/models/README.md`)                                                                       |
-| `pnpm audit` / `pnpm sbom`              | Dependency vulnerability check (kept clean via `overrides` in `pnpm-workspace.yaml`) / generate a CycloneDX SBOM to `sbom.json`                                                                     |
-| `pnpm verify:deploy <url>`              | Post-deploy check: production headers, cross-origin isolation, AI model hashes against a live URL                                                                                                   |
-| `pnpm sonar`                            | Start SonarQube (Docker), run `test:coverage`, then scan (`SONAR_TOKEN` in `.env`); kept at 0 issues                                                                                                |
-| `pnpm check:adr [baseRef]`              | Reviewer aid: flags a structural-path change with no `docs/`/README touch in the same diff against `baseRef` (default `main`); not a CI gate, see `CONTRIBUTING.md`                                 |
+| Script                                     | Description                                                                                                                                                                                         |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run dev`                              | Vite dev server (COOP/COEP headers pre-configured for WASM)                                                                                                                                         |
+| `bun run build`                            | Type-check + production build + PWA assets + the MCP server package (`dist/mcp`)                                                                                                                    |
+| `bun run preview`                          | Serve the production build locally (this is where the CSP is validated)                                                                                                                             |
+| `bun run test`                             | Vitest, every `*.test.ts(x)` (unit and integration)                                                                                                                                                 |
+| `bun run test:unit` / `test:integration`   | Vitest on `tests/unit-test/` (and `src/test`) only / on `tests/integration-test/` only                                                                                                              |
+| `bun run test:all`                         | `test` + `test:e2e` + `test:flows`                                                                                                                                                                  |
+| `bun run test:e2e`                         | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                                       |
+| `bun run lint` / `lint:fix`                | oxlint (`.oxlintrc.json`) incl. the layer and module boundary rules as custom rules in `oxlint/` (ADR-0020); `bun run test:lint` tests them                                                         |
+| `bun run typecheck`                        | `tsc -b`: the app, `src/core` on its own (no JSX, Vite or React types), the Node configs and the MCP server                                                                                         |
+| `bun run format`                           | `bun fmt` (`[fmt]` in `bunfig.toml`)                                                                                                                                                                |
+| `bun run check`                            | All guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard and lint-rule self-tests                         |
+| `bun run ci`                               | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` (`bun ci` alone is bun's frozen install, so keep `run`): the whole local quality gate          |
+| `bun run check:size`                       | Per-chunk gzip budgets (`scripts/size-budget.json`) and the initial-JS budget                                                                                                                       |
+| `bun run test:headless`                    | The engine in a page without React or the app (`e2e/headless/`)                                                                                                                                     |
+| `bun run test:flows`                       | User-journey flows on the dev server, plus the phone export flow on a WebKit iPhone profile                                                                                                         |
+| `bun run test:golden` / `test:perf`        | Golden-image render tests / production performance baseline                                                                                                                                         |
+| `bun run test:visual` / `test:pwa`         | Screenshot baselines (3 widths × 2 themes × 2 languages) / offline journey on the production build; component docs are the suite design system's Storybook (`design-system/` at the workspace root) |
+| `bun run test:xbrowser`                    | Firefox and WebKit end-to-end runs                                                                                                                                                                  |
+| `bun run brand` / `bun run icons`          | Draw the logo, icons and `brand-overview.png` into `docs/assets/brand` (Playwright Chromium; ADR-0035) / copy the icons and favicon into `public/`                                                  |
+| `bun run models:manifest` / `check:models` | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (see `src/core/ai/models/README.md`)                                                                       |
+| `bun audit` / `bun run sbom`               | Dependency vulnerability check (kept clean via `overrides` in `package.json`) / generate a CycloneDX SBOM to `sbom.json`                                                                            |
+| `bun run verify:deploy <url>`              | Post-deploy check: production headers, cross-origin isolation, AI model hashes against a live URL                                                                                                   |
+| `bun run sonar`                            | Start SonarQube (Docker), run `test:coverage`, then scan (`SONAR_TOKEN` in `.env`); kept at 0 issues                                                                                                |
+| `bun run check:adr [baseRef]`              | Reviewer aid: flags a structural-path change with no `docs/`/README touch in the same diff against `baseRef` (default `main`); not a CI gate, see `CONTRIBUTING.md`                                 |
 
 Commits run format, lint and typecheck through a `lefthook` pre-commit hook.
 
@@ -215,7 +215,7 @@ The large WASM decoders load only when a file needs them.
 
 **i18n.** Messages live in `<unit>/locales/{en,id}.ts` parts, placed at the deepest unit that uses the keys (42 parts). `src/app/i18n/catalogues/{en,id}.ts` merge every part with `import.meta.glob` into one lazy chunk per locale (a duplicate key throws in dev and tests); `src/app/config/i18n.config.ts` holds the locales and the fallback. Only `src/app/i18n` may import a `locales/` folder.
 
-**Tests.** A unit's tests sit beside it: `<unit>/tests/unit-test/<kind>/` (Vitest, mirroring the kind folders), `<unit>/tests/integration-test/` (Vitest, several units together) and `src/features/<x>/tests/e2e-test/` (that feature's Playwright specs). `pnpm test:unit`, `pnpm test:integration` and `pnpm test:all` run them; cross-cutting Playwright specs stay in `e2e/`, shared setup and fixtures in `src/test/`.
+**Tests.** A unit's tests sit beside it: `<unit>/tests/unit-test/<kind>/` (Vitest, mirroring the kind folders), `<unit>/tests/integration-test/` (Vitest, several units together) and `src/features/<x>/tests/e2e-test/` (that feature's Playwright specs). `bun run test:unit`, `bun run test:integration` and `bun run test:all` run them; cross-cutting Playwright specs stay in `e2e/`, shared setup and fixtures in `src/test/`.
 
 Architecture decisions are recorded as ADRs (ADR-0001 to ADR-0058) in the project's decision log, which is kept outside this repository.
 
@@ -229,8 +229,8 @@ until you turn it on, it talks to your browser over `127.0.0.1` only, and nothin
 Desktop only.
 
 1. **Add the server to your agent.** The easiest way: open **Settings > MCP** and copy the config (copy button). It runs
-   `npx -y <your RONA address>/mcp`, needs Node 24 and no clone of this repo: `pnpm build` packs the server as the file
-   `dist/mcp`, and its launcher downloads it again on every start, so it stays current. `pnpm dev` serves the same
+   `npx -y <your RONA address>/mcp`, needs Node 24 and no clone of this repo: `bun run build` packs the server as the file
+   `dist/mcp`, and its launcher downloads it again on every start, so it stays current. `bun run dev` serves the same
    package at `/mcp` (for example `npx -y http://localhost:5173/mcp`). `RONA_MCP_PORT` is added when you change the
    port. Most agents read this `mcpServers` format:
 
@@ -238,7 +238,7 @@ Desktop only.
    { "mcpServers": { "rona": { "command": "npx", "args": ["-y", "http://localhost:5173/mcp"] } } }
    ```
 
-   From a clone (after `pnpm install`) the entry can also be `{ "command": "node", "args": ["rona-photo/mcp/server.ts"] }`.
+   From a clone (after `bun install`) the entry can also be `{ "command": "node", "args": ["rona-photo/mcp/server.ts"] }`.
    Where the config goes depends on the agent; Settings > MCP groups the same agents by config format in an accordion,
    each section with its own copyable config:
 
@@ -359,29 +359,29 @@ Cross-Origin-Embedder-Policy: require-corp
 - `X-Frame-Options: DENY` (clickjacking)
 - `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS
 
-It also sends `Content-Security-Policy-Report-Only` (the Trusted Types trial), but on the HTML document only (`/`, `/index.html`), never on worker scripts. `pnpm verify:deploy <url>` confirms it all against the live site.
+It also sends `Content-Security-Policy-Report-Only` (the Trusted Types trial), but on the HTML document only (`/`, `/index.html`), never on worker scripts. `bun run verify:deploy <url>` confirms it all against the live site.
 
 Deploying elsewhere? Mirror `securityHeaders` and `documentHeaders` from `src/app/config/security-headers.config.ts`, and keep the CSP document-scoped as described below. The full rationale is in [docs/Security.md](docs/Security.md).
 
 ### Docker
 
-[`Dockerfile`](Dockerfile) builds the app and serves `dist/` on nginx with the same headers as `firebase.json` (the
-nginx config is inline in the Dockerfile, no extra config file). [`docker-compose.yml`](docker-compose.yml) wraps it:
+[`Dockerfile`](Dockerfile) installs, builds and runs the tooling with bun alone (`oven/bun`, no Node) and serves `dist/` on
+`nginxinc/nginx-unprivileged`, as a non-root user, with the same headers as `firebase.json` (the nginx config is inline
+in the Dockerfile, no extra config file). [`docker-compose.yml`](docker-compose.yml) wraps it:
 
-| Command                                                           | What it does                                                                                                              |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `docker compose up -d --build`                                    | Production build on nginx, http://localhost:8080 (`APP_PORT` to change)                                                   |
-| `docker compose --profile development up app-dev`                 | Vite dev server with hot reload, http://localhost:5173 (`DEV_PORT`)                                                       |
-| `docker compose --profile development run --rm tools pnpm run ci` | Any project command in the Linux dev image (lint, tests, guards, build)                                                   |
-| `docker compose --profile development run --rm wasm-jpeg`         | Rebuild the libjpeg-turbo WASM (emsdk 3.1.74) into `vendor/`                                                              |
-| `docker compose --profile development run --rm wasm-libraw`       | Rebuild RONA's LibRaw WASM (emsdk 5.0.7) into `vendor/`                                                                   |
-| `docker compose --profile development up -d sonarqube`            | SonarQube on http://localhost:9000                                                                                        |
-| `pnpm sonar`                                                      | Starts SonarQube, runs `pnpm test:coverage`, then the scanner (`SONAR_TOKEN` in `.env`); results on http://localhost:9000 |
+| Command                                                     | What it does                                                                                                                 |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `docker compose up -d --build`                              | Production build on nginx, http://localhost:8080 (`APP_PORT` to change)                                                      |
+| `docker compose --profile development up app-dev`           | Vite dev server with hot reload, http://localhost:5173 (`DEV_PORT`)                                                          |
+| `docker compose --profile development run --rm tools`       | Any project command in the Linux dev image (lint, tests, guards, build)                                                      |
+| `docker compose --profile development run --rm wasm-jpeg`   | Rebuild the libjpeg-turbo WASM (emsdk 3.1.74) into `vendor/`                                                                 |
+| `docker compose --profile development run --rm wasm-libraw` | Rebuild RONA's LibRaw WASM (emsdk 5.0.7) into `vendor/`                                                                      |
+| `docker compose --profile development up -d sonarqube`      | SonarQube on http://localhost:9000                                                                                           |
+| `bun run sonar`                                             | Starts SonarQube, runs `bun run test:coverage`, then the scanner (`SONAR_TOKEN` in `.env`); results on http://localhost:9000 |
 
-- **Memory.** `pnpm build` peaks at about 1.4 GB resident. The image caps V8's heap at 2 GB (`NODE_MAX_OLD_SPACE`, in
-  MB), so a small host garbage-collects instead of being killed; give Docker at least 3 GB for builds.
+- **Memory.** `bun run build` peaks at about 1.5 GB resident: give Docker at least 3 GB for builds.
 - **Commit shown in Copy diagnostics** is filled in automatically: Compose passes `.git` as a separate build context
-  that is mounted only while `pnpm build` runs (it never enters the image). A plain `docker build` without it reports
+  that is mounted only while `bun run build` runs (it never enters the image). A plain `docker build` without it reports
   `unknown`; `APP_COMMIT` overrides it (e.g. CI without a checkout).
 - **Testing on a phone.** `http://<LAN IP>` is not a secure context: the browser disables OPFS, SharedArrayBuffer
   (LibRaw), Web Share and the wake lock. Use HTTPS, or `adb reverse tcp:5173 tcp:5173` and open `http://localhost:5173`
@@ -390,7 +390,7 @@ nginx config is inline in the Dockerfile, no extra config file). [`docker-compos
 
 ### Do not add a site-wide Content-Security-Policy header
 
-The CSP is injected into `dist/index.html` at build time as a `<meta http-equiv>` tag, so it applies wherever you host it and you don't need to configure one. It is deliberately absent in `pnpm dev`, where it would block React Refresh's inline preamble. `pnpm preview` is where you validate the CSP.
+The CSP is injected into `dist/index.html` at build time as a `<meta http-equiv>` tag, so it applies wherever you host it and you don't need to configure one. It is deliberately absent in `bun run dev`, where it would block React Refresh's inline preamble. `bun run preview` is where you validate the CSP.
 
 If you add a CSP header anyway, scope it to HTML documents only. A blanket `/*` header **silently breaks RAW decoding**:
 

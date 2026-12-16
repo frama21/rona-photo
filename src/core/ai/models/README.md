@@ -45,9 +45,9 @@ passed its check.
 ## Updating a model
 
 1. Replace the file in this directory (keep the same name, e.g. `denoise.onnx`).
-2. Run `pnpm models:manifest` — it recomputes every model's size and SHA-256
+2. Run `bun run models:manifest` — it recomputes every model's size and SHA-256
    and **bumps the version automatically** for any file whose hash changed.
-3. Run `pnpm check:models` to confirm the manifest matches the files on disk,
+3. Run `bun run check:models` to confirm the manifest matches the files on disk,
    every entry has a licence and attribution, and a CC-BY model's credit is in
    this README (edit the table above first if the credit changed).
 4. Commit the updated `model-manifest.data.json` and release. Devices download

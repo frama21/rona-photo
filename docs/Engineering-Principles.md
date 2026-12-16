@@ -22,7 +22,7 @@
 | YAGNI                       | Build only what a requirement asks for now                                 | Requirement-linked PRs, dependency ADRs, "no speculative options" review question                                            |
 | KISS                        | Prefer the simplest correct design                                         | `rona/max-lines` (300 code lines, 120 for pages), `check:files` ratchet (400); one typed `paths` builder over a small router |
 | SOLID                       | Small responsibilities, extensible by registration, depend on abstractions | Layer/feature boundaries, registries, ports/adapters, interface segregation reviews                                          |
-| Clean code                  | Names explain, functions do one thing, comments say _why_                  | oxlint, Prettier, naming conventions, TSDoc on public APIs                                                                   |
+| Clean code                  | Names explain, functions do one thing, comments say _why_                  | oxlint, `bun fmt`, naming conventions, TSDoc on public APIs                                                                  |
 | Reusable                    | Extract at the third use, not the first; keep reuse behind public APIs     | Rule of three, `shared/` promotion checklist, design-system Storybook for shared UI                                          |
 | Semantic                    | Use elements, tokens, names and versions that mean what they say           | `jsx-a11y`, semantic tokens only, Conventional Commits, SemVer                                                               |
 | Well documented             | Docs live with code and change with code                                   | Docs-as-code, ADRs, per-feature README, `check:adr`                                                                          |
@@ -79,7 +79,7 @@ const c = clamp01(v)
 4. Prefer composition over inheritance; prefer functions over classes unless state and lifecycle are the point (e.g. `RenderController`).
 5. No clever code: if it needs a comment to be understood, rename or restructure first.
 
-**Enforcement.** oxlint `rona/max-lines` and `pnpm check:files` (no complexity, function-length, parameter or nesting rule is configured; those limits are review items); waivers must cite an ADR (SRS-ARC-009).
+**Enforcement.** oxlint `rona/max-lines` and `bun run check:files` (no complexity, function-length, parameter or nesting rule is configured; those limits are review items); waivers must cite an ADR (SRS-ARC-009).
 
 ## 6. SOLID (applied to TypeScript and React)
 
@@ -104,7 +104,7 @@ const c = clamp01(v)
 | Types      | Strict TS; no `any` (waiver with reason); prefer `unknown` at boundaries then validate; discriminated unions for states; `readonly` by default in engine data                                             |
 | Errors     | Never swallow; convert to typed codes at boundaries; user-facing text only in the UI via i18n; no `catch {}` (OWASP A10:2025)                                                                             |
 | Comments   | Explain **why** (constraints, browser quirks, math choices) — never _what_; TSDoc on every public export; delete commented-out code                                                                       |
-| Formatting | Prettier; import order (React → libraries → aliases → relative → types); `cn()` for conditional classes                                                                                                   |
+| Formatting | `bun fmt` (`[fmt]` in `bunfig.toml`); import order (React → libraries → aliases → relative → types); `cn()` for conditional classes                                                                       |
 | Tests      | Test behaviour, not implementation; one reason to fail; deterministic; names read as sentences                                                                                                            |
 | State      | Immutable updates (immer in store); no mutation of props; no derived state stored                                                                                                                         |
 
@@ -157,7 +157,7 @@ export function nextRetryDelayMs(attempt: number): number {
 
 **Rules.** Docs-as-code (Markdown in the repo, reviewed like code); a PR that changes behaviour updates the doc **in the same PR**; each document has an owner; out-of-date docs are defects; the v1.3.0 "gotchas" list is preserved as **SRS-CON**.
 
-**Enforcement.** `pnpm check:adr` (TC-015, run by hand), JSDoc lint, review checklist, release checklist.
+**Enforcement.** `bun run check:adr` (TC-015, run by hand), JSDoc lint, review checklist, release checklist.
 
 ## 11. Easy to understand and easy to hand over
 
@@ -171,16 +171,16 @@ export function nextRetryDelayMs(attempt: number): number {
 
 ### 11.2 Handover kit (Definition of "handover-ready")
 
-| Item                          | Content                                                                                                                                                                            |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `README.md`                   | What RONA is, quick start, scripts, structure map, links                                                                                                                           |
-| `CONTRIBUTING.md`             | Recipes: add a feature slice, a UI component (with its locale keys) or a store slice, update a model; testing and gotchas                                                          |
-| `docs/`                       | The eight documents + ADR log + runbooks                                                                                                                                           |
-| SRS-CON (in `SRS.md`)         | The deliberately unusual behaviours and _why_ — e.g. document-scoped CSP, `MODEL_VERSIONS`                                                                                         |
-| Release and rollback runbooks | Step-by-step, including post-deploy checks                                                                                                                                         |
-| Access checklist              | Hosting, domain, CI, package registry, secrets, 2FA — with recovery instructions (no secrets in the repo)                                                                          |
-| Onboarding path               | **Day 1:** run, read structure, run tests. **Day 2:** trace one journey through the code. **Day 3:** ship a small fix through `pnpm run ci`. **Week 1:** add a small feature slice |
-| **Handover drill**            | A person who did not write the code follows only the repo to build, test, change a token, add a key, release to preview (P4, WP-4.4)                                               |
+| Item                          | Content                                                                                                                                                                           |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `README.md`                   | What RONA is, quick start, scripts, structure map, links                                                                                                                          |
+| `CONTRIBUTING.md`             | Recipes: add a feature slice, a UI component (with its locale keys) or a store slice, update a model; testing and gotchas                                                         |
+| `docs/`                       | The eight documents + ADR log + runbooks                                                                                                                                          |
+| SRS-CON (in `SRS.md`)         | The deliberately unusual behaviours and _why_ — e.g. document-scoped CSP, `MODEL_VERSIONS`                                                                                        |
+| Release and rollback runbooks | Step-by-step, including post-deploy checks                                                                                                                                        |
+| Access checklist              | Hosting, domain, CI, package registry, secrets, 2FA — with recovery instructions (no secrets in the repo)                                                                         |
+| Onboarding path               | **Day 1:** run, read structure, run tests. **Day 2:** trace one journey through the code. **Day 3:** ship a small fix through `bun run ci`. **Week 1:** add a small feature slice |
+| **Handover drill**            | A person who did not write the code follows only the repo to build, test, change a token, add a key, release to preview (P4, WP-4.4)                                              |
 
 ## 12. Accessibility — WCAG 2.2 AA as an engineering principle
 

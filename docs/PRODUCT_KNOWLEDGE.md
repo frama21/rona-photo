@@ -216,7 +216,7 @@ Without WebGPU or WebGL2, the app falls back to a CPU preview of the core adjust
 | AI        | ONNX Runtime Web; five bundled models, each SHA-256 verified before use                                   |
 | Storage   | OPFS, IndexedDB (`idb-keyval`), File System Access API                                                    |
 | Tests     | Vitest, Testing Library, Playwright                                                                       |
-| Tooling   | pnpm (pinned through corepack), oxlint, Prettier, lefthook pre-commit                                     |
+| Tooling   | bun (package manager; runtime in Docker), oxlint, `bun fmt`, lefthook pre-commit                          |
 
 **Deliberately forbidden dependencies:** Radix (and its forks), TanStack (Router, Query, Form, Table, Store,
 Virtual), and the `asChild` prop. A guard fails the build if any of them returns. Virtualisation is an in-repo core
@@ -254,7 +254,7 @@ rona/
 │   └── test/       Vitest setup, factories, store test utils, compat oracle (frozen v1.3.0), fixtures, fuzz
 ├── mcp/            the MCP server for any AI agent (Node, stdio, outside src and the bundle) and its tests
 ├── e2e/            cross-cutting Playwright suites (a feature's own specs: `src/features/<x>/tests/e2e-test/`): flows, headless, pwa, golden, perf, soak, visual, xbrowser, deploy
-├── scripts/        guard scripts, barrel and split tools, generators (Node, tested with node:test)
+├── scripts/        guard scripts, barrel and split tools, generators (TypeScript run by Node or bun, tested with `bun test`)
 ├── public/         static assets, icons, screenshots
 ├── oxlint/         the local lint rules (boundaries, core door, structure, JSDoc) and their tests
 ├── training/       standalone PyTorch project for the Auto-Enhance CNN (not part of the app build)
@@ -339,7 +339,7 @@ inside it, and exposes itself through an `index.ts`.
 
 ## 4. Architecture rules
 
-These rules are enforced by tooling, not left to taste. A violation fails `pnpm check` or `pnpm lint`.
+These rules are enforced by tooling, not left to taste. A violation fails `bun run check` or `bun run lint`.
 
 ### 4.1 Import boundaries
 
@@ -614,7 +614,7 @@ The dialog closes immediately and the batch runs in the background, with progres
   open tab; while it is off the app opens no socket at all.
 - **Content Security Policy.**
   - A strict CSP is injected into `index.html` at build time as a `<meta http-equiv>` tag, so it applies on any
-    host. It is absent in `pnpm dev` (React Refresh needs an inline preamble); validate it with `pnpm preview`.
+    host. It is absent in `bun run dev` (React Refresh needs an inline preamble); validate it with `bun run preview`.
   - **Never add a site-wide CSP header.** A dedicated worker takes its CSP from its own response headers. A
     blanket header forbids the `new Function` in LibRaw's Emscripten glue, and every RAW file then fails to import
     with nothing in the console. Do not "fix" that with `'unsafe-eval'`.
@@ -629,8 +629,8 @@ The dialog closes immediately and the batch runs in the background, with progres
 - **AI models** are verified by SHA-256 before a session is created.
 - **Copy diagnostics** collects an allow-listed bundle, shows it for review, and copies only when the user presses
   Copy.
-- **Supply chain.** `pnpm audit` is kept clean through bounded `overrides`. Dependency build scripts are blocked
-  unless explicitly allowed. `pnpm sbom` generates a CycloneDX SBOM.
+- **Supply chain.** `bun audit` is kept clean through bounded `overrides`. Dependency build scripts are blocked
+  unless explicitly allowed. `bun run sbom` generates a CycloneDX SBOM.
 
 ---
 
@@ -667,14 +667,14 @@ The dialog closes immediately and the batch runs in the background, with progres
 
 ### 10.1 The local gate
 
-`pnpm run ci` is the whole quality gate. There is no hosted CI, so it must be green before any change is
+`bun run ci` is the whole quality gate. There is no hosted CI, so it must be green before any change is
 considered done. It runs:
 
 ```
 lint → typecheck → test:coverage → check:coverage → check → build → check:dist → check:size
 ```
 
-`pnpm check` runs every guard script:
+`bun run check` runs every guard script:
 
 | Guard              | Fails when                                                                                                                                          |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -691,7 +691,7 @@ lint → typecheck → test:coverage → check:coverage → check → build → 
 | `test:guards`      | A guard stops firing (each guard has self-tests)                                                                                                    |
 | `test:lint`        | A local lint rule stops firing                                                                                                                      |
 
-**Other gates in `pnpm run ci`:**
+**Other gates in `bun run ci`:**
 
 - `check:coverage` compares per-area line coverage (engine, shared-lib, stores, hooks, ui, feature logic, other)
   against `scripts/coverage-baseline.json`. Coverage may never regress; baselines are raised, not lowered, by
@@ -706,22 +706,22 @@ guard that silently finds nothing passes everything.
 
 ### 10.2 Test suites
 
-| Suite                  | Tool                     | What                                                                                                                                                |
-| ---------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit                   | Vitest + Testing Library | Pure helpers first, then stores, hooks and components; in each unit's `tests/unit-test/<kind>/`                                                     |
-| Integration            | Vitest + Testing Library | Several units together; in each unit's `tests/integration-test/` (`pnpm test:integration`)                                                          |
-| Compat                 | Vitest                   | Frozen v1.3.0 oracle in `src/test/compat/`: hydrate, snapshots, upgrade rehearsal                                                                   |
-| Persisted-store oracle | Vitest                   | The exact `rona-store` shape and strings for v1.3.0, v2 and first visit                                                                             |
-| Fuzz                   | Vitest                   | TIFF, XMP, LUT, presets and masks parsers                                                                                                           |
-| Guards                 | `node:test`              | Every guard script fires on bad input                                                                                                               |
-| E2E flows              | Playwright               | User journeys on the dev server (`pnpm test:flows`, `pnpm test:e2e`); a feature's own specs in `tests/e2e-test/`, cross-cutting ones in `e2e/flows` |
-| PWA                    | Playwright               | Offline journey, zero egress, Trusted Types, on the production build                                                                                |
-| Headless               | Playwright               | The engine in a page without React: open a photo, apply a preset, undo, export (`e2e/headless/`)                                                    |
-| Golden                 | Playwright + SwiftShader | Deterministic render output per backend                                                                                                             |
-| Perf                   | Playwright               | Production performance baseline and main-thread long tasks                                                                                          |
-| Visual                 | Playwright               | 60 screenshots: 5 screens × 3 widths × 2 themes × 2 languages                                                                                       |
-| Cross-browser          | Playwright               | Firefox and WebKit                                                                                                                                  |
-| Deploy                 | `pnpm verify:deploy`     | Live headers, isolation, model hashes                                                                                                               |
+| Suite                  | Tool                         | What                                                                                                                                                      |
+| ---------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit                   | Vitest + Testing Library     | Pure helpers first, then stores, hooks and components; in each unit's `tests/unit-test/<kind>/`                                                           |
+| Integration            | Vitest + Testing Library     | Several units together; in each unit's `tests/integration-test/` (`bun run test:integration`)                                                             |
+| Compat                 | Vitest                       | Frozen v1.3.0 oracle in `src/test/compat/`: hydrate, snapshots, upgrade rehearsal                                                                         |
+| Persisted-store oracle | Vitest                       | The exact `rona-store` shape and strings for v1.3.0, v2 and first visit                                                                                   |
+| Fuzz                   | Vitest                       | TIFF, XMP, LUT, presets and masks parsers                                                                                                                 |
+| Guards                 | `bun test` (`node:test` API) | Every guard script fires on bad input                                                                                                                     |
+| E2E flows              | Playwright                   | User journeys on the dev server (`bun run test:flows`, `bun run test:e2e`); a feature's own specs in `tests/e2e-test/`, cross-cutting ones in `e2e/flows` |
+| PWA                    | Playwright                   | Offline journey, zero egress, Trusted Types, on the production build                                                                                      |
+| Headless               | Playwright                   | The engine in a page without React: open a photo, apply a preset, undo, export (`e2e/headless/`)                                                          |
+| Golden                 | Playwright + SwiftShader     | Deterministic render output per backend                                                                                                                   |
+| Perf                   | Playwright                   | Production performance baseline and main-thread long tasks                                                                                                |
+| Visual                 | Playwright                   | 60 screenshots: 5 screens × 3 widths × 2 themes × 2 languages                                                                                             |
+| Cross-browser          | Playwright                   | Firefox and WebKit                                                                                                                                        |
+| Deploy                 | `bun run verify:deploy`      | Live headers, isolation, model hashes                                                                                                                     |
 
 **Testing conventions**
 
@@ -736,32 +736,32 @@ guard that silently finds nothing passes everything.
 
 ### 11.1 Setup
 
-- **Tools.** Node.js 22.23.4 or newer (`engines`; the Docker image uses 24). Run `corepack enable` to get the pinned pnpm (12+). Chrome or Edge
+- **Tools.** Node.js 22.23.4 or newer (`engines`) and bun 1.4.5 or newer (`packageManager`). The Docker images use bun only. Chrome or Edge
   120+ is recommended for development (folder binding).
-- **Run it.** `pnpm install`, then `pnpm dev` (http://localhost:5173, with COOP/COEP already configured).
+- **Run it.** `bun install`, then `bun run dev` (http://localhost:5173, with COOP/COEP already configured).
 - **Environment.** `.env.example` lists the `VITE_*` variables (models base URL, maximum catalog size); the
   defaults work for development.
-- **pnpm settings.** They live in `pnpm-workspace.yaml`: security `overrides` with explicit upper bounds, and
-  `allowBuilds`, which blocks dependency build scripts unless listed.
+- **bun settings.** They live in `package.json`: security `overrides` with explicit upper bounds, and
+  `trustedDependencies`, the only dependencies whose install script runs.
 
 ### 11.2 Everyday scripts
 
-| Script                                  | Purpose                                                              |
-| --------------------------------------- | -------------------------------------------------------------------- |
-| `pnpm dev` / `build` / `preview`        | Dev server / production build / serve the build (CSP validated here) |
-| `pnpm test` / `test:watch`              | Unit tests                                                           |
-| `pnpm lint` / `lint:fix` / `format`     | oxlint / Prettier                                                    |
-| `pnpm typecheck`                        | TypeScript (`src/core` also on its own)                              |
-| `pnpm check`                            | All guards                                                           |
-| `pnpm run ci`                           | The whole gate (`pnpm ci` alone is a pnpm built-in)                  |
-| `pnpm test:flows` / `test:e2e`          | Playwright journeys                                                  |
-| `pnpm test:headless`                    | The engine without the app or React                                  |
-| `pnpm test:golden` / `test:visual`      | Golden renders and screenshots, on the dev server                    |
-| `pnpm test:perf` / `test:pwa`           | Performance and offline suites, on the production build              |
-| `pnpm models:manifest` / `check:models` | Recompute / verify the AI model manifest                             |
-| `pnpm audit` / `sbom`                   | Vulnerabilities / CycloneDX SBOM                                     |
-| `pnpm check:adr`                        | Reviewer aid: a structural change with no documentation change       |
-| `pnpm sonar`                            | SonarQube in Docker: coverage, then scan (kept at 0 issues)          |
+| Script                                     | Purpose                                                              |
+| ------------------------------------------ | -------------------------------------------------------------------- |
+| `bun run dev` / `build` / `preview`        | Dev server / production build / serve the build (CSP validated here) |
+| `bun run test` / `test:watch`              | Unit tests                                                           |
+| `bun run lint` / `lint:fix` / `format`     | oxlint / `bun fmt`                                                   |
+| `bun run typecheck`                        | TypeScript (`src/core` also on its own)                              |
+| `bun run check`                            | All guards                                                           |
+| `bun run ci`                               | The whole gate (`bun ci` alone is a frozen install)                  |
+| `bun run test:flows` / `test:e2e`          | Playwright journeys                                                  |
+| `bun run test:headless`                    | The engine without the app or React                                  |
+| `bun run test:golden` / `test:visual`      | Golden renders and screenshots, on the dev server                    |
+| `bun run test:perf` / `test:pwa`           | Performance and offline suites, on the production build              |
+| `bun run models:manifest` / `check:models` | Recompute / verify the AI model manifest                             |
+| `bun audit` / `sbom`                       | Vulnerabilities / CycloneDX SBOM                                     |
+| `bun run check:adr`                        | Reviewer aid: a structural change with no documentation change       |
+| `bun run sonar`                            | SonarQube in Docker: coverage, then scan (kept at 0 issues)          |
 
 ### 11.3 Commits and branches
 
@@ -770,7 +770,7 @@ guard that silently finds nothing passes everything.
 - **Messages.** Conventional Commits: `type(scope): subject`, with types `feat`, `fix`, `docs`, `test`, `chore`,
   `perf` and `refactor`. No attribution footers.
 - **Pre-commit.** A lefthook hook runs format-check, lint and typecheck.
-- **SonarQube.** `pnpm sonar` stays at zero issues. A rule that is wrong for a case gets `// NOSONAR: <reason>` on the
+- **SonarQube.** `bun run sonar` stays at zero issues. A rule that is wrong for a case gets `// NOSONAR: <reason>` on the
   exact reported line (in JSX, the opening-tag line).
 - **Documentation.** Documents are written in English; project communication is in Indonesian.
 - **Keep docs in step.** Structural or security changes update the documentation (and an architecture decision
@@ -822,8 +822,8 @@ The persisted-store oracle must stay green.
 ### 11.7 Updating an AI model
 
 1. Replace the `.onnx` file in `src/core/ai/models/` (same name).
-2. Run `pnpm models:manifest`. It recomputes size and SHA-256 and bumps the version when the hash changes.
-3. Run `pnpm check:models`. It checks the file, the licence and the attribution.
+2. Run `bun run models:manifest`. It recomputes size and SHA-256 and bumps the version when the hash changes.
+3. Run `bun run check:models`. It checks the file, the licence and the attribution.
 4. Commit the updated `src/core/ai/model-manifest.data.json`.
 
 ---
@@ -843,7 +843,7 @@ The persisted-store oracle must stay green.
 - **Firebase Hosting is turnkey.** Its configuration sends the full production header set on every response, and
   the Trusted Types report-only header on HTML documents only.
 - **Other hosts** must mirror the same headers and keep the CSP in the `<meta>` tag (see §8).
-- **After a deploy,** `pnpm verify:deploy <url>` checks the live headers, cross-origin isolation, and the AI model
+- **After a deploy,** `bun run verify:deploy <url>` checks the live headers, cross-origin isolation, and the AI model
   hashes.
 
 ---
@@ -859,7 +859,7 @@ The persisted-store oracle must stay green.
 - **Schema changes are additive only** (see §6.3).
 - **Transitive vulnerabilities** are fixed with bounded `overrides` (`>=patched <nextMajor`). An unbounded override
   can jump a major version.
-- **One-shot tools** run through `pnpm dlx`, not as new dependencies.
+- **One-shot tools** run through `bunx`, not as new dependencies.
 - **Stores and immer.** Store state is frozen by immer, so tests cannot spy on store methods; assert on the
   resulting state instead.
 - **i18n scanning.** The i18n scanner parses `.ts` as TypeScript and `.tsx` as TSX, because a generic arrow reads

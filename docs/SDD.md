@@ -122,7 +122,7 @@ Engine code never produces user-facing strings: it throws or returns **typed err
 
 **Where the work lives (ADR-0058).** The modules this document names under `shared/services`, `features/*/services` and `app/stores/persistence` keep their paths and exports, but they are wiring: they read the store, word errors, show progress and hand the engine what it needs. The work is in `core`: previews, thumbnails, caches, LUTs and photo match in `core/render`; the export queue, jobs, file names and targets in `core/export`; AI inference and the model store in `core/ai`; the journal, the save queue with its project lock and version check, the shared catalog, open and save, and import in `core/project`.
 
-**The five doors.** `core/{edit,render,export,project,ai}/index.ts` are the only static way into those engines from outside `core` (lint `rona/core-door`); a dynamic `import()` of a file stays allowed for code splitting, and workers and engines import each other directly. `core`'s general helpers reach the app through `shared/helpers/core.helpers.ts`. Every zustand store is a `zustand/vanilla` store; `shared/helpers/bind-store.helpers.ts` is the one place that turns it into a React hook. `e2e/headless/` proves the engine with no React on the page (`pnpm test:headless`): import, decode, preset, undo, export. Since ADR-0020, AI session/inference lives in `core/ai/` and the storage adapters (OPFS/IDB/File System Access) in `core/storage/`. ADR-0018 still holds: RAW decode and AI inference already run off the main thread (libraw-wasm's own internal Web Worker; ONNX Runtime Web's `wasm.proxy` worker). RONA authors two worker files: `core/workers/export.worker.ts` and, since ADR-0057, `core/workers/linear.worker.ts` (a RAW's pixels to its linear image, the Smart Preview cache codec; main-thread fallback).
+**The five doors.** `core/{edit,render,export,project,ai}/index.ts` are the only static way into those engines from outside `core` (lint `rona/core-door`); a dynamic `import()` of a file stays allowed for code splitting, and workers and engines import each other directly. `core`'s general helpers reach the app through `shared/helpers/core.helpers.ts`. Every zustand store is a `zustand/vanilla` store; `shared/helpers/bind-store.helpers.ts` is the one place that turns it into a React hook. `e2e/headless/` proves the engine with no React on the page (`bun run test:headless`): import, decode, preset, undo, export. Since ADR-0020, AI session/inference lives in `core/ai/` and the storage adapters (OPFS/IDB/File System Access) in `core/storage/`. ADR-0018 still holds: RAW decode and AI inference already run off the main thread (libraw-wasm's own internal Web Worker; ONNX Runtime Web's `wasm.proxy` worker). RONA authors two worker files: `core/workers/export.worker.ts` and, since ADR-0057, `core/workers/linear.worker.ts` (a RAW's pixels to its linear image, the Smart Preview cache codec; main-thread fallback).
 
 ## 3. Code structure
 
@@ -207,7 +207,7 @@ A feature **exports only from its entry** (`rona/entry-point`; only `app/i18n` m
   folder, laid out like a feature, which may use the global store (ADR-0020).
 - Tests live in `<unit>/tests/unit-test/<kind>/`, `<unit>/tests/integration-test/` and (features, `core` modules)
   `tests/e2e-test/`; a test of a `core` module lives in `src/core/<module>/tests/` (`check:layout`);
-  component docs live in the suite design system's Storybook, outside this repository. `pnpm test:unit`, `test:integration`, `test:all`.
+  component docs live in the suite design system's Storybook, outside this repository. `bun run test:unit`, `test:integration`, `test:all`.
 - One path alias: `@/` → `src/`.
 
 ### 3.3 Naming and conventions
@@ -226,21 +226,21 @@ Direction is `features → app/stores, app/config, app/router/paths, shared, cor
 
 ### 3.5 Enforcement (lint and CI)
 
-| Rule                                                                          | Tool                                                                                                                                 | SRS                      |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
-| Layer direction (`core ← shared ← features ← app`), feature entry points only | custom oxlint rules `rona/element-types`, `rona/entry-point`, `rona/no-deep-import`, `no-restricted-imports` for `src/core`          | SRS-ARC-003/004          |
-| Engine reached through its five doors (ADR-0058)                              | custom oxlint rule `rona/core-door`                                                                                                  | SRS-ARC-004              |
-| `core` knows no bundler, React or DOM globals                                 | `rona/no-bundler-syntax`, `no-restricted-globals` (not `core/storage`), `tsc` over `tsconfig.core.json`                              | SRS-ARC-004              |
-| Source layout and where `core` tests live                                     | `scripts/check-layout.ts` (`pnpm check:layout`)                                                                                      | SRS-ARC-001              |
-| One kind per file; composition-only views (ADR-0021)                          | `scripts/check-separation.ts` (TypeScript API, baseline 0)                                                                           | SRS-ARC-002              |
-| No cycles                                                                     | `scripts/check-cycles.ts` (madge, type-only imports ignored; baseline `scripts/guards-baseline.json`)                                | SRS-ARC-005              |
-| No `radix-ui`, `@radix-ui/*`, `@tanstack/*`, `asChild`                        | `scripts/check-deps.ts` (`pnpm check:deps`)                                                                                          | SRS-ARC-013, SRS-UIK-003 |
-| No `innerHTML`, `dangerouslySetInnerHTML`, `eval`, `new Function`             | No dedicated rule is configured today (`react/no-danger-with-children` only); held by review and the Trusted Types report-only trial | SRS-ARC-015              |
-| No colour literals in components                                              | `scripts/check-tokens.ts` (`pnpm check:tokens`, ratchet baseline)                                                                    | SRS-UIK-006              |
-| No string literals in JSX text / a11y attributes                              | `pnpm check:i18n` (literal scanner)                                                                                                  | SRS-I18-001              |
-| File size (300 code lines, pages 120; ratchet at 400)                         | oxlint `rona/max-lines`, `scripts/check-file-size.ts` (`pnpm check:files`); no function-size or complexity rule is configured        | SRS-ARC-009              |
-| Accessibility lint                                                            | oxlint `jsx-a11y`                                                                                                                    | SRS-A11-001              |
-| Duplicate code                                                                | Not adopted as a CI percentage gate (no `jscpd`); enforced by the `ponytail:` single-definition-plus-re-export pattern and review    | SRS-ARC-008              |
+| Rule                                                                          | Tool                                                                                                                                   | SRS                      |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| Layer direction (`core ← shared ← features ← app`), feature entry points only | custom oxlint rules `rona/element-types`, `rona/entry-point`, `rona/no-deep-import`, `no-restricted-imports` for `src/core`            | SRS-ARC-003/004          |
+| Engine reached through its five doors (ADR-0058)                              | custom oxlint rule `rona/core-door`                                                                                                    | SRS-ARC-004              |
+| `core` knows no bundler, React or DOM globals                                 | `rona/no-bundler-syntax`, `no-restricted-globals` (not `core/storage`), `tsc` over `tsconfig.core.json`                                | SRS-ARC-004              |
+| Source layout and where `core` tests live                                     | `scripts/check-layout.ts` (`bun run check:layout`)                                                                                     | SRS-ARC-001              |
+| One kind per file; composition-only views (ADR-0021)                          | `scripts/check-separation.ts` (TypeScript API, baseline 0)                                                                             | SRS-ARC-002              |
+| No cycles                                                                     | `scripts/check-cycles.ts` (Vite's parser, type-only imports ignored, lazy `import()` counted; baseline `scripts/guards-baseline.json`) | SRS-ARC-005              |
+| No `radix-ui`, `@radix-ui/*`, `@tanstack/*`, `asChild`                        | `scripts/check-deps.ts` (`bun run check:deps`)                                                                                         | SRS-ARC-013, SRS-UIK-003 |
+| No `innerHTML`, `dangerouslySetInnerHTML`, `eval`, `new Function`             | No dedicated rule is configured today (`react/no-danger-with-children` only); held by review and the Trusted Types report-only trial   | SRS-ARC-015              |
+| No colour literals in components                                              | `scripts/check-tokens.ts` (`bun run check:tokens`, ratchet baseline)                                                                   | SRS-UIK-006              |
+| No string literals in JSX text / a11y attributes                              | `bun run check:i18n` (literal scanner)                                                                                                 | SRS-I18-001              |
+| File size (300 code lines, pages 120; ratchet at 400)                         | oxlint `rona/max-lines`, `scripts/check-file-size.ts` (`bun run check:files`); no function-size or complexity rule is configured       | SRS-ARC-009              |
+| Accessibility lint                                                            | oxlint `jsx-a11y`                                                                                                                      | SRS-A11-001              |
+| Duplicate code                                                                | Not adopted as a CI percentage gate (no `jscpd`); enforced by the `ponytail:` single-definition-plus-re-export pattern and review      | SRS-ARC-008              |
 
 ## 4. Migration map (v1.3.0 → v2)
 
@@ -500,7 +500,7 @@ SRS-BL-008, SRS-CON-006/007. Scope: the six Light sliders plus Vibrance and Satu
 
 ### 8.3 Model manifest and integrity (REQ-FTR-009, REQ-SEC-004)
 
-The manifest is generated code, not a fetched artifact: `pnpm models:manifest` inspects every
+The manifest is generated code, not a fetched artifact: `bun run models:manifest` inspects every
 `.onnx` file in `src/core/ai/models/` and writes `src/core/ai/model-manifest.data.json`, which
 `src/core/ai/helpers/model-manifest.helpers.ts` imports and embeds **into the build itself**:
 
@@ -529,8 +529,8 @@ against the entry embedded at build time (`src/core/ai/services/model-integrity.
 create session; mismatch = model unavailable (fail closed, UI message, heuristic fallback). Because the
 manifest is embedded at build time, there is no network round trip to fetch it, and no risk of a
 stale manifest disagreeing with what actually shipped. The update runbook is: replace the `.onnx`
-file → `pnpm models:manifest` (recomputes size/hash, bumps version automatically) →
-`pnpm check:models` → deploy. A contract test compares `PARAM_ORDER`/`PARAM_SPEC` with
+file → `bun run models:manifest` (recomputes size/hash, bumps version automatically) →
+`bun run check:models` → deploy. A contract test compares `PARAM_ORDER`/`PARAM_SPEC` with
 `param_spec.json` exported by the training project (SRS-CON-005).
 
 ## 9. Data and persistence
@@ -752,7 +752,7 @@ Budgets are those in SRS §14.1 (values fixed in P0). Measurement harness (Playw
 
 ### 12.3 Chunk plan and size budgets
 
-`vite.config.ts` names page chunks after their feature (`develop-…`, `library-…`) and splits `react-vendor` (react, react-dom, scheduler), `ui-vendor` (lucide-react), `state` (zustand, immer) and `exif-reader`; Base UI is left to automatic splitting so a dialog ships only with the screens that use it. Locale chunks (one per locale), ONNX Runtime (`ort.bundle.min`), UTIF, libheif-js and the JPEG encoder wasm are lazy. `scripts/size-budget.json` holds gzip budgets per chunk prefix (`develop`, `exif-reader`, `ort.bundle.min`, `react-vendor`, `shortcuts`, `ui-vendor`, `button`, `UTIF`, `rona-jpeg`) and for the initial JS of the entry HTML (`__initial`); `pnpm check:size` enforces them (SRS-NFR-005).
+`vite.config.ts` names page chunks after their feature (`develop-…`, `library-…`) and splits `react-vendor` (react, react-dom, scheduler), `ui-vendor` (lucide-react), `state` (zustand, immer) and `exif-reader`; Base UI is left to automatic splitting so a dialog ships only with the screens that use it. Locale chunks (one per locale), ONNX Runtime (`ort.bundle.min`), UTIF, libheif-js and the JPEG encoder wasm are lazy. `scripts/size-budget.json` holds gzip budgets per chunk prefix (`develop`, `exif-reader`, `ort.bundle.min`, `react-vendor`, `shortcuts`, `ui-vendor`, `button`, `UTIF`, `rona-jpeg`) and for the initial JS of the entry HTML (`__initial`); `bun run check:size` enforces them (SRS-NFR-005).
 
 ## 13. Feature designs (new)
 
@@ -789,14 +789,14 @@ Same-origin only, plus the opt-in loopback WebSocket of the MCP bridge (`connect
 There is no CI service configured for this repo (single-developer project, PRD A-15): every
 gate below runs locally, on demand, not on a schedule or on push/PR.
 
-| Item          | Design                                                                                                                                                                                                                                                                                                                  |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bundler       | Vite 8; plugins: React with React Compiler (Babel preset), PWA (Workbox), CSP `<meta>` injector (`rona-csp-meta`), locale preload, preview CSP header, classic-script and ORT/LibRaw asset aliases; the MCP server is packed by `scripts/build-mcp.ts` as part of `pnpm build`                                          |
-| Quality gate  | `pnpm run ci`: lint, typecheck (including `core` on its own), `test:coverage`, `check:coverage`, `check` (forbidden deps, cycles, layout, separation, tokens, i18n, models, contrast, files, trace, guard and lint-rule self-tests), `build`, `check:dist`, `check:size` — run by hand before considering a change done |
-| Pre-commit    | lefthook: oxlint (staged), Prettier check, typecheck                                                                                                                                                                                                                                                                    |
-| Slower suites | `test:headless`, `test:golden`, `test:flows`, `test:pwa`, `test:visual`, `test:xbrowser`, `test:perf`, `test:soak` — run by hand, not part of `pnpm run ci`, before a release                                                                                                                                           |
-| Environments  | Local dev (headers on) · Production                                                                                                                                                                                                                                                                                     |
-| Release       | SemVer; Conventional Commits; `CHANGELOG.md`; tag; deploy by hand; `pnpm verify:deploy <url>` afterward (`crossOriginIsolated`, RAW decode smoke, headers)                                                                                                                                                              |
+| Item          | Design                                                                                                                                                                                                                                                                                                                 |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bundler       | Vite 8; plugins: React with React Compiler (Babel preset), PWA (Workbox), CSP `<meta>` injector (`rona-csp-meta`), locale preload, preview CSP header, classic-script and ORT/LibRaw asset aliases; the MCP server is packed by `scripts/build-mcp.ts` as part of `bun run build`                                      |
+| Quality gate  | `bun run ci`: lint, typecheck (including `core` on its own), `test:coverage`, `check:coverage`, `check` (forbidden deps, cycles, layout, separation, tokens, i18n, models, contrast, files, trace, guard and lint-rule self-tests), `build`, `check:dist`, `check:size` — run by hand before considering a change done |
+| Pre-commit    | lefthook: oxlint (staged), `bun fmt` check, typecheck                                                                                                                                                                                                                                                                  |
+| Slower suites | `test:headless`, `test:golden`, `test:flows`, `test:pwa`, `test:visual`, `test:xbrowser`, `test:perf`, `test:soak` — run by hand, not part of `bun run ci`, before a release                                                                                                                                           |
+| Environments  | Local dev (headers on) · Production                                                                                                                                                                                                                                                                                    |
+| Release       | SemVer; Conventional Commits; `CHANGELOG.md`; tag; deploy by hand; `bun run verify:deploy <url>` afterward (`crossOriginIsolated`, RAW decode smoke, headers)                                                                                                                                                          |
 
 ## 16. Testability design
 

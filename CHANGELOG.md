@@ -21,6 +21,10 @@ Nothing you did is lost or ends up on the wrong photo when two things happen at 
 
 ### Changed
 
+- **`bun fmt` replaces Prettier.** Its options and ignore list moved from `.prettierrc` and `.prettierignore` into `bunfig.toml`; the
+  formatting is the same.
+- **bun replaces pnpm** (`bun install`, `bun run <script>`); dependency versions are unchanged. The production image
+  and the tooling image run on bun alone, and the production one serves with `nginx-unprivileged` as a non-root user.
 - **Welcome screen on a phone.** The privacy line, About and the version are centred and separated by dots, and
   "Opening project…" and the import progress sit in the middle.
 - The app downloads less before the first screen, and a project with thousands of photos opens faster.

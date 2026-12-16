@@ -149,7 +149,7 @@ python export_onnx.py --ckpt runs/r3_ft/best.pt --out models/
 **Shipping a new checkpoint into the app** (only if it passes §R3.5):
 
 1. copy `models/auto-enhance-cnn.fp16.onnx` to `src/core/ai/models/auto-enhance-cnn.onnx`;
-2. run `pnpm models:manifest` in the app repo — it rewrites the size / SHA-256 in
+2. run `bun run models:manifest` in the app repo — it rewrites the size / SHA-256 in
    `src/core/ai/model-manifest.data.json` and bumps the version; devices then download the new file once;
 3. copy the report's recommended `CNN_TRUST` (§1a) into `src/core/ai/constants/auto-enhance-cnn.constants.ts`;
 4. commit `runs/<run>/best.pt` + `history.json` + `config.json` + `split.json` (reproducibility).

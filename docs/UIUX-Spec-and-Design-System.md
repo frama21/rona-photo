@@ -97,7 +97,7 @@ The wordmark is an **outlined** soft lowercase "rona" (ADR-0036: x-height 100, m
 | Favicon          | `rona-favicon.svg`, `png/favicon-16.png`, `-32.png`, `-48.png`                                                        | Ink tile with the small cut, so it reads on light and dark tabs            |
 | Logo files       | `rona-mark*.svg`, `rona-mark-small*.svg`, `rona-wordmark*.svg`, `rona-logo-horizontal*.svg`, `rona-logo-stacked*.svg` | `-on-dark` variants for dark surfaces; `brand-overview.png` shows them all |
 
-Manifest and meta: `background_color` = `#1C1C1C`; `theme_color` = `#232323`; `<meta name="theme-color">` appears twice, `media="(prefers-color-scheme: light)"` → `#FAFAFA` and `dark` → `#232323`. **`pnpm brand`** (`scripts/build-brand.ts`) draws every file above from one geometry; **`pnpm icons`** copies the icons into `public/` (REQ-DSN-006).
+Manifest and meta: `background_color` = `#1C1C1C`; `theme_color` = `#232323`; `<meta name="theme-color">` appears twice, `media="(prefers-color-scheme: light)"` → `#FAFAFA` and `dark` → `#232323`. **`bun run brand`** (`scripts/build-brand.ts`) draws every file above from one geometry; **`bun run icons`** copies the icons into `public/` (REQ-DSN-006).
 
 ### 2.5 Boot and loading
 
@@ -176,7 +176,7 @@ Ratios were calculated from the hex values above. Requirement: text ≥ 4.5:1, U
 | `--accent-strong` vs `--canvas` (lowest of 3)           | 6.09               | 4.11               | ≥ 3 ✅   |
 | `--success` / `--warning` / `--danger` on `--surface-1` | 7.10 / 7.96 / 6.20 | 5.12 / 5.68 / 5.37 | ≥ 4.5 ✅ |
 
-`--border` is deliberately faint (≈ 1.25–1.4:1) and **decorative only**: no control relies on it to be identifiable. Accent-coloured text on a soft tint uses `--accent-on-soft`. The logo colours are identity marks only and are not relied on as graphics. `pnpm check:contrast` (part of `pnpm run ci`) re-runs these calculations (SRS-A11-004).
+`--border` is deliberately faint (≈ 1.25–1.4:1) and **decorative only**: no control relies on it to be identifiable. Accent-coloured text on a soft tint uses `--accent-on-soft`. The logo colours are identity marks only and are not relied on as graphics. `bun run check:contrast` (part of `bun run ci`) re-runs these calculations (SRS-A11-004).
 
 ### 3.4 Typography
 
@@ -513,7 +513,7 @@ Order follows the "touch once" rule (PRD §9.2): tokens and fonts → primitives
 | Panels: Light, Color, Color Grading, …                      | Progressive IA (§5.2)                                    |
 | Accent picker: blue, violet, emerald, rose (selection only) | Teal, Ember, Blue drive the accent tokens; default Ember |
 
-Run the golden-image, axe and screenshot gates (`pnpm run ci` and the slower suites) locally before shipping the new look to production; there is no canary channel (PRD A-15).
+Run the golden-image, axe and screenshot gates (`bun run ci` and the slower suites) locally before shipping the new look to production; there is no canary channel (PRD A-15).
 
 ## 10. Design quality gates
 

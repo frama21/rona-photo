@@ -26,11 +26,11 @@ alone (SRS-ARC-016). It's kept in sync with the code in the same change that cha
 
 ### 1.1 Prerequisites
 
-- **Node.js ≥ 22.23.4** (`engines` in `package.json`; the Docker image uses Node 24; `corepack enable` picks up the pinned pnpm version)
-- **pnpm ≥ 12** (`packageManager` in `package.json` pins the exact version; `corepack enable` gets it for you). pnpm
-  settings live in `pnpm-workspace.yaml`, not in `package.json`: `overrides` for security pins, and `allowBuilds`,
-  where a dependency's build script is blocked unless it is listed `true` (only `lefthook`, which installs the git
-  hook). A new dependency that needs its script fails the install until someone decides and records it there.
+- **Node.js ≥ 22.23.4** (`engines` in `package.json`): the tools and scripts run on it on your machine
+- **bun ≥ 1.4.5** (`packageManager` in `package.json` pins the exact version). Its settings live in `package.json`:
+  `overrides` for security pins, and `trustedDependencies`, the only dependencies whose install script runs (just
+  `lefthook`, which installs the git hook). A new dependency that needs its script stays blocked until someone decides
+  and lists it there (`bun pm untrusted` shows what was blocked).
 - **Chrome/Edge 120+** recommended for development (File System Access API); Firefox/Safari fall back to an OPFS-backed project instead of a real folder
 
 ### 1.2 Install and run
@@ -38,41 +38,42 @@ alone (SRS-ARC-016). It's kept in sync with the code in the same change that cha
 ```bash
 git clone <this repo>
 cd rona
-pnpm install
-pnpm dev           # Vite dev server + LAN URL (Network) — COOP/COEP headers are already configured for WASM
+bun install
+bun run dev           # Vite dev server + LAN URL (Network) — COOP/COEP headers are already configured for WASM
 ```
 
 `cp .env.example .env.local` if you need to override a `VITE_*` variable (`VITE_MODELS_BASE_URL`,
 `VITE_MAX_CATALOG_SIZE`) — the checked-in defaults work for normal development. Docker Compose reads `.env` (ports,
-`APP_COMMIT`, `NODE_MAX_OLD_SPACE`, and `SONAR_TOKEN` for `pnpm sonar`); keep secrets there, never in a committed file.
+`APP_COMMIT`, and `SONAR_TOKEN` for `bun run sonar`); keep secrets there, never in a committed file.
 
 Prefer containers? `docker compose --profile development up app-dev` runs the dev server, and
-`docker compose --profile development run --rm tools <command>` runs any `pnpm` script in the same Linux image. The
+`docker compose --profile development run --rm tools <command>` runs a command (for example `bun run test`) in the same
+Linux image (bun is the runtime there; no Node). The
 WASM toolchains and SonarQube are services of the same profile (README §Docker).
 
 ### 1.3 Scripts you'll actually run day to day
 
-| Script                                  | What it does                                                                                                                                                                    |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                              | Vite dev server                                                                                                                                                                 |
-| `pnpm build`                            | Type-check (`tsc -b`) + production build + PWA assets + the MCP launcher (`dist/mcp`)                                                                                           |
-| `pnpm preview`                          | Serve the production build locally (needed for anything behind `pnpm test:pwa`)                                                                                                 |
-| `pnpm test`                             | Vitest unit and integration tests                                                                                                                                               |
-| `pnpm test:watch`                       | Vitest in watch mode                                                                                                                                                            |
-| `pnpm lint` / `lint:fix`                | oxlint (`.oxlintrc.json`, local rules in `oxlint/`), incl. the layer and module boundary rules ([§2](#2-project-structure))                                                     |
-| `pnpm typecheck`                        | `tsc -b` (app, core, node and MCP projects)                                                                                                                                     |
-| `pnpm format`                           | Prettier                                                                                                                                                                        |
-| `pnpm check`                            | All the guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard and lint-rule self-tests |
-| `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` — the whole local quality gate                                             |
-| `pnpm test:golden`                      | Golden-image render tests (Chromium + SwiftShader, deterministic)                                                                                                               |
-| `pnpm test:headless`                    | The engine without React: import, preset, undo and export through `core`'s doors                                                                                                |
-| `pnpm test:flows`                       | Playwright user-journey tests on the dev server                                                                                                                                 |
-| `pnpm test:pwa`                         | Offline + zero-egress + Trusted Types trial, on the production build                                                                                                            |
-| `pnpm audit` / `pnpm sbom`              | Dependency vulnerability check / generate a CycloneDX SBOM                                                                                                                      |
-| `pnpm models:manifest` / `check:models` | Recompute an AI model's size/hash/version / verify the manifest matches                                                                                                         |
-| `pnpm sonar`                            | Start SonarQube (Docker), run `test:coverage`, then scan; results on http://localhost:9000 (needs `SONAR_TOKEN` in `.env`)                                                      |
+| Script                                     | What it does                                                                                                                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run dev`                              | Vite dev server                                                                                                                                                                 |
+| `bun run build`                            | Type-check (`tsc -b`) + production build + PWA assets + the MCP launcher (`dist/mcp`)                                                                                           |
+| `bun run preview`                          | Serve the production build locally (needed for anything behind `bun run test:pwa`)                                                                                              |
+| `bun run test`                             | Vitest unit and integration tests                                                                                                                                               |
+| `bun run test:watch`                       | Vitest in watch mode                                                                                                                                                            |
+| `bun run lint` / `lint:fix`                | oxlint (`.oxlintrc.json`, local rules in `oxlint/`), incl. the layer and module boundary rules ([§2](#2-project-structure))                                                     |
+| `bun run typecheck`                        | `tsc -b` (app, core, node and MCP projects)                                                                                                                                     |
+| `bun run format`                           | `bun fmt` (`[fmt]` in `bunfig.toml`) + CSS custom property quotes                                                                                                               |
+| `bun run check`                            | All the guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard and lint-rule self-tests |
+| `bun run ci`                               | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` — the whole local quality gate                                             |
+| `bun run test:golden`                      | Golden-image render tests (Chromium + SwiftShader, deterministic)                                                                                                               |
+| `bun run test:headless`                    | The engine without React: import, preset, undo and export through `core`'s doors                                                                                                |
+| `bun run test:flows`                       | Playwright user-journey tests on the dev server                                                                                                                                 |
+| `bun run test:pwa`                         | Offline + zero-egress + Trusted Types trial, on the production build                                                                                                            |
+| `bun audit` / `bun run sbom`               | Dependency vulnerability check / generate a CycloneDX SBOM                                                                                                                      |
+| `bun run models:manifest` / `check:models` | Recompute an AI model's size/hash/version / verify the manifest matches                                                                                                         |
+| `bun run sonar`                            | Start SonarQube (Docker), run `test:coverage`, then scan; results on http://localhost:9000 (needs `SONAR_TOKEN` in `.env`)                                                      |
 
-Run `pnpm run ci` before you consider anything done — it's the whole quality gate, and it only
+Run `bun run ci` before you consider anything done — it's the whole quality gate, and it only
 runs locally (there is no CI service configured for this repo; see `docs/PRD.md` A-15).
 
 ---
@@ -103,7 +104,7 @@ design-system/  # read-only copy of the creative-suite design-system guide (ADR-
                 #   root, then run `node design-system/scripts/sync.mjs --only rona-photo` from the workspace root.
 ```
 
-Import rules (custom oxlint rules `rona/element-types`, `rona/entry-point`, `rona/no-deep-import`, `rona/no-export-all`, `rona/filename-convention`, `rona/max-lines`, `rona/locales-import`, `rona/core-door`, `rona/no-bundler-syntax`; `oxlint/` + `.oxlintrc.json`; `pnpm test:lint` tests them):
+Import rules (custom oxlint rules `rona/element-types`, `rona/entry-point`, `rona/no-deep-import`, `rona/no-export-all`, `rona/filename-convention`, `rona/max-lines`, `rona/locales-import`, `rona/core-door`, `rona/no-bundler-syntax`; `oxlint/` + `.oxlintrc.json`; `bun run test:lint` tests them):
 
 | From                          | May import                                                                                             |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -118,7 +119,7 @@ Import rules (custom oxlint rules `rona/element-types`, `rona/entry-point`, `ron
 **The engine's doors.** Outside `core`, `edit`, `render`, `export`, `project` and `ai` are imported only through
 `@/core/<engine>` (`rona/core-door`; a dynamic `import()` of a file stays allowed for code splitting), and `core`'s
 general helpers come through `@/shared/helpers`. The data model, codecs, color, storage and types have no door.
-`pnpm test:headless` proves the engine works with no React and no app code on the page.
+`bun run test:headless` proves the engine works with no React and no app code on the page.
 
 The app's stores, services and persistence are wiring: they read the store, word errors, show progress and hand the
 engine what it needs. Previews and caches live in `core/render`; the export queue and targets in `core/export`; AI
@@ -154,9 +155,9 @@ dynamic `import()`, and a name clash between two barrels. 189 older deep imports
 `oxlint/deep-import-baseline.json`; `node scripts/deep-import-baseline.ts` rewrites it and refuses new entries.
 `node scripts/barrels.ts --no-areas` regenerates the kind-folder barrels and rewrites deep imports to the nearest one.
 Where two folders would import each other through barrels, break the cycle with a port (`preview-loader` reaches
-thumbnails through a thumbnail port); `pnpm check:cycles` stays at 0.
+thumbnails through a thumbnail port); `bun run check:cycles` stays at 0.
 
-**One kind per file** (ADR-0021, `pnpm check:separation`, baseline 0). Every unit (a feature, a component folder, a
+**One kind per file** (ADR-0021, `bun run check:separation`, baseline 0). Every unit (a feature, a component folder, a
 core area, a shared area) keeps its declarations in kind folders:
 
 | Kind      | File                       | Holds                                                                        |
@@ -196,7 +197,7 @@ feat(export): default omits GPS even in "All" mode, explicit warned opt-in
 fix(masks): cap the number of masks a sidecar can declare
 docs(security): correct three ASVS rows that claimed a control not yet shipped
 test(security): parser fuzz/property coverage for TIFF, XMP, LUT, presets, masks
-chore(deps): clean pnpm audit via overrides
+chore(deps): clean bun audit via overrides
 ```
 
 Types in use: `feat`, `fix`, `docs`, `test`, `chore`, `perf`, `refactor`. Scope is usually the
@@ -204,18 +205,18 @@ feature or concern touched. No attribution footers.
 
 ### 3.2 Before opening a PR
 
-- `pnpm run ci` green. The lefthook pre-commit hook only lints and format-checks the staged files and type-checks;
+- `bun run ci` green. The lefthook pre-commit hook only lints and format-checks the staged files and type-checks;
   it runs no tests.
 - If you touched a structural path (new feature, new cross-feature edge, a locked decision), add
-  or update an ADR in the project's decision log (kept outside this repository) and the docs it affects. `pnpm check:adr` (SRS-ARC-018)
+  or update an ADR in the project's decision log (kept outside this repository) and the docs it affects. `bun run check:adr` (SRS-ARC-018)
   diffs your branch against `main` and flags a structural change with no `docs/`/README touch in
   the same diff — run it before opening the PR, not as a CI gate (it's a reviewer aid, not a hard
   block: some structural diffs genuinely don't need a new ADR, and the script can't judge that).
 - If you touched a security-relevant control, keep `docs/Security.md` in sync in the same PR.
-- `pnpm sonar` stays at **0 issues**. Fix a finding in code; when a rule is genuinely wrong for the case (an ARIA
+- `bun run sonar` stays at **0 issues**. Fix a finding in code; when a rule is genuinely wrong for the case (an ARIA
   role on a canvas or drawing surface, a deliberate wait in a perf test, `!(x > 0)` kept to reject NaN), put
   `// NOSONAR: <reason>` on the exact line Sonar reports — in JSX that is the opening-tag line (`<div // NOSONAR: …`).
-- New or changed functions carry a JSDoc comment (oxlint `jsdoc` plus the custom `rona/require-jsdoc`, `rona/require-param`, `rona/require-returns`, `rona/check-param-names`; any report fails `pnpm lint`, in `src/` and `scripts/`):
+- New or changed functions carry a JSDoc comment (oxlint `jsdoc` plus the custom `rona/require-jsdoc`, `rona/require-param`, `rona/require-returns`, `rona/check-param-names`; any report fails `bun run lint`, in `src/` and `scripts/`):
   a description, `@param` for each parameter and `@returns` when it returns a value. Leave types
   to TypeScript; don't repeat them as `{type}`. React components (PascalCase) and inline callbacks
   and test files are exempt.
@@ -235,7 +236,7 @@ feature or concern touched. No attribution footers.
 ## 4. Adding a Feature
 
 1. **Create the folder** `src/features/<name>/` with `pages/<Name>Page.tsx` (+ `pages/index.ts`) and `routes.ts` (a page) or
-   `index.ts` (a modal); `pnpm check:layout` fails without an entry. Keep the page composition only (120 lines at most).
+   `index.ts` (a modal); `bun run check:layout` fails without an entry. Keep the page composition only (120 lines at most).
 2. **Write logic in `helpers/`** as pure, exported functions first; they are the cheapest to unit-test. Reach for `hooks/`
    or `services/` only once something needs React lifecycle or I/O. Give each kind folder and each component folder an
    `index.ts` with named exports.
@@ -293,7 +294,7 @@ What to delete, and what else must change (normally nothing); the result of `che
   rather than reaching for a new dependency — check `src/shared/components/ui/index.ts` before writing a
   primitive from scratch.
 - `Button` follows the design guide (ADR-0040): `variant` (`elevated`, `flat`, `tonal`, `outlined` default, `text`, `plain`), `color` (`neutral`, `accent`, `danger`), `size` (`small` 32 px in dense work panels, `regular` 40 px in dialogs, the launcher and Settings, `large`). One `flat` + `accent` button per screen. An icon-only button is `icon` + `label`; a delete is `color="danger"` with a verb and the trash icon.
-- Every user-visible string goes through `useT()` (`@/shared/i18n`), not a literal — `pnpm check:i18n`
+- Every user-visible string goes through `useT()` (`@/shared/i18n`), not a literal — `bun run check:i18n`
   fails a build with an un-catalogued string. New keys go in the `locales/en.ts` and
   `locales/id.ts` of the deepest unit that uses them (a feature's `src/features/<f>/locales/`, a component folder's own
   `locales/`, `src/app/locales/` for the shell, `src/shared/locales/` for shared words), alphabetically,
@@ -360,9 +361,9 @@ export const createMySlice: SliceCreator<MySlice> = (set, get) => ({
 Full procedure: [`src/core/ai/models/README.md`](src/core/ai/models/README.md#updating-a-model). Short version:
 
 1. Replace the `.onnx` file in `src/core/ai/models/` (same filename).
-2. `pnpm models:manifest` — recomputes size/SHA-256 and bumps the version automatically when the
+2. `bun run models:manifest` — recomputes size/SHA-256 and bumps the version automatically when the
    hash changed.
-3. `pnpm check:models` — confirms the manifest matches the file, has a licence and attribution, and
+3. `bun run check:models` — confirms the manifest matches the file, has a licence and attribution, and
    a CC-BY model's credit is in that README.
 4. Commit `src/core/ai/model-manifest.data.json` and deploy. `core/ai/services/ai-session.service.ts` verifies a model's SHA-256 against
    the manifest before creating a session (SRS-FTR-051) — an unlisted or tampered file is treated as
@@ -383,8 +384,8 @@ Full procedure: [`src/core/ai/models/README.md`](src/core/ai/models/README.md#up
   `fixtures/`, `fuzz/`.
 - **Integration tests** (Vitest, several units wired together, e.g. a page with its stores) live in
   `<unit>/tests/integration-test/`.
-- **Commands:** `pnpm test:unit` (unit tests and `src/test`), `pnpm test:integration`, `pnpm test` (both, plus
-  `mcp/tests`), and `pnpm test:all` (`test` + Playwright `test:e2e` + `test:flows`).
+- **Commands:** `bun run test:unit` (unit tests and `src/test`), `bun run test:integration`, `bun run test` (both, plus
+  `mcp/tests`), and `bun run test:all` (`test` + Playwright `test:e2e` + `test:flows`).
 - **Pure functions first.** A function with no React and no I/O is the cheapest thing to test
   well — extract logic into `helpers/` specifically so it's easy to cover (this repo's session history
   is full of "extracted for testability" commits; it's the house style, not a one-off).
@@ -392,13 +393,13 @@ Full procedure: [`src/core/ai/models/README.md`](src/core/ai/models/README.md#up
   the rendered output — not implementation details. Fake timers for anything driven by
   `requestAnimationFrame` (drag/gesture handling).
 - **Scripts and guards** (`scripts/*.ts`) are tested with Node's built-in test runner, not Vitest —
-  see `scripts/guards.test.ts`, run via `pnpm run check`'s `test:guards` step.
+  see `scripts/guards.test.ts`, run via `bun run check`'s `test:guards` step.
 - **e2e** (Playwright): a feature's own specs live in `src/features/<x>/tests/e2e-test/`; cross-cutting ones stay in `e2e/`
-  (`flows`, `golden`, `pwa`, …). `pnpm test:flows` is the one you'll run most; it also picks up every `e2e-test/`
-  folder under `src/`, `core` included. `pwa`, `perf` and `soak` need a production build first (`pnpm build`). The
+  (`flows`, `golden`, `pwa`, …). `bun run test:flows` is the one you'll run most; it also picks up every `e2e-test/`
+  folder under `src/`, `core` included. `pwa`, `perf` and `soak` need a production build first (`bun run build`). The
   projects are listed in `playwright.config.ts` and in `docs/Test-Plan-and-QA.md` §2.4. The dev server for e2e is on
   port 5174, the preview on 4174 (`E2E_DEV_PORT`, `E2E_PORT`).
-- Coverage baselines live in `scripts/coverage-baseline.json`; `pnpm check:coverage` fails a build whose line
+- Coverage baselines live in `scripts/coverage-baseline.json`; `bun run check:coverage` fails a build whose line
   coverage drops more than 0.3 points below them in any tracked area — it never requires raising a number, only not
   regressing. The engine is at 99.9%, so new `core` code comes with its tests.
 
@@ -455,14 +456,14 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
 - **Export is tiled; never add a whole-frame export path** (ADR-0026). A new render pass needs an entry in
   `core/export/constants/halo.constants.ts` (a test fails otherwise), and anything position-dependent in a shader must
   use the full-frame uv built from `gl_FragCoord` + `uTile`, not the target's own `vUV`, or tiles will show seams.
-  `pnpm test:golden` compares every case tiled vs whole-frame.
+  `bun run test:golden` compares every case tiled vs whole-frame.
 - **LibRaw is vendored WASM too.** `src/core/codecs/decode/vendor/libraw/` is built by `scripts/build-libraw-wasm.sh`
   (Docker, emsdk 5.0.7, libraw-wasm at a pinned commit plus `scripts/libraw-wasm/libraw_wrapper.cpp`, which adds
   `process()`/`imageRows()` so export can read the demosaiced image in strips). There is no `libraw-wasm` npm
   dependency any more.
 - **The JPEG encoder/decoder is vendored WASM.** `src/core/codecs/encode/vendor/jpeg-turbo/` is the output of
   `scripts/build-jpeg-wasm.sh` (Docker, pinned emsdk image, SHA-256-checked libjpeg-turbo source) plus
-  `scripts/jpeg-wasm/rona_jpeg.c`. Change the C wrapper, re-run the script and commit both; lint and Prettier skip the
+  `scripts/jpeg-wasm/rona_jpeg.c`. Change the C wrapper, re-run the script and commit both; lint and `bun fmt` skip the
   vendor folder.
 - **`core/` may only import `core/`.** Not a style guideline — an oxlint boundary rule and its own typecheck
   (`tsconfig.core.json`, ADR-0058): no React, no DOM, no store, no translations, no Vite syntax. A constant the engine needs (e.g. `MAX_MASKS_PER_IMAGE`,
@@ -481,9 +482,9 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
   exception is `Content-Security-Policy-Report-Only`, which is header-only by spec (`<meta>` can't
   carry it); it is still sent on the HTML document only (`documentHeaders`), because on worker scripts it made
   every worker report its own internals.
-- **`pnpm dlx` for a one-shot tool, `overrides` (in `pnpm-workspace.yaml`) for a transitive vulnerability.** Don't add a
-  new direct dependency for something used once (SBOM generation uses `pnpm dlx @cyclonedx/cdxgen`,
-  not an installed package). When `pnpm audit` flags a transitive dependency, override its version
+- **`bunx` for a one-shot tool, `overrides` (in `package.json`) for a transitive vulnerability.** Don't add a
+  new direct dependency for something used once (SBOM generation uses `bunx @cyclonedx/cdxgen`,
+  not an installed package). When `bun audit` flags a transitive dependency, override its version
   range with an explicit upper bound (`>=patched <nextMajor`) — an unbounded override can silently
   jump a major version and break an unrelated peer dependency (this happened once with `vitest`).
 - **A CSP-blocked request never reaches Playwright's `request` event.** Chromium blocks a
