@@ -7,11 +7,13 @@ import { isRawName } from "@/core/storage/helpers"
 import type { ScannedFile } from "@/core/storage/types"
 import {
   applySidecarFiles,
+  createFolderOriginals,
   createImportQueue,
   emptyImportSummary,
   importInOrder,
   importPhoto,
   IMPORT_LEFT,
+  type OriginalKeeper,
   type SidecarRules
 } from "@/core/project"
 import type { ImageRecord } from "@/core/entities/image-record"
@@ -26,6 +28,7 @@ import { uuid, markImport } from "@/shared/helpers"
 import { isWithinJsonDepth } from "@/shared/services/input-limits.service"
 import { useAppStore } from "@/app/stores"
 import { refreshRecentCount } from "./project.service"
+import { getProjectDirHandle } from "./project-registry.service"
 import type { ImportOptions, ImportSummary } from "@/shared/services/catalog/types"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import { importProfile, importProgressLabel, sizesFor } from "@/shared/services/catalog/helpers"
@@ -56,6 +59,25 @@ function sidecarRules(): SidecarRules {
  */
 export function applySidecar(record: ImageRecord, sidecar: { rona?: File; xmp?: File }): Promise<void> {
   return applySidecarFiles(record, sidecar, sidecarRules())
+}
+
+/**
+ * How a folder project gets the originals into its folder.
+ * @param projectId - The project.
+ * @param readOnly - Whether it opened read-only: its folder is then not written.
+ * @returns The keeper; without a folder to write it refuses every photo.
+ */
+function folderOriginals(projectId: string, readOnly: boolean): OriginalKeeper {
+  const folder = readOnly ? null : getProjectDirHandle(projectId)
+  if (folder) return createFolderOriginals(folder)
+  return {
+    /** Refuses: a photo whose original cannot be put in the folder is not recorded. */
+    keep: async () => {
+      throw new Error(t("import.import-dialog.folder-not-writable"))
+    },
+    /** Nothing was written. */
+    undo: async () => undefined
+  }
 }
 
 const imports = createImportQueue()
@@ -183,6 +205,8 @@ async function importNow(
     skipDuplicates: options.skipDuplicates,
     concurrency,
     process: scanned => importPhoto(scanned, photo),
+    originals:
+      state.catalog.projectMode === "directory" ? folderOriginals(projectId, state.catalog.readOnly) : undefined,
     add: records => useAppStore.getState().catalog.addImages(records, projectId),
     onProgress: (consumed, name) =>
       useAppStore

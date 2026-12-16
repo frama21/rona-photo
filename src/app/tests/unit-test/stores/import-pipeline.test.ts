@@ -53,6 +53,8 @@ vi.mock("@/shared/services/catalog/services/project.service", () => ({
 import { useAppStore } from "@/app/stores"
 import { MAX_CATALOG_SIZE } from "@/app/config"
 import { importFiles, isImporting, stopImport } from "@/shared/services/catalog"
+import { dirHandles } from "@/shared/services/catalog/services/project-registry.service"
+import { FakeDir } from "../../../../test/fake-dir"
 
 const scanned = (names: string[]) =>
   names.map(n => ({ relativePath: n, file: new File(["x"], n, { type: "image/jpeg" }) }))
@@ -63,6 +65,7 @@ beforeEach(() => {
   maxInFlight = 0
   concurrency.value = 2
   useAppStore.setState(useAppStore.getInitialState(), true)
+  dirHandles.set("p1", new FakeDir("p").handle) // the folder the originals are copied into
   useAppStore.getState().catalog.setProject({
     id: "p1",
     name: "P",

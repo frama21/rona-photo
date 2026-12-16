@@ -30,16 +30,26 @@ export function emptyImportSummary(): ImportSummary {
  * Drops a duplicate (by pHash, when asked) or queues the record for the project, counting it in the summary.
  * @param job - The import.
  * @param record - The imported record.
+ * @param scanned - Its file.
  * @param out - The running summary and pending batch (both mutated).
  */
 async function keepOrSkip(
   job: ImportRun,
   record: ImageRecord,
+  scanned: ScannedFile,
   out: { summary: ImportSummary; batch: ImageRecord[] }
 ): Promise<void> {
   const { summary } = out
   if (job.skipDuplicates && isNearDuplicate(record.phash, job.knownHashes, NEAR_DUPLICATE_MAX_BITS)) {
     summary.skippedDuplicates++
+    await storage.deleteAssetsFor(job.projectId, record.id)
+    return
+  }
+  try {
+    await job.originals?.keep(record, scanned)
+  } catch (error) {
+    // Without its original it would be a photo that is not there.
+    summary.errors.push({ file: scanned.file.name, message: errorMessage(error) })
     await storage.deleteAssetsFor(job.projectId, record.id)
     return
   }
@@ -56,11 +66,14 @@ async function keepOrSkip(
 
 /**
  * Deletes the files written for photos that did not make it into the project.
- * @param projectId - The project they were written for.
+ * @param job - The import.
  * @param records - The photos.
  */
-async function discard(projectId: string, records: ImageRecord[]): Promise<void> {
-  for (const record of records) await storage.deleteAssetsFor(projectId, record.id)
+async function discard(job: ImportRun, records: ImageRecord[]): Promise<void> {
+  for (const record of records) {
+    await job.originals?.undo(record)
+    await storage.deleteAssetsFor(job.projectId, record.id)
+  }
 }
 
 /**
@@ -73,7 +86,7 @@ export async function importInOrder(
   queue: ScannedFile[],
   job: ImportRun
 ): Promise<{ summary: ImportSummary; left: boolean }> {
-  const { projectId, signal } = job
+  const { signal } = job
   const summary = emptyImportSummary()
   const total = queue.length
   const batch: ImageRecord[] = []
@@ -115,7 +128,7 @@ export async function importInOrder(
     if (pending.length < total) startNext()
     const scanned = queue[consumed]
     consumed++
-    if ("record" in result) await keepOrSkip(job, result.record, { summary, batch })
+    if ("record" in result) await keepOrSkip(job, result.record, scanned, { summary, batch })
     else summary.errors.push({ file: scanned.file.name, message: errorMessage(result.error) })
     job.onProgress(consumed, scanned.file.name)
     if (batch.length >= flushSize) flush()
@@ -130,7 +143,7 @@ export async function importInOrder(
   }
   // Photos that were never added: drop the files written for them. Someone leaving does not wait for that.
   const unused = Promise.all(pending.slice(consumed)).then(rest =>
-    discard(projectId, [...batch, ...rest.flatMap(r => ("record" in r ? [r.record] : []))])
+    discard(job, [...batch, ...rest.flatMap(r => ("record" in r ? [r.record] : []))])
   )
   if (left) void unused.catch(() => undefined)
   else await unused

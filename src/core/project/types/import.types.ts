@@ -37,6 +37,14 @@ export interface PhotoImport {
   rules: SidecarRules
 }
 
+/** Puts the originals of one import where its records say they are. */
+export interface OriginalKeeper {
+  /** Makes sure the original is there and points the record at it (mutated); throws when it cannot. */
+  keep: (record: ImageRecord, scanned: ScannedFile) => Promise<void>
+  /** Takes back what `keep` wrote, for a photo that was never added. */
+  undo: (record: ImageRecord) => Promise<void>
+}
+
 /** One import: whose it is, how hard it may work, and where its photos go. */
 export interface ImportRun {
   projectId: string
@@ -49,6 +57,8 @@ export interface ImportRun {
   /** Photos processed at once. */
   concurrency: number
   process: (scanned: ScannedFile) => Promise<ImageRecord>
+  /** Folder projects: run for each photo that is kept, one at a time and before it is added. */
+  originals?: OriginalKeeper
   /** Adds photos to their project; false when it is not the open one any more. */
   add: (records: ImageRecord[]) => boolean
   onProgress: (consumed: number, fileName: string) => void

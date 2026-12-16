@@ -50,6 +50,9 @@ Nothing you did is lost or ends up on the wrong photo when two things happen at 
 - AI features could fail offline after their first use, because the cached runtime was not found again.
 - Opening a folder whose project had changed elsewhere could keep your unsaved edits in the browser instead of in a
   file beside the project, where the message said they were.
+- In a folder project, a photo added from outside the folder was not copied into it and was missing when the project
+  was opened again. It is now copied into the folder; an existing file is never written over. A folder that cannot be
+  written to refuses the photo instead of listing one that is not there.
 
 ## [2.13.0] - 2026-12-14
 

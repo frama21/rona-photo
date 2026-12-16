@@ -1,8 +1,10 @@
 /**
  * Folder mode ("Open folder") end to end: edits survive a reload, a photo added to the folder is imported, a project
- * file written from outside loses nothing, and the originals are never touched. The native picker cannot be driven, so
- * it hands out a folder in the browser's private file system, filled with copies of test photos.
+ * file written from outside loses nothing, a photo from outside is copied in, and the originals are never touched. The
+ * native picker cannot be driven, so it hands out a folder in the browser's private file system, filled with copies of
+ * test photos.
  */
+import { createHash } from "node:crypto"
 import { test, expect, type Page } from "@playwright/test"
 
 const ROOT = "e2e-folder-mode"
@@ -201,4 +203,42 @@ test("a folder project keeps its edits, takes a new photo and loses nothing to a
     "rona-photo"
   )
   await originalsUnchanged()
+})
+
+test("a photo selected from outside the folder is copied into it and opens again", async ({ page }) => {
+  test.setTimeout(180_000)
+  await page.addInitScript(root => {
+    self.showDirectoryPicker = async () =>
+      (await navigator.storage.getDirectory()).getDirectoryHandle(root, { create: true })
+  }, ROOT)
+  await page.goto("/")
+  await addJpeg(page, "a.jpg", 1)
+  const originals = await folderFiles(page)
+  await openFolder(page)
+
+  // Another photo of the same name, with its sidecar, from the file input: copied under a free name.
+  const photo = await page.screenshot({ type: "jpeg" })
+  const xmp = `<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+<rdf:Description xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/" crs:Exposure2012="+1.00"/></rdf:RDF></x:xmpmeta>`
+  await page.getByRole("button", { name: "Import photos" }).first().click()
+  await page.locator("#import-file-input").setInputFiles([
+    { name: "a.jpg", mimeType: "image/jpeg", buffer: photo },
+    { name: "a.xmp", mimeType: "application/rdf+xml", buffer: Buffer.from(xmp) }
+  ])
+  await page.getByRole("button", { name: "Import 1 photo" }).click()
+  await expect(page.getByRole("gridcell")).toHaveCount(2, { timeout: 60_000 })
+  await expect
+    .poll(async () => (await readJson<Db>(page, DB))?.images.map(i => i.relativePath), { timeout: 30_000 })
+    .toEqual(["a.jpg", "a-1.jpg"])
+  const after = await folderFiles(page)
+  expect(after).toMatchObject(originals)
+  expect(after["a-1.jpg"]).toBe(createHash("sha256").update(photo).digest("hex"))
+  expect(after["a-1.xmp"]).toBe(createHash("sha256").update(xmp).digest("hex"))
+
+  // Opened again, the copy is the original: no "not found", and its sidecar's edit is there.
+  await openFolder(page)
+  await expect(page.getByRole("gridcell")).toHaveCount(2)
+  await cell(page, /a-1\.jpg/).dblclick()
+  await expect(page.getByRole("slider", { name: "Exposure", exact: true })).toHaveAttribute("aria-valuenow", "1")
+  await expect(page.getByText("Original file not found")).toBeHidden()
 })

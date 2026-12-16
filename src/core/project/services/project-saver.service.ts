@@ -5,9 +5,10 @@
  */
 import { buildProjectDB } from "@/core/entities/project-db"
 import { withProjectLock } from "@/core/storage/helpers"
-import { journalEdit, journalMark, settleJournal, storage } from "@/core/storage/services"
-import { diffEdits, persistedProjectChanged } from "../helpers"
+import { journalMark, settleJournal, storage } from "@/core/storage/services"
+import { persistedProjectChanged } from "../helpers"
 import type { CatalogMirror, DbWatch, ProjectState, SaverHost } from "../types"
+import { createEditNotes } from "./edit-notes.service"
 
 /**
  * Creates the saver of one tab.
@@ -33,8 +34,8 @@ export function createProjectSaver(host: SaverHost) {
    * silently.
    */
   let heldProject: string | null = null
-  /** The state the edit journal covers so far. */
-  let noted: ProjectState | null = null
+  /** What the edit journal covers so far. */
+  const notes = createEditNotes()
   /** True while a project is put into the host: what it brings is not an edit. */
   let loading = false
 
@@ -43,23 +44,6 @@ export function createProjectSaver(host: SaverHost) {
    * @returns True when loading another version would drop something.
    */
   const hasUnsavedChanges = (): boolean => pending !== null || queued > 0 || failed || heldProject !== null
-
-  /**
-   * Notes the edits finished since the last call in the journal.
-   * @param c - The project now.
-   * @param drags - Also note a slider that is still being dragged.
-   */
-  const noteEdits = (c: ProjectState, drags = false): void => {
-    if (noted && noted.projectId === c.projectId && c.projectId && !c.readOnly) {
-      const { change, dragged } = diffEdits(noted, c, drags)
-      if (change) journalEdit(c.projectId, change)
-      if (dragged.size > 0) {
-        noted = { ...c, images: c.images.map(i => dragged.get(i.id) ?? i) }
-        return
-      }
-    }
-    noted = c
-  }
 
   /** Drops the save that waits for its debounce. */
   const cancelPending = (): void => {
@@ -141,7 +125,7 @@ export function createProjectSaver(host: SaverHost) {
    */
   const persistNow = (state: ProjectState | null = host.current()): Promise<void> => {
     if (!state) return writing
-    noteEdits(state, true) // so the journal knows every state that reaches the disk
+    notes.note(state, true) // so the journal knows every state that reaches the disk
     const mark = journalMark()
     queued += 1
     // One write at a time, in order: back-to-back import batches must not interleave their atomic writes.
@@ -194,7 +178,7 @@ export function createProjectSaver(host: SaverHost) {
       cancelPending()
       heldProject = null
       host.setExternalChange(false)
-      noteEdits(prev, true)
+      notes.note(prev, true)
       const db = buildProjectDB(prev, new Date().toISOString())
       const mark = journalMark()
       if (db && watch)
@@ -216,7 +200,7 @@ export function createProjectSaver(host: SaverHost) {
      * @param now - The project now.
      */
     start(now: ProjectState): void {
-      noted = now
+      notes.cover(now)
     },
 
     /**
@@ -227,14 +211,14 @@ export function createProjectSaver(host: SaverHost) {
     changed(now: ProjectState, prev: ProjectState): void {
       if (prev.projectId !== now.projectId) {
         leave(prev)
-        noted = now
+        notes.cover(now)
       } else if (loading) {
         if (now === prev) return
         cancelPending()
         failed = false
-        noted = now
+        notes.cover(now)
       } else if (persistedProjectChanged(now, prev)) {
-        noteEdits(now)
+        notes.note(now)
         // Photos just added (an import batch) are saved at once: waiting out the debounce lost them when the tab was
         // reloaded right after the import, since a write started during unload is not guaranteed to finish.
         schedule(now.images.length > prev.images.length)
