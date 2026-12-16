@@ -197,21 +197,21 @@ for (const mp of [12, 24, 48] as const)
 async function openBig(page: Page): Promise<number> {
   const card = page.getByText("compare-10k").first()
   await card.waitFor()
-  const opened = page.evaluate(
-    () =>
-      new Promise<number>(resolve => {
-        let from = 0
-        window.addEventListener("click", e => (from = e.timeStamp), { capture: true, once: true })
-        const tick = () => {
-          if (from && document.querySelector('[role="grid"][aria-label="Photo grid"] > div'))
-            requestAnimationFrame(() => resolve(performance.now() - from))
-          else requestAnimationFrame(tick)
-        }
-        tick()
-      })
-  )
+  // In place before the click: a busy page can handle input ahead of a script still on its way, and miss it for ever.
+  await page.evaluate(() => {
+    ;(window as never as { __timed: Promise<number> }).__timed = new Promise<number>(resolve => {
+      let from = 0
+      window.addEventListener("click", e => (from = e.timeStamp), { capture: true, once: true })
+      const tick = () => {
+        if (from && document.querySelector('[role="grid"][aria-label="Photo grid"] > div'))
+          requestAnimationFrame(() => resolve(performance.now() - from))
+        else requestAnimationFrame(tick)
+      }
+      tick()
+    })
+  })
   await card.click()
-  const ms = await opened
+  const ms = await page.evaluate(() => (window as never as { __timed: Promise<number> }).__timed)
   await page.getByRole("gridcell").first().click()
   return ms
 }
@@ -224,23 +224,22 @@ async function openBig(page: Page): Promise<number> {
  */
 async function saveRating(page: Page, stars: number): Promise<number> {
   await page.waitForTimeout(2000) // NOSONAR: the previous save and its idle work are over
-  const saved = page.evaluate(
-    () =>
-      new Promise<number>(resolve => {
-        let from = 0
-        let saving = false
-        window.addEventListener("keydown", e => (from ||= e.timeStamp), { capture: true })
-        const tick = () => {
-          const text = document.querySelector('[role="status"]')?.textContent ?? ""
-          if (from && /saving/i.test(text)) saving = true
-          if (saving && /saved/i.test(text)) resolve(performance.now() - from)
-          else requestAnimationFrame(tick)
-        }
-        tick()
-      })
-  )
+  await page.evaluate(() => {
+    ;(window as never as { __timed: Promise<number> }).__timed = new Promise<number>(resolve => {
+      let from = 0
+      let saving = false
+      window.addEventListener("keydown", e => (from ||= e.timeStamp), { capture: true })
+      const tick = () => {
+        const text = document.querySelector('[role="status"]')?.textContent ?? ""
+        if (from && /saving/i.test(text)) saving = true
+        if (saving && /saved/i.test(text)) resolve(performance.now() - from)
+        else requestAnimationFrame(tick)
+      }
+      tick()
+    })
+  })
   await page.keyboard.press(`Shift+${stars}`)
-  return saved
+  return page.evaluate(() => (window as never as { __timed: Promise<number> }).__timed)
 }
 
 test("project with 10,000 photos", async ({ page }) => {
