@@ -28,6 +28,8 @@ import { HISTOGRAM_INTERVAL_MS } from "@/core/render/constants"
 export class RenderController {
   private canvas: HTMLCanvasElement | null = null
   private renderer: Renderer | null = null
+  /** Creating the renderer ended without one (no GPU): frames are drawn on the CPU from then on. */
+  private noGpu = false
   private bitmap: ImageBitmap | null = null
   /** Lets go of `bitmap`: it belongs to a cache that may drop it while it is on screen. */
   private releaseBitmap: (() => void) | null = null
@@ -73,6 +75,7 @@ export class RenderController {
         return
       }
       this.renderer = renderer
+      this.noGpu = renderer === null
       // A fresh renderer has no source texture, LUT or mask textures yet.
       this.retouchKey = ""
       this.lutKey = ""
@@ -89,6 +92,7 @@ export class RenderController {
     cancelAnimationFrame(this.raf)
     this.renderer?.dispose()
     this.renderer = null
+    this.noGpu = false
     this.canvas = null
   }
 
@@ -199,7 +203,7 @@ export class RenderController {
         grainSeed: frame.grainSeed,
         detailScale: detailScaleFor(dims, size, settings, applyCrop, frame.fullLongEdge)
       })
-    } else if (!renderer) {
+    } else if (!renderer && !this.noGpu) {
       // Renderer still initialising (async WebGPU): skip; `invalidate` on ready re-renders.
       return
     } else if (bitmap) {

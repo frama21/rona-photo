@@ -16,7 +16,7 @@ import { previewAssetName } from "../helpers"
 import { holdBitmap } from "./bitmap-hold.service"
 import { renderRecordToCanvas } from "./record-render.service"
 import { createRendererLease } from "./renderer-lease.service"
-import type { RendererLease, SettingsPreviewDeps } from "@/core/render/types"
+import type { Renderer, RendererLease, SettingsPreviewDeps } from "@/core/render/types"
 import { CAPTURE, SMALL_SOURCE } from "@/core/render/constants"
 
 /**
@@ -101,7 +101,7 @@ export class SettingsPreviewRenderer {
   /**
    * Renders `image` with the given settings + masks to a small preview and returns a JPEG data URL, through the same
    * render body and from the same source as Develop and the Library thumbnails (ADR-0030): profile and Amount, tone,
-   * retouch, LUT, masks and crop all apply. Null when there is no source or no GPU renderer, or when `signal` was
+   * retouch, LUT, masks and crop all apply. Without a GPU it draws the basic adjustments only. Null when there is no source, or when `signal` was
    * aborted before this preview's turn (a newer hover or edit made it pointless — nothing is rendered then).
    * @param image - The photo.
    * @param settings - The settings to preview.
@@ -127,22 +127,26 @@ export class SettingsPreviewRenderer {
         if (!source) return null
         if (signal?.aborted) return null
         const r = await this.lease.acquire()
-        const canvas = this.lease.canvas
-        if (!r || !r.isAvailable || !canvas) return null
+        // No GPU: the same CPU fallback as Develop (TDD §14.1), on a canvas of its own.
+        const gpu = r?.isAvailable && this.lease.canvas ? r : null
+        const canvas = gpu ? this.lease.canvas! : new OffscreenCanvas(1, 1)
         // The photo's own camera look (ADR-0032), whatever the settings carry: a snapshot or step saved before its match.
         const editSettings = keepPhotoMatch(structuredClone(settings), image.editSettings)
         const synthetic: ImageRecord = { ...image, editSettings, masks }
-        await renderRecordToCanvas(r, canvas, source, synthetic, {
+        await renderRecordToCanvas(gpu ?? ({ isAvailable: false } as Renderer), canvas, source, synthetic, {
           applyCrop: true,
           maxDim,
           linear: linear?.linear,
           projectId
         })
-        const bmp = await r.snapshot()
-        if (!bmp) return null
-        const out = new OffscreenCanvas(bmp.width, bmp.height)
-        out.getContext("2d")!.drawImage(bmp, 0, 0)
-        bmp.close()
+        let out = canvas
+        if (gpu) {
+          const bmp = await gpu.snapshot()
+          if (!bmp) return null
+          out = new OffscreenCanvas(bmp.width, bmp.height)
+          out.getContext("2d")!.drawImage(bmp, 0, 0)
+          bmp.close()
+        }
         return toDataUrl(await out.convertToBlob({ type: "image/jpeg", quality: 0.8 }))
       } finally {
         release?.()

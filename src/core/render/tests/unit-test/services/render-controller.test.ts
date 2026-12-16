@@ -99,6 +99,23 @@ describe("lifecycle", () => {
     expect(deps.onBackend).toHaveBeenCalledWith(null, false)
   })
 
+  it("draws on the CPU when there is no GPU renderer at all", async () => {
+    nextRenderer = async () => null
+    const ctx = {
+      drawImage: vi.fn(),
+      getImageData: vi.fn(() => ({ data: new Uint8ClampedArray(4), width: 1, height: 1 })),
+      putImageData: vi.fn()
+    }
+    const { make } = setup()
+    const c = await make()
+    c.attach({ width: 0, height: 0, getContext: () => ctx } as unknown as HTMLCanvasElement, "auto")
+    await vi.advanceTimersByTimeAsync(0)
+    c.setSource(bitmap)
+    c.requestRender(() => frame())
+    await flushFrame()
+    expect(ctx.drawImage).toHaveBeenCalled()
+  })
+
   it("discards a renderer that resolves after a re-attach, and disposes the previous one on detach", async () => {
     const late: Array<(r: FakeRenderer) => void> = []
     nextRenderer = () => new Promise(res => late.push(res))

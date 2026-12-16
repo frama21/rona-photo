@@ -86,6 +86,16 @@ describe("SettingsPreviewRenderer rendering", () => {
     expect(bitmaps.map(b => b.closed)).toEqual(Array(9).fill(1))
   })
 
+  it.each([
+    ["no renderer", () => lease.acquire.mockResolvedValueOnce(null)],
+    ["a renderer that is not available", () => (renderer.isAvailable = false)]
+  ])("draws on the CPU with %s, as Develop does", async (_why, arrange) => {
+    arrange()
+    expect(await make().render(photo("a"), settings, [], 640)).toBe("data:image/jpeg;base64,b3V0")
+    expect(renderRecord.mock.calls[0][0]).toMatchObject({ isAvailable: false })
+    expect(renderer.snapshot).not.toHaveBeenCalled()
+  })
+
   it("renders a RAW from Develop's linear source", async () => {
     const linear = { kind: "linear" }
     const loadSource = vi.fn(async () => ({ bitmap: new FakeCanvas(4, 2), linear }))
@@ -106,7 +116,6 @@ describe("SettingsPreviewRenderer rendering", () => {
       "an undecodable preview",
       () => vi.stubGlobal("createImageBitmap", async () => Promise.reject(new Error("x")))
     ],
-    ["no GPU renderer", () => (renderer.isAvailable = false)],
     ["no snapshot", () => renderer.snapshot.mockResolvedValue(null)]
   ])("is null with %s", async (_why, arrange) => {
     arrange()
