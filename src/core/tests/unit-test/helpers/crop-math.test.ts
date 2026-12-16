@@ -7,7 +7,6 @@ import {
   croppedDimensions,
   rotateCropRect90
 } from "@/core/render/helpers"
-import { CROP_GUIDES } from "@/core/render/constants"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 
 describe("aspectValue", () => {
@@ -122,7 +121,8 @@ describe("rotateCropRect90", () => {
 
 describe("cropGuideLines", () => {
   it("covers every guide the PRD lists", () => {
-    for (const guide of CROP_GUIDES) {
+    for (const value of ["thirds", "golden", "diagonal", "triangle", "grid", "center"] as const) {
+      const guide = { value }
       expect(cropGuideLines(guide.value, 400, 300).length).toBeGreaterThan(0)
     }
   })

@@ -38,9 +38,12 @@ const dir = {
   }
 } as unknown as FileSystemDirectoryHandle
 
+vi.mock("@/shared/helpers/file-dialogs.helpers", async importOriginal => ({
+  ...(await importOriginal<object>()),
+  pickDirectory: async () => dir
+}))
 vi.mock("@/core/storage/helpers/filesystem-api.helpers", async importOriginal => ({
   ...(await importOriginal<typeof import("@/core/storage/helpers/filesystem-api.helpers")>()),
-  pickDirectory: async () => dir,
   scanDirectory: async () => scanned,
   persistDirectoryHandle: async () => undefined,
   loadDirectoryHandle: async () => null // a device that has never seen this project

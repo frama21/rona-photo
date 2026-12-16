@@ -2,7 +2,6 @@
 export {
   atomicWriteJSONInDirectory,
   deleteFileInDirectory,
-  downloadBlob,
   ensureHandlePermission,
   fileExtension,
   fileHandleInDirectory,
@@ -11,10 +10,8 @@ export {
   loadDirectoryHandle,
   pathStem,
   persistDirectoryHandle,
-  pickDirectory,
   readJSONFromDirectory,
   readJSONFromDirectoryStatus,
-  saveBlob,
   scanDirectory,
   sidecarInfo,
   sidecarOwners,

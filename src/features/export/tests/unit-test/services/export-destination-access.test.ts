@@ -6,7 +6,10 @@ const fs = vi.hoisted(() => ({
 }))
 vi.mock("@/core/storage/helpers/filesystem-api.helpers", async importOriginal => ({
   ...(await importOriginal<object>()),
-  ensureHandlePermission: fs.ensureHandlePermission,
+  ensureHandlePermission: fs.ensureHandlePermission
+}))
+vi.mock("@/shared/helpers/file-dialogs.helpers", async importOriginal => ({
+  ...(await importOriginal<object>()),
   pickDirectory: fs.pickDirectory
 }))
 

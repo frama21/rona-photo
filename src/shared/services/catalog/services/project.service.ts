@@ -9,14 +9,13 @@ import {
   getFileFromPath,
   loadDirectoryHandle,
   persistDirectoryHandle,
-  pickDirectory,
   readJSONFromDirectoryStatus,
   scanDirectory,
   withProjectLock,
   writeFileInDirectory
 } from "@/core/storage/helpers"
 import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@/app/config"
-import { uuid } from "@/shared/helpers"
+import { uuid, pickDirectory } from "@/shared/helpers"
 import { hydrateEditSettings } from "@/shared/entities/edit-settings"
 import { hydrateProcessVersion, type ImageRecord } from "@/shared/entities/image-record"
 import type { ProjectDB, RecentProject } from "@/shared/entities/project-db"

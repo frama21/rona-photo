@@ -3,7 +3,7 @@ import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-reac
 import { cn } from "@/shared/helpers"
 import type { CropAspect } from "@/shared/entities/edit-settings"
 import { aspectValue, rotateCropRect90 } from "@/core/render/helpers"
-import { ASPECT_PRESETS } from "@/core/render/constants"
+import { ASPECT_PRESETS } from "@/features/develop/constants"
 import { cropInPixels, setCropField } from "../../../viewer/helpers/crop-keys.helpers"
 import type { CropField } from "@/features/develop/components/viewer/types/crop-keys.types"
 import { useCropSource } from "../../../../hooks/useCropSource"

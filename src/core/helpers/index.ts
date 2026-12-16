@@ -2,7 +2,7 @@
 export { crc32, u16, writeU32 } from "./bytes.helpers"
 export { makeCanvas } from "./canvas.helpers"
 export { deepClone } from "./clone.helpers"
-export { debounce, throttle } from "./debounce.helpers"
+export { throttle } from "./throttle.helpers"
 export { errorMessage } from "./error-message.helpers"
 export { clamp, clamp01, degToRad, lerp, mapRange, normalizeAngleDeg, roundTo, smoothstep } from "./math.helpers"
 export { serialQueue } from "./serial-queue.helpers"
