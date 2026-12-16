@@ -53,4 +53,18 @@ describe("hydrateMasks", () => {
     const out = hydrateMasks([{ kind: "linear", id: "" }], makeId)
     expect(out[0].id).toBe("generated-id")
   })
+
+  it("keeps an AI mask's bitmap reference only when it is a string", () => {
+    const out = hydrateMasks(
+      [
+        { kind: "ai-subject", bitmapRef: "masks/a.png" },
+        { kind: "ai-subject", bitmapRef: 7 }
+      ],
+      makeId
+    )
+    expect(out.map(m => [m.kind, (m as { bitmapRef: unknown }).bitmapRef])).toEqual([
+      ["ai-subject", "masks/a.png"],
+      ["ai-subject", null]
+    ])
+  })
 })

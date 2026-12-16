@@ -60,3 +60,14 @@ describe("recovering a corrupt catalog (E2-8)", () => {
     expect(quarantined(dir)).toHaveLength(0)
   })
 })
+
+describe("a catalog that cannot be reached", () => {
+  it("has no valid backup without one, and is not mistaken for absent when reading is refused", async () => {
+    const dir = folder({})
+    expect(await hasValidBackup(dir.handle)).toBe(false)
+    dir.getFileHandle = async () => {
+      throw new DOMException("permission revoked", "NotAllowedError")
+    }
+    await expect(readCatalog(dir.handle)).rejects.toThrow("permission revoked")
+  })
+})

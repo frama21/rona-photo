@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect, vi } from "vitest"
 import {
   applyMat3,
   buildHalfToFloatTable,
@@ -16,6 +16,7 @@ import {
   libRawCurveCoefficients,
   libRawCurveToLinear,
   linearToDisplayRgba,
+  linearRowsToHalf,
   linearToLibRawCurve,
   makeBaselineEv,
   mulMat3,
@@ -364,5 +365,49 @@ describe("baseline exposure: neutral global default + per-maker table", () => {
     expect(parseRawColor(CANON_550D, "Canon").baselineExposure).toBe(MAKE_BASELINE_EV.canon)
     expect(parseRawColor(CANON_550D, "Sony").baselineExposure).toBe(MAKE_BASELINE_EV.sony)
     expect(parseRawColor(CANON_550D).baselineExposure).toBe(0)
+  })
+})
+
+describe("half rounding and strips", () => {
+  it("carries a mantissa that rounds up into the next exponent", () => {
+    expect(toHalf(2 - 1e-7)).toBe(0x4000)
+    expect(toHalf(-(2 - 1e-7))).toBe(0xc000)
+  })
+
+  it.each([3, 1])("converts a strip of %i-channel pixels to the same values as the whole image", colors => {
+    const width = 4
+    const lut = buildLibRawLinearLut()
+    const src = Uint16Array.from({ length: width * 6 * colors }, (_, i) => (i * 2053) % 65536)
+    const whole = buildLinearImage(src, width, 6, colors, lut, {
+      camToSrgb: IDENTITY_MAT3,
+      asShotKelvin: 5500,
+      asShotTint: 0,
+      baselineExposure: 0
+    })
+    const out = new Uint16Array(width * 2 * 4)
+    linearRowsToHalf(src, width, colors, lut, 3, 2, out, createHalfEncoder())
+    expect(out).toEqual(whole.data.slice(3 * width * 4, 5 * width * 4))
+  })
+})
+
+describe("linear cache that inflates past its declared size", () => {
+  it("is abandoned while inflating and reads as a miss", async () => {
+    const color = { camToSrgb: IDENTITY_MAT3, asShotKelvin: 5500, asShotTint: 0, baselineExposure: 0 }
+    const size = 200
+    const blob = await encodeLinearCache({
+      kind: "linear",
+      width: size,
+      height: size,
+      data: new Uint16Array(size * size * 4),
+      color
+    })
+    const bytes = new Uint8Array(await blob.arrayBuffer())
+    // Shrink the declared width in place (same header length), so the body is 2× the declared pixels.
+    const at = new TextDecoder("latin1").decode(bytes).indexOf('"width":200')
+    bytes.set(new TextEncoder().encode('"width":100'), at)
+    const cancel = vi.spyOn(ReadableStreamDefaultReader.prototype, "cancel")
+    expect(await decodeLinearCache(bytes.buffer)).toBeNull()
+    expect(cancel).toHaveBeenCalledOnce()
+    cancel.mockRestore()
   })
 })

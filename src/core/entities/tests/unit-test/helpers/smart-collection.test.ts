@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest"
-import { matchesRule, evaluateSmartCollection } from "../../../project-db/helpers/smart-collection.helpers"
+import {
+  builtinSmartKey,
+  defaultSmartCollections,
+  matchesRule,
+  evaluateSmartCollection
+} from "../../../project-db/helpers/smart-collection.helpers"
 import { createDefaultEditSettings } from "../../../edit-settings/helpers/defaults.helpers"
 import type { ImageRecord } from "../../../image-record/types"
 
@@ -97,5 +102,52 @@ describe("evaluateSmartCollection", () => {
 
   it("returns empty for rule-less collections", () => {
     expect(evaluateSmartCollection(images, { id: "s", name: "Empty", match: "all", rules: [] })).toEqual([])
+  })
+})
+
+describe("the other fields and comparisons", () => {
+  const img = makeImage({ exif: { aperture: 2.8, focalLength: 85 } })
+
+  it.each([
+    [{ field: "colorLabel", op: "eq", value: "RED" }, true],
+    [{ field: "colorLabel", op: "neq", value: "red" }, false],
+    [{ field: "flag", op: "neq", value: "reject" }, true],
+    [{ field: "aperture", op: "lt", value: 4 }, true],
+    [{ field: "aperture", op: "lt", value: 2.8 }, false],
+    [{ field: "focalLength", op: "lte", value: 85 }, true],
+    [{ field: "focalLength", op: "lte", value: 84 }, false],
+    [{ field: "fileName", op: "contains", value: "img_" }, true]
+  ] as const)("%j is %s", (rule, expected) => {
+    expect(matchesRule(img, rule)).toBe(expected)
+  })
+
+  it("reads missing EXIF as zero or empty", () => {
+    const bare = makeImage({ exif: {} })
+    expect(matchesRule(bare, { field: "aperture", op: "eq", value: 0 })).toBe(true)
+    expect(matchesRule(bare, { field: "focalLength", op: "eq", value: 0 })).toBe(true)
+    expect(matchesRule(bare, { field: "lens", op: "eq", value: "" })).toBe(true)
+  })
+})
+
+describe("built-in smart collections", () => {
+  let next = 0
+  const seeded = defaultSmartCollections(() => `id-${next++}`)
+
+  it("seeds four collections with their own ids, each recognised as its built-in", () => {
+    expect(seeded.map(c => c.id)).toEqual(["id-0", "id-1", "id-2", "id-3"])
+    expect(seeded.map(builtinSmartKey)).toEqual(["picks", "four-plus-stars", "high-iso", "edited"])
+  })
+
+  it("treats a renamed or changed collection as the user's own", () => {
+    const [picks] = seeded
+    const [rule] = picks.rules
+    for (const changed of [
+      { ...picks, name: "Mine" },
+      { ...picks, rules: [rule, rule] },
+      { ...picks, rules: [{ ...rule, field: "rating" as const }] },
+      { ...picks, rules: [{ ...rule, op: "neq" as const }] },
+      { ...picks, rules: [{ ...rule, value: "reject" }] }
+    ])
+      expect(builtinSmartKey(changed)).toBeNull()
   })
 })

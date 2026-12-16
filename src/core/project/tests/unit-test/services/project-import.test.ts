@@ -4,15 +4,20 @@ import { applySidecarFiles } from "../../../services/sidecar-read.service"
 import { createImportQueue } from "../../../services/import-queue.service"
 import { importInOrder } from "../../../services/import-run.service"
 import { eraseImage } from "../../../services/erase-image.service"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 import { DELETE_REFUSED, IMPORT_LEFT } from "../../../constants/import.constants"
 import type { ImportRun } from "../../../types/import.types"
 import { FakeDir } from "../../../../../test/fake-dir"
 import { makeImageRecord } from "../../../../../test/factories"
 
 const deleteAssetsFor = vi.fn(async (..._a: unknown[]) => undefined)
+const deleteOriginal = vi.fn(async (..._a: unknown[]) => undefined)
 vi.mock("@/core/storage/services/storage.service", () => ({
   initStorage: async () => undefined,
-  storage: { deleteAssetsFor: (...a: unknown[]) => deleteAssetsFor(...a) }
+  storage: {
+    deleteAssetsFor: (...a: unknown[]) => deleteAssetsFor(...a),
+    deleteOriginal: (...a: unknown[]) => deleteOriginal(...a)
+  }
 }))
 
 const files = (n: number) =>
@@ -122,5 +127,67 @@ describe("sidecars and erasing", () => {
     await eraseImage("p1", image, handle, undefined, ".rona.json")
     expect([await dir.text("a.jpg"), await dir.text("a.xmp")]).toEqual([null, null])
     expect(deleteAssetsFor).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("what a record brings along", () => {
+  const rules = { maxRonaBytes: 1000, maxXmpBytes: 2000, isShallow: () => true, newId: () => "n" }
+
+  it("counts unsupported photos, and the RAW ones among them, without calling them imported", async () => {
+    const { job } = run({
+      process: async s => ({
+        ...makeImageRecord(s.file.name),
+        unsupported: true,
+        isRaw: s.file.name === "0.jpg"
+      })
+    })
+    const { summary } = await importInOrder(files(2), job)
+    expect([summary.imported, summary.unsupported, summary.rawCataloged, summary.importedIds]).toEqual([
+      0,
+      2,
+      1,
+      []
+    ])
+  })
+
+  it("takes the colour label and metadata of a RONA sidecar", async () => {
+    const record = makeImageRecord("a")
+    const json = JSON.stringify({ app: "RONA", colorLabel: "blue", metadata: { title: "T" } })
+    await applySidecarFiles(record, { rona: new File([json], "a.rona.json") }, rules)
+    expect([record.colorLabel, record.metadata]).toEqual(["blue", { title: "T" }])
+  })
+
+  it("reads an XMP white balance of a RAW as the shift from its own as-shot white", async () => {
+    const record = {
+      ...makeImageRecord("a"),
+      isRaw: true,
+      processVersion: 2 as const,
+      asShot: { kelvin: 6000, tint: 10 }
+    }
+    const xmp = `<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+      <rdf:Description xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/" crs:WhiteBalance="Custom"
+      crs:Temperature="6000" crs:Tint="+10"/></rdf:RDF></x:xmpmeta>`
+    await applySidecarFiles(record, { xmp: new File([xmp], "a.xmp") }, rules)
+    const neutral = createDefaultEditSettings()
+    expect([record.editSettings.temp, record.editSettings.tint]).toEqual([neutral.temp, neutral.tint])
+    expect(record.history).toHaveLength(1)
+  })
+
+  it("erases the browser's copy of an original, and both places of an enhanced DNG", async () => {
+    deleteOriginal.mockClear()
+    const image = { ...makeImageRecord("a"), relativePath: "day/a.cr3" }
+    await eraseImage(
+      "p1",
+      { ...image, enhanced: { type: "denoise", sourceId: "a", at: "t" } },
+      null,
+      "sig",
+      ".rona.json"
+    )
+    expect(deleteOriginal.mock.calls).toEqual([
+      ["p1", "day/a.cr3"],
+      ["p1", "a.dng"],
+      ["p1", "a-2.dng"]
+    ])
+    expect(deleteAssetsFor).toHaveBeenCalledWith("p1", "a", ["a.sig.jpg"])
   })
 })

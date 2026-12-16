@@ -49,6 +49,17 @@ describe("project journal rules", () => {
     expect(lost?.photos.get("a")).toEqual({ rating: 4 })
   })
 
+  it("replays photos added after the save, and not one removed again", () => {
+    const was = state()
+    const added = [makeImageRecord("c"), makeImageRecord("d")]
+    const more = { ...was, images: [...was.images, ...added] }
+    const fewer = { ...more, images: more.images.filter(i => i.id !== "d") }
+    const changes = [diffEdits(was, more, false).change!, diffEdits(more, fewer, false).change!]
+    const db = buildProjectDB(was, "t")!
+    applyReplay(db, planReplay(db, changes).apply)
+    expect(db.images.map(i => i.id)).toEqual(["a", "b", "c"])
+  })
+
   it("ignores opening another project and fields that never reach disk", () => {
     const was = state()
     expect(persistedProjectChanged({ ...was, projectId: "p2", images: [] }, was)).toBe(false)

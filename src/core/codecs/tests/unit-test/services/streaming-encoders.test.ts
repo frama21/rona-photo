@@ -1,6 +1,6 @@
 // @vitest-environment node
 // Node has CompressionStream, zlib and the WASM runtime; exifreader parses the files back.
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { inflateSync } from "node:zlib"
 import * as UTIF from "utif"
@@ -265,5 +265,32 @@ describe("abort and sinks", () => {
     const sink = memorySink(10, "application/octet-stream")
     await sink.write(new Uint8Array(8))
     await expect(sink.write(new Uint8Array(8))).rejects.toBeInstanceOf(ExportStorageError)
+  })
+})
+
+describe("aborting a streaming encoder", () => {
+  /** A sink that only records. */
+  const sink = () => ({ write: vi.fn(async () => undefined), close: vi.fn(), abort: vi.fn(async () => undefined) })
+
+  it("PNG: aborts the sink, writes no IEND and takes no more rows", async () => {
+    const out = sink()
+    const enc = createPngEncoder(out)
+    await enc.begin({ width: 2, height: 4, ppi: 0, bitDepth: 8 })
+    await enc.writeRows(new Uint8Array(16), 2)
+    await enc.abort()
+    const written = out.write.mock.calls.length
+    expect(out.abort).toHaveBeenCalledOnce()
+    expect(out.close).not.toHaveBeenCalled()
+    await expect(enc.writeRows(new Uint8Array(16), 2)).rejects.toThrow("begin first")
+    expect(out.write).toHaveBeenCalledTimes(written)
+  })
+
+  it("PNG and TIFF: abort before begin still releases the sink", async () => {
+    for (const make of [createPngEncoder, (s: ByteSink) => createTiffEncoder(s, 4)]) {
+      const out = sink()
+      await make(out).abort()
+      expect(out.abort).toHaveBeenCalledOnce()
+      expect(out.write).not.toHaveBeenCalled()
+    }
   })
 })

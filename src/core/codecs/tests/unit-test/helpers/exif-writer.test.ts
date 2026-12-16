@@ -2,7 +2,7 @@
 // Node ships Blob.arrayBuffer + CompressionStream (needed by the PNG writer), and
 // exifreader parses the round-tripped bytes; jsdom's Blob polyfill does not.
 import { describe, it, expect } from "vitest"
-import { buildExifBlock } from "../../../exif/helpers/exif-writer.helpers"
+import { baselineTiffTags, buildExifBlock } from "../../../exif/helpers/exif-writer.helpers"
 import type { ExifWriteSource } from "../../../exif/types/exif-writer.types"
 import { createPngEncoder } from "../../../encode/services/streaming-png.service"
 import { memorySink } from "../../../../storage/services/byte-sink.service"
@@ -100,5 +100,26 @@ describe("buildExifBlock", () => {
   it("returns null when there is no metadata worth writing", () => {
     expect(buildExifBlock({ exif: {}, metadata: {}, mode: "all", includeLocation: false })).toBeNull()
     expect(buildExifBlock({ exif: {}, metadata: {}, mode: "copyright", includeLocation: false })).toBeNull()
+  })
+})
+
+describe("baselineTiffTags", () => {
+  it("carries description, copyright, camera and date for metadata mode all", () => {
+    const tags = baselineTiffTags(FULL)
+    expect(tags).toMatchObject({ t270: ["A test caption"], t33432: ["© 2024 Me"], t272: ["FUJIFILM X-T5"] })
+    expect(tags.t306[0]).toMatch(/^2024:03:0\d \d{2}:\d{2}:07$/)
+  })
+
+  it("drops camera and date for copyright only, and describes with the title without a caption", () => {
+    const tags = baselineTiffTags({
+      ...FULL,
+      mode: "copyright",
+      metadata: { title: " Sunset ", caption: "  ", copyright: " Me " }
+    })
+    expect(tags).toEqual({ t270: ["Sunset"], t33432: ["Me"] })
+  })
+
+  it("writes nothing for absent values", () => {
+    expect(baselineTiffTags({ ...FULL, exif: { dateTime: "not a date" }, metadata: {} })).toEqual({})
   })
 })

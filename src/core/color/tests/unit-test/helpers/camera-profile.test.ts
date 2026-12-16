@@ -181,3 +181,43 @@ describe("cameraProfileFor with a photo match", () => {
     expect(cameraProfileFor("rona-color")).toBe(RONA_COLOR)
   })
 })
+
+describe("hue sectors, plain and chroma-gated", () => {
+  const plain = { center: 120, width: 60, hueShift: 15, saturation: 1.3, minChroma: 0 }
+  const gated = { center: 240, width: 60, hueShift: -20, saturation: 0.6, minChroma: 0.2 }
+
+  it("packs both sectors with their gates", () => {
+    const d = profileUniforms({ ...RONA_COLOR, sectors: [plain, gated] }, 1)
+    expect(Array.from(d.slice(8, 16))).toEqual([120, 60, 15, Math.fround(1.3), 240, 60, -20, Math.fround(0.6)])
+    expect([d[16], d[17]]).toEqual([0, Math.fround(0.2)])
+  })
+
+  it.each([
+    ["two plain sectors (a photo match)", [plain, { ...gated, minChroma: 0 }]],
+    ["a gated sector", [gated]]
+  ])("the display finisher applies %s as finishPv2 does, within one 8-bit code", (_name, sectors) => {
+    const profile = { ...RONA_COLOR, sectors }
+    const finish = createDisplayFinisher(profile)
+    const without = createDisplayFinisher(RONA_COLOR)
+    const out = new Uint8ClampedArray(4)
+    const base = new Uint8ClampedArray(4)
+    let worst = 0
+    let changed = 0
+    for (let i = 0; i < 3000; i++) {
+      const work: [number, number, number] = [
+        ((i * 37) % 997) / 1500,
+        ((i * 53) % 991) / 1500,
+        ((i * 71) % 983) / 1500
+      ]
+      finish(out, 0, ...work)
+      without(base, 0, ...work)
+      const ref = finishPv2(work, profile, 1).map(v => Math.round(Math.min(Math.max(v, 0), 1) * 255))
+      for (let c = 0; c < 3; c++) {
+        worst = Math.max(worst, Math.abs(out[c] - ref[c]))
+        changed = Math.max(changed, Math.abs(out[c] - base[c]))
+      }
+    }
+    expect(worst).toBeLessThanOrEqual(1)
+    expect(changed).toBeGreaterThan(10)
+  })
+})

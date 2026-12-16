@@ -1,8 +1,9 @@
 /** core/project's shared catalog with a fake host: what RONA writes, what it adopts, and what it leaves alone. */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect, vi } from "vitest"
 import { createCatalogSync } from "../../../services/catalog-sync.service"
 import { recordExportedFile } from "../../../services/export-source.service"
 import { updateCatalog } from "../../../services/catalog-file.service"
+import { reconcileCatalog } from "../../../services/catalog-reconcile.service"
 import type { CatalogHost } from "../../../types/catalog-file.types"
 import type { Catalog } from "../../../../entities/catalog/types/catalog.types"
 import { FakeDir } from "../../../../../test/fake-dir"
@@ -80,5 +81,52 @@ describe("createCatalogSync", () => {
     expect(await recordExportedFile(handle(dir), "a-1.jpg", image, writer, newId)).toBe("written")
     expect(Object.values((await read(dir)).files)[0].source?.path).toBe("a.jpg")
     expect(await updateCatalog(handle(dir), () => false, writer)).toBe("unchanged")
+  })
+})
+
+describe("a catalog the folder will not give", () => {
+  const denied = () => new DOMException("permission revoked", "NotAllowedError")
+
+  it("opens without it, and a failing sync or refresh says failed instead of throwing", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
+    const dir = folder()
+    const { h, open, statuses } = host()
+    const sync = createCatalogSync(h)
+    const lost = vi.spyOn(dir, "getFileHandle").mockRejectedValue(denied())
+    const opened = await sync.readCatalogForOpen(handle(dir), { id: "p1", images: open.images, collections: [] })
+    expect(opened.status).toBe("none")
+    opened.commit()
+    expect(await sync.syncCatalog(handle(dir), open.images, [])).toBe("failed")
+    expect(await sync.refreshCatalog()).toBeNull()
+    expect([statuses, dir.log, warn.mock.calls.length]).toEqual([[], [], 4])
+    lost.mockRestore()
+    expect(await sync.refreshCatalog()).toBeNull()
+    expect(Object.values((await read(dir)).files)[0].rating).toBe(3)
+    warn.mockRestore()
+  })
+
+  it("leaves matching and exporting undone without failing the open or the export", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
+    const dir = folder()
+    dir.put("a-1.jpg", "out")
+    const image = { ...makeImageRecord("a"), relativePath: "a.jpg" }
+    dir.hooks.beforeClose = () => {
+      throw new DOMException("disk full", "QuotaExceededError")
+    }
+    expect(await recordExportedFile(handle(dir), "a-1.jpg", image, writer, newId)).toBe("failed")
+    expect(await dir.text(".creative-suite.json")).not.toContain("a-1.jpg")
+    vi.spyOn(dir, "getFileHandle").mockRejectedValue(denied())
+    const scan = vi.fn()
+    expect(await reconcileCatalog(handle(dir), scan, writer)).toEqual([])
+    expect(scan).not.toHaveBeenCalled()
+    expect(warn).toHaveBeenCalledTimes(2)
+    warn.mockRestore()
+  })
+
+  it("answers nothing to export onto the original itself", async () => {
+    const dir = folder()
+    const image = { ...makeImageRecord("a"), relativePath: "a.jpg" }
+    expect(await recordExportedFile(handle(dir), "a.jpg", image, writer, newId)).toBe("unchanged")
+    expect(dir.log).toEqual([])
   })
 })

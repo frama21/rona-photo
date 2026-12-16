@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest"
-import { findEmbeddedJpegs } from "../../../decode/helpers/embedded-preview.helpers"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { decodeEmbeddedPreview, findEmbeddedJpegs } from "../../../decode/helpers/embedded-preview.helpers"
 
 /** A structurally valid JPEG: SOI, APP0, SOF(n), SOS, `scan` entropy bytes, EOI. */
 function jpeg(scan: number, sof = 0xc0): number[] {
@@ -43,8 +43,96 @@ describe("findEmbeddedJpegs (RAW fallback when LibRaw cannot run)", () => {
     }
   })
 
+  it("steps over stand-alone markers between segments", () => {
+    const [soi0, soi1, ...rest] = jpeg(30_000)
+    const bytes = new Uint8Array([soi0, soi1, 0xff, 0x01, 0xff, 0xd0, ...rest])
+    expect(findEmbeddedJpegs(bytes)).toEqual([{ start: 0, end: bytes.length }])
+  })
+
   it("rejects a truncated stream instead of reading past the end", () => {
     const cut = jpeg(30_000).slice(0, 20_000)
     expect(findEmbeddedJpegs(new Uint8Array(cut))).toEqual([])
+  })
+})
+
+describe("decodeEmbeddedPreview", () => {
+  const W = 60
+  const H = 40
+  const stored = { width: W, height: H, close: vi.fn() }
+  const upright = { upright: true }
+  let transform: number[] = []
+  let canvasSize: number[] = []
+  let hasContext = true
+  const decode = vi.fn()
+
+  beforeEach(() => {
+    hasContext = true
+    transform = []
+    stored.close.mockClear()
+    decode.mockReset().mockImplementation(async (src: unknown) => (src instanceof Blob ? stored : upright))
+    vi.stubGlobal("createImageBitmap", decode)
+    vi.stubGlobal(
+      "OffscreenCanvas",
+      class {
+        constructor(width: number, height: number) {
+          canvasSize = [width, height]
+        }
+        getContext() {
+          if (!hasContext) return null
+          return { setTransform: (...t: number[]) => (transform = t), drawImage: () => undefined }
+        }
+      }
+    )
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  const raw = (...jpegs: number[][]) => new Uint8Array(jpegs.flat()).buffer
+  /** Where the current transform puts a source point. */
+  const at = (x: number, y: number) => {
+    const [a, b, c, d, e, f] = transform
+    return [a * x + c * y + e, b * x + d * y + f]
+  }
+
+  it.each([undefined, 1, 9])("returns the preview as stored for orientation %s", async o => {
+    expect(await decodeEmbeddedPreview(raw(jpeg(30_000)), o)).toBe(stored)
+    expect(decode).toHaveBeenCalledExactlyOnceWith(expect.any(Blob), { imageOrientation: "none" })
+  })
+
+  // [orientation, where the stored top-left lands, where the stored top-right lands]
+  it.each([
+    [2, [W, 0], [0, 0]],
+    [3, [W, H], [0, H]],
+    [4, [0, H], [W, H]],
+    [5, [0, 0], [0, W]],
+    [6, [H, 0], [H, W]],
+    [7, [H, W], [H, 0]],
+    [8, [0, W], [0, 0]]
+  ])("turns orientation %i upright", async (o, topLeft, topRight) => {
+    expect(await decodeEmbeddedPreview(raw(jpeg(30_000)), o)).toBe(upright)
+    expect(canvasSize).toEqual(o >= 5 ? [H, W] : [W, H])
+    expect(at(0, 0)).toEqual(topLeft)
+    expect(at(W, 0)).toEqual(topRight)
+    expect(stored.close).toHaveBeenCalledOnce()
+  })
+
+  it("keeps the unturned preview when there is no 2D context", async () => {
+    hasContext = false
+    expect(await decodeEmbeddedPreview(raw(jpeg(30_000)), 6)).toBe(stored)
+    expect(stored.close).not.toHaveBeenCalled()
+  })
+
+  it("tries the next stream when the browser rejects the largest one", async () => {
+    decode.mockRejectedValueOnce(new Error("exotic"))
+    const small = jpeg(30_000)
+    expect(await decodeEmbeddedPreview(raw(small, jpeg(60_000)))).toBe(stored)
+    expect((decode.mock.calls[1][0] as Blob).size).toBe(small.length)
+  })
+
+  it("throws after four undecodable streams, or with none at all", async () => {
+    decode.mockRejectedValue(new Error("no"))
+    const five = raw(...Array.from({ length: 5 }, () => jpeg(20_000)))
+    await expect(decodeEmbeddedPreview(five)).rejects.toThrow("no decodable embedded JPEG preview")
+    expect(decode).toHaveBeenCalledTimes(4)
+    await expect(decodeEmbeddedPreview(new ArrayBuffer(100))).rejects.toThrow("no decodable")
   })
 })

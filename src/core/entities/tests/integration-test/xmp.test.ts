@@ -137,6 +137,15 @@ describe("parseLrtemplate", () => {
     expect(settings.temp).toBeUndefined()
     expect(settings.grain).toBeUndefined()
   })
+
+  it("imports no settings from a settings block that is never closed", () => {
+    const { name, settings } = parseLrtemplate(
+      'title = ZSTR "Cut" settings = { Exposure2012 = 1, Contrast2012 = 5,'
+    )
+    expect(name).toBe("Cut")
+    expect(settings).toEqual(parseLrtemplate("").settings)
+    expect(settings.exposure).toBeUndefined()
+  })
 })
 
 describe("unmapped crs key preservation (§4.5)", () => {

@@ -106,6 +106,26 @@ describe("createFolderOriginals", () => {
     expect(dir.log).toEqual([])
   })
 
+  it("leaves no empty file when the folder cannot be written to, and can take a whole photo back", async () => {
+    const dir = new FakeDir("shoot")
+    const real = dir.getFileHandle.bind(dir)
+    dir.getFileHandle = async (name, o) => {
+      const made = await real(name, o)
+      if (!o?.create) return made
+      return { ...made, createWritable: () => Promise.reject(new DOMException("read only", "NotAllowedError")) }
+    }
+    await expect(keep(dir, scanned("a.jpg"))).rejects.toThrow("read only")
+    expect(await tree(dir)).toEqual({})
+    dir.getFileHandle = real
+    const originals = createFolderOriginals(dir.handle)
+    const record = makeImageRecord("1")
+    await originals.keep(record, scanned("a.jpg", "new", { xmp: "x" }))
+    await dir.removeEntry("a.xmp") // taken away by someone else: undo still removes the rest
+    await originals.undo(record)
+    await originals.undo(record)
+    expect(await tree(dir)).toEqual({})
+  })
+
   it("copies nothing for a skipped duplicate, and takes a copy back when the project is left", async () => {
     const dir = new FakeDir("shoot")
     /** Imports two look-alike files; `add` says whether the project is still open. */

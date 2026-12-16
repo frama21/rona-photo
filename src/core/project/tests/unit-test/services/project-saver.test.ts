@@ -2,8 +2,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { createProjectSaver } from "../../../services/project-saver.service"
 import type { ProjectState } from "../../../types/edit-change.types"
+import { journalSize } from "@/core/storage/services/edit-journal.service"
+import { wipeIdb } from "../../../../../test/fake-idb"
 import { makeImageRecord } from "../../../../../test/factories"
 
+vi.mock("idb-keyval", () => import("../../../../../test/fake-idb"))
 const writeProjectDB = vi.fn(async (..._a: unknown[]) => ({ backedUp: true }))
 vi.mock("@/core/storage/services/storage.service", () => ({
   initStorage: async () => undefined,
@@ -44,6 +47,7 @@ const edit = (s: ReturnType<typeof saver>, patch: Partial<ProjectState>): void =
 
 beforeEach(() => {
   vi.useFakeTimers()
+  wipeIdb()
   writeProjectDB.mockClear()
   status.length = external.length = 0
   now = state()
@@ -93,5 +97,49 @@ describe("createProjectSaver", () => {
     s.loadWithoutSaving(() => edit(s, { images: [] }))
     await vi.advanceTimersByTimeAsync(100)
     expect(writeProjectDB).not.toHaveBeenCalled()
+  })
+})
+
+describe("createProjectSaver when a project is already left", () => {
+  it.each([
+    ["kept as a copy, so its journal is settled", true, 0],
+    ["not kept, so its journal stays", false, 1]
+  ])("a version that lost against the disk is %s", async (_name, kept, entries) => {
+    const s = saver()
+    const keepCopy = vi.fn(async (..._a: unknown[]) => kept)
+    s.registerDbWatch({
+      stamp: async () => undefined,
+      changed: async () => true,
+      keepCopy,
+      backupFailed: vi.fn()
+    })
+    s.start(now)
+    edit(s, { projectName: "Mine" })
+    edit(s, { projectId: null, images: [] })
+    await s.whenSaved()
+    expect(keepCopy).toHaveBeenCalledWith(expect.objectContaining({ name: "Mine" }), null)
+    expect(writeProjectDB).not.toHaveBeenCalled()
+    expect(external).toEqual([])
+    await vi.waitFor(async () => expect(await journalSize()).toBe(entries), { interval: 1 })
+  })
+
+  it("a write that blows up before it starts does not stop the later ones", async () => {
+    const s = saver()
+    now = { ...now, projectSettings: { ...now.projectSettings!, mode: "directory" } }
+    const resolve = vi.fn(() => null as FileSystemDirectoryHandle | null)
+    resolve.mockImplementationOnce(() => {
+      throw new Error("handle gone")
+    })
+    s.registerDirHandleResolver(resolve)
+    s.start(now)
+    s.schedule(true)
+    await s.whenSaved()
+    expect(status).not.toContain("saved")
+    resolve.mockReturnValue({} as FileSystemDirectoryHandle)
+    edit(s, { projectName: "A" })
+    await vi.advanceTimersByTimeAsync(100)
+    await s.whenSaved()
+    expect(writeProjectDB).toHaveBeenCalledTimes(1)
+    expect(status.at(-1)).toBe("saved")
   })
 })

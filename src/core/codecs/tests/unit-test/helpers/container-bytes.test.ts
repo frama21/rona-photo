@@ -34,6 +34,7 @@ describe("EXIF segment copy", () => {
 
   it("returns null without EXIF, past SOS, or for truncated/foreign input", () => {
     expect(extractJpegExifSegment(jpeg(JFIF))).toBeNull()
+    expect(extractJpegExifSegment(bytes(0xff, 0xd8, ...JFIF))).toBeNull() // ends without SOS
     expect(extractJpegExifSegment(bytes(0xff, 0xd8, 0xff, 0xe1, 0x00, 0xff, 0x45))).toBeNull()
     expect(extractJpegExifSegment(bytes(1, 2, 3, 4))).toBeNull()
   })

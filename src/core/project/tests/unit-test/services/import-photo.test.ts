@@ -1,0 +1,130 @@
+/** One file into one photo: what the record holds and what is written, with the decoders faked. */
+import { describe, it, expect, vi, beforeEach } from "vitest"
+import { importPhoto, rebuildThumbnails } from "../../../services/import-photo.service"
+import { UnsupportedFormatError } from "@/core/codecs/decode/services"
+import { makeImageRecord } from "../../../../../test/factories"
+
+const decode = vi.hoisted(() => vi.fn())
+const bitmap = vi.hoisted(() => ({ close: vi.fn() }))
+const written = vi.hoisted(() => [] as Array<[string, string, string, string | undefined]>)
+vi.mock("@/core/codecs/decode/services", () => ({
+  decodeImageFile: decode,
+  isRawFile: (name: string) => name.endsWith(".cr3"),
+  UnsupportedFormatError: class extends Error {
+    constructor(
+      message: string,
+      readonly reason: string
+    ) {
+      super(message)
+    }
+  }
+}))
+vi.mock("@/core/codecs/decode/helpers", async original => ({
+  ...(await original<object>()),
+  computePHash: () => "f".repeat(16),
+  generateThumbnails: async (_bitmap: unknown, sizes: Array<{ name: string }>) =>
+    sizes.map(s => ({ name: s.name, blob: new Blob([s.name]) }))
+}))
+vi.mock("@/core/codecs/exif/helpers", () => ({
+  extractExif: async () => ({ cameraMake: "Exif", iso: 100, dateTime: "2020-01-01T00:00:00.000Z" })
+}))
+vi.mock("@/core/storage/services/storage.service", () => ({
+  storage: {
+    writeAsset: async (projectId: string, kind: string, name: string, _blob: Blob, size?: string) =>
+      void written.push([projectId, kind, name, size])
+  }
+}))
+
+const sizes = [
+  { name: "sm", maxDimension: 200 },
+  { name: "preview", maxDimension: 1920 }
+]
+const rules = { maxRonaBytes: 1000, maxXmpBytes: 1000, isShallow: () => true, newId: () => "id1" }
+const scanned = (name: string, extra: object = {}) => ({
+  file: new File(["x"], name, { lastModified: 0 }),
+  relativePath: `day/${name}`,
+  ...extra
+})
+const opts = { projectId: "p1", copyOriginal: true, previewResolution: 1920, sizes, rules }
+
+beforeEach(() => {
+  written.length = 0
+  bitmap.close.mockClear()
+  decode.mockReset().mockResolvedValue({ bitmap, width: 40, height: 30 })
+})
+
+describe("importPhoto", () => {
+  it("writes thumbnails, preview and the original copy, and frees the bitmap", async () => {
+    const record = await importPhoto(scanned("a.jpg"), opts)
+    expect(record).toMatchObject({
+      id: "id1",
+      relativePath: "day/a.jpg",
+      dimensions: { width: 40, height: 30 },
+      phash: "f".repeat(16),
+      captureDate: "2020-01-01T00:00:00.000Z",
+      isRaw: false,
+      unsupported: false
+    })
+    expect(written).toEqual([
+      ["p1", "thumbnails", "id1.jpg", "sm"],
+      ["p1", "previews", "id1.jpg", "preview"],
+      ["p1", "originals", "day/a.jpg", undefined]
+    ])
+    expect(bitmap.close).toHaveBeenCalledOnce()
+  })
+
+  it("prefers the RAW decoder's metadata, sensor size and as-shot white over the file's", async () => {
+    decode.mockResolvedValue({
+      bitmap,
+      width: 40,
+      height: 30,
+      fullWidth: 4000,
+      fullHeight: 3000,
+      exif: { cameraMake: "LibRaw", dateTime: "2021-02-03T00:00:00.000Z" },
+      rawColor: { asShotKelvin: 4800, asShotTint: 7 }
+    })
+    const record = await importPhoto(scanned("a.cr3"), { ...opts, copyOriginal: false })
+    expect(record).toMatchObject({
+      isRaw: true,
+      processVersion: 2,
+      dimensions: { width: 4000, height: 3000 },
+      exif: { cameraMake: "LibRaw", iso: 100 },
+      captureDate: "2021-02-03T00:00:00.000Z",
+      asShot: { kelvin: 4800, tint: 7 }
+    })
+    expect(written.map(w => w[1])).toEqual(["thumbnails", "previews"])
+  })
+
+  it("lists an unsupported file with its reason, writing nothing for it, but still reads its sidecar", async () => {
+    decode.mockRejectedValue(new UnsupportedFormatError("no decoder", "raw"))
+    const rona = new File([JSON.stringify({ app: "RONA", rating: 4 })], "a.rona.json")
+    const record = await importPhoto(scanned("a.cr3", { sidecar: { rona } }), opts)
+    expect(record).toMatchObject({
+      unsupported: true,
+      decodeError: "no decoder",
+      decodeErrorKind: "raw",
+      rating: 4
+    })
+    expect(written).toEqual([])
+  })
+
+  it("fails for any other decode error", async () => {
+    decode.mockRejectedValue(new Error("out of memory"))
+    await expect(importPhoto(scanned("a.jpg"), opts)).rejects.toThrow("out of memory")
+    expect(written).toEqual([])
+  })
+})
+
+describe("rebuildThumbnails", () => {
+  it("decodes the original under the record's name and writes every size again", async () => {
+    const image = { ...makeImageRecord("a"), fileName: "a.jpg", mimeType: "image/jpeg" }
+    await rebuildThumbnails("p1", image, new Blob(["x"]), 1920, sizes)
+    const [file] = decode.mock.calls[0] as [File]
+    expect([file.name, file.type]).toEqual(["a.jpg", "image/jpeg"])
+    expect(written).toEqual([
+      ["p1", "thumbnails", "a.jpg", "sm"],
+      ["p1", "previews", "a.jpg", "preview"]
+    ])
+    expect(bitmap.close).toHaveBeenCalledOnce()
+  })
+})

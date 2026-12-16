@@ -69,5 +69,6 @@ describe("gizmo handles by keyboard", () => {
   it("ignores other keys and handles that do not belong to the mask", () => {
     expect(nudgeMaskHandle(linear, "start", "a", false, disp)).toBeNull()
     expect(nudgeMaskHandle(linear, "rx", "ArrowLeft", false, disp)).toBeNull()
+    expect(nudgeMaskHandle(radial, "start", "ArrowLeft", false, disp)).toBeNull()
   })
 })
