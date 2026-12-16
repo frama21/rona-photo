@@ -1,4 +1,4 @@
-import { storage } from "@/core/storage/services"
+import { readMaskBitmap } from "@/core/render/services"
 import { useAppStore } from "@/app/stores"
 
 /**
@@ -7,16 +7,9 @@ import { useAppStore } from "@/app/stores"
  * @param projectId - The project it belongs to (the open one by default).
  * @returns The bitmap, or null.
  */
-export async function loadMaskBitmap(
+export function loadMaskBitmap(
   bitmapRef: string,
   projectId = useAppStore.getState().catalog.projectId
 ): Promise<ImageBitmap | null> {
-  if (!projectId) return null
-  const blob = await storage.readAsset(projectId, "masks", bitmapRef)
-  if (!blob) return null
-  try {
-    return await createImageBitmap(blob)
-  } catch {
-    return null
-  }
+  return readMaskBitmap(bitmapRef, projectId)
 }

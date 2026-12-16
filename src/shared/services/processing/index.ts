@@ -22,7 +22,8 @@ export {
   shouldMatch,
   storePhotoLook
 } from "./services"
-export type { EditSource, SyncRefreshStatus } from "./types"
+export type { EditSource } from "@/core/render/types"
+export type { SyncRefreshStatus } from "./types"
 export { useSyncRefreshStore } from "./stores"
 
 startThumbnailFreshness()

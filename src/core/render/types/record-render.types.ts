@@ -18,4 +18,6 @@ export interface RenderRecordOptions {
   sharpenBoost?: number
   /** PV2 RAW: the linear image to render on the GPU (the bitmap is then only its size and CPU fallback). */
   linear?: LinearImage | null
+  /** The project whose LUT and AI mask files the render reads; none, and both are left out. */
+  projectId?: string | null
 }

@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 
 const renderRecordToCanvas = vi.fn(async (..._a: unknown[]) => undefined)
-vi.mock("@/shared/services/processing/services/render-image.service", () => ({
+vi.mock("@/core/render/services/record-render.service", () => ({
   renderRecordToCanvas: (...a: unknown[]) => renderRecordToCanvas(...a)
 }))
 const loadEditSource = vi.fn()

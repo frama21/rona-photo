@@ -1,26 +1,10 @@
-/**
- * Imported LUT registry: parsed LUTs are cached in-memory and persisted as
- * raw text in project storage so they survive reloads (PRD L3.2).
- */
-import { storage } from "@/core/storage/services"
+/** The app's LUTs: core's LUT registry (core/render) with the open project and the catalog's LUT list. */
 import type { EditSettings } from "@/core/entities/edit-settings"
-import { fnv1a } from "@/core/entities/image-record"
-import { parseLUT } from "@/core/render/helpers"
+import { cachedLutHash, readLutForSettings, storeLut } from "@/core/render/services"
 import type { ParsedLUT } from "@/core/render/types"
 import { useAppStore } from "@/app/stores"
 import { assertSize } from "@/shared/services/input-limits.service"
 import { MAX_LUT_BYTES } from "@/app/config"
-
-/** Parsed LUTs and their content hash, per project: the same file name can hold another look elsewhere. */
-const cache = new Map<string, { lut: ParsedLUT; hash: string }>()
-
-/**
- * The cache key of a project's LUT.
- * @param projectId - The project.
- * @param fileName - The stored file name.
- * @returns The key.
- */
-const keyOf = (projectId: string | null, fileName: string): string => `${projectId ?? ""}/${fileName}`
 
 /**
  * The content hash of a LUT, as recorded when it was applied to a photo.
@@ -28,7 +12,7 @@ const keyOf = (projectId: string | null, fileName: string): string => `${project
  * @returns The hash, or undefined when the LUT has not been loaded in this session.
  */
 export function lutHashOf(fileName: string): string | undefined {
-  return cache.get(keyOf(useAppStore.getState().catalog.projectId, fileName))?.hash
+  return cachedLutHash(useAppStore.getState().catalog.projectId, fileName)
 }
 
 /**
@@ -54,39 +38,12 @@ function refreshLutHash(fileName: string, hash: string): void {
 export async function importLutFile(file: File): Promise<string> {
   assertSize(file.size, MAX_LUT_BYTES, "LUT file")
   const text = await file.text()
-  const parsed = parseLUT(file.name, text) // throws on invalid files
   const projectId = useAppStore.getState().catalog.projectId
-  if (projectId) {
-    await storage.writeAsset(projectId, "masks", `lut-${file.name}`, new Blob([text]))
-  }
-  const hash = fnv1a(text)
-  cache.set(keyOf(projectId, file.name), { lut: parsed, hash })
+  const hash = await storeLut(projectId, file.name, text) // throws on invalid files
   if (useAppStore.getState().catalog.projectId !== projectId) return file.name // another project was opened meanwhile
   refreshLutHash(file.name, hash)
   useAppStore.getState().catalog.addLut(file.name)
   return file.name
-}
-
-/**
- * A project LUT, parsed once and cached.
- * @param fileName - The stored file name.
- * @param projectId - The project it belongs to.
- * @returns The LUT, or null when missing.
- */
-async function getLut(fileName: string, projectId: string | null): Promise<ParsedLUT | null> {
-  const cached = cache.get(keyOf(projectId, fileName))
-  if (cached) return cached.lut
-  if (!projectId) return null
-  const blob = await storage.readAsset(projectId, "masks", `lut-${fileName}`)
-  if (!blob) return null
-  try {
-    const text = await blob.text()
-    const lut = parseLUT(fileName, text)
-    cache.set(keyOf(projectId, fileName), { lut, hash: fnv1a(text) })
-    return lut
-  } catch {
-    return null
-  }
 }
 
 /**
@@ -95,10 +52,9 @@ async function getLut(fileName: string, projectId: string | null): Promise<Parse
  * @param projectId - The project they belong to (the open one by default).
  * @returns The LUT, or null.
  */
-export async function getLutForSettings(
+export function getLutForSettings(
   settings: EditSettings,
   projectId = useAppStore.getState().catalog.projectId
 ): Promise<ParsedLUT | null> {
-  if (!settings.lut.enabled || !settings.lut.fileName) return null
-  return getLut(settings.lut.fileName, projectId)
+  return readLutForSettings(settings, projectId)
 }

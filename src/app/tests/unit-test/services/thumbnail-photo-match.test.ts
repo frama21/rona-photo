@@ -42,7 +42,7 @@ vi.mock("@/core/render/services/renderer-lease.service", () => ({
 const rendered: unknown[] = []
 /** What a render waits for before it ends (nothing, unless a test holds it). */
 let rendering: Promise<void> = Promise.resolve()
-vi.mock("@/shared/services/processing/services/render-image.service", () => ({
+vi.mock("@/core/render/services/record-render.service", () => ({
   renderRecordToCanvas: async (_r: unknown, _c: unknown, _s: unknown, image: unknown) => {
     rendered.push(structuredClone(image))
     await rendering

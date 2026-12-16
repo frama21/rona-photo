@@ -1,7 +1,9 @@
 import type { LinearImage } from "@/core/color/types"
 import type { DecodePriority } from "@/core/codecs/decode/types"
+import type { ImageRecord } from "@/core/entities/image-record"
+import type { ThumbnailPort } from "./thumbnail.types"
 
-/** What Develop renders a photo from (see `loadEditSource`). */
+/** What Develop renders a photo from (see `EditSourceLoader.load`). */
 export interface EditSource {
   /** Display-referred sRGB: the photo, or a PV2 RAW's as-shot rendering (8-bit consumers, CPU fallback). */
   bitmap: ImageBitmap
@@ -9,7 +11,7 @@ export interface EditSource {
   linear?: LinearImage
 }
 
-/** What Develop can start from (see `openEditSource`). */
+/** What Develop can start from (see `EditSourceLoader.open`). */
 export interface OpenedSource {
   /** PV2 RAW: the linear image the GPU renders from. */
   linear: LinearImage | null
@@ -36,4 +38,28 @@ export interface Inflight<T> {
   users: number
   abort: AbortController
   priority: DecodePriority
+}
+
+/** What the edit source loader needs from its owner. */
+export interface EditSourceDeps {
+  /** The open project, or null. */
+  projectId(): string | null
+  /** A photo's record as it is now in the open catalog. */
+  record(id: string): ImageRecord | undefined
+  /** Long edge of the previews the loader builds. */
+  previewSize(): number
+  /** A device that decodes one photo at a time: neighbours are then only read from the cache. */
+  constrained(): boolean
+  /** The photo's original file, or null when it can't be read. */
+  originalBlob(image: ImageRecord): Promise<Blob | null>
+  /** Records a RAW's as-shot white, learned on its first PV2 decode. */
+  setAsShot(id: string, asShot: NonNullable<ImageRecord["asShot"]>): void
+  /** A RAW's cached linear preview, or null. */
+  loadLinear(projectId: string, image: ImageRecord): Promise<LinearImage | null>
+  /** Counts a linear file just written against the cache limit. */
+  trimLinear(projectId: string, imageId: string): Promise<void>
+  /** Fits and stores the photo's camera look (`storePhotoLook`). */
+  storeLook(image: ImageRecord, linear: LinearImage, projectId: string): Promise<boolean>
+  /** The thumbnail functions, or null while there are none. */
+  thumbnails(): ThumbnailPort | null
 }
