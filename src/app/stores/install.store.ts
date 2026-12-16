@@ -1,13 +1,16 @@
-import { create } from "zustand"
+import { createStore } from "zustand/vanilla"
+import { bindStore } from "@/shared/helpers"
 
 /** Chrome's install offer (`beforeinstallprompt`, not in the DOM typings) and whether RONA already runs installed (Settings > About > Install RONA). */
-export const useInstallStore = create<{
-  offer: (Event & { prompt: () => Promise<void> }) | null
-  installed: boolean
-}>(() => ({
-  offer: null,
-  installed: false
-}))
+export const useInstallStore = bindStore(
+  createStore<{
+    offer: (Event & { prompt: () => Promise<void> }) | null
+    installed: boolean
+  }>(() => ({
+    offer: null,
+    installed: false
+  }))
+)
 
 /** Listens for the install offer and the install itself. Call once at start-up, before the offer can fire. */
 export function watchInstall(): void {

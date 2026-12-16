@@ -4,7 +4,7 @@
  * from vite.config.ts; the update policy — never reload mid-edit — lives in ./update-controller.
  */
 
-import type { StoreApi } from "zustand"
+import type { StoreApi } from "zustand/vanilla"
 import type { AppStore } from "@/app/stores"
 import { APP_VERSION } from "@/app/config"
 import { t } from "@/shared/i18n"
