@@ -6,7 +6,7 @@
  * to COMPARE_OUT and the caller alternates the builds and repeats. Without COMPARE_OUT the file is skipped.
  * Chromium renders with SwiftShader (forced below): the numbers compare builds on one machine, they are not a GPU's.
  */
-import { expect, test } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
 import { fileURLToPath } from "node:url"
 import { dragStats, installProbe, responseMs, settle, type Probe } from "./frame-probe"
 import {
@@ -189,15 +189,12 @@ for (const mp of [12, 24, 48] as const)
     record({ [`export${mp}S`]: seconds, [`export${mp}MPs`]: mp / seconds })
   })
 
-test("project with 10,000 photos", async ({ page }) => {
-  test.setTimeout(300_000)
-  await page.goto(BASE)
-  const before = await opfsEntries(page)
-  await createProject(page, "compare-10k")
-  const id = (await opfsEntries(page)).find(k => !before.includes(k))!
-  await page.waitForTimeout(1500) // NOSONAR: let the initial DB write land
-  await writeBigDb(page, id, 10_000, "compare-10k")
-  await page.goto(BASE)
+/**
+ * Opens the 10,000-photo project from the start page and selects its first photo.
+ * @param page - The page.
+ * @returns From the click to the first frame with the grid, in ms.
+ */
+async function openBig(page: Page): Promise<number> {
   const card = page.getByText("compare-10k").first()
   await card.waitFor()
   const opened = page.evaluate(
@@ -214,35 +211,58 @@ test("project with 10,000 photos", async ({ page }) => {
       })
   )
   await card.click()
-  const open10kMs = await opened
-
-  const saves: number[] = []
+  const ms = await opened
   await page.getByRole("gridcell").first().click()
-  for (const key of ["Shift+3", "Shift+4", "Shift+5"]) {
-    await page.waitForTimeout(2000) // NOSONAR: the previous save and its idle work are over
-    const saved = page.evaluate(
-      () =>
-        new Promise<number>(resolve => {
-          let from = 0
-          let saving = false
-          window.addEventListener("keydown", e => (from ||= e.timeStamp), { capture: true })
-          const tick = () => {
-            const text = document.querySelector('[role="status"]')?.textContent ?? ""
-            if (from && /saving/i.test(text)) saving = true
-            if (saving && /saved/i.test(text)) resolve(performance.now() - from)
-            else requestAnimationFrame(tick)
-          }
-          tick()
-        })
-    )
-    await page.keyboard.press(key)
-    saves.push(await saved)
-  }
+  return ms
+}
+
+/**
+ * Rates the selected photo and waits for the save.
+ * @param page - The page.
+ * @param stars - The rating to give; it must differ from the photo's own.
+ * @returns From the key to "Saved", in ms (the app waits 3 s before it saves a project this large).
+ */
+async function saveRating(page: Page, stars: number): Promise<number> {
+  await page.waitForTimeout(2000) // NOSONAR: the previous save and its idle work are over
+  const saved = page.evaluate(
+    () =>
+      new Promise<number>(resolve => {
+        let from = 0
+        let saving = false
+        window.addEventListener("keydown", e => (from ||= e.timeStamp), { capture: true })
+        const tick = () => {
+          const text = document.querySelector('[role="status"]')?.textContent ?? ""
+          if (from && /saving/i.test(text)) saving = true
+          if (saving && /saved/i.test(text)) resolve(performance.now() - from)
+          else requestAnimationFrame(tick)
+        }
+        tick()
+      })
+  )
+  await page.keyboard.press(`Shift+${stars}`)
+  return saved
+}
+
+test("project with 10,000 photos", async ({ page }) => {
+  test.setTimeout(300_000)
+  await page.goto(BASE)
+  const before = await opfsEntries(page)
+  await createProject(page, "compare-10k")
+  const id = (await opfsEntries(page)).find(k => !before.includes(k))!
+  await page.waitForTimeout(1500) // NOSONAR: let the initial DB write land
+  await writeBigDb(page, id, 10_000, "compare-10k", true)
+  await page.goto(BASE)
+  const open10kMs = await openBig(page)
+  const save10kFirstMs = await saveRating(page, 3) // the project was written without checksums: every shard is rewritten
+  const save10kMs = await saveRating(page, 4)
   const cdp = await page.context().newCDPSession(page)
   await cdp.send("HeapProfiler.enable")
   await cdp.send("HeapProfiler.collectGarbage")
   const heap10kMB = await page.evaluate(
     () => (performance as never as { memory: { usedJSHeapSize: number } }).memory.usedJSHeapSize / 1e6
   )
-  record({ open10kMs, save10kMs: median(saves), heap10kMB })
+  await page.goto(BASE)
+  const open10kAgainMs = await openBig(page) // now in the format this build writes
+  const save10kReopenMs = await saveRating(page, 5)
+  record({ open10kMs, open10kAgainMs, save10kFirstMs, save10kMs, save10kReopenMs, heap10kMB })
 })

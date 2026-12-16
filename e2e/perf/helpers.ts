@@ -110,10 +110,13 @@ export async function exportAll(page: Page, phone: boolean) {
     .click()
 }
 
-/** Writes a 10k-image project DB into OPFS in the app's sharded format. */
-export async function writeBigDb(page: Page, projectId: string, count: number, name: string) {
+/**
+ * Writes a 10k-image project DB into OPFS in the app's sharded format. The photos have no original files; with `missing`
+ * they say so, and the app neither looks for them nor rebuilds their previews.
+ */
+export async function writeBigDb(page: Page, projectId: string, count: number, name: string, missing = false) {
   await page.evaluate(
-    async ([id, n, nm]) => {
+    async ([id, n, nm, gone]) => {
       const root = await navigator.storage.getDirectory()
       const dir = await root.getDirectoryHandle(id as string)
       const write = async (file: string, text: string) => {
@@ -155,7 +158,7 @@ export async function writeBigDb(page: Page, projectId: string, count: number, n
         phash: String(i).padStart(16, "0"),
         isRaw: false,
         unsupported: false,
-        missing: false,
+        missing: gone,
         processed: false
       })
       const images = Array.from({ length: n as number }, (_, i) => image(i))
@@ -170,7 +173,7 @@ export async function writeBigDb(page: Page, projectId: string, count: number, n
         JSON.stringify({ ...def, name: nm, images: "__rona_sharded__", imageChunks: chunks })
       )
     },
-    [projectId, count, name] as const
+    [projectId, count, name, missing] as const
   )
 }
 
