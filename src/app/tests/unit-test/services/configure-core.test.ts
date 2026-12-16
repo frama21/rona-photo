@@ -13,6 +13,6 @@ it("words core's storage error in the interface language and hands the AI its ad
   configureCore()
   await expect(idbFiles.write("k", "v")).rejects.toThrow(/private browsing.*blocked/)
   expect(IdbWriteError.describe("x")).toContain("OPFS")
-  expect(aiConfig.modelsBase).toBe("/models/")
+  expect(aiConfig.modelsBase).toBeUndefined() // the build's own model files
   expect((await aiConfig.ortWasm!()).wasm).toContain("ort-wasm-simd-threaded")
 })

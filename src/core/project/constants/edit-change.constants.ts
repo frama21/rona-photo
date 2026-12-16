@@ -1,5 +1,5 @@
 import type { ProjectDB } from "@/core/entities/project-db"
-import type { Catalog } from "../types"
+import type { ProjectState } from "../types"
 
 /** Fields an edit in Develop changes together. */
 export const DEVELOP = new Set(["editSettings", "masks", "processed", "editedAt", "history", "historyIndex"])
@@ -16,4 +16,4 @@ export const PARTS = {
   exportPresets: "exportPresets",
   keywordSets: "keywordSets",
   luts: "luts"
-} as const satisfies Partial<Record<keyof Catalog, keyof ProjectDB>>
+} as const satisfies Partial<Record<keyof ProjectState, keyof ProjectDB>>

@@ -1,5 +1,4 @@
 import type { Catalog, CatalogFile, CatalogSource } from "@/core/entities/catalog"
-import { uuid } from "@/shared/helpers"
 import type { FileInfo } from "../types"
 
 /**
@@ -11,6 +10,7 @@ import type { FileInfo } from "../types"
  * @param info - Its size, modified time and fingerprint.
  * @param source - The original photo: its path, fingerprint and the exporting app.
  * @param marks - The original's shared fields, copied for a new entry.
+ * @param newId - Names a new entry.
  * @returns True when the catalog changed.
  */
 export function recordExport(
@@ -18,11 +18,12 @@ export function recordExport(
   path: string,
   info: FileInfo,
   source: CatalogSource,
-  marks: Pick<CatalogFile, "rating" | "colorLabel" | "flag" | "keywords">
+  marks: Pick<CatalogFile, "rating" | "colorLabel" | "flag" | "keywords">,
+  newId: () => string
 ): boolean {
   const existing = Object.values(c.files).find(f => f.path === path)
   if (!existing) {
-    c.files[uuid()] = { path, ...info, ...marks, keywords: [...marks.keywords], source }
+    c.files[newId()] = { path, ...info, ...marks, keywords: [...marks.keywords], source }
     return true
   }
   const same =

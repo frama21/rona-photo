@@ -11,5 +11,5 @@ export {
   registerDbWatch,
   whenSaved
 } from "./services"
-export { applyReplay, isEmpty, planReplay } from "./helpers"
-export type { EditChange, Replay } from "./types"
+export { applyReplay, isEmpty, planReplay } from "@/core/project/helpers"
+export type { EditChange, Replay } from "@/core/project/types"

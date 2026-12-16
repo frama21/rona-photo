@@ -1,5 +1,3 @@
-import type { ImageRecord } from "@/core/entities/image-record"
-
 export interface ImportOptions {
   /** Skip files whose pHash matches an existing image to within a couple of bits (`NEAR_DUPLICATE_MAX_BITS`). */
   skipDuplicates?: boolean
@@ -9,17 +7,4 @@ export interface ImportOptions {
   projectId?: string
 }
 
-export interface ImportSummary {
-  imported: number
-  skippedDuplicates: number
-  unsupported: number
-  rawCataloged: number
-  errors: Array<{ file: string; message: string }>
-  /** Ids of the photos added to the catalog (for the background warm-up). */
-  importedIds: string[]
-  /** The import was cancelled before every file was processed. */
-  cancelled: boolean
-}
-
-/** One photo's processing, settled so the in-order consumer of an import never sees a rejection. */
-export type Processed = { record: ImageRecord } | { error: unknown }
+export type { ImportSummary } from "@/core/project/types"

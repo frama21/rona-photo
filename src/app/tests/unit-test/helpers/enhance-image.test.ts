@@ -17,7 +17,7 @@ vi.mock("@/core/storage/services/storage.service", () => ({
 }))
 /** The model: each run waits until the test finishes it. */
 const runs = vi.hoisted(() => [] as Array<() => void>)
-vi.mock("@/core/ai/services", () => {
+vi.mock("@/core/ai/services/ai-image-ops.service", () => {
   const model = () =>
     new Promise(resolve =>
       runs.push(() =>

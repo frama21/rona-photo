@@ -1,7 +1,7 @@
 /** The difference one finished edit made to a project. */
 import type { ImageRecord } from "@/core/entities/image-record"
 import { DEVELOP, DRAG, PARTS } from "../constants"
-import type { Catalog, EditChange, PhotoChange } from "../types"
+import type { EditChange, PhotoChange, ProjectState } from "../types"
 
 /**
  * Tells one edit state of a photo from another without comparing all its settings.
@@ -54,8 +54,8 @@ function photoChange(was: ImageRecord, now: ImageRecord, fields: (keyof ImageRec
  * @returns The change, or null when nothing finished; and the photos left out because they are still being dragged.
  */
 export function diffEdits(
-  was: Catalog,
-  now: Catalog,
+  was: ProjectState,
+  now: ProjectState,
   drags: boolean
 ): { change: EditChange | null; dragged: Map<string, ImageRecord> } {
   const change: EditChange = { photos: [], added: [], removed: [], parts: {} }

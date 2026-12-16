@@ -1,8 +1,8 @@
-import type { AppStore } from "@/app/stores"
+import type { ProjectDbSource } from "@/core/entities/project-db/types"
 import type { HistoryState, ImageRecord } from "@/core/entities/image-record"
 
-/** The open project as the store holds it. */
-export type Catalog = AppStore["catalog"]
+/** The persisted part of the open project as the app holds it, and whether it may be written at all. */
+export type ProjectState = ProjectDbSource & { readOnly?: boolean }
 
 /** A value before and after an edit. */
 export interface Was<T = unknown> {

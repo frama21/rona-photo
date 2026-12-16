@@ -10,16 +10,15 @@ import {
   persistedProjectChanged,
   scheduleProjectSave
 } from "@/app/stores/persistence"
-import { withProjectLock } from "@/core/storage/helpers"
-import { storage } from "@/core/storage/services"
-import { buildProjectDB, type ProjectDB } from "@/core/entities/project-db"
+import { keepDiskVersion } from "@/core/project/services"
+import { buildProjectDB } from "@/core/entities/project-db"
 import { toast } from "@/shared/components/ui"
 import { emit } from "@/shared/events"
 import { t } from "@/shared/i18n"
 import { keepLosingVersion } from "./keep-version.service"
 import { openProject } from "./project.service"
 import { dirHandles } from "./project-registry.service"
-import { projectDbChanged, stampProjectDb } from "./db-watch.service"
+import { projectDbChanged } from "./db-watch.service"
 
 /**
  * The open project's folder, when it has one.
@@ -120,11 +119,7 @@ export async function keepMine(): Promise<void> {
   const { projectId } = useAppStore.getState().catalog
   const handle = openFolder()
   if (!projectId) return
-  const kept = await withProjectLock(projectId, async () => {
-    await stampProjectDb(projectId, handle) // a version written after this one raises the question again
-    const other = await storage.readProjectDB<ProjectDB>(projectId, handle)
-    return !other || (await keepLosingVersion(other, handle))
-  })
+  const kept = await keepDiskVersion(projectId, handle, other => keepLosingVersion(other, handle))
   if (!kept || useAppStore.getState().catalog.projectId !== projectId) return
   answered()
   scheduleProjectSave(true)

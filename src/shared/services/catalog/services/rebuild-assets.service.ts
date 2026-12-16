@@ -12,8 +12,7 @@ import { storage } from "@/core/storage/services"
 import { useAppStore } from "@/app/stores"
 import { DEFAULT_PREVIEW_RESOLUTION } from "@/app/config"
 import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@/core/entities/image-record"
-import { decodeImageFile } from "@/core/codecs/decode/services"
-import { generateThumbnails } from "@/core/codecs/decode/helpers"
+import { rebuildThumbnails } from "@/core/project/services"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import { warmLinearCaches } from "@/shared/services/processing/services/warmup.service"
 import { isThumbnailCurrent } from "@/shared/services/processing/services/thumbnail.service"
@@ -77,20 +76,7 @@ async function rebuildOne(projectId: string, image: ImageRecord, previewResoluti
   const original = await getOriginalBlob(image)
   if (!original || !isOpen(projectId)) return false
   try {
-    const file = new File([original], image.fileName, { type: image.mimeType })
-    const { bitmap } = await decodeImageFile(file, "import", previewResolution)
-    const thumbs = await generateThumbnails(bitmap, sizesFor(previewResolution))
-    bitmap.close()
-    for (const thumb of thumbs) {
-      const kind = thumb.name === "preview" ? "previews" : "thumbnails"
-      await storage.writeAsset(
-        projectId,
-        kind,
-        `${image.id}.jpg`,
-        thumb.blob,
-        thumb.name as "sm" | "md" | "lg" | "preview"
-      )
-    }
+    await rebuildThumbnails(projectId, image, original, previewResolution, sizesFor(previewResolution))
     // The unedited generation now exists; requestStaleThumbnails then paints the edits over it.
     if (isOpen(projectId)) useAppStore.getState().catalog.setThumbSig(image.id, SOURCE_SIG)
     return true

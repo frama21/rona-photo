@@ -3,7 +3,6 @@ import type { ImageRecord } from "@/core/entities/image-record"
 import type { Collection } from "@/core/entities/project-db"
 import { CATALOG_COLORS as COLORS } from "../constants"
 import type { Adoption, CollectionBase, FileInfo } from "../types"
-import { uuid } from "@/shared/helpers"
 
 /**
  * The shared fields of a photo as the catalog stores them ("none" is null there).
@@ -89,6 +88,7 @@ export function applyCatalog(images: ImageRecord[], collections: Collection[], c
  * @param collections - The project's collections.
  * @param changed - Whether a photo's data changed since the last sync, by id.
  * @param info - Fingerprint data for photos that need a new entry, by relative path.
+ * @param newId - Names a new entry.
  * @param known - Ids of collections RONA has seen in the catalog (only those can be deleted by RONA).
  * @param base - Each collection as it was at the last sync.
  * @param keep - Collection ids to leave alone this time (RONA's copy is older than the project's).
@@ -100,6 +100,7 @@ export function mirrorToCatalog(
   collections: Collection[],
   changed: (id: string) => boolean,
   info: ReadonlyMap<string, FileInfo>,
+  newId: () => string,
   known: ReadonlySet<string>,
   base: ReadonlyMap<string, CollectionBase> = new Map(),
   keep: ReadonlySet<string> = new Set()
@@ -124,7 +125,7 @@ export function mirrorToCatalog(
     } else if (hasSharedData(img) || inCollection.has(img.id)) {
       const fi = info.get(img.relativePath)
       if (!fi) continue
-      fid = uuid()
+      fid = newId()
       c.files[fid] = { path: img.relativePath, ...fi, ...s, keywords: [...s.keywords] }
       dirty = true
     }
