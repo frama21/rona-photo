@@ -139,6 +139,8 @@ async function verifyOnce(modelName: string, bytes: ArrayBuffer): Promise<void> 
 
 class AISessionManager {
   private readonly sessions = new Map<string, ortTypes.InferenceSession>()
+  /** Settles when the inferences running on a session ended: it is released only then. */
+  private readonly busy = new WeakMap<ortTypes.InferenceSession, Promise<unknown>>()
   private readonly loading = new Map<string, Promise<ortTypes.InferenceSession>>()
 
   /**
@@ -185,9 +187,14 @@ class AISessionManager {
    * @returns The outputs by name.
    */
   async run(modelName: string, input: ortTypes.Tensor): Promise<Record<string, ortTypes.Tensor>> {
-    const session = await this.loadModel(modelName)
+    let session = await this.loadModel(modelName)
+    // Released while this call waited for it: load it again.
+    while (this.sessions.get(modelName) !== session) session = await this.loadModel(modelName)
     const feeds: Record<string, ortTypes.Tensor> = { [session.inputNames[0]]: input }
-    return session.run(feeds)
+    const result = session.run(feeds)
+    const busy = Promise.allSettled([this.busy.get(session), result]).then(() => undefined)
+    this.busy.set(session, busy)
+    return result
   }
 
   /**
@@ -202,16 +209,15 @@ class AISessionManager {
   }
 
   /**
-   * Releases one model's session, or all of them.
+   * Releases one model's session, or all of them, once the inferences running on it ended. A model that is still
+   * loading stays: somebody is waiting for it.
    * @param modelName - The model to release; omit for all.
    */
   dispose(modelName?: string): void {
-    if (modelName) {
-      void this.sessions.get(modelName)?.release()
-      this.sessions.delete(modelName)
-    } else {
-      for (const session of this.sessions.values()) void session.release()
-      this.sessions.clear()
+    for (const [name, session] of this.sessions) {
+      if (modelName && name !== modelName) continue
+      this.sessions.delete(name)
+      void Promise.resolve(this.busy.get(session)).then(() => session.release())
     }
   }
 }

@@ -6,6 +6,7 @@
  * The controller never reads a store: everything it needs arrives through `requestRender(getFrame)` and `deps`.
  */
 
+import { holdBitmap } from "./bitmap-hold.service"
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
 import { throttle } from "@/core/helpers"
@@ -28,6 +29,8 @@ export class RenderController {
   private canvas: HTMLCanvasElement | null = null
   private renderer: Renderer | null = null
   private bitmap: ImageBitmap | null = null
+  /** Lets go of `bitmap`: it belongs to a cache that may drop it while it is on screen. */
+  private releaseBitmap: (() => void) | null = null
   /** PV2 RAW: the linear image the GPU renders from (`bitmap` is then its as-shot display rendering). */
   private linear: LinearImage | null = null
   private retouchKey = ""
@@ -35,13 +38,20 @@ export class RenderController {
   private raf = 0
   /** Bumped by attach/detach so a renderer that resolves after a re-attach is discarded. */
   private generation = 0
+  /** Bumped per frame: one that waited for its LUT is dropped when a newer frame has started. */
+  private frameId = 0
+  /** Bumped when the photo or the renderer goes away: work still running for it is dropped. */
+  private sourceId = 0
+  /** The LUT being loaded: frames that need the same one wait for the same load. */
+  private lutLoad: { key: string; lut: ReturnType<RenderControllerDeps["loadLut"]> } | null = null
   /** AI mask ids whose bitmaps are loaded or loading. */
   private readonly aiMasksRequested = new Set<string>()
 
   private readonly updateHistogram = throttle(
-    async (sample: () => Promise<ImageData | null> | ImageData | null) => {
+    async (sourceId: number, sample: () => Promise<ImageData | null> | ImageData | null) => {
+      if (sourceId !== this.sourceId) return
       const pixels = await sample()
-      if (pixels) this.deps.onHistogram(computeHistogram(pixels))
+      if (pixels && sourceId === this.sourceId) this.deps.onHistogram(computeHistogram(pixels))
     },
     HISTOGRAM_INTERVAL_MS
   )
@@ -75,6 +85,7 @@ export class RenderController {
   /** Releases the renderer (and cancels any pending frame); the source bitmap is kept. */
   detach(): void {
     this.generation++
+    this.sourceId++
     cancelAnimationFrame(this.raf)
     this.renderer?.dispose()
     this.renderer = null
@@ -87,9 +98,10 @@ export class RenderController {
    * @param linear - PV2 RAW: the linear image the GPU renders from.
    */
   setSource(bitmap: ImageBitmap | null, linear: LinearImage | null = null): void {
-    this.bitmap = bitmap
+    this.showBitmap(bitmap)
     this.linear = linear
     this.retouchKey = ""
+    this.sourceId++
   }
 
   /**
@@ -98,6 +110,17 @@ export class RenderController {
    * @param bitmap - The as-shot display rendering.
    */
   setBitmap(bitmap: ImageBitmap): void {
+    this.showBitmap(bitmap)
+  }
+
+  /**
+   * Holds the new bitmap, then lets go of the previous one (which may be the same).
+   * @param bitmap - The bitmap to render from, or null.
+   */
+  private showBitmap(bitmap: ImageBitmap | null): void {
+    const release = bitmap && holdBitmap(bitmap)
+    this.releaseBitmap?.()
+    this.releaseBitmap = release
     this.bitmap = bitmap
   }
 
@@ -118,7 +141,7 @@ export class RenderController {
   /** Releases the renderer and the photo. */
   dispose(): void {
     this.detach()
-    this.bitmap = null
+    this.showBitmap(null)
     this.linear = null
   }
 
@@ -133,6 +156,8 @@ export class RenderController {
     // A PV2 RAW opened from its linear image alone renders on the GPU before its 8-bit rendering exists.
     const size = bitmap ?? this.linear
     if (!canvas || !size) return
+    const frameId = ++this.frameId
+    const sourceId = this.sourceId
 
     const frame = getFrame()
     const { settings, masks, applyCrop, showOriginal } = frame
@@ -158,8 +183,13 @@ export class RenderController {
       }
       const lutKey = settings.lut.enabled ? `${settings.lut.fileName ?? ""}:${settings.lut.hash ?? ""}` : ""
       if (lutKey !== this.lutKey) {
+        if (this.lutLoad?.key !== lutKey)
+          this.lutLoad = { key: lutKey, lut: this.deps.loadLut(settings).catch(() => null) }
+        const lut = await this.lutLoad.lut
+        if (frameId !== this.frameId || sourceId !== this.sourceId) return
         this.lutKey = lutKey
-        renderer.setLUT(await this.deps.loadLut(settings))
+        this.lutLoad = null
+        renderer.setLUT(lut)
       }
       renderer.render(settings, masks, {
         applyCrop,
@@ -177,7 +207,7 @@ export class RenderController {
     } else {
       return // CPU fallback needs the 8-bit rendering, which is still being built
     }
-    this.updateHistogram(() =>
+    this.updateHistogram(sourceId, () =>
       renderer?.isAvailable ? renderer.sampleCleanOutput(256) : samplePixels(canvas, 256)
     )
   }
@@ -194,7 +224,8 @@ export class RenderController {
       this.aiMasksRequested.add(mask.id)
       void this.deps.loadMaskBitmap(mask.bitmapRef).then(bmp => {
         // The renderer may have been replaced while the bitmap loaded.
-        if (bmp && this.renderer === renderer) {
+        if (this.renderer !== renderer) bmp?.close()
+        else if (bmp) {
           renderer.setMaskBitmap(mask.id, bmp)
           this.deps.invalidate()
         }

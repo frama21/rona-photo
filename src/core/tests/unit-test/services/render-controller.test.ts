@@ -235,6 +235,72 @@ describe("frames", () => {
     expect(deps.loadLut).toHaveBeenCalledTimes(2)
   })
 
+  describe("while a LUT is still loading", () => {
+    const withLut = (fileName: string, exposure = 0) => {
+      const base = createDefaultEditSettings()
+      return { ...base, exposure, lut: { ...base.lut, enabled: true, fileName } }
+    }
+    /** Every LUT load stays open until the test answers it: `answer(file)` resolves the loads of that file. */
+    function gatedLuts(deps: { loadLut: ReturnType<typeof vi.fn> }) {
+      const open: Array<{ file: string; resolve: (lut: unknown) => void }> = []
+      deps.loadLut.mockImplementation(
+        (s: ReturnType<typeof withLut>) =>
+          new Promise(resolve => open.push({ file: s.lut.fileName ?? "", resolve }))
+      )
+      return async (file: string) => {
+        for (const load of open) if (load.file === file) load.resolve({ file })
+        await vi.advanceTimersByTimeAsync(0)
+      }
+    }
+
+    it("an older LUT that arrives last neither replaces the newer one nor draws its old frame", async () => {
+      const { c, deps, r } = await ready()
+      const answer = gatedLuts(deps as never)
+      c.requestRender(() => frame({ settings: withLut("old.cube") }))
+      await flushFrame()
+      c.requestRender(() => frame({ settings: withLut("new.cube") }))
+      await flushFrame()
+      await answer("new.cube")
+      await answer("old.cube")
+      expect(r.setLUT.mock.calls).toEqual([[{ file: "new.cube" }]])
+      expect(r.render.mock.calls.map(([s]) => s.lut.fileName)).toEqual(["new.cube"])
+    })
+
+    it("frames of the same LUT wait for one load, and only the newest is drawn", async () => {
+      const { c, deps, r } = await ready()
+      const answer = gatedLuts(deps as never)
+      for (const exposure of [1, 2, 3]) {
+        c.requestRender(() => frame({ settings: withLut("a.cube", exposure) }))
+        await flushFrame()
+      }
+      await answer("a.cube")
+      expect(deps.loadLut).toHaveBeenCalledTimes(1)
+      expect(r.setLUT).toHaveBeenCalledTimes(1)
+      expect(r.render.mock.calls.map(([s]) => s.exposure)).toEqual([3])
+    })
+
+    it.each(["setSource", "detach"] as const)("draws nothing when %s ran meanwhile", async change => {
+      const { c, deps, r } = await ready()
+      const answer = gatedLuts(deps as never)
+      c.requestRender(() => frame({ settings: withLut("a.cube") }))
+      await flushFrame()
+      if (change === "detach") c.detach()
+      else c.setSource(null)
+      await answer("a.cube")
+      expect(r.setLUT).not.toHaveBeenCalled()
+      expect(r.render).not.toHaveBeenCalled()
+    })
+
+    it("a LUT that cannot be read does not stop the frames", async () => {
+      const { c, deps, r } = await ready()
+      deps.loadLut.mockImplementation(() => Promise.reject(new Error("unreadable")))
+      c.requestRender(() => frame({ settings: withLut("a.cube") }))
+      await flushFrame()
+      expect(r.setLUT).toHaveBeenCalledExactlyOnceWith(null)
+      expect(r.render).toHaveBeenCalledTimes(1)
+    })
+  })
+
   it("requests each AI mask bitmap once, uploads it and asks for a new frame", async () => {
     const { c, deps, r } = await ready()
     const masks = [{ id: "ai1", kind: "ai-subject", bitmapRef: "ref1", enabled: true }] as never
@@ -256,9 +322,11 @@ describe("frames", () => {
     )
     await flushFrame()
     c.detach()
-    done({} as ImageBitmap)
+    const mask = { close: vi.fn() }
+    done(mask as never)
     await vi.advanceTimersByTimeAsync(0)
     expect(r.setMaskBitmap).not.toHaveBeenCalled()
+    expect(mask.close).toHaveBeenCalledOnce()
   })
 
   it("publishes a histogram from the clean render target", async () => {
@@ -269,6 +337,51 @@ describe("frames", () => {
     await vi.advanceTimersByTimeAsync(200)
     expect(deps.onHistogram).toHaveBeenCalled()
     expect(deps.onHistogram.mock.calls[0][0].maxCount).toBeGreaterThan(0)
+  })
+
+  it("drops a histogram whose photo was replaced while it was sampled", async () => {
+    const { c, deps, r } = await ready()
+    let done!: () => void
+    const pixels = { data: new Uint8ClampedArray([10, 20, 30, 255]), width: 1, height: 1 }
+    r.sampleCleanOutput.mockImplementation(() => new Promise(res => (done = () => res(pixels))))
+    vi.advanceTimersByTime(1000)
+    c.requestRender(() => frame())
+    await flushFrame()
+    await vi.advanceTimersByTimeAsync(200)
+    expect(r.sampleCleanOutput).toHaveBeenCalled()
+    c.setSource(null) // the viewer cleared the histogram for the next photo
+    done()
+    await vi.advanceTimersByTimeAsync(200)
+    expect(deps.onHistogram).not.toHaveBeenCalled()
+  })
+})
+
+describe("the photo on screen stays open while its cache drops it", () => {
+  const closable = () => ({ width: 4, height: 2, close: vi.fn() })
+
+  it("is closed when the next photo replaces it, and not before", async () => {
+    const { closeBitmap } = await import("@/core/render/services")
+    const c = await setup().make()
+    const [first, second] = [closable(), closable()]
+    c.setSource(first as never)
+    closeBitmap(first as never)
+    c.setSource(first as never, { width: 4, height: 2 } as never) // the same bitmap again: still on screen
+    expect(first.close).not.toHaveBeenCalled()
+    c.setSource(second as never)
+    expect(first.close).toHaveBeenCalledOnce()
+    expect(second.close).not.toHaveBeenCalled() // still the cache's own
+  })
+
+  it("covers a bitmap handed over later, and dispose lets go of it", async () => {
+    const { closeBitmap } = await import("@/core/render/services")
+    const c = await setup().make()
+    const late = closable()
+    c.setSource(null, { width: 4, height: 2 } as never)
+    c.setBitmap(late as never)
+    closeBitmap(late as never)
+    expect(late.close).not.toHaveBeenCalled()
+    c.dispose()
+    expect(late.close).toHaveBeenCalledOnce()
   })
 })
 
