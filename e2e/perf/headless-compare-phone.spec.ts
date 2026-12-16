@@ -4,7 +4,10 @@
  *   COMPARE_CDP=http://127.0.0.1:9333 COMPARE_OUT=… COMPARE_LABEL=… E2E_PORT=4274 \
  *     pnpm exec playwright test --project=perf e2e/perf/headless-compare-phone.spec.ts --workers=1
  * Chrome must be in the foreground with the screen on. The test opens its own tab, clears only the storage of the tested
- * origin, and closes the tab. The drag is a real touch (`adb shell input swipe`), so the network adds nothing to it.
+ * origin, and closes the tab. The drag is a real touch (`adb shell input swipe`), and every time is taken inside the
+ * page, so a slow link to this computer adds nothing to the numbers. The offline cache of the app is kept between
+ * samples (a slow link would otherwise download the RAW decoder while the RAW open is timed): run each build once and
+ * drop those numbers before sampling. COMPARE_FIRST_VISIT=1 removes the cache too, to check a first visit.
  */
 import { chromium, expect, test, type Browser, type Page } from "@playwright/test"
 import { execFileSync } from "node:child_process"
@@ -22,10 +25,14 @@ test.describe.configure({ mode: "serial" })
 let browser: Browser
 let page: Page
 
+const CLEARED = process.env.COMPARE_FIRST_VISIT
+  ? "all"
+  : "cookies,file_systems,indexeddb,local_storage,shader_cache"
+
 /** Deletes what earlier samples stored for the tested origin. */
 async function clearOrigin(): Promise<void> {
   const cdp = await page.context().newCDPSession(page)
-  await cdp.send("Storage.clearDataForOrigin", { origin: BASE, storageTypes: "all" })
+  await cdp.send("Storage.clearDataForOrigin", { origin: BASE, storageTypes: CLEARED })
   await cdp.detach()
 }
 
@@ -34,6 +41,12 @@ async function openApp(): Promise<void> {
   await page.goto(BASE)
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
 }
+
+/** Makes the page remember when it was last clicked, on its own clock. */
+const watchClicks = () =>
+  page.evaluate(() =>
+    addEventListener("click", e => Object.assign(window, { __clicked: e.timeStamp }), { capture: true })
+  )
 
 test.beforeEach(async () => {
   browser = await chromium.connectOverCDP(process.env.COMPARE_CDP!)
@@ -151,13 +164,25 @@ test("phone: cold RAW open", async () => {
     .last()
     .click()
   await expect(page.getByText(/^Imported 1 photo/)).toBeVisible({ timeout: 120_000 })
-  const t0 = Date.now()
+  await watchClicks()
+  // Watched from before the click: the viewer's note appears, then goes (shown), then the last one goes (final).
+  const opened = page.waitForFunction(
+    () => {
+      const w = window as never as { __clicked?: number; __seen?: boolean; __shown?: number }
+      if (w.__clicked === undefined || !document.querySelector('[aria-label="Image viewer"]')) return null
+      const note = document.querySelector('[aria-label="Image viewer"]')!.parentElement!.textContent ?? ""
+      const loading = note.includes("Loading image…")
+      const busy = loading || /Refining…|Preview — loading the RAW…/.test(note)
+      w.__seen ||= busy
+      if (!w.__seen || loading) return null
+      w.__shown ??= performance.now() - w.__clicked
+      return busy ? null : { rawShownMs: w.__shown, rawFinalMs: performance.now() - w.__clicked }
+    },
+    undefined,
+    { timeout: 120_000 }
+  )
   await page.getByRole("gridcell").first().click()
-  await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
-  await expect(page.getByText("Loading image…")).toHaveCount(0, { timeout: 120_000 })
-  const rawShownMs = Date.now() - t0
-  await expect(page.getByText(/Refining…|Preview — loading the RAW…/)).toHaveCount(0, { timeout: 120_000 })
-  record({ rawShownMs, rawFinalMs: Date.now() - t0 })
+  record((await (await opened).jsonValue())!)
 })
 
 for (const mp of [12, 24] as const)
@@ -171,9 +196,17 @@ for (const mp of [12, 24] as const)
     await createProject(page, "compare-export")
     await importGenerated(page, ...SIZES[mp], 1)
     await expect(page.getByText(/^Imported 1 photo/)).toBeVisible({ timeout: 120_000 })
-    const t0 = Date.now()
+    await watchClicks()
+    // From the last click (Export in the dialog) to the finished queue.
+    const ready = page.waitForFunction(
+      () =>
+        [...document.querySelectorAll("h1, h2, h3")].some(h => h.textContent?.includes("Exports ready"))
+          ? (performance.now() - (window as never as { __clicked: number }).__clicked) / 1000
+          : null,
+      undefined,
+      { timeout: 240_000 }
+    )
     await exportAll(page, true)
-    await page.getByRole("heading", { name: "Exports ready" }).waitFor({ timeout: 240_000 })
-    const seconds = (Date.now() - t0) / 1000
+    const seconds = (await (await ready).jsonValue())!
     record({ [`export${mp}S`]: seconds, [`export${mp}MPs`]: mp / seconds })
   })

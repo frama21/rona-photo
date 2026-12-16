@@ -16,7 +16,8 @@ export const pct = (xs: number[], p: number) =>
 export async function createProject(page: Page, name: string) {
   await page.getByRole("button", { name: /new project/i }).click()
   await page.getByRole("textbox").first().fill(name)
-  await page.getByRole("button", { name: "Create" }).click()
+  // Enter, not a click: on a phone the keyboard can move the button, and a missed click opens the folder picker.
+  await page.getByRole("textbox").first().press("Enter")
   await page
     .getByRole("button", { name: "Import photos" })
     .or(page.getByRole("button", { name: "Close" }))
@@ -79,7 +80,8 @@ export async function projectWith(page: Page, w: number, h: number, count: numbe
   await page.goto(`${BASE}/`)
   await page.getByRole("button", { name: /new project/i }).click()
   await page.getByRole("textbox").first().fill(`export-${w}`)
-  await page.getByRole("button", { name: "Create" }).click()
+  // Enter, not a click: on a phone the keyboard can move the button, and a missed click opens the folder picker.
+  await page.getByRole("textbox").first().press("Enter")
   await page.waitForSelector('input[type="file"]', { state: "attached" })
   await importGenerated(page, w, h, count)
   await expect(page.getByRole("gridcell")).toHaveCount(count, { timeout: 600_000 })
