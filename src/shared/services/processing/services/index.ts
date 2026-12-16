@@ -6,6 +6,7 @@ export { loadMaskBitmap } from "./mask-bitmap.service"
 export { applyPhotoLookToRecord, fitPhotoLook, shouldMatch, storePhotoLook } from "./photo-match.service"
 export { linearPreviewAssetName, previewAssetName } from "./preview-asset.service"
 export {
+  disposeEditSources,
   evictEditBitmap,
   loadEditBitmap,
   loadEditSource,

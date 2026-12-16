@@ -319,3 +319,67 @@ describe("loadEditBitmap — the 8-bit source of Auto, AI masks, Upright and AI 
     expect(renderDisplayBitmap).not.toHaveBeenCalled()
   })
 })
+
+describe("a bitmap dropped from the cache while somebody still reads it", () => {
+  const match = { curve: { contrast: 1.2, pivot: 0.6, white: 1.2 }, saturation: 1.05, sectors: [] }
+  const plain = (id: string) => ({ ...raw(id), editSettings: { cameraProfile: {} } }) as never
+  const matched = (id: string) => ({ ...raw(id), editSettings: { cameraProfile: { match } } }) as never
+
+  /** Opens `id` in a viewer's controller. */
+  async function onScreen(id: string) {
+    const loader = await load()
+    const { RenderController } = await import("@/core/render/services")
+    const viewer = new RenderController({} as never)
+    const source = await loader.loadEditSource(plain(id))
+    viewer.setSource(source!.bitmap, source!.linear)
+    return { loader, viewer, close: source!.bitmap.close }
+  }
+  beforeEach(() => loadCachedLinear.mockImplementation(async () => linearOf()))
+
+  it("the photo on screen survives the LRU limit and is freed when the viewer lets go", async () => {
+    const { loader, viewer, close } = await onScreen("open")
+    for (const id of ["1", "2", "3", "4", "5", "6"]) await loader.loadEditSource(plain(id))
+    expect(close).not.toHaveBeenCalled()
+    viewer.setSource(null)
+    expect(close).toHaveBeenCalledOnce()
+  })
+
+  it("the photo on screen survives an explicit eviction (batch sync, AI Enhance)", async () => {
+    const { loader, viewer, close } = await onScreen("open")
+    loader.evictEditBitmap("open")
+    expect(close).not.toHaveBeenCalled()
+    viewer.dispose()
+    expect(close).toHaveBeenCalledOnce()
+  })
+
+  it("a matched rendering evicted while it was being built is rendered again, not handed out closed", async () => {
+    const { loadEditBitmap, evictEditBitmap } = await load()
+    const built: Array<{ open: () => void; bitmap: { close: ReturnType<typeof vi.fn> } }> = []
+    const gated = () => {
+      const bitmap = { width: 4, height: 2, close: vi.fn() }
+      return new Promise<typeof bitmap>(res => built.push({ bitmap, open: () => res(bitmap) }))
+    }
+    renderDisplayBitmap.mockImplementationOnce(gated).mockImplementationOnce(gated)
+    const wanted = loadEditBitmap(matched("m"))
+    await vi.waitFor(() => expect(built).toHaveLength(1))
+    evictEditBitmap("m")
+    built[0].open()
+    await vi.waitFor(() => expect(built).toHaveLength(2))
+    built[1].open()
+    const bitmap = await wanted
+    expect(built[0].bitmap.close).toHaveBeenCalledOnce()
+    expect(bitmap).toBe(built[1].bitmap)
+    expect(bitmap?.close).not.toHaveBeenCalled()
+  })
+
+  it("disposeEditSources frees every cached bitmap of the project that was closed", async () => {
+    const { loadEditSource, loadEditBitmap, disposeEditSources } = await load()
+    const a = await loadEditSource(plain("a"))
+    const look = await loadEditBitmap(matched("b"))
+    const b = await loadEditSource(matched("b"))
+    disposeEditSources()
+    await vi.waitFor(() => expect(look!.close).toHaveBeenCalledOnce())
+    for (const source of [a, b]) expect(source!.bitmap.close).toHaveBeenCalledOnce()
+    expect((await loadEditSource(plain("a")))!.bitmap).not.toBe(a!.bitmap)
+  })
+})

@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 
 const state = vi.hoisted(() => ({
-  catalog: { images: [] as Array<{ id: string; isRaw: boolean; processed?: boolean }> }
+  catalog: { projectId: "p", images: [] as Array<{ id: string; isRaw: boolean; processed?: boolean }> }
 }))
 vi.mock("@/app/stores", () => ({ useAppStore: { getState: () => state } }))
 const deleted: string[] = []
@@ -22,6 +22,7 @@ beforeEach(() => {
   deleted.length = 0
   localStorage.clear()
   state.catalog.images = []
+  state.catalog.projectId = "p"
   vi.unstubAllGlobals()
 })
 
@@ -109,5 +110,37 @@ describe("trimLinearCache — byte budget (ADR-0050)", () => {
     await trimLinearCache("p", "r0")
     expect(deleted).toEqual(["r1-pv2.lin", "r2-pv2.lin"])
     expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual(["r0"])
+  })
+})
+
+describe("trimLinearCache — several uses at the same time", () => {
+  /** A browser whose quota answer waits for `open`. */
+  function gatedQuota() {
+    let open!: () => void
+    const ready = new Promise<void>(res => (open = res))
+    vi.stubGlobal("navigator", {
+      ...navigator,
+      storage: { estimate: () => ready.then(() => ({ quota: 1e10 })) }
+    })
+    return open
+  }
+
+  it("keeps every photo that was used, with its size", async () => {
+    const open = gatedQuota()
+    localStorage.setItem(KEY, JSON.stringify(["old"]))
+    const { trimLinearCache } = await load()
+    const both = Promise.all([trimLinearCache("p", "a", 1), trimLinearCache("p", "b", 2)])
+    open()
+    await both
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual(["old", "a", "b"])
+    expect(JSON.parse(localStorage.getItem("rona:linear-size:p")!)).toEqual({ a: 1, b: 2 })
+  })
+
+  it("leaves a project alone that is no longer open: the catalog's photos are another project's", async () => {
+    state.catalog.images = ids(3).map(id => ({ id, isRaw: true }))
+    state.catalog.projectId = "other"
+    const { trimLinearCache } = await load()
+    await trimLinearCache("p", "a")
+    expect(localStorage.getItem(KEY)).toBeNull()
   })
 })

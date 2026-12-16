@@ -9,12 +9,13 @@ const loadEditSource = vi.fn()
 vi.mock("@/shared/services/processing/services/preview-loader.service", () => ({
   loadEditSource: (...a: unknown[]) => loadEditSource(...a)
 }))
+const disposeRenderer = vi.fn()
 const snapshot = vi.fn(async () => ({ width: 2, height: 2, close: vi.fn() }))
 vi.mock("@/core/render/services/renderer-lease.service", () => ({
   createRendererLease: () => ({
     canvas: {},
     acquire: async () => ({ isAvailable: true, snapshot }),
-    dispose: vi.fn()
+    dispose: () => disposeRenderer()
   })
 }))
 const readAsset = vi.fn(async () => new Blob(["x"]))
@@ -136,5 +137,35 @@ describe("renderSettingsPreview", () => {
     expect(await second).toBeNull()
     expect(renderRecordToCanvas).toHaveBeenCalledTimes(1)
     expect(loadEditSource).toHaveBeenCalledTimes(1) // not even loaded for the dropped one
+  })
+
+  it("keeps its source open until the render ended, though the cache dropped it meanwhile", async () => {
+    const bitmap = { width: 8, height: 4, close: vi.fn() }
+    loadEditSource.mockResolvedValue({ bitmap, linear: {} })
+    let finish!: () => void
+    renderRecordToCanvas.mockImplementationOnce(() => new Promise(res => (finish = () => res(undefined))))
+    const { renderSettingsPreview } = await load()
+    const { closeBitmap } = await import("@/core/render/services")
+    const url = renderSettingsPreview(image({ isRaw: true }), settings, [], 160)
+    await vi.waitFor(() => expect(renderRecordToCanvas).toHaveBeenCalled())
+    closeBitmap(bitmap as never)
+    expect(bitmap.close).not.toHaveBeenCalled()
+    finish()
+    expect(await url).toMatch(/^data:/)
+    expect(bitmap.close).toHaveBeenCalledOnce()
+  })
+
+  it("a project switch frees the renderer only after the preview being rendered", async () => {
+    loadEditSource.mockResolvedValue({ bitmap: { width: 8, height: 4, close: vi.fn() }, linear: {} })
+    let finish!: () => void
+    renderRecordToCanvas.mockImplementationOnce(() => new Promise(res => (finish = () => res(undefined))))
+    const { renderSettingsPreview, disposePreviewRenderer } = await load()
+    const url = renderSettingsPreview(image({ isRaw: true }), settings, [], 160)
+    await vi.waitFor(() => expect(renderRecordToCanvas).toHaveBeenCalled())
+    disposePreviewRenderer()
+    expect(disposeRenderer).not.toHaveBeenCalled()
+    finish()
+    await url
+    await vi.waitFor(() => expect(disposeRenderer).toHaveBeenCalledOnce())
   })
 })

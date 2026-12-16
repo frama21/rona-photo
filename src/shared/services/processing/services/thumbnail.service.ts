@@ -26,6 +26,7 @@ import {
   type ImageRecord
 } from "@/shared/entities/image-record"
 import { loadCachedLinear } from "./linear-cache.service"
+import { serialQueue } from "@/core/helpers"
 import { storage } from "@/core/storage/services"
 import { useAppStore } from "@/app/stores"
 import type { Renderer } from "@/core/render/types"
@@ -88,15 +89,26 @@ function clearMaskTextures(image: ImageRecord): void {
 }
 
 /**
+ * Whether a project is (still) the open one.
+ * @param projectId - The project id.
+ * @returns True when it is.
+ */
+const isOpen = (projectId: string | null): boolean => useAppStore.getState().catalog.projectId === projectId
+
+/**
  * Regenerates every display size for one image from its persisted preview and
  * records the new generation. Returns false (a no-op) when the preview is
- * absent — a cold RAW with no demosaic — so the caller can stop retrying it.
+ * absent — a cold RAW with no demosaic — so the caller can stop retrying it. Also when another project was opened
+ * since the request: its record must not get this photo's generation.
  * @param requested - The photo (its latest record is used).
+ * @param projectId - The project it was requested in.
  * @returns True when new thumbnails were written; NEEDS_LINEAR when a PV2 RAW has no linear source to render from.
  */
-async function regenerate(requested: ImageRecord): Promise<boolean | typeof NEEDS_LINEAR> {
-  const projectId = useAppStore.getState().catalog.projectId
-  if (!projectId) return false
+async function regenerate(
+  requested: ImageRecord,
+  projectId: string | null
+): Promise<boolean | typeof NEEDS_LINEAR> {
+  if (!projectId || !isOpen(projectId)) return false
   /**
    * The photo's record as it is now (a fit may have just changed it).
    * @returns The record.
@@ -111,7 +123,7 @@ async function regenerate(requested: ImageRecord): Promise<boolean | typeof NEED
   let linear: LinearImage | null = null
   if (shouldMatch(image)) {
     linear = await loadCachedLinear(projectId, image)
-    if (linear) await storePhotoLook(image, linear)
+    if (linear) await storePhotoLook(image, linear, projectId)
     image = latest()
     if (shouldMatch(image)) return NEEDS_LINEAR
   }
@@ -160,11 +172,14 @@ async function regenerate(requested: ImageRecord): Promise<boolean | typeof NEED
     if (!rendered) return false
     const thumbs = await generateThumbnails(rendered, DISPLAY_SIZES)
     rendered.close()
+    if (!isOpen(projectId)) return false
 
     const fileName = displayThumbName(image.id, sig)
     for (const thumb of thumbs) {
       await storage.writeAsset(projectId, "thumbnails", fileName, thumb.blob, thumb.name as "sm" | "md" | "lg")
     }
+
+    if (!isOpen(projectId)) return false // the files stay: the photo's next render in its own project replaces them
 
     // Retire the generation this one replaces (never the legacy SOURCE file,
     // which stays as the "unedited" fallback for a reset-to-zero photo).
@@ -195,18 +210,7 @@ export function isThumbnailCurrent(
 }
 
 /** One render at a time on the shared renderer — the idle queue and renderThumbnailNow both go through here. */
-let serial: Promise<unknown> = Promise.resolve()
-
-/**
- * Regenerates an image's thumbnail after any render already in flight.
- * @param image - The photo.
- * @returns True when new thumbnails were written.
- */
-function regenerateSerial(image: ImageRecord): Promise<boolean | typeof NEEDS_LINEAR> {
-  const run = serial.then(() => regenerate(image))
-  serial = run.catch(() => undefined)
-  return run
-}
+const serial = serialQueue()
 
 /**
  * Regenerates a thumbnail, decoding an evicted RAW again at background priority when its linear source is gone
@@ -217,8 +221,10 @@ function regenerateSerial(image: ImageRecord): Promise<boolean | typeof NEEDS_LI
  * @returns True when the thumbnail now matches the record.
  */
 async function refresh(image: ImageRecord, visible: boolean): Promise<boolean | typeof SKIPPED> {
-  const result = await regenerateSerial(image)
+  const projectId = useAppStore.getState().catalog.projectId
+  const result = await serial(() => regenerate(image, projectId))
   if (result !== NEEDS_LINEAR) return result
+  if (!isOpen(projectId)) return false
   // An unedited RAW keeps its camera JPEG until it is opened (ADR-0033 decision 1): never decoded for a thumbnail.
   if (!(image.isRaw && image.processed)) return SKIPPED
   if (importProfile().concurrency === 1 && !visible) return false
@@ -385,10 +391,12 @@ export function releaseThumbnail(imageId: string): void {
   if (job.refs <= 0 && !job.pinned) jobs.delete(imageId) // scrolled away before its turn — skip it
 }
 
-/** Frees the offscreen renderer (call on project close). */
+/** Drops the waiting thumbnails and frees the offscreen renderer once the running one ended (call on project close). */
 export function disposeThumbnailRenderer(): void {
-  lease.dispose()
-  cpuCanvas = null
+  void serial(() => {
+    lease.dispose()
+    cpuCanvas = null
+  })
   jobs.clear()
   stack.length = 0
   failures.clear()

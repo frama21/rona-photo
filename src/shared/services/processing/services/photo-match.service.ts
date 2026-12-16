@@ -9,7 +9,7 @@ import type { LinearImage } from "@/core/color/types"
 import { matchPhotoLook } from "@/core/color/profiles/helpers"
 import { HISTORY_LIMIT } from "@/app/config"
 import { useAppStore } from "@/app/stores"
-import { loadImportPreview } from "./import-preview.service"
+import { hasLinearSource, readImportPreview } from "./import-preview.service"
 import { deepClone } from "@/core/helpers"
 import { uuid } from "@/shared/helpers"
 import { MONOCHROME_FROM_CAMERA, PHOTO_MATCH_VERSION } from "@/shared/services/processing/constants"
@@ -103,17 +103,24 @@ function openInDevelop(image: ImageRecord): boolean {
  * warm-up, the thumbnails). One fit per photo at a time; the photo open in Develop is left to Develop.
  * @param image - The photo.
  * @param linear - Its linear source.
+ * @param projectId - The project both were read from: nothing is stored once another one is open.
  * @returns Whether the record changed.
  */
-export function storePhotoLook(image: ImageRecord, linear: LinearImage): Promise<boolean> {
-  if (!shouldMatch(image) || openInDevelop(image)) return Promise.resolve(false)
-  let run = inflight.get(image.id)
+export function storePhotoLook(
+  image: ImageRecord,
+  linear: LinearImage,
+  projectId = useAppStore.getState().catalog.projectId
+): Promise<boolean> {
+  if (!projectId || !shouldMatch(image) || openInDevelop(image)) return Promise.resolve(false)
+  const key = `${projectId}:${image.id}`
+  let run = inflight.get(key)
   if (!run) {
     run = (async () => {
-      const preview = await loadImportPreview(image)
+      const preview = hasLinearSource(image) ? await readImportPreview(projectId, image) : null
       try {
         const look = await fitPhotoLook(image, linear, preview)
         if (look === undefined || openInDevelop(image)) return false
+        if (useAppStore.getState().catalog.projectId !== projectId) return false
         let changed = false
         useAppStore.setState(a => {
           const img = a.catalog.images.find(i => i.id === image.id)
@@ -125,8 +132,8 @@ export function storePhotoLook(image: ImageRecord, linear: LinearImage): Promise
       }
     })()
       .catch(() => false)
-      .finally(() => inflight.delete(image.id))
-    inflight.set(image.id, run)
+      .finally(() => inflight.delete(key))
+    inflight.set(key, run)
   }
   return run
 }

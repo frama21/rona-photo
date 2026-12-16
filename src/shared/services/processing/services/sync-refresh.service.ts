@@ -30,7 +30,7 @@ async function ensurePreview(id: string): Promise<boolean> {
   if (!projectId || !image) return false
   if (await storage.readAsset(projectId, "previews", previewAssetName(image), "preview")) return true
   const source = await loadEditSource(image) // decodes and caches the preview
-  // ponytail: always evicts; if the photo is open in Develop it just re-reads the cached preview on next use.
+  // ponytail: always evicts; a photo open in Develop keeps its bitmap (the viewer holds it) and re-reads the cache later.
   evictEditBitmap(id)
   return source !== null
 }
@@ -46,6 +46,7 @@ async function drain(): Promise<void> {
   let id: string | undefined
   while ((id = queue.shift())) {
     mark([id], "working")
+    const { projectId } = useAppStore.getState().catalog
     let ok = false
     try {
       // Re-read the record after the preview: the first PV2 decode can add its as-shot white.
@@ -56,8 +57,9 @@ async function drain(): Promise<void> {
     } catch {
       ok = false
     }
-    mark([id], ok ? "done" : "failed")
-    if (ok) {
+    const switched = useAppStore.getState().catalog.projectId !== projectId
+    mark([id], switched ? null : ok ? "done" : "failed")
+    if (ok && !switched) {
       const doneId = id
       setTimeout(() => {
         if (useSyncRefreshStore.getState().status[doneId] === "done") mark([doneId], null)
@@ -69,6 +71,11 @@ async function drain(): Promise<void> {
   }
   status.completeOperation(opId)
   running = false
+}
+
+/** Drops the photos still waiting (call on project close); the one being rendered ends by itself, unreported. */
+export function stopSyncRefresh(): void {
+  useSyncRefreshStore.getState().set(queue.splice(0), null)
 }
 
 on("images-changed", ({ ids }) => {

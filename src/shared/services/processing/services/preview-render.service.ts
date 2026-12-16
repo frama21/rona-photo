@@ -8,7 +8,8 @@
  */
 
 import type { Renderer } from "@/core/render/types"
-import { createRendererLease } from "@/core/render/services"
+import { createRendererLease, holdBitmap } from "@/core/render/services"
+import { serialQueue } from "@/core/helpers"
 import { renderRecordToCanvas } from "./render-image.service"
 import { loadEditSource } from "./preview-loader.service"
 import { previewAssetName } from "./preview-asset.service"
@@ -26,7 +27,7 @@ const lease = createRendererLease({
 })
 /** Small LRU of decoded preview bitmaps keyed by image id. */
 const sourceCache = new Map<string, ImageBitmap>()
-let queue: Promise<unknown> = Promise.resolve()
+const queue = serialQueue()
 
 /**
  * The shared offscreen renderer for previews.
@@ -121,33 +122,38 @@ export async function renderSettingsPreview(
   maxDim = 160,
   signal?: AbortSignal
 ): Promise<string | null> {
-  const run = queue.then(async () => {
+  return queue(async () => {
     if (signal?.aborted) return null
     const linear = await linearSourceFor(image)
-    const source = linear?.bitmap ?? (await sourceFor(image, maxDim <= SMALL_SOURCE))
-    if (!source) return null
-    if (signal?.aborted) return null
-    const r = await ensureRenderer()
-    const canvas = lease.canvas
-    if (!r || !r.isAvailable || !canvas) return null
-    // The photo's own camera look (ADR-0032), whatever the settings carry: a snapshot or step saved before its match.
-    const editSettings = keepPhotoMatch(structuredClone(settings), image.editSettings)
-    const synthetic: ImageRecord = { ...image, editSettings, masks }
-    await renderRecordToCanvas(r, canvas, source, synthetic, { applyCrop: true, maxDim, linear: linear?.linear })
-    const bmp = await r.snapshot()
-    if (!bmp) return null
-    const out = new OffscreenCanvas(bmp.width, bmp.height)
-    out.getContext("2d")!.drawImage(bmp, 0, 0)
-    bmp.close()
-    return toDataUrl(await out.convertToBlob({ type: "image/jpeg", quality: 0.8 }))
+    const release = linear && holdBitmap(linear.bitmap) // Develop's own cache may drop it during the render
+    try {
+      const source = linear?.bitmap ?? (await sourceFor(image, maxDim <= SMALL_SOURCE))
+      if (!source) return null
+      if (signal?.aborted) return null
+      const r = await ensureRenderer()
+      const canvas = lease.canvas
+      if (!r || !r.isAvailable || !canvas) return null
+      // The photo's own camera look (ADR-0032), whatever the settings carry: a snapshot or step saved before its match.
+      const editSettings = keepPhotoMatch(structuredClone(settings), image.editSettings)
+      const synthetic: ImageRecord = { ...image, editSettings, masks }
+      await renderRecordToCanvas(r, canvas, source, synthetic, { applyCrop: true, maxDim, linear: linear?.linear })
+      const bmp = await r.snapshot()
+      if (!bmp) return null
+      const out = new OffscreenCanvas(bmp.width, bmp.height)
+      out.getContext("2d")!.drawImage(bmp, 0, 0)
+      bmp.close()
+      return toDataUrl(await out.convertToBlob({ type: "image/jpeg", quality: 0.8 }))
+    } finally {
+      release?.()
+    }
   })
-  queue = run.catch(() => null)
-  return run
 }
 
-/** Frees the preview renderer + cached bitmaps (call on project close). */
+/** Frees the preview renderer + cached bitmaps once the running preview ended (call on project close). */
 export function disposePreviewRenderer(): void {
-  lease.dispose()
-  for (const b of sourceCache.values()) b.close()
-  sourceCache.clear()
+  void queue(() => {
+    lease.dispose()
+    for (const b of sourceCache.values()) b.close()
+    sourceCache.clear()
+  })
 }

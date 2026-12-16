@@ -32,7 +32,7 @@ import { storePhotoLook } from "./photo-match.service"
 import { thumbnailPort } from "./thumbnail-port.service"
 import { hasLinearSource, readImportPreview } from "./import-preview.service"
 import type { LinearImage } from "@/core/color/types"
-import { renderDisplayBitmap } from "@/core/render/services"
+import { closeBitmap, renderDisplayBitmap } from "@/core/render/services"
 import type { DecodeOptions, DecodePriority } from "@/core/codecs/decode/types"
 import type { EditSource, Inflight, OpenedSource } from "@/shared/services/processing/types"
 import { MAX_CACHED, MAX_PREFETCHED } from "@/shared/services/processing/constants"
@@ -240,12 +240,7 @@ function remember(image: ImageRecord, source: EditSource): void {
     })
   sourceCache.set(image.id, source)
   // LRU eviction (TDD §9.2 memory management)
-  if (sourceCache.size > MAX_CACHED) {
-    const oldest = sourceCache.keys().next().value as string
-    sourceCache.get(oldest)?.bitmap.close()
-    sourceCache.delete(oldest)
-    dropMatchedBitmap(oldest)
-  }
+  if (sourceCache.size > MAX_CACHED) evictEditBitmap(sourceCache.keys().next().value as string)
 }
 
 /**
@@ -451,7 +446,7 @@ export async function warmEditSource(image: ImageRecord, signal?: AbortSignal): 
   if (isCurrent(image)) return true
   const linear = await loadCachedLinear(projectId, image).catch(() => null)
   if (linear) {
-    await storePhotoLook(image, linear)
+    await storePhotoLook(image, linear, projectId)
     await renderNow(latestRecord(image)).catch(() => false)
     return true
   }
@@ -461,7 +456,7 @@ export async function warmEditSource(image: ImageRecord, signal?: AbortSignal): 
   try {
     // The cache first (the thumbnail renders from it), then the match, then one render in the camera's look.
     await cachePreview(projectId, image, source, false)
-    if (source.linear) await storePhotoLook(image, source.linear)
+    if (source.linear) await storePhotoLook(image, source.linear, projectId)
     await renderNow(latestRecord(image)).catch(() => false)
   } finally {
     source.bitmap.close()
@@ -472,7 +467,8 @@ export async function warmEditSource(image: ImageRecord, signal?: AbortSignal): 
 /**
  * The bitmap Develop's 8-bit consumers use (Auto, Auto WB, AI masks, Upright, AI Enhance): for a PV2 RAW, its as-shot
  * display rendering in the photo's own camera look (ADR-0032) — the open source's bitmap is rendered before the match
- * is known, so a matched photo gets its own rendering (cached per photo and match).
+ * is known, so a matched photo gets its own rendering (cached per photo and match). The bitmap belongs to the cache: a
+ * caller that reads it across an `await` holds it (`holdBitmap`).
  * @param image - The photo.
  * @returns The bitmap, or null when the photo can't be loaded.
  */
@@ -488,7 +484,9 @@ export async function loadEditBitmap(image: ImageRecord): Promise<ImageBitmap | 
     entry = { key, bitmap: renderDisplayBitmap(source.linear, match) }
     matchedBitmaps.set(image.id, entry)
   }
-  return entry.bitmap.catch(() => source.bitmap)
+  const bitmap = await entry.bitmap.catch(() => source.bitmap)
+  // Evicted while it was being rendered: that bitmap is closed, so start over.
+  return matchedBitmaps.get(image.id) === entry ? bitmap : loadEditBitmap(image)
 }
 
 /**
@@ -498,17 +496,24 @@ export async function loadEditBitmap(image: ImageRecord): Promise<ImageBitmap | 
 function dropMatchedBitmap(imageId: string): void {
   void matchedBitmaps
     .get(imageId)
-    ?.bitmap.then(b => b.close())
+    ?.bitmap.then(closeBitmap)
     .catch(() => undefined)
   matchedBitmaps.delete(imageId)
 }
 
 /**
- * Closes and forgets a photo's cached edit source.
+ * Forgets a photo's cached edit source and closes its bitmaps (one still held closes when it is released).
  * @param imageId - The photo id.
  */
 export function evictEditBitmap(imageId: string): void {
-  sourceCache.get(imageId)?.bitmap.close()
+  const source = sourceCache.get(imageId)
+  if (source) closeBitmap(source.bitmap)
   sourceCache.delete(imageId)
   dropMatchedBitmap(imageId)
+}
+
+/** Frees every cached source (the project was closed). */
+export function disposeEditSources(): void {
+  for (const id of [...sourceCache.keys(), ...matchedBitmaps.keys()]) evictEditBitmap(id)
+  prefetched.clear()
 }

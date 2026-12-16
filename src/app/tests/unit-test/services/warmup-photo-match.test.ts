@@ -79,6 +79,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   state.ui.view = "library"
   state.catalog.activeImageId = null
+  state.catalog.projectId = "p"
   thumbCurrent.value = false
   cachedLinear.value = null
   // The import-time camera preview exists; no linear cache yet.
@@ -130,6 +131,24 @@ describe("warmEditSource and the photo match", () => {
     expect(decode).not.toHaveBeenCalled()
     expect(matchPhotoLook).not.toHaveBeenCalled()
     expect(renderThumbnailNow).toHaveBeenCalledTimes(1)
+  })
+
+  it("a fit that ends after a project switch is not stored on the same photo of the other project", async () => {
+    const image = await raw()
+    state.catalog.images = [image]
+    let finish!: () => void
+    matchPhotoLook.mockImplementationOnce(
+      () => new Promise(res => (finish = () => res({ match: MATCH, monochrome: false })))
+    )
+    const { storePhotoLook } = await import("@/shared/services/processing/services/photo-match.service")
+    const stored = storePhotoLook(image as never, linear as never)
+    await vi.waitFor(() => expect(matchPhotoLook).toHaveBeenCalled())
+    const copy = await raw() // a copied project keeps its photo ids
+    state.catalog.projectId = "copy"
+    state.catalog.images = [copy]
+    finish()
+    expect(await stored).toBe(false)
+    expect(copy).toEqual(await raw())
   })
 
   it("does nothing for a photo whose thumbnail is already current", async () => {

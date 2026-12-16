@@ -1,5 +1,6 @@
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { LinearImage } from "@/core/color/types"
+import { serialQueue } from "@/core/helpers"
 import { storage } from "@/core/storage/services"
 import { decodeLinearCacheOffThread } from "@/core/codecs/decode/services"
 import { useAppStore } from "@/app/stores"
@@ -73,17 +74,33 @@ export async function linearCacheBudget(): Promise<number | null> {
   }
 }
 
+/** One trim at a time: each reads the order, waits for the quota and writes the order back. */
+const trims = serialQueue()
+
 /**
  * Deletes linear sources while the cache is over its byte budget (`linearCacheBudget`; without a quota, over
  * `LINEAR_CACHE_MAX` files): photos without edits first, then edited ones, the least recently used first in each group
  * (ADR-0050). The first time a project is seen, every RAW in it is taken as cached, in catalog order. Only the linear
- * file goes: the small 8-bit preview stays, and Develop decodes the RAW again when the photo is opened.
+ * file goes: the small 8-bit preview stays, and Develop decodes the RAW again when the photo is opened. Does nothing for
+ * a project that is no longer open: what to keep depends on its catalog.
  * @param projectId - The project id.
  * @param use - A photo whose linear source was just read or written: it becomes the most recently used, and stays.
  * @param bytes - The size of that photo's file, when known.
+ * @returns When done, after the trims asked for before it.
  */
-export async function trimLinearCache(projectId: string, use?: string, bytes?: number): Promise<void> {
+export function trimLinearCache(projectId: string, use?: string, bytes?: number): Promise<void> {
+  return trims(() => trim(projectId, use, bytes))
+}
+
+/**
+ * One turn of `trimLinearCache`.
+ * @param projectId - The project id.
+ * @param use - The photo just read or written.
+ * @param bytes - The size of that photo's file, when known.
+ */
+async function trim(projectId: string, use?: string, bytes?: number): Promise<void> {
   const catalog = useAppStore.getState().catalog
+  if (catalog.projectId !== projectId) return
   let ids = readOrder(projectId) ?? catalog.images.filter(i => i.isRaw).map(i => i.id)
   if (use) ids = [...ids.filter(id => id !== use), use]
   const sizes = readSizes(projectId)

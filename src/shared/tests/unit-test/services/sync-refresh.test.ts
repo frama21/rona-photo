@@ -5,9 +5,10 @@ const images = [
   { id: "cold", isRaw: true },
   { id: "bad", isRaw: true }
 ]
+const catalog = { projectId: "p", images }
 const status = { startOperation: vi.fn(), updateOperation: vi.fn(), completeOperation: vi.fn() }
 vi.mock("@/app/stores", () => ({
-  useAppStore: { getState: () => ({ catalog: { projectId: "p", images }, status }) }
+  useAppStore: { getState: () => ({ catalog, status }) }
 }))
 vi.mock("@/core/storage/services/storage.service", () => ({
   storage: {
@@ -39,5 +40,25 @@ describe("sync-refresh (Library thumbnails follow a batch sync, SRS-LIB sync)", 
     ])
     expect(useSyncRefreshStore.getState().status).toEqual({ warm: "done", cold: "done", bad: "failed" })
     expect(status.updateOperation).toHaveBeenLastCalledWith(expect.any(String), 100, "Applying sync 3/3…")
+  })
+
+  it("stops at a project switch: waiting photos are dropped and nothing is reported for the old project", async () => {
+    const { stopSyncRefresh } = await import("@/shared/services/processing/services/sync-refresh.service")
+    const { useSyncRefreshStore } = await import("@/shared/services/processing/stores/sync-refresh.store")
+    const { emit } = await import("@/shared/events")
+    useSyncRefreshStore.setState({ status: {} })
+    renderThumbnailNow.mockClear()
+    status.completeOperation.mockClear()
+    let finish!: (ok: boolean) => void
+    renderThumbnailNow.mockImplementationOnce(() => new Promise(res => (finish = res)))
+
+    emit("images-changed", { ids: ["warm", "cold"] })
+    await vi.waitFor(() => expect(renderThumbnailNow).toHaveBeenCalledTimes(1))
+    catalog.projectId = "other"
+    stopSyncRefresh()
+    finish(false)
+    await vi.waitFor(() => expect(status.completeOperation).toHaveBeenCalled())
+    expect(renderThumbnailNow).toHaveBeenCalledTimes(1)
+    expect(useSyncRefreshStore.getState().status).toEqual({})
   })
 })
