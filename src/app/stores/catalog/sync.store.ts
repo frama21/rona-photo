@@ -1,10 +1,11 @@
-import { extractPanels, applyPartialSettings, keepPhotoMatch } from "@/core/entities/edit-settings"
+import { applyEdit, revertEdit } from "@/core/edit/helpers"
+import { extractPanels, applyPartialSettings } from "@/core/entities/edit-settings"
 import { matchedExposure } from "@/core/entities/helpers"
 import { deepClone } from "@/core/helpers"
 import { emit } from "@/shared/events"
+import { uuid } from "@/shared/helpers"
 import type { CatalogPart } from "../types"
 import { ALL_SYNC_PANELS } from "./constants"
-import { pushHistory } from "../helpers"
 
 /**
  * Copy/paste and sync of develop settings between photos, and Match Total Exposures.
@@ -48,17 +49,12 @@ export const createSyncPart: CatalogPart<
         for (const img of s.catalog.images) {
           const old = before.get(img.id)
           if (!old) continue
-          // Still the batch's own edit? Anything newer is the user's work and stays.
-          if (img.editedAt !== batch.at || img.history[img.historyIndex]?.label !== batch.label) {
+          const restored = revertEdit(img, old, batch)
+          if (!restored) {
             skipped++
             continue
           }
-          img.editSettings = keepPhotoMatch({ ...old.editSettings }, img.editSettings)
-          img.masks = old.masks
-          img.history = old.history
-          img.historyIndex = old.historyIndex
-          img.processed = old.processed
-          img.editedAt = old.editedAt
+          Object.assign(img, restored)
           undone.push(img.id)
         }
         s.catalog.lastBatch = null
@@ -83,10 +79,10 @@ export const createSyncPart: CatalogPart<
       set(s => {
         for (const img of s.catalog.images) {
           if (!toIds.includes(img.id)) continue
-          img.editSettings = deepClone(clip)
-          img.processed = true
-          img.editedAt = now
-          pushHistory(img, "Paste Settings")
+          Object.assign(
+            img,
+            applyEdit(img, { editSettings: deepClone(clip) }, "Paste Settings", { id: uuid(), at: now })
+          )
         }
       })
       emit("images-changed", { ids: toIds })
@@ -118,10 +114,8 @@ export const createSyncPart: CatalogPart<
             skipped++
             continue
           }
-          img.editSettings.exposure = exposure
-          img.processed = true
-          img.editedAt = now
-          pushHistory(img, label)
+          const editSettings = { ...img.editSettings, exposure }
+          Object.assign(img, applyEdit(img, { editSettings }, label, { id: uuid(), at: now }))
           matched++
         }
       })
@@ -144,10 +138,8 @@ export const createSyncPart: CatalogPart<
       set(s => {
         for (const img of s.catalog.images) {
           if (!toIds.includes(img.id) || img.id === fromId) continue
-          img.editSettings = applyPartialSettings(img.editSettings, partial)
-          img.processed = true
-          img.editedAt = now
-          pushHistory(img, label)
+          const editSettings = applyPartialSettings(img.editSettings, partial)
+          Object.assign(img, applyEdit(img, { editSettings }, label, { id: uuid(), at: now }))
         }
       })
       emit("images-changed", { ids: toIds })

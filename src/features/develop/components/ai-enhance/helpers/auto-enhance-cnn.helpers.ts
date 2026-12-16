@@ -21,8 +21,9 @@
  * scene). The trust weights keep that from dominating; the real fix is retraining on the app's own decode.
  */
 
+import { uuid } from "@/shared/helpers"
 import { useAppStore } from "@/app/stores"
-import { pushHistory } from "@/app/stores/helpers"
+import { applyEdit } from "@/core/edit/helpers"
 import { applyPartialSettings, type EditSettings } from "@/core/entities/edit-settings"
 import { clamp } from "@/core/helpers"
 import { aiSessions, modelsBase } from "@/core/ai/services"
@@ -196,10 +197,9 @@ export function animateAutoEnhance(target: Partial<EditSettings>): Promise<void>
         useAppStore.setState(s => {
           const img = s.catalog.images.find(i => i.id === photoId)
           if (!img) return
-          img.editSettings = applyPartialSettings(img.editSettings, target)
-          img.processed = true
-          img.editedAt = new Date().toISOString()
-          pushHistory(img, "Auto Enhance")
+          const editSettings = applyPartialSettings(img.editSettings, target)
+          const stamp = { id: uuid(), at: new Date().toISOString() }
+          Object.assign(img, applyEdit(img, { editSettings }, "Auto Enhance", stamp))
         })
         resolve()
         return

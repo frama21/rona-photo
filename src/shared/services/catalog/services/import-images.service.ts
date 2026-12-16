@@ -4,6 +4,7 @@
  * UI thread stays responsive between files.
  */
 
+import { commit } from "@/core/edit/helpers"
 import { storage } from "@/core/storage/services"
 import { isRawName } from "@/core/storage/helpers"
 import type { ScannedFile } from "@/core/storage/types"
@@ -139,16 +140,12 @@ async function applyXmpSidecar(record: ImageRecord, file: File): Promise<void> {
     markEdited(record)
     // One history entry (SRS-FTR-004): the develop panel shows where these settings came from, and Undo returns to the
     // untouched photo.
-    record.history = [
-      {
-        id: uuid(),
-        label: "Imported from XMP", // i18n-ignore: history names are stored project data, English by design
-        at: new Date().toISOString(),
-        settings: structuredClone(record.editSettings),
-        masks: []
-      }
-    ]
-    record.historyIndex = 0
+    const step = { id: uuid(), at: new Date().toISOString() }
+    // i18n-ignore: history names are stored project data, English by design
+    Object.assign(
+      record,
+      commit(record, "Imported from XMP", step, { editSettings: record.editSettings, masks: [] })
+    )
   } catch {
     // best-effort: ignore an unreadable/malformed sidecar
   }

@@ -4,6 +4,7 @@
  * (`updateRecord`), including the per-photo history and snapshots.
  */
 import { create } from "zustand"
+import { current } from "immer"
 import { immer } from "zustand/middleware/immer"
 import {
   createDefaultEditSettings,
@@ -16,19 +17,36 @@ import { applyPhotoLookToRecord } from "@/shared/services/catalog"
 import type { EditSettings, PanelKey } from "@/core/entities/edit-settings"
 import { createMask } from "@/core/entities/masks"
 import type { Mask } from "@/core/entities/masks"
-import type { HistoryState, ImageRecord } from "@/core/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { BUILT_IN_PRESETS } from "@/core/entities/preset"
-import { HISTORY_LIMIT, MAX_MASKS_PER_IMAGE, MAX_ZOOM, MIN_ZOOM } from "@/app/config"
+import { MAX_MASKS_PER_IMAGE, MAX_ZOOM, MIN_ZOOM } from "@/app/config"
 import { useAppStore } from "@/app/stores"
-import { pushHistory } from "@/app/stores/helpers"
+import {
+  addMask as withMask,
+  addSnapshot,
+  commit,
+  jumpTo,
+  panelForPath,
+  patchMask,
+  removeMask,
+  removeSnapshot,
+  resetState,
+  setMaskValue,
+  setValue
+} from "@/core/edit/helpers"
 import { clamp, deepClone } from "@/core/helpers"
 import { uuid } from "@/shared/helpers"
 import { AUTO_SYNC_EXCLUDED } from "../constants"
-import { panelForPath, setByPath } from "../helpers/editor.helpers"
 import type { EditorState } from "../types"
 import { showAction } from "@/shared/components/ActionHud"
 import { t } from "@/shared/i18n"
 import { historyLabelText } from "../helpers/history-label.helpers"
+
+/**
+ * The identity and time of a new history step or snapshot.
+ * @returns A fresh stamp.
+ */
+const stamp = (): { id: string; at: string } => ({ id: uuid(), at: new Date().toISOString() })
 
 /**
  * Panels touched since the last commit. Module state rather than store state:
@@ -114,12 +132,15 @@ export const useEditorStore = create<EditorState>()(
      */
     const goToHistory = (index: number): void => {
       const img = editingRecord()
-      if (!img || index < -1 || index >= img.history.length) return
-      const entry = index >= 0 ? img.history[index] : null
-      restoreState(entry ? entry.settings : createDefaultEditSettings(), entry ? entry.masks : [])
-      // Last: the journal notes a finished edit by its place in the history, with the settings as they are by then.
+      const next = img && jumpTo(img, index, new Date().toISOString())
+      if (!next) return
+      set(s => {
+        s.editSettings = deepClone(next.editSettings)
+        s.masks = deepClone(next.masks)
+        s.renderVersion++
+      })
       updateRecord(r => {
-        r.historyIndex = index
+        Object.assign(r, next)
       })
     }
 
@@ -197,13 +218,13 @@ export const useEditorStore = create<EditorState>()(
         const { leftDrag } = get()
         if (leftDrag) {
           updateRecord(img => {
-            setByPath(img.editSettings as unknown as Record<string, unknown>, path, value)
+            img.editSettings = setValue(current(img.editSettings), path, value)
             img.editedAt = new Date().toISOString()
           }, leftDrag.photoId)
           return
         }
         set(s => {
-          setByPath(s.editSettings as unknown as Record<string, unknown>, path, value)
+          s.editSettings = setValue(get().editSettings, path, value)
           s.renderVersion++
         })
         writeBack()
@@ -214,24 +235,13 @@ export const useEditorStore = create<EditorState>()(
       commitHistory: label => {
         const { editSettings, masks, leftDrag } = get()
         if (leftDrag) {
-          updateRecord(img => pushHistory(img, label), leftDrag.photoId)
+          updateRecord(img => {
+            Object.assign(img, commit(img, label, stamp()))
+          }, leftDrag.photoId)
           return
         }
         updateRecord(img => {
-          // Truncate redo branch, then push the new state
-          img.history = img.history.slice(0, img.historyIndex + 1)
-          const entry: HistoryState = {
-            id: uuid(),
-            label,
-            at: new Date().toISOString(),
-            settings: deepClone(editSettings),
-            masks: deepClone(masks)
-          }
-          img.history.push(entry)
-          if (img.history.length > HISTORY_LIMIT) {
-            img.history = img.history.slice(img.history.length - HISTORY_LIMIT)
-          }
-          img.historyIndex = img.history.length - 1
+          Object.assign(img, commit(img, label, stamp(), { editSettings, masks }))
         })
         runAutoSync()
         touchedPanels.clear()
@@ -259,13 +269,7 @@ export const useEditorStore = create<EditorState>()(
       createSnapshot: name => {
         const { editSettings, masks } = get()
         updateRecord(img => {
-          img.snapshots.push({
-            id: uuid(),
-            name,
-            createdAt: new Date().toISOString(),
-            settings: deepClone(editSettings),
-            masks: deepClone(masks)
-          })
+          Object.assign(img, addSnapshot(img, name, stamp(), { editSettings, masks }))
         })
       },
 
@@ -278,12 +282,13 @@ export const useEditorStore = create<EditorState>()(
 
       deleteSnapshot: snapshotId => {
         updateRecord(img => {
-          img.snapshots = img.snapshots.filter(sn => sn.id !== snapshotId)
+          Object.assign(img, removeSnapshot(img, snapshotId))
         })
       },
 
       resetAllSettings: () => {
-        restoreState(createDefaultEditSettings(), [])
+        const clean = resetState(get())
+        restoreState(clean.editSettings, clean.masks)
         set(s => {
           s.activeMaskId = null
         })
@@ -323,10 +328,11 @@ export const useEditorStore = create<EditorState>()(
       },
 
       addMask: kind => {
-        if (get().masks.length >= MAX_MASKS_PER_IMAGE) return
+        const mask = createMask(kind, get().masks, uuid())
+        const masks = withMask(get().masks, mask, MAX_MASKS_PER_IMAGE)
+        if (!masks) return
         set(s => {
-          const mask = createMask(kind, s.masks, uuid())
-          s.masks.push(mask)
+          s.masks = masks
           s.activeMaskId = mask.id
           s.activeTool = kind
           s.renderVersion++
@@ -336,9 +342,10 @@ export const useEditorStore = create<EditorState>()(
       },
 
       addMaskObject: mask => {
-        if (get().masks.length >= MAX_MASKS_PER_IMAGE) return
+        const masks = withMask(get().masks, mask, MAX_MASKS_PER_IMAGE)
+        if (!masks) return
         set(s => {
-          s.masks.push(deepClone(mask))
+          s.masks = masks
           s.activeMaskId = mask.id
           s.renderVersion++
         })
@@ -347,10 +354,10 @@ export const useEditorStore = create<EditorState>()(
       },
 
       updateMask: (id, updates) => {
-        if (!get().masks.some(m => m.id === id)) return
+        const masks = patchMask(get().masks, id, updates)
+        if (!masks) return
         set(s => {
-          const mask = s.masks.find(m => m.id === id)
-          if (mask) Object.assign(mask, updates)
+          s.masks = masks
           s.renderVersion++
         })
         writeBack()
@@ -358,7 +365,7 @@ export const useEditorStore = create<EditorState>()(
 
       deleteMask: id => {
         set(s => {
-          s.masks = s.masks.filter(m => m.id !== id)
+          s.masks = removeMask(get().masks, id)
           if (s.activeMaskId === id) s.activeMaskId = null
           s.renderVersion++
         })
@@ -372,10 +379,10 @@ export const useEditorStore = create<EditorState>()(
         }),
 
       setMaskAdjustment: (maskId, param, value) => {
-        if (!get().masks.some(m => m.id === maskId)) return
+        const masks = setMaskValue(get().masks, maskId, param, value)
+        if (!masks) return
         set(s => {
-          const mask = s.masks.find(m => m.id === maskId)
-          if (mask) (mask.adjustments as unknown as Record<string, number>)[param] = value
+          s.masks = masks
           s.renderVersion++
         })
         writeBack()

@@ -7,10 +7,9 @@ import { isPv2Raw } from "@/core/entities/image-record"
 import { DEFAULT_CAMERA_PROFILE, type PhotoLook } from "@/core/entities/edit-settings"
 import type { LinearImage } from "@/core/color/types"
 import { matchPhotoLook } from "@/core/color/profiles/helpers"
-import { HISTORY_LIMIT } from "@/app/config"
+import { commit } from "@/core/edit/helpers"
 import { useAppStore } from "@/app/stores"
 import { hasLinearSource, readImportPreview } from "./import-preview.service"
-import { deepClone } from "@/core/helpers"
 import { uuid } from "@/shared/helpers"
 import { MONOCHROME_FROM_CAMERA, PHOTO_MATCH_VERSION } from "@/shared/services/processing/constants"
 
@@ -73,16 +72,7 @@ export function applyPhotoLookToRecord(record: ImageRecord, look: PhotoLook | nu
     record.editSettings.monochrome = true
     record.processed = true
     record.editedAt = new Date().toISOString()
-    record.history = record.history.slice(0, record.historyIndex + 1)
-    record.history.push({
-      id: uuid(),
-      label: MONOCHROME_FROM_CAMERA,
-      at: record.editedAt,
-      settings: deepClone(record.editSettings),
-      masks: deepClone(record.masks)
-    })
-    if (record.history.length > HISTORY_LIMIT) record.history = record.history.slice(-HISTORY_LIMIT)
-    record.historyIndex = record.history.length - 1
+    Object.assign(record, commit(record, MONOCHROME_FROM_CAMERA, { id: uuid(), at: record.editedAt }))
   }
   return true
 }

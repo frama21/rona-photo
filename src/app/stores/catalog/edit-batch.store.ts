@@ -1,6 +1,7 @@
+import { applyEdit } from "@/core/edit/helpers"
 import { deepClone } from "@/core/helpers"
 import { emit } from "@/shared/events"
-import { pushHistory } from "../helpers"
+import { uuid } from "@/shared/helpers"
 import type { CatalogPart } from "../types"
 
 /**
@@ -22,11 +23,11 @@ export const createEditBatchPart: CatalogPart<"editBatch"> = (set, get) => ({
       for (const img of s.catalog.images) {
         if (!ids.includes(img.id)) continue
         const next = build(img)
-        img.editSettings = deepClone(next.settings)
-        if (next.masks) img.masks = deepClone(next.masks)
-        img.processed = true
-        img.editedAt = now
-        pushHistory(img, label)
+        const change = {
+          editSettings: deepClone(next.settings),
+          ...(next.masks && { masks: deepClone(next.masks) })
+        }
+        Object.assign(img, applyEdit(img, change, label, { id: uuid(), at: now }))
       }
     })
     emit("images-changed", { ids: targets.map(i => i.id) })

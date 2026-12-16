@@ -3,15 +3,11 @@
  * at once, the app's undo applies and the project saves as usual. Params are checked again here: the server is a
  * separate process and its messages are not trusted (Mcp.mdx, "Keamanan").
  */
+import { resetState } from "@/core/edit/helpers"
 import { useAppStore } from "@/app/stores"
 import type { CatalogSlice } from "@/app/stores"
 import { APP_VERSION } from "@/app/config"
-import {
-  applyPartialSettings,
-  createDefaultEditSettings,
-  isSettingsModified,
-  keepPhotoMatch
-} from "@/core/entities/edit-settings"
+import { applyPartialSettings, createDefaultEditSettings, isSettingsModified } from "@/core/entities/edit-settings"
 import { BUILT_IN_PRESETS } from "@/core/entities/preset"
 import type { ImageRecord } from "@/core/entities/image-record"
 import {
@@ -273,10 +269,10 @@ const resetEdits: McpToolHandler = async params => {
   const n = batch(
     "Reset All (AI agent)",
     found.map(i => i.id),
-    img => ({
-      settings: keepPhotoMatch(createDefaultEditSettings(), img.editSettings),
-      masks: []
-    })
+    img => {
+      const clean = resetState(img)
+      return { settings: clean.editSettings, masks: clean.masks }
+    }
   )
   return { data: { reset: n }, summary: `reset ${n} photos` }
 }
