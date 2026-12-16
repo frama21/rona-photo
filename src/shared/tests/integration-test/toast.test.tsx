@@ -25,6 +25,20 @@ describe("Toaster (CSS animations instead of framer-motion)", () => {
     expect(screen.queryByText("Saved")).toBeNull()
   })
 
+  it("removes a leaving toast even when another toast appears or leaves during its exit animation", () => {
+    render(<Toaster />)
+    let first = 0
+    let second = 0
+    act(() => void (first = toast({ title: "First", duration: 0 })))
+    act(() => void (second = toast({ title: "Second", duration: 0 })))
+    act(() => dismissToast(first))
+    act(() => void vi.advanceTimersByTime(100))
+    act(() => dismissToast(second))
+    act(() => void vi.advanceTimersByTime(250))
+    expect(screen.queryByText("First")).toBeNull()
+    expect(screen.queryByText("Second")).toBeNull()
+  })
+
   it("auto-dismisses after its duration", () => {
     render(<Toaster />)
     act(() => void toast({ title: "Copied", duration: 1000 }))

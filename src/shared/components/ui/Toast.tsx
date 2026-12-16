@@ -76,8 +76,8 @@ export function Toaster({ position }: Readonly<{ position?: ToastPosition }> = {
     previous.current = items
     if (gone.length === 0) return
     setGhosts(g => [...g, ...gone])
-    const timer = window.setTimeout(() => setGhosts(g => g.filter(x => !gone.includes(x))), 200)
-    return () => window.clearTimeout(timer)
+    // Not cleared on the next change: that would leave these ghosts, invisible, over the controls below them for good.
+    window.setTimeout(() => setGhosts(g => g.filter(x => !gone.includes(x))), 200)
   }, [items])
   const shown = [
     ...items.map(item => ({ item, leaving: false })),
