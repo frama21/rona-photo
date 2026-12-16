@@ -4,29 +4,30 @@
 #   docker compose --profile development up app-dev         dev server on http://localhost:5173
 # The WASM toolchains (Emscripten) and SonarQube are separate Compose services (profile `development`).
 
-ARG NODE_VERSION=24
+ARG BUN_VERSION=1.4.5
 
 # The repository's .git, for the commit shown in Copy diagnostics. docker-compose.yml passes the real one as an extra
 # build context (`additional_contexts: git: ./.git`); a plain `docker build` gets this empty stage and says "unknown".
 FROM scratch AS git
 
 # ---- dependencies ---------------------------------------------------------------------------------------------------
-FROM node:${NODE_VERSION}-bookworm-slim AS deps
+# No Node anywhere: bun installs the packages and `--bun` runs every script and tool (`node …`, tsc, vite) on bun.
+FROM oven/bun:${BUN_VERSION}-slim AS deps
 WORKDIR /app
-# pnpm is pinned by package.json#packageManager; git lets vite stamp the commit when the checkout is mounted (dev).
+# git lets vite stamp the commit when the checkout is mounted (dev).
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates >/dev/null \
   && rm -rf /var/lib/apt/lists/* \
-  && npm install -g --silent pnpm@12.6.0 \
   && git config --global --add safe.directory /app
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-# LEFTHOOK=0: there is no git checkout here, so the only allowed install script (the git hook) has nothing to do.
-RUN LEFTHOOK=0 pnpm install --frozen-lockfile
+COPY package.json bun.lock bunfig.toml ./
+# LEFTHOOK=0: there is no git checkout here, so the only trusted install script (the git hook) has nothing to do.
+RUN --mount=type=cache,id=rona-bun,target=/root/.bun/install/cache \
+  LEFTHOOK=0 bun install --frozen-lockfile
 
 # ---- development: dev server + tooling (lint, typecheck, unit tests, guards) ------------------------------------------
 FROM deps AS development
 ENV CHOKIDAR_USEPOLLING=1
 EXPOSE 5173
-CMD ["pnpm", "dev", "--host", "0.0.0.0"]
+CMD ["bun", "run", "--bun", "dev", "--host", "0.0.0.0"]
 
 # ---- build ----------------------------------------------------------------------------------------------------------
 FROM deps AS build
@@ -35,19 +36,16 @@ COPY . .
 # a layer). APP_COMMIT overrides it when set, e.g. in CI without a checkout.
 ARG APP_COMMIT=
 ENV APP_COMMIT=${APP_COMMIT}
-# `pnpm build` (tsc -b + vite/rollup + workbox) peaks at ~1.4 GB resident. Capping V8's heap makes it collect instead of
-# growing until the kernel kills it on a small host; raise NODE_MAX_OLD_SPACE (MB) if a build ever reports
-# "JavaScript heap out of memory". Give Docker at least 3 GB of memory for builds.
-ARG NODE_MAX_OLD_SPACE=2048
+# `build` (tsc -b + vite/rollup + workbox) peaks at about 1.5 GB resident: give Docker at least 3 GB of memory.
 RUN --mount=type=bind,from=git,target=/app/.git \
-  NODE_OPTIONS="--max-old-space-size=${NODE_MAX_OLD_SPACE}" pnpm build && node scripts/check-dist.ts
+  bun run --bun build && bun scripts/check-dist.ts
 
 # ---- runtime: static files on nginx with the headers the app needs --------------------------------------------------
 # The nginx config lives here (a heredoc), not in a separate file. Same headers as firebase.json: cross-origin isolation
 # (LibRaw needs SharedArrayBuffer), no site-wide Content-Security-Policy (it is a <meta> tag in index.html; a CSP header
 # would reach the workers and break LibRaw's glue — README §Security), Trusted Types report-only on documents only.
 # `add_header` in a location replaces the server's set, so each location repeats the shared headers.
-FROM nginx:1.27-alpine AS runtime
+FROM nginxinc/nginx-unprivileged:alpine AS runtime
 COPY <<'NGINX' /etc/nginx/conf.d/default.conf
 server {
   listen 8080;
