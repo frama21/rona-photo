@@ -11,6 +11,7 @@ import { ColorGradingPanel } from "./ColorGradingPanel"
 import { HSLPanel } from "./HSLPanel"
 import { useT } from "@/shared/i18n"
 import { useDevelopUiStore, useEditorStore } from "../../../../stores"
+import { runForPhoto } from "../../../../helpers"
 import { useEditingImage } from "@/features/develop/hooks/useEditingImage"
 import { isPv2Raw } from "@/shared/entities/image-record"
 import { asShotWbDisplays } from "../../helpers/color-panel.helpers"
@@ -46,20 +47,21 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
   const handleAutoWB = async (): Promise<void> => {
     setBusy(true)
     try {
-      const imageData = await sampleActiveImageData()
-      if (!imageData) {
-        toast({
-          type: "warning",
-          title: t("develop.color-panel.auto-wb-unavailable"),
-          description: t("common.could-not-load")
-        })
-        return
-      }
-      const { temp, tint } = estimateAutoWB(imageData)
-      const editor = useEditorStore.getState()
-      editor.setAdjustment("temp", temp)
-      editor.setAdjustment("tint", tint)
-      editor.commitHistory("Auto White Balance")
+      await runForPhoto(useEditorStore.getState().editingImageId, sampleActiveImageData, imageData => {
+        if (!imageData) {
+          toast({
+            type: "warning",
+            title: t("develop.color-panel.auto-wb-unavailable"),
+            description: t("common.could-not-load")
+          })
+          return
+        }
+        const { temp, tint } = estimateAutoWB(imageData)
+        const editor = useEditorStore.getState()
+        editor.setAdjustment("temp", temp)
+        editor.setAdjustment("tint", tint)
+        editor.commitHistory("Auto White Balance")
+      })
     } catch (err) {
       toast({
         type: "error",

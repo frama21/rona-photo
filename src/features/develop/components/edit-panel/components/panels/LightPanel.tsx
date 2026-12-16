@@ -1,5 +1,5 @@
 import { useT } from "@/shared/i18n"
-import { labelOf } from "../../../../helpers"
+import { labelOf, runForPhoto } from "../../../../helpers"
 import { useId, useState } from "react"
 import { Spline, Zap } from "lucide-react"
 import { isToneCurveIdentity, LIGHT_PARAMS } from "@/shared/entities/edit-settings"
@@ -18,7 +18,7 @@ import { sampleActiveImageData } from "../../helpers/sample-image-data.helpers"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions } from "./PanelChrome"
 import { CNN_TIMEOUT_MS } from "../../constants/light-panel.constants"
-import { toAutoSettings, activeImageId, withTimeout } from "../../helpers/light-panel.helpers"
+import { toAutoSettings, withTimeout } from "../../helpers/light-panel.helpers"
 import { errorMessage } from "@/core/helpers"
 
 export function LightPanel(): React.JSX.Element {
@@ -36,21 +36,24 @@ export function LightPanel(): React.JSX.Element {
   const handleAuto = async (): Promise<void> => {
     setBusy(true)
     try {
-      const startedFor = activeImageId()
-      const imageData = await sampleActiveImageData()
-      if (!imageData) {
-        toast({
-          type: "warning",
-          title: t("develop.light-panel.auto-enhance-unavailable"),
-          description: t("common.could-not-load")
-        })
-        return
-      }
-      const heuristic = computeAutoEnhance(imageData)
-      const cnn = await withTimeout(computeAutoEnhanceCNN(imageData), CNN_TIMEOUT_MS)
-      // The user may have switched photos while the model ran.
-      if (activeImageId() !== startedFor) return
-      await animateAutoEnhance(toAutoSettings(blendAutoEnhance(heuristic, cnn)))
+      await runForPhoto(
+        useEditorStore.getState().editingImageId,
+        async () => {
+          const imageData = await sampleActiveImageData()
+          if (!imageData) return null
+          const heuristic = computeAutoEnhance(imageData)
+          const cnn = await withTimeout(computeAutoEnhanceCNN(imageData), CNN_TIMEOUT_MS)
+          return toAutoSettings(blendAutoEnhance(heuristic, cnn))
+        },
+        async auto => {
+          if (auto) return animateAutoEnhance(auto)
+          toast({
+            type: "warning",
+            title: t("develop.light-panel.auto-enhance-unavailable"),
+            description: t("common.could-not-load")
+          })
+        }
+      )
     } catch (err) {
       toast({ type: "error", title: t("develop.light-panel.auto-enhance-failed"), description: errorMessage(err) })
     } finally {

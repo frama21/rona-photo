@@ -258,10 +258,10 @@ function invertCanvas(canvas: OffscreenCanvas): OffscreenCanvas {
 /**
  * Stores a coverage canvas as a PNG in the project.
  * @param canvas - The coverage canvas.
+ * @param projectId - The photo's project.
  * @returns The stored bitmap's reference.
  */
-async function saveMaskBitmap(canvas: OffscreenCanvas): Promise<string> {
-  const projectId = useAppStore.getState().catalog.projectId
+async function saveMaskBitmap(canvas: OffscreenCanvas, projectId: string | null): Promise<string> {
   if (!projectId) throw new Error("No project open")
   const ref = `ai-mask-${uuid()}.png`
   const blob = await canvas.convertToBlob({ type: "image/png" })
@@ -305,13 +305,13 @@ export async function generateSubjectMask(
   existingCount: number,
   asBackground: boolean
 ): Promise<GeneratedMask> {
-  const status = useAppStore.getState().status
+  const { status, catalog } = useAppStore.getState()
   const opId = `ai-mask-${Date.now()}`
   status.startOperation(opId, t(asBackground ? "operation.detecting-background" : "operation.detecting-subject"))
   try {
     let canvas = await inferSubjectCanvas(bitmap)
     if (asBackground) canvas = invertCanvas(canvas)
-    const ref = await saveMaskBitmap(canvas)
+    const ref = await saveMaskBitmap(canvas, catalog.projectId)
     const mask = buildMask(
       asBackground ? "ai-background" : "ai-subject",
       asBackground ? "Background (AI)" : "Subject (AI)",

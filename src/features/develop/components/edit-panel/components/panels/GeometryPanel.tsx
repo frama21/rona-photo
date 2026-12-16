@@ -1,4 +1,4 @@
-import { detectHorizonAngle, labelOf } from "../../../../helpers"
+import { detectHorizonAngle, labelOf, runForPhoto } from "../../../../helpers"
 import { useState } from "react"
 import { FlipHorizontal2, FlipVertical2 } from "lucide-react"
 import { cn } from "@/shared/helpers"
@@ -38,35 +38,36 @@ export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): 
   const runAutoUpright = async (mode: "auto" | "level"): Promise<void> => {
     setUprightBusy(mode)
     try {
-      const imageData = await sampleForUpright()
-      if (!imageData) {
-        toast({
-          type: "warning",
-          title: t("develop.geometry-panel.auto-upright-unavailable"),
-          description: t("common.could-not-load")
-        })
-        return
-      }
-      const { angle, confidence } = detectHorizonAngle(imageData)
-      const editor = useEditorStore.getState()
-      const rotate = editor.editSettings.geometry.rotate
-      const next = Math.max(-45, Math.min(45, Math.round((rotate - angle) * 10) / 10))
-      editor.setAdjustment("geometry.rotate", next)
-      editor.setAdjustment("geometry.upright", mode)
-      editor.commitHistory("Auto Upright")
-      if (confidence < 0.15) {
-        toast({
-          type: "warning",
-          title: t("develop.geometry-panel.horizon-unclear-adjust-manually"),
-          description: t("develop.geometry-panel.detected-low-confidence", { angle: angle.toFixed(1) })
-        })
-      } else {
-        toast({
-          type: "info",
-          title: t("develop.geometry-panel.auto-upright"),
-          description: t("develop.geometry-panel.corrected-horizon", { angle: angle.toFixed(1) })
-        })
-      }
+      await runForPhoto(useEditorStore.getState().editingImageId, sampleForUpright, imageData => {
+        if (!imageData) {
+          toast({
+            type: "warning",
+            title: t("develop.geometry-panel.auto-upright-unavailable"),
+            description: t("common.could-not-load")
+          })
+          return
+        }
+        const { angle, confidence } = detectHorizonAngle(imageData)
+        const editor = useEditorStore.getState()
+        const rotate = editor.editSettings.geometry.rotate
+        const next = Math.max(-45, Math.min(45, Math.round((rotate - angle) * 10) / 10))
+        editor.setAdjustment("geometry.rotate", next)
+        editor.setAdjustment("geometry.upright", mode)
+        editor.commitHistory("Auto Upright")
+        if (confidence < 0.15) {
+          toast({
+            type: "warning",
+            title: t("develop.geometry-panel.horizon-unclear-adjust-manually"),
+            description: t("develop.geometry-panel.detected-low-confidence", { angle: angle.toFixed(1) })
+          })
+        } else {
+          toast({
+            type: "info",
+            title: t("develop.geometry-panel.auto-upright"),
+            description: t("develop.geometry-panel.corrected-horizon", { angle: angle.toFixed(1) })
+          })
+        }
+      })
     } catch (err) {
       toast({
         type: "error",

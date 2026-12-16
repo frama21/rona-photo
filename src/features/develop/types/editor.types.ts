@@ -31,6 +31,11 @@ export interface EditorState {
    * draft; the full render follows when it returns to 0.
    */
   interactions: number
+  /**
+   * Drags still running when another photo opened, and the photo they began on: their live values and their undo step
+   * stay with that photo instead of landing on the one now open.
+   */
+  leftDrag: { photoId: string | null; drags: number } | null
   zoom: number // 0 = fit
   pan: { x: number; y: number }
   /**

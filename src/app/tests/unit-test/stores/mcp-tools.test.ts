@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { resetStore } from "../../../../test/store-test-utils"
 import { useAppStore } from "@/app/stores"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { on } from "@/shared/events"
 import { toolFor } from "../../../services/mcp-bridge"
 import type { McpToolContext } from "../../../services/mcp-bridge/types"
 
@@ -104,6 +105,9 @@ describe("marks", () => {
     useAppStore.getState().status.markCancellable("import-1")
     expect((await call("set_marks", { photos: ["a"], rating: 5 })).error?.code).toBe("BUSY")
     useAppStore.getState().status.completeOperation("import-1")
+    const release = on("adjusting", () => true) // the user is dragging a slider in Develop
+    expect((await call("set_adjustments", { photos: ["a"], settings: { exposure: 1 } })).error?.code).toBe("BUSY")
+    release()
     useAppStore.getState().ui.setSettingsOpen(true) // Settings only shows things
     expect((await call("set_marks", { photos: ["a"], rating: 5 })).error).toBeNull()
   })
@@ -159,6 +163,18 @@ describe("edits", () => {
     expect(img("a").editSettings.exposure).toBe(0)
     expect(img("a").history.at(-1)?.label).toBe("Reset All (AI agent)")
     expect(img("b").editSettings.exposure).toBe(1)
+  })
+
+  it("undo leaves a photo the user edited after the AI agent and says so", async () => {
+    await call("set_adjustments", { photos: ["a", "b"], settings: { exposure: 1 } })
+    const a = img("a")
+    useAppStore.getState().catalog.updateImage("a", {
+      editSettings: { ...a.editSettings, contrast: 20 },
+      editedAt: "2099-01-01T00:00:00.000Z"
+    })
+    expect((await call("undo")).data).toMatchObject({ photos: 1, skipped: 1 })
+    expect(img("a").editSettings).toMatchObject({ exposure: 1, contrast: 20 })
+    expect(img("b").editSettings.exposure).toBe(0)
   })
 
   it("undo only takes back what the AI agent did", async () => {

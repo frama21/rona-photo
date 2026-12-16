@@ -282,7 +282,7 @@ const resetEdits: McpToolHandler = async params => {
 }
 
 /**
- * Takes back the last batch the AI agent made.
+ * Takes back the last batch the AI agent made, except on photos edited again since (`skipped`).
  * @returns The data for the caller and a line for the audit log.
  */
 const undo: McpToolHandler = async () => {
@@ -292,8 +292,8 @@ const undo: McpToolHandler = async () => {
     throw new McpToolError("NOT_FOUND", "Nothing from the AI agent to undo")
   const label = lastMcpLabel
   lastMcpLabel = null
-  const n = catalog.undoLastBatch()
-  return { data: { undone: label, photos: n }, summary: `undid ${label}` }
+  const { undone, skipped } = catalog.undoLastBatch()
+  return { data: { undone: label, photos: undone, skipped }, summary: `undid ${label}` }
 }
 
 /**

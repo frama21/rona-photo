@@ -17,6 +17,8 @@ export function useEditorEvents(): void {
       if (!img) return
       useEditorStore.setState(s => {
         s.editSettings = deepClone(img.editSettings)
+        s.masks = deepClone(img.masks)
+        if (!s.masks.some(m => m.id === s.activeMaskId)) s.activeMaskId = null
         s.renderVersion++
       })
     })
@@ -27,7 +29,12 @@ export function useEditorEvents(): void {
       const id = useEditorStore.getState().editingImageId
       if (id && (all || ids.includes(id))) useEditorStore.setState({ editingImageId: null })
     })
+    const offAdjusting = on("adjusting", () => {
+      const { interactions, leftDrag } = useEditorStore.getState()
+      return interactions > 0 || leftDrag !== null
+    })
     return () => {
+      offAdjusting()
       offChanged()
       offReplaced()
       offRemoved()

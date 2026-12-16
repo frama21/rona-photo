@@ -99,7 +99,10 @@ export function useZoomTiles({ image, pipeline, geometry, suppressed }: UseZoomT
       if (!original) return setStatus("failed")
       const { editSettings, masks } = useEditorStore.getState()
       const { setup, transfer } = await loadZoomSetup(editSettings, masks)
-      if (gen !== generation.current) return
+      if (gen !== generation.current) {
+        for (const b of transfer) (b as ImageBitmap).close()
+        return
+      }
       const opened = await openZoomSession(
         {
           imageId: image.id,

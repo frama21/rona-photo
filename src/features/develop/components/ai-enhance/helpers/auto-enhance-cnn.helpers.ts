@@ -21,7 +21,9 @@
  * scene). The trust weights keep that from dominating; the real fix is retraining on the app's own decode.
  */
 
-import type { EditSettings } from "@/shared/entities/edit-settings"
+import { useAppStore } from "@/app/stores"
+import { pushHistory } from "@/app/stores/helpers"
+import { applyPartialSettings, type EditSettings } from "@/shared/entities/edit-settings"
 import { clamp } from "@/core/helpers"
 import { aiSessions } from "@/core/ai/services"
 import { useEditorStore } from "../../../stores"
@@ -165,6 +167,7 @@ export function blendAutoEnhance(
  * Glides the sliders from their current values to `target` over ~400ms (instant under reduced motion), then applies
  * it through `applyAutoEnhance`, so the whole Auto is ONE history entry and one undo step. The frames are live
  * `setAdjustment` previews; only the final apply commits.
+ * When another photo opens meanwhile, the Auto is finished at once on the record of the photo it belongs to.
  * @param target - The Auto values.
  * @returns A promise that resolves once the values are applied.
  */
@@ -174,6 +177,7 @@ export function animateAutoEnhance(target: Partial<EditSettings>): Promise<void>
    * @returns The editor state and actions.
    */
   const editor = (): EditorState => useEditorStore.getState()
+  const photoId = editor().editingImageId
   const keys = Object.keys(target) as (keyof EditSettings)[]
   const from: Partial<Record<keyof EditSettings, number>> = {}
   for (const key of keys) {
@@ -189,6 +193,18 @@ export function animateAutoEnhance(target: Partial<EditSettings>): Promise<void>
      * @param now - The frame timestamp.
      */
     const step = (now: number): void => {
+      if (editor().editingImageId !== photoId) {
+        useAppStore.setState(s => {
+          const img = s.catalog.images.find(i => i.id === photoId)
+          if (!img) return
+          img.editSettings = applyPartialSettings(img.editSettings, target)
+          img.processed = true
+          img.editedAt = new Date().toISOString()
+          pushHistory(img, "Auto Enhance")
+        })
+        resolve()
+        return
+      }
       const t = duration === 0 ? 1 : Math.min(1, (now - start) / duration)
       if (t >= 1) {
         editor().applyAutoEnhance(target)

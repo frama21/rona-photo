@@ -20,6 +20,7 @@ import type { HistoryState, ImageRecord } from "@/shared/entities/image-record"
 import { BUILT_IN_PRESETS } from "@/shared/entities/preset"
 import { HISTORY_LIMIT, MAX_MASKS_PER_IMAGE, MAX_ZOOM, MIN_ZOOM } from "@/app/config"
 import { useAppStore } from "@/app/stores"
+import { pushHistory } from "@/app/stores/helpers"
 import { clamp, deepClone } from "@/core/helpers"
 import { uuid } from "@/shared/helpers"
 import { AUTO_SYNC_EXCLUDED } from "../constants"
@@ -47,11 +48,11 @@ export const useEditorStore = create<EditorState>()(
     }
 
     /**
-     * Changes the edited photo's record in the global catalog.
+     * Changes a photo's record in the global catalog.
      * @param change - Mutates the record draft.
+     * @param id - The photo; the edited one by default.
      */
-    const updateRecord = (change: (img: ImageRecord) => void): void => {
-      const id = get().editingImageId
+    const updateRecord = (change: (img: ImageRecord) => void, id = get().editingImageId): void => {
       if (!id) return
       useAppStore.setState(a => {
         const img = a.catalog.images.find(i => i.id === id)
@@ -114,11 +115,12 @@ export const useEditorStore = create<EditorState>()(
     const goToHistory = (index: number): void => {
       const img = editingRecord()
       if (!img || index < -1 || index >= img.history.length) return
+      const entry = index >= 0 ? img.history[index] : null
+      restoreState(entry ? entry.settings : createDefaultEditSettings(), entry ? entry.masks : [])
+      // Last: the journal notes a finished edit by its place in the history, with the settings as they are by then.
       updateRecord(r => {
         r.historyIndex = index
       })
-      const entry = index >= 0 ? img.history[index] : null
-      restoreState(entry ? entry.settings : createDefaultEditSettings(), entry ? entry.masks : [])
     }
 
     return {
@@ -131,6 +133,7 @@ export const useEditorStore = create<EditorState>()(
       showMaskOverlay: true,
       suppressMaskOverlay: false,
       interactions: 0,
+      leftDrag: null,
       zoom: 0,
       pan: { x: 0, y: 0 },
       viewport: { cx: 0.5, cy: 0.5, w: 1, h: 1 },
@@ -141,8 +144,15 @@ export const useEditorStore = create<EditorState>()(
         const img = useAppStore.getState().catalog.images.find(i => i.id === imageId)
         if (!img) return
         set(s => {
+          if (s.editingImageId !== imageId) {
+            if (s.interactions > 0)
+              s.leftDrag = {
+                photoId: s.leftDrag ? s.leftDrag.photoId : s.editingImageId,
+                drags: s.interactions + (s.leftDrag?.drags ?? 0)
+              }
+            s.interactions = 0
+          }
           s.editingImageId = imageId
-          s.interactions = 0
           s.editSettings = deepClone(img.editSettings)
           s.masks = deepClone(img.masks)
           s.activeMaskId = null
@@ -184,6 +194,14 @@ export const useEditorStore = create<EditorState>()(
       },
 
       setAdjustment: (path, value) => {
+        const { leftDrag } = get()
+        if (leftDrag) {
+          updateRecord(img => {
+            setByPath(img.editSettings as unknown as Record<string, unknown>, path, value)
+            img.editedAt = new Date().toISOString()
+          }, leftDrag.photoId)
+          return
+        }
         set(s => {
           setByPath(s.editSettings as unknown as Record<string, unknown>, path, value)
           s.renderVersion++
@@ -194,7 +212,11 @@ export const useEditorStore = create<EditorState>()(
       },
 
       commitHistory: label => {
-        const { editSettings, masks } = get()
+        const { editSettings, masks, leftDrag } = get()
+        if (leftDrag) {
+          updateRecord(img => pushHistory(img, label), leftDrag.photoId)
+          return
+        }
         updateRecord(img => {
           // Truncate redo branch, then push the new state
           img.history = img.history.slice(0, img.historyIndex + 1)
@@ -396,7 +418,8 @@ export const useEditorStore = create<EditorState>()(
 
       endInteraction: () =>
         set(s => {
-          s.interactions = Math.max(0, s.interactions - 1)
+          if (!s.leftDrag) s.interactions = Math.max(0, s.interactions - 1)
+          else if (--s.leftDrag.drags === 0) s.leftDrag = null
         }),
 
       setZoom: zoom =>
