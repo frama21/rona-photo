@@ -3,7 +3,7 @@
  * at once, the app's undo applies and the project saves as usual. Params are checked again here: the server is a
  * separate process and its messages are not trusted (Mcp.mdx, "Keamanan").
  */
-import { resetState } from "@/core/edit/helpers"
+import { resetState } from "@/core/edit"
 import { useAppStore } from "@/app/stores"
 import type { CatalogSlice } from "@/app/stores"
 import { APP_VERSION } from "@/app/config"

@@ -28,8 +28,15 @@ import {
   getProjectDirHandle,
   recordExportedFile
 } from "@/shared/services/catalog"
-import type { ExportRunHooks, PhotoExportJob, PhotoSources } from "@/core/export/types"
-import { exportAhead, inExportTurn, openExportSite, runExportBatch } from "@/core/export/services"
+import {
+  type ExportRunHooks,
+  type PhotoExportJob,
+  type PhotoSources,
+  exportAhead,
+  inExportTurn,
+  openExportSite,
+  runExportBatch
+} from "@/core/export"
 import { EXPORT_OUT_DIR } from "@/core/storage/constants"
 import { exportPhotoInWorker, disposeExportWorker } from "./export-worker-client.service"
 import { loadWatermarkBlob } from "./export-watermark.service"
@@ -51,7 +58,7 @@ import type { ExportBatch, ExportCheckpoint, ExportDestination, ExportResult } f
 import { useAppStore } from "@/app/stores"
 import { DOWNLOADS, LAST_EXPORT_DIR_KEY, LAST_SETTINGS_KEY } from "@/features/export/constants"
 
-export { buildFileName, canCopyOriginalExif } from "@/core/export/helpers"
+export { buildFileName, canCopyOriginalExif } from "@/core/export"
 
 /**
  * The settings of the last export, remembered across sessions.

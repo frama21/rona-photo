@@ -13,9 +13,9 @@
  */
 
 import { useRef, useState } from "react"
-import { aspectValue, cropGuideLines } from "@/core/render/helpers"
+import { aspectValue, cropGuideLines } from "@/core/render"
 import { useAppStore } from "@/app/stores"
-import { clamp } from "@/core/helpers"
+import { clamp } from "@/shared/helpers"
 import { applyDrag, cropInPixels, nudgeCropHandle } from "../helpers"
 import type { DragMode } from "@/features/develop/components/viewer/types"
 import { useCropKeyboard } from "../hooks"

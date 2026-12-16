@@ -1,4 +1,4 @@
-import { errorMessage } from "@/core/helpers"
+import { errorMessage } from "@/shared/helpers"
 import { t } from "@/shared/i18n"
 import { toast } from "@/shared/components/ui"
 import { recordError } from "@/shared/services"

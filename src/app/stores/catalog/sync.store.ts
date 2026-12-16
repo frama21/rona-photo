@@ -1,9 +1,8 @@
-import { applyEdit, revertEdit } from "@/core/edit/helpers"
+import { applyEdit, revertEdit } from "@/core/edit"
 import { extractPanels, applyPartialSettings } from "@/core/entities/edit-settings"
 import { matchedExposure } from "@/core/entities/helpers"
-import { deepClone } from "@/core/helpers"
 import { emit } from "@/shared/events"
-import { uuid } from "@/shared/helpers"
+import { uuid, deepClone } from "@/shared/helpers"
 import type { CatalogPart } from "../types"
 import { ALL_SYNC_PANELS } from "./constants"
 

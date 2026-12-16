@@ -60,3 +60,30 @@ export const entryPoint: Rule = {
     })
   }
 }
+
+/** The engine's five doors (ADR-0058) and the one file that forwards core's general helpers. */
+const BEHIND_A_DOOR = /^@\/core\/(edit|render|export|project|ai)\//
+const HELPERS_FORWARDER = "src/shared/helpers/core.helpers.ts"
+
+export const coreDoor: Rule = {
+  meta: { type: "problem", docs: { description: "Code outside core imports an engine through its door." } },
+  create(context: RuleContext): Visitors {
+    const rel = relPath(context.filename)
+    if (
+      rel.startsWith("src/core/") ||
+      !rel.startsWith("src/") ||
+      /\/tests?\//.test(rel) ||
+      rel.startsWith("src/test/")
+    )
+      return {}
+    const check = (node: AstNode) => {
+      const source = String(node.source?.value ?? "")
+      // A dynamic import() of a file stays allowed: it is how a heavy part is kept out of the first load.
+      if (BEHIND_A_DOOR.test(source))
+        context.report({ node, message: `Import from the engine's door ("@/core/<engine>"), not "${source}".` })
+      else if (source.startsWith("@/core/helpers") && rel !== HELPERS_FORWARDER)
+        context.report({ node, message: 'Use core\'s general helpers through "@/shared/helpers".' })
+    }
+    return { ImportDeclaration: check, ExportNamedDeclaration: check, ExportAllDeclaration: check }
+  }
+}

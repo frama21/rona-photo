@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react"
 import type { ExportSettings } from "@/core/entities/preset"
-import { drawWatermark } from "@/core/export/helpers"
+import { drawWatermark } from "@/core/export"
 import { recordError } from "@/shared/services"
-import { errorMessage } from "@/core/helpers"
+import { errorMessage } from "@/shared/helpers"
 import { bitmapFromUrl, watermarkLogo } from "@/features/export/services"
 
 /**

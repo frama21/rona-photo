@@ -12,14 +12,13 @@ import {
 } from "../services"
 import type { ExportDestinationKind, ExportView } from "@/features/export/types"
 import { useAppStore } from "@/app/stores"
-import { uuid } from "@/shared/helpers"
+import { uuid, errorMessage } from "@/shared/helpers"
 import { promptDialog, toast } from "@/shared/components/ui"
 import { defaultSettings, effectiveExportSettings, exportDeviceLimits, mergeSettings } from "../helpers"
 import { MAX_LOGO_BYTES } from "@/features/export/constants"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers"
-import { croppedDimensions } from "@/core/render/helpers"
-import { targetDimensions } from "@/core/export/helpers"
+import { croppedDimensions } from "@/core/render"
+import { targetDimensions } from "@/core/export"
 
 /**
  * State and actions of the export dialog: settings, presets, destination and the photos to export.

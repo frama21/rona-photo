@@ -1,7 +1,6 @@
-import { applyEdit } from "@/core/edit/helpers"
-import { deepClone } from "@/core/helpers"
+import { applyEdit } from "@/core/edit"
 import { emit } from "@/shared/events"
-import { uuid } from "@/shared/helpers"
+import { uuid, deepClone } from "@/shared/helpers"
 import type { CatalogPart } from "../types"
 
 /**

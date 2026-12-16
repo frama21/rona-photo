@@ -3,7 +3,7 @@ import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/core/entities/image-record"
 import type { EditSettings } from "@/core/entities/edit-settings"
 import type { Mask } from "@/core/entities/masks"
-import { SettingsPreviewRenderer } from "@/core/render/services"
+import { SettingsPreviewRenderer } from "@/core/render"
 import { loadEditSource } from "./preview-loader.service"
 
 const previews = new SettingsPreviewRenderer({

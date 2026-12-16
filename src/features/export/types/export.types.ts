@@ -1,9 +1,9 @@
-import type { ExportDestination, ExportFailureCode, ExportRunResult, ExportSite } from "@/core/export/types"
+import type { ExportDestination, ExportFailureCode, ExportRunResult, ExportSite } from "@/core/export"
 import type { ImageRecord } from "@/core/entities/image-record"
 import type { ExportSettings } from "@/core/entities/preset"
 import type { ExportCheckpoint } from "./export-checkpoint.types"
 
-export type { ExportDestination, ExportDestinationKind } from "@/core/export/types"
+export type { ExportDestination, ExportDestinationKind } from "@/core/export"
 
 export interface ExportResult extends ExportRunResult {
   /** Translated reason plus its stable code (for diagnostics and the failure list). */

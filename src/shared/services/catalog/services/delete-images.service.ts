@@ -8,13 +8,12 @@
  * here asks.
  */
 
-import { eraseImage } from "@/core/project/services"
-import { DELETE_REFUSED } from "@/core/project/constants"
+import { eraseImage, DELETE_REFUSED } from "@/core/project"
 import { SIDECAR_EXTENSION } from "@/app/config"
 import { useAppStore } from "@/app/stores"
 import { getProjectDirHandle } from "./project-registry.service"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers"
+import { errorMessage } from "@/shared/helpers"
 import type { DeleteFromDiskResult } from "@/shared/services/catalog/types"
 
 /**

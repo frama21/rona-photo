@@ -6,7 +6,7 @@ import {
   HEADROOM,
   SMOOTH_RADIUS
 } from "@/features/develop/components/histogram/constants"
-import type { ChannelFlags, HistogramData } from "@/core/render/types"
+import type { ChannelFlags, HistogramData } from "@/core/render"
 import { useT } from "@/shared/i18n"
 
 /**

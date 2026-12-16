@@ -1,8 +1,7 @@
 /** Wires the app store to the catalog sync of core/project (ADR-0045). */
 import type { ImageRecord } from "@/core/entities/image-record"
 import type { Collection } from "@/core/entities/project-db"
-import { createCatalogSync } from "@/core/project/services"
-import type { Adoption, CatalogWrite } from "@/core/project/types"
+import { createCatalogSync, type Adoption, type CatalogWrite } from "@/core/project"
 import { useAppStore } from "@/app/stores"
 import { uuid } from "@/shared/helpers"
 import { CATALOG_WRITER } from "../constants"

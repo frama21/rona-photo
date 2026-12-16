@@ -7,4 +7,4 @@ export interface ImportOptions {
   projectId?: string
 }
 
-export type { ImportSummary } from "@/core/project/types"
+export type { ImportSummary } from "@/core/project"

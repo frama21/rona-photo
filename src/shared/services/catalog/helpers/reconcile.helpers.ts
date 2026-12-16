@@ -1,1 +1,1 @@
-export { reconcileWithFolder } from "@/core/project/helpers"
+export { reconcileWithFolder } from "@/core/project"

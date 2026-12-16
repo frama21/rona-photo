@@ -4,7 +4,7 @@
  */
 
 import type { RetouchSpot } from "@/core/entities/edit-settings"
-import { clamp } from "@/core/helpers"
+import { clamp } from "@/shared/helpers"
 import type { SpotField, SpotPatch, SpotRing } from "@/features/develop/components/viewer/types"
 import { ARROWS } from "@/features/develop/components/viewer/constants/retouch-keys.constants"
 

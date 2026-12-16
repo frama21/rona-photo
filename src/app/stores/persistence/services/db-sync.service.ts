@@ -2,9 +2,12 @@
  * Wires the app store to the project saver of core/project: the store knows nothing about saving, this module
  * subscribes to it and hands every change of the open project to the engine.
  */
-import { persistedProjectChanged as projectChanged } from "@/core/project/helpers"
-import { createProjectSaver } from "@/core/project/services"
-import type { CatalogMirror, DbWatch } from "@/core/project/types"
+import {
+  persistedProjectChanged as projectChanged,
+  createProjectSaver,
+  type CatalogMirror,
+  type DbWatch
+} from "@/core/project"
 import { AUTOSAVE_DEBOUNCE_MS } from "@/app/config"
 import type { AppStore } from "@/app/stores"
 import type { PersistedStore } from "../types"

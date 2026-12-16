@@ -3,15 +3,14 @@
  * the result to the store.
  */
 
-import { uuid } from "@/shared/helpers"
-import { errorMessage } from "@/core/helpers"
-import { holdBitmap } from "@/core/render/services"
+import { uuid, errorMessage } from "@/shared/helpers"
+import { holdBitmap } from "@/core/render"
+import { enhancePhoto, runEnhanceBatch } from "@/core/ai"
 import { DEFAULT_PREVIEW_RESOLUTION, PREVIEW_SIZES, THUMBNAIL_SIZES } from "@/app/config"
 import { SOURCE_SIG } from "@/core/entities/image-record"
 import type { ImageRecord } from "@/core/entities/image-record"
 import { loadEditBitmap, evictEditBitmap } from "@/shared/services/catalog"
 import { useAppStore } from "@/app/stores"
-import { enhancePhoto, runEnhanceBatch } from "@/core/ai/services"
 import { emit } from "@/shared/events"
 import type {
   BatchEnhanceResult,

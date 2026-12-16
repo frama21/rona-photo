@@ -19,8 +19,8 @@ import {
 } from "@/shared/components/ui"
 import { MaskCard } from "./MaskCard"
 import { useT } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers"
-import { holdBitmap } from "@/core/render/services"
+import { errorMessage } from "@/shared/helpers"
+import { holdBitmap } from "@/core/render"
 import { useEditorStore } from "../../../../stores"
 import { runForPhoto } from "../../../../helpers"
 

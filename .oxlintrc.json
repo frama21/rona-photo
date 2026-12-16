@@ -166,6 +166,7 @@
         "allow": ["error", "warn"]
       }
     ],
+    "rona/core-door": "error",
     "rona/element-types": "error",
     "rona/entry-point": "error",
     "rona/no-export-all": "error",

@@ -6,4 +6,4 @@ export type {
   EnhanceOption,
   EnhanceResult,
   ImageRunOptions
-} from "@/core/ai/types"
+} from "@/core/ai"

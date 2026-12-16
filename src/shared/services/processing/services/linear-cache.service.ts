@@ -4,10 +4,10 @@
  */
 import type { LinearImage } from "@/core/color/types"
 import type { ImageRecord } from "@/core/entities/image-record"
-import { createLinearCache } from "@/core/render/services"
+import { createLinearCache } from "@/core/render"
 import { useAppStore } from "@/app/stores"
 
-export { linearCacheBudget } from "@/core/render/services"
+export { linearCacheBudget } from "@/core/render"
 
 const cache = createLinearCache({
   imagesOf: projectId => {

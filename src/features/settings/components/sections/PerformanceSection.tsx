@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { useAppStore } from "@/app/stores"
 import type { GpuBackend } from "@/app/stores"
-import { detectWebGPU } from "@/core/render/services"
+import { detectWebGPU } from "@/core/render"
 import { DEFAULT_PREVIEW_RESOLUTION, PREVIEW_RESOLUTION_CHOICES } from "@/app/config"
 import { cn, requestNotifyPermission } from "@/shared/helpers"
 import {

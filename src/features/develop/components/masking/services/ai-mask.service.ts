@@ -5,12 +5,11 @@
  */
 
 import { storage } from "@/core/storage/services"
-import { uuid } from "@/shared/helpers"
+import { uuid, errorMessage } from "@/shared/helpers"
 import { createDefaultMaskAdjustments } from "@/core/entities/edit-settings"
 import type { AIMask } from "@/core/entities/masks"
-import { subjectCoverage } from "@/core/ai/services"
+import { subjectCoverage } from "@/core/ai"
 import { useAppStore } from "@/app/stores"
-import { errorMessage } from "@/core/helpers"
 import { t } from "@/shared/i18n"
 import type { GeneratedMask } from "@/features/develop/components/masking/types"
 

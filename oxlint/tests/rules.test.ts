@@ -40,6 +40,7 @@ function lint(files: Record<string, string>): Record<string, string[]> {
 const imp = (spec: string) => `import * as x from "${spec}"\nexport const a = x\n`
 const BOUNDARY = "rona(element-types)"
 const ENTRY = "rona(entry-point)"
+const DOOR = "rona(core-door)"
 const RESTRICTED_IMPORT = "eslint(no-restricted-imports)"
 const RESTRICTED_GLOBAL = "eslint(no-restricted-globals)"
 
@@ -58,6 +59,19 @@ const cases: [string, string, string[]][] = [
   ["src/shared/components/ui/bad-store.tsx", imp("@/app/stores"), [BOUNDARY]],
   ["src/shared/components/photo-menu/ok-store.tsx", imp("@/app/stores"), []],
   ["src/shared/components/rating/bad-store.tsx", imp("@/app/stores"), [BOUNDARY]],
+  // core is reached through its five doors (ADR-0058)
+  ["src/features/export/ok-door.ts", imp("@/core/render"), []],
+  ["src/features/export/bad-deep.ts", imp("@/core/render/services"), [DOOR]],
+  ["src/app/stores/bad-reexport.ts", 'export * as x from "@/core/project/helpers"\n', [DOOR]],
+  [
+    "src/features/export/ok-lazy.ts",
+    '/** Lazy. @returns The module. */\nexport const a = () => import("@/core/render/services")\n',
+    []
+  ],
+  ["src/features/export/bad-helpers.ts", imp("@/core/helpers"), [DOOR]],
+  ["src/shared/helpers/core.helpers.ts", 'export * as x from "@/core/helpers"\n', []],
+  ["src/features/export/tests/ok-test.ts", imp("@/core/render/services"), []],
+  ["src/core/export/ok-inside.ts", imp("@/core/render/services"), []],
   // rona/entry-point
   ["src/app/modals/bad-deep.tsx", imp("@/features/export/pages/ExportPage"), [ENTRY]],
   ["src/app/modals/ok-index.tsx", imp("@/features/export"), []],

@@ -1,7 +1,6 @@
 /** The app's LUTs: core's LUT registry (core/render) with the open project and the catalog's LUT list. */
 import type { EditSettings } from "@/core/entities/edit-settings"
-import { cachedLutHash, readLutForSettings, storeLut } from "@/core/render/services"
-import type { ParsedLUT } from "@/core/render/types"
+import { cachedLutHash, readLutForSettings, storeLut, type ParsedLUT } from "@/core/render"
 import { useAppStore } from "@/app/stores"
 import { assertSize } from "@/shared/services/input-limits.service"
 import { MAX_LUT_BYTES } from "@/app/config"

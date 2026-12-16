@@ -10,7 +10,7 @@ import {
   persistedProjectChanged,
   scheduleProjectSave
 } from "@/app/stores/persistence"
-import { keepDiskVersion } from "@/core/project/services"
+import { keepDiskVersion } from "@/core/project"
 import { buildProjectDB } from "@/core/entities/project-db"
 import { toast } from "@/shared/components/ui"
 import { emit } from "@/shared/events"

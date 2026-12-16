@@ -1,10 +1,9 @@
 /** The shared catalog file of a project folder, written as RONA (the rules live in core/project). */
 import type { Catalog } from "@/core/entities/catalog"
-import { updateCatalog as writeCatalog } from "@/core/project/services"
-import type { CatalogWrite } from "@/core/project/types"
+import { updateCatalog as writeCatalog, type CatalogWrite } from "@/core/project"
 import { CATALOG_WRITER } from "../constants"
 
-export { hasValidBackup, readCatalog, recoverCatalog } from "@/core/project/services"
+export { hasValidBackup, readCatalog, recoverCatalog } from "@/core/project"
 
 /**
  * Changes the catalog: read, apply `mutate` to a copy, re-read, merge and write with a backup of the previous file.

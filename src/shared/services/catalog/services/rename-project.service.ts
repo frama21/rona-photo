@@ -1,6 +1,6 @@
 /** Renames a project from Welcome's recent list, where it is not open (the open one is renamed in the store). */
 import { ensureHandlePermission, loadDirectoryHandle } from "@/core/storage/helpers"
-import { renameStoredProject } from "@/core/project/services"
+import { renameStoredProject } from "@/core/project"
 import { useAppStore } from "@/app/stores"
 import { refreshRecentCount } from "./project.service"
 

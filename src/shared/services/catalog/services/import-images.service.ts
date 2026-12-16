@@ -10,11 +10,11 @@ import {
   createImportQueue,
   emptyImportSummary,
   importInOrder,
-  importPhoto
-} from "@/core/project/services"
-import { IMPORT_LEFT } from "@/core/project/constants"
+  importPhoto,
+  IMPORT_LEFT,
+  type SidecarRules
+} from "@/core/project"
 import type { ImageRecord } from "@/core/entities/image-record"
-import type { SidecarRules } from "@/core/project/types"
 import {
   DEFAULT_PREVIEW_RESOLUTION,
   MAX_CATALOG_SIZE,
@@ -22,11 +22,10 @@ import {
   MAX_PRESET_JSON_BYTES,
   MAX_XMP_BYTES
 } from "@/app/config"
-import { uuid } from "@/shared/helpers"
+import { uuid, markImport } from "@/shared/helpers"
 import { isWithinJsonDepth } from "@/shared/services/input-limits.service"
 import { useAppStore } from "@/app/stores"
 import { refreshRecentCount } from "./project.service"
-import { markImport } from "@/core/helpers"
 import type { ImportOptions, ImportSummary } from "@/shared/services/catalog/types"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import { importProfile, importProgressLabel, sizesFor } from "@/shared/services/catalog/helpers"

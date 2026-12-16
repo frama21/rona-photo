@@ -1,4 +1,4 @@
-import { readMaskBitmap } from "@/core/render/services"
+import { readMaskBitmap } from "@/core/render"
 import { useAppStore } from "@/app/stores"
 
 /**

@@ -2,13 +2,11 @@
 import type { ImageRecord } from "@/core/entities/image-record"
 import type { PhotoLook } from "@/core/entities/edit-settings"
 import type { LinearImage } from "@/core/color/types"
-import { applyPhotoLook } from "@/core/render/helpers"
-import { storePhotoLook as storeLook } from "@/core/render/services"
-import type { PhotoLookIo } from "@/core/render/types"
+import { applyPhotoLook, storePhotoLook as storeLook, type PhotoLookIo } from "@/core/render"
 import { useAppStore } from "@/app/stores"
 import { uuid } from "@/shared/helpers"
 
-export { fitPhotoLook, shouldMatch } from "@/core/render/helpers"
+export { fitPhotoLook, shouldMatch } from "@/core/render"
 
 /**
  * Writes a fit's result onto a record (core's `applyPhotoLook`).

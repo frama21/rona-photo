@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { Droplets } from "lucide-react"
-import { cn } from "@/shared/helpers"
+import { cn, errorMessage } from "@/shared/helpers"
 import { COLOR_PARAMS } from "@/core/entities/edit-settings"
-import { estimateAutoWB } from "@/core/ai/helpers"
+import { estimateAutoWB } from "@/core/ai"
 import { Button, CHIP_CLASS, Label, Switch, toast, Spinner } from "@/shared/components/ui"
 import { sampleActiveImageData } from "../../helpers/sample-image-data.helpers"
 import { AdjustmentSlider } from "../AdjustmentSlider"
@@ -16,7 +16,6 @@ import { useEditingImage } from "@/features/develop/hooks/useEditingImage"
 import { isPv2Raw } from "@/core/entities/image-record"
 import { asShotWbDisplays } from "../../helpers/color-panel.helpers"
 import { PILL_TIGHT, TEMP_GRADIENT, TINT_GRADIENT } from "../../constants/color-panel.constants"
-import { errorMessage } from "@/core/helpers"
 
 /**
  * `compact` (mobile): Color holds Grading and Color Mix (HSL) as sub-views opened from chips

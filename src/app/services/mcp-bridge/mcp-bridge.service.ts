@@ -7,7 +7,7 @@ import { useAppStore } from "@/app/stores"
 import { APP_VERSION } from "@/app/config"
 import { toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers"
+import { errorMessage } from "@/shared/helpers"
 import {
   MCP_ANOTHER_TAB_CODE,
   MCP_BRIDGE_PROTOCOL,

@@ -1,7 +1,7 @@
 import { detectHorizonAngle, labelOf, runForPhoto } from "../../../../helpers"
 import { useState } from "react"
 import { FlipHorizontal2, FlipVertical2 } from "lucide-react"
-import { cn } from "@/shared/helpers"
+import { cn, errorMessage } from "@/shared/helpers"
 import type { ParamMeta } from "@/core/entities/edit-settings"
 import {
   Button,
@@ -20,7 +20,6 @@ import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores"
 import { meta, sampleForUpright } from "../../helpers/geometry-panel.helpers"
 import { UPRIGHT_MODES } from "../../constants/geometry-panel.constants"
-import { errorMessage } from "@/core/helpers"
 
 export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
   const t = useT()

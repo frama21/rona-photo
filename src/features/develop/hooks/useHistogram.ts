@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react"
-import type { HistogramData } from "@/core/render/types"
+import type { HistogramData } from "@/core/render"
 import { getHistogram, subscribeHistogram } from "../services"
 
 /**

@@ -1,5 +1,5 @@
 /** Hands core what it must not know itself: the interface's words, asset addresses and the build mode (ADR-0058). */
-import { configureAi } from "@/core/ai/services"
+import { configureAi } from "@/core/ai"
 import { IdbWriteError } from "@/core/storage/services"
 import { timing } from "@/core/stores"
 import { t } from "@/shared/i18n"

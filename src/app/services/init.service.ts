@@ -18,9 +18,8 @@ import {
   registerDirHandleResolver,
   startPersistence
 } from "../stores/persistence"
-import { watchTrustedTypesViolations } from "@/shared/helpers"
-import { errorMessage } from "@/core/helpers"
-import { setOperationReporter } from "@/core/ai/services"
+import { watchTrustedTypesViolations, errorMessage } from "@/shared/helpers"
+import { setOperationReporter } from "@/core/ai"
 import { toast } from "@/shared/components/ui"
 import { clearExportRunning, readUnfinishedExport } from "@/shared/services"
 import { pendingExportJobId, watchExportResume } from "@/features/export"

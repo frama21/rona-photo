@@ -9,7 +9,7 @@ import type { ExportSettings } from "@/core/entities/preset"
 import type { ImageRecord } from "@/core/entities/image-record"
 import type { McpExportParams } from "@/core/entities/mcp-bridge"
 import type { BridgeExportPlan, BridgeExportSummary, ExportDestination } from "@/features/export/types"
-import { openExportSite, parentOf, placeExport } from "@/core/export/services"
+import { openExportSite, parentOf, placeExport } from "@/core/export"
 import { buildFileName, exportImages } from "./export.service"
 
 /** A call's problem the bridge reports to the caller as `INVALID` or `FAILED`. */

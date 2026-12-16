@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { Zap } from "lucide-react"
-import { estimateChromaticAberration } from "@/core/ai/helpers"
+import { estimateChromaticAberration } from "@/core/ai"
 import { Button, Label, Switch, toast } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers"
+import { cn, errorMessage } from "@/shared/helpers"
 import { sampleActiveImageData } from "../../helpers/sample-image-data.helpers"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelCaption, PanelSections } from "./PanelChrome"
@@ -10,7 +10,6 @@ import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores"
 import { runForPhoto } from "../../../../helpers"
 import { meta } from "../../helpers/optics-panel.helpers"
-import { errorMessage } from "@/core/helpers"
 
 /**
  * Greys out and fully deactivates a slider group when its switch is off.

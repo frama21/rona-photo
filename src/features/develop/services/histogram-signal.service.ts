@@ -2,7 +2,7 @@
  * Live histogram of the Develop preview, outside React state. It updates several times a second while editing; kept in
  * the page's state it re-rendered the whole Develop tree each time, so only `useHistogram` subscribers see it now.
  */
-import type { HistogramData } from "@/core/render/types"
+import type { HistogramData } from "@/core/render"
 
 let current: HistogramData | null = null
 const listeners = new Set<() => void>()

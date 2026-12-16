@@ -1,4 +1,4 @@
-import type { GpuPreference } from "@/core/render/types"
+import type { GpuPreference } from "@/core/render"
 import type { CropGuide, EditSettings, PanelKey } from "@/core/entities/edit-settings"
 import type { ShortcutAction, ShortcutBinding, ShortcutOverrides } from "@/app/config"
 import type { ColorLabel, Flag, ImageRecord, Rating } from "@/core/entities/image-record"

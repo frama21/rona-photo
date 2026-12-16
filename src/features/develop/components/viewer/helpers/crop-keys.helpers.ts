@@ -3,7 +3,7 @@
  * handles and the numeric fields, so both go through the same clamps and aspect lock as dragging.
  */
 
-import { clampCropRect } from "@/core/render/helpers"
+import { clampCropRect } from "@/core/render"
 import { applyDrag } from "./crop-drag.helpers"
 import type { CropField, CropRect, DragMode, SourceSize } from "@/features/develop/components/viewer/types"
 import { ARROWS } from "@/features/develop/components/viewer/constants/crop-keys.constants"

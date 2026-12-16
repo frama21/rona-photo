@@ -33,9 +33,8 @@ import {
   resetState,
   setMaskValue,
   setValue
-} from "@/core/edit/helpers"
-import { clamp, deepClone } from "@/core/helpers"
-import { uuid } from "@/shared/helpers"
+} from "@/core/edit"
+import { uuid, clamp, deepClone } from "@/shared/helpers"
 import { AUTO_SYNC_EXCLUDED } from "../constants"
 import type { EditorState } from "../types"
 import { showAction } from "@/shared/components/ActionHud"

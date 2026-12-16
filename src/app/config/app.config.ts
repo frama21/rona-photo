@@ -35,7 +35,7 @@ export const PREVIEW_RESOLUTION_CHOICES: ReadonlyArray<{ value: number; labelKey
   { value: 3840, labelKey: "settings.resolution.3840" }
 ]
 
-export { HISTORY_LIMIT } from "@/core/edit/constants"
+export { HISTORY_LIMIT } from "@/core/edit"
 export const AUTOSAVE_DEBOUNCE_MS = 1000 // TDD §4.3
 
 // ponytail: single definition lives in the engine (decoders and core/storage need it); re-exported so import code keeps its import.

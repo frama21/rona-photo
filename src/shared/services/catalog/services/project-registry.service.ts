@@ -3,7 +3,7 @@
  * Kept apart from project.service so Welcome and the boot code do not pull the import pipeline.
  */
 import { initStorage } from "@/core/storage/services"
-import { readRecents } from "@/core/project/services"
+import { readRecents } from "@/core/project"
 import type { RecentProject } from "@/core/entities/project-db"
 
 /** Directory handles for open directory-mode projects (module state, not serializable). */

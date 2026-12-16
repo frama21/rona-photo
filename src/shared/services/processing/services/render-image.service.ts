@@ -1,10 +1,14 @@
 /** Core's one render body (core/render), with the LUT and AI mask files of the open project. */
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/core/entities/image-record"
-import { renderRecordToCanvas as renderRecord } from "@/core/render/services"
-import type { AnyCanvas, Renderer, RenderRecordOptions } from "@/core/render/types"
+import {
+  renderRecordToCanvas as renderRecord,
+  type AnyCanvas,
+  type Renderer,
+  type RenderRecordOptions
+} from "@/core/render"
 
-export { grainSeedFor } from "@/core/render/helpers"
+export { grainSeedFor } from "@/core/render"
 
 /**
  * Renders `image`'s edited pixels onto `canvas` (core's `renderRecordToCanvas`).

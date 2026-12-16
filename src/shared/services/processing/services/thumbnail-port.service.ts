@@ -3,7 +3,7 @@
  * to warm a photo's source), and the loader needs to invalidate or render thumbnails in turn; the thumbnail service
  * registers itself here when it loads, so neither file imports the other's reverse direction.
  */
-import type { ThumbnailPort } from "@/core/render/types"
+import type { ThumbnailPort } from "@/core/render"
 
 let port: ThumbnailPort | null = null
 

@@ -17,4 +17,4 @@ export function insertAtCursor(
   return { value: value.slice(0, a) + token + value.slice(b), caret: a + token.length }
 }
 
-export { safeName } from "@/core/export/helpers"
+export { safeName } from "@/core/export"

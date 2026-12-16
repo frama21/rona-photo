@@ -2,7 +2,7 @@ import { useAppStore } from "@/app/stores"
 import { importFiles } from "@/shared/services/catalog"
 import { Button, DialogFooter, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers"
+import { errorMessage } from "@/shared/helpers"
 import { setImportOpen, summaryDescription } from "../helpers"
 import { useImportStore } from "../stores"
 

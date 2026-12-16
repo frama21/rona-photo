@@ -1,7 +1,6 @@
 /** Provenance of exported files (E3-5), written as RONA (the rules live in core/project). */
 import type { ImageRecord } from "@/core/entities/image-record"
-import { recordExportedFile as record } from "@/core/project/services"
-import type { CatalogWrite } from "@/core/project/types"
+import { recordExportedFile as record, type CatalogWrite } from "@/core/project"
 import { uuid } from "@/shared/helpers"
 import { CATALOG_WRITER } from "../constants"
 

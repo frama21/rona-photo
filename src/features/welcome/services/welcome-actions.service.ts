@@ -8,7 +8,7 @@ import type { OpenFolderOutcome } from "@/shared/services/catalog"
 import type { RecentProject } from "@/core/entities/project-db"
 import { confirmDialog, promptDialog, toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers"
+import { errorMessage } from "@/shared/helpers"
 import { useWelcomeStore } from "../stores"
 
 /**

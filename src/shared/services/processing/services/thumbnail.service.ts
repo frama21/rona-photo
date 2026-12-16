@@ -1,7 +1,7 @@
 /** The app's thumbnail queue: core's `ThumbnailQueue` (core/render) over the catalog store. */
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/core/entities/image-record"
-import { ThumbnailQueue } from "@/core/render/services"
+import { ThumbnailQueue } from "@/core/render"
 import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helpers"
 import { loadCachedLinear } from "./linear-cache.service"
 import { storePhotoLook } from "./photo-match.service"

@@ -1,6 +1,10 @@
 /** Matching catalog entries to the folder's files, written as RONA (the rules live in core/project). */
-import { reconcileCatalog as reconcile, resolveAmbiguity as resolve } from "@/core/project/services"
-import type { Ambiguity, CatalogWrite } from "@/core/project/types"
+import {
+  reconcileCatalog as reconcile,
+  resolveAmbiguity as resolve,
+  type Ambiguity,
+  type CatalogWrite
+} from "@/core/project"
 import type { ScannedFile } from "@/core/storage/types"
 import { CATALOG_WRITER } from "../constants"
 

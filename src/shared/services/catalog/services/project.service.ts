@@ -10,8 +10,10 @@ import {
   persistDirectoryHandle,
   scanDirectory
 } from "@/core/storage/helpers"
-import { emptyProjectDB, openPlan, toLoadedProject } from "@/core/project/helpers"
 import {
+  emptyProjectDB,
+  openPlan,
+  toLoadedProject,
   addRecent,
   keepForeignCopy,
   markMissingPhotos,
@@ -20,9 +22,9 @@ import {
   readProjectLocked,
   removeRecent,
   unsavedEdits,
-  writeSidecarFiles
-} from "@/core/project/services"
-import type { Replay } from "@/core/project/types"
+  writeSidecarFiles,
+  type Replay
+} from "@/core/project"
 import { SIDECAR_EXTENSION } from "@/app/config"
 import { uuid, pickDirectory } from "@/shared/helpers"
 import type { ImageRecord } from "@/core/entities/image-record"
