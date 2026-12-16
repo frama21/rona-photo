@@ -97,6 +97,21 @@ test("layout: only app, features, core and shared at the top of src/, and every 
   assert.equal(layoutProblems({ topLevel: ["app"], features: { a: false } }).length, 1)
 })
 
+test("layout: a core test lives in its module's unit-test, integration-test or e2e-test folder", () => {
+  const found = (coreTests: string[]) => layoutProblems({ topLevel: ["core"], features: {}, coreTests })
+  assert.deepEqual(
+    found([
+      "src/core/edit/tests/unit-test/helpers/a.test.ts",
+      "src/core/export/tests/integration-test/b.test.ts",
+      "src/core/project/tests/e2e-test/c.spec.ts"
+    ]),
+    []
+  )
+  assert.equal(found(["src/core/tests/unit-test/helpers/a.test.ts"]).length, 1) // the old single folder
+  assert.equal(found(["src/core/edit/helpers/a.test.ts"]).length, 1)
+  assert.equal(found(["src/core/edit/tests/a.test.ts"]).length, 1)
+})
+
 test("tokens: colour literals are counted per file and a new one fails", () => {
   assert.equal(countLiterals('className="bg-accent text-fg"'), 0)
   assert.equal(countLiterals('style={{ color: "#ff0000", background: "rgb(0 0 0 / .3)", x: "hsl(1 2% 3%)" }}'), 3)

@@ -360,7 +360,10 @@ Full procedure: [`src/core/ai/models/README.md`](src/core/ai/models/README.md#up
 ## 8. Testing
 
 - **Unit tests** (Vitest) live in `<unit>/tests/unit-test/<kind>/` of their feature or layer, mirroring the kind folders
-  (`src/features/develop/tests/unit-test/stores/editor-store.test.ts`, `src/core/tests/unit-test/…`). Import the unit
+  (`src/features/develop/tests/unit-test/stores/editor-store.test.ts`). Each module of `core` is a unit of its own:
+  `src/core/<module>/tests/{unit-test/<kind>,integration-test,e2e-test}/` (`check:layout` rejects a test anywhere else
+  under `src/core`). Prove behaviour at the smallest level that can: unit first, integration for units working together,
+  e2e only for user journeys. Import the unit
   with a relative path to the file, not through the barrel — that would test the public API surface, not the unit.
   Shared helpers live in `src/test/`: `factories.ts`, `store-test-utils.ts` (`resetStore`), `setup.ts`, `compat/`,
   `fixtures/`, `fuzz/`.

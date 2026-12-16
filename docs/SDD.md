@@ -153,7 +153,7 @@ src/
 │                  locales/{en,id}.ts  tests/{unit-test/<kind>,integration-test,e2e-test}/
 ├── core/              entities/  render/  codecs/{decode,encode,exif}/  color/  ai/  export/  workers/  storage/  helpers/
 │                      entities: edit-settings, masks, image-record, project-db, project-db-view, catalog, preset, xmp, mcp-bridge
-│                      — each area with its own constants/ types/ helpers/ services/ and tests/unit-test/
+│                      — each module with its own constants/ types/ helpers/ services/ and tests/{unit-test,integration-test,e2e-test}/
 ├── shared/
 │   ├── components/    ui/ a11y/ rating/ shortcut-key/ (primitives); photo-menu/ modal-frame/ export-queue/ sync-status/
 │   │                  catalog-ambiguity/ ActionHud/ PanelToggle/ ShortcutLegend/ ShortcutsPanel/ (complex, may use the store)
