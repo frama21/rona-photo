@@ -148,6 +148,30 @@ describe("createTileRenderer on the CPU", () => {
     expect(Array.from((await t.readTile(8))!)).toEqual([255, 255, 255, 255]) // the bottom-right pixel
   })
 
+  const [red, green, blue, white] = [0, 1, 2, 3].map(i => Array.from(quad().subarray(i * 4, i * 4 + 4)))
+
+  /** The 2×2 quad rendered with a geometry edit, as four pixels. */
+  async function turned(geometry: object): Promise<number[][]> {
+    const t = (await createTileRenderer("cpu", rgba8))!
+    const settings = createDefaultEditSettings()
+    Object.assign(settings.geometry, geometry)
+    t.setSource(quad(), { x: 0, y: 0, width: 2, height: 2 })
+    t.resize(2, 2)
+    t.renderTile(settings, [], 0, spec(2, 2))
+    const out = Array.from((await t.readTile(8))!)
+    return [0, 4, 8, 12].map(i => out.slice(i, i + 4))
+  }
+
+  it.each([
+    ["flipped horizontally", { flipH: true }, [green, red, white, blue]],
+    ["flipped vertically", { flipV: true }, [blue, white, red, green]],
+    ["turned 90° clockwise", { rotate90: 90 }, [blue, red, white, green]],
+    ["turned 180°", { rotate90: 180 }, [white, blue, green, red]],
+    ["turned 270°", { rotate90: 270 }, [green, white, red, blue]]
+  ])("applies the geometry: %s", async (_name, geometry, expected) => {
+    expect(await turned(geometry)).toEqual(expected)
+  })
+
   it("shows a linear source as-shot", async () => {
     const t = (await createTileRenderer("cpu", linear))!
     const data = new Uint16Array([0x3800, 0x3800, 0x3800, 0x3c00]) // half floats: 0.5 grey, alpha 1

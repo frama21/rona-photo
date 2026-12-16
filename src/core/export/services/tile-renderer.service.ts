@@ -1,5 +1,5 @@
 import { createRenderer } from "@/core/render/services/renderer.service"
-import { readTilePixels } from "@/core/export/helpers"
+import { hasGeometry, readTilePixels, warpTile } from "@/core/export/helpers"
 import { applyAdjustmentsCPU, detailScaleFor } from "@/core/render/helpers"
 import { linearToDisplayRgba } from "@/core/color/helpers"
 import type { EditSettings } from "@/core/entities/edit-settings"
@@ -105,8 +105,8 @@ class GpuTileRenderer implements TileRenderer {
 }
 
 /**
- * The CPU fallback on tiles: the same crop + core adjustments as the whole-frame CPU path (TDD §14.1: no geometry,
- * masks or detail), on a 2D OffscreenCanvas.
+ * The CPU fallback on tiles: crop, geometry and core adjustments (TDD §14.1: no masks or detail), on a 2D
+ * OffscreenCanvas.
  */
 class CpuTileRenderer implements TileRenderer {
   readonly backend: ExportBackend = "cpu"
@@ -116,6 +116,8 @@ class CpuTileRenderer implements TileRenderer {
   private rect: TileRect = { x: 0, y: 0, width: 1, height: 1 }
   private readonly target = new OffscreenCanvas(1, 1)
   private out: Uint8Array | null = null
+  /** The region's RGBA, for the geometry pass. */
+  private pixels = new Uint8ClampedArray(0)
 
   /**
    * @param setup - Source format.
@@ -142,6 +144,7 @@ class CpuTileRenderer implements TileRenderer {
             this.setup.match
           )
         : new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, rect.width * rect.height * 4)
+    this.pixels = rgba as Uint8ClampedArray<ArrayBuffer>
     this.region.width = rect.width
     this.region.height = rect.height
     this.region2d.putImageData(
@@ -162,13 +165,25 @@ class CpuTileRenderer implements TileRenderer {
   }
 
   /**
-   * Scales the crop window's part under this tile, then applies the core adjustments.
+   * Crops (or, with geometry edits, warps) the source under this tile, then applies the core adjustments.
    * @param settings - Develop settings.
    * @param _masks - Unused on the CPU path.
    * @param _grainSeed - Unused on the CPU path.
    * @param spec - Tile placement.
    */
   renderTile(settings: EditSettings, _masks: Mask[], _grainSeed: number, spec: TileSpec): void {
+    const img = hasGeometry(settings) ? warpTile(this.pixels, settings, spec) : this.cropped(settings, spec)
+    applyAdjustmentsCPU(img, settings)
+    this.out = new Uint8Array(img.data.buffer)
+  }
+
+  /**
+   * Scales the crop window's part under a tile.
+   * @param settings - Develop settings.
+   * @param spec - Tile placement.
+   * @returns The tile's pixels.
+   */
+  private cropped(settings: EditSettings, spec: TileSpec): ImageData {
     const crop = settings.crop.enabled ? settings.crop.rect : { x: 0, y: 0, width: 1, height: 1 }
     const kx = (crop.width * spec.sourceWidth) / spec.outputWidth
     const ky = (crop.height * spec.sourceHeight) / spec.outputHeight
@@ -186,9 +201,7 @@ class CpuTileRenderer implements TileRenderer {
       spec.rect.width,
       spec.rect.height
     )
-    const img = ctx.getImageData(0, 0, spec.rect.width, spec.rect.height)
-    applyAdjustmentsCPU(img, settings)
-    this.out = new Uint8Array(img.data.buffer)
+    return ctx.getImageData(0, 0, spec.rect.width, spec.rect.height)
   }
 
   /**
