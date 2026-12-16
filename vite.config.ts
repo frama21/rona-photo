@@ -321,17 +321,18 @@ export default defineConfig(() => ({
           )
           return `assets/${page ? page[1] : "[name]"}-[hash].js`
         },
-        manualChunks(id: string) {
-          if (!id.includes("node_modules")) return undefined
-          // Anchored to node_modules/: `@base-ui/react/` must not land in the React chunk. Base UI itself is left to
-          // automatic splitting so dialogs, menus and selects only ship with the screens that use them.
-          if (/[\\/]node_modules[\\/](react-dom|react|scheduler)[\\/]/.test(id)) return "react-vendor"
-          if (/[\\/](lucide-react)[\\/]/.test(id)) {
-            return "ui-vendor"
-          }
-          if (/[\\/](zustand|immer)[\\/]/.test(id)) return "state"
-          if (/[\\/]node_modules[\\/]exifreader[\\/]/.test(id)) return "exif-reader"
-          return undefined
+        // Everything the entry imports statically goes into one `startup` chunk: split finely, Welcome needed ~55
+        // requests before first paint, ten round trips on a slow link (SRS-NFR-002). The vendor chunks keep their names,
+        // the size budgets match them.
+        codeSplitting: {
+          groups: [
+            // Anchored to node_modules/: `@base-ui/react/` must not land in the React chunk.
+            { name: "react-vendor", test: /[\\/]node_modules[\\/](react-dom|react|scheduler)[\\/]/, priority: 2 },
+            { name: "ui-vendor", test: /[\\/]lucide-react[\\/]/, priority: 1 },
+            { name: "state", test: /[\\/](zustand|immer)[\\/]/, priority: 1 },
+            { name: "exif-reader", test: /[\\/]node_modules[\\/]exifreader[\\/]/, priority: 1 },
+            { name: "startup", tags: ["$initial"] }
+          ]
         }
       }
     },

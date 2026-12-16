@@ -26,4 +26,30 @@ describe("toLoadedProject", () => {
     expect(loaded.images[0].history).toEqual([{ id: "h", settings: full }])
     expect([loaded.images[1].snapshots, loaded.images[1].history, loaded.thumbSigs]).toEqual([[], [], {}])
   })
+
+  it("gives unedited photos the default settings without a copy of every nested part", () => {
+    const photo = (id: string, editSettings: unknown) => ({ ...makeImageRecord(id), editSettings })
+    const defaults = createDefaultEditSettings()
+    const stored = [
+      {},
+      JSON.parse(JSON.stringify(defaults)),
+      { ...defaults, exposure: "0" },
+      { crop: { enabled: true } },
+      { cameraProfile: { match: { matrix: "broken" } } }
+    ]
+    const loaded = toLoadedProject({
+      id: "p",
+      settings: { mode: "opfs" },
+      images: stored.map((v, i) => photo(String(i), v))
+    } as unknown as ProjectDB)
+    const [a, b, coerced, edited, matched] = loaded.images.map(i => i.editSettings)
+    expect([a, b, coerced, matched]).toEqual([defaults, defaults, defaults, defaults])
+    expect(Object.keys(a)).toEqual(Object.keys(defaults))
+    // A settings object of its own per photo, the untouched parts shared and frozen.
+    expect(a).not.toBe(b)
+    expect(a.hsl).toBe(b.hsl)
+    expect(Object.isFrozen(a.hsl.red)).toBe(true)
+    expect(edited.crop.enabled).toBe(true)
+    expect(edited.hsl).not.toBe(a.hsl)
+  })
 })

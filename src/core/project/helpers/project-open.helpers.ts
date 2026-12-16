@@ -67,11 +67,42 @@ function deepFreeze<T>(value: T): T {
 }
 
 /**
+ * Whether stored data says nothing the defaults do not: every field absent or equal.
+ * @param base - The default value.
+ * @param stored - The stored value (untrusted shape).
+ * @returns True when merging `stored` onto `base` would give `base` again.
+ */
+function isDefault(base: unknown, stored: unknown): boolean {
+  if (stored === undefined || stored === base) return true
+  if (typeof base !== "object" || base === null || typeof stored !== "object" || stored === null) return false
+  if (Array.isArray(base) !== Array.isArray(stored)) return false
+  if (Array.isArray(base) && base.length !== (stored as unknown[]).length) return false
+  for (const key in base)
+    if (!isDefault(base[key as keyof typeof base], (stored as Record<string, unknown>)[key])) return false
+  return true
+}
+
+/**
+ * A photo's settings as loaded. Most photos of a large project are unedited: merging, clamping and freezing a copy of
+ * the defaults for each cost most of the time to open it, so they get an object of their own around the shared, frozen
+ * parts of one.
+ * @param stored - The stored settings (untrusted shape).
+ * @param unedited - The frozen default settings.
+ * @returns Complete, clamped settings.
+ */
+function loadedSettings(stored: unknown, unedited: ReturnType<typeof hydrateEditSettings>) {
+  // The camera match is optional, so the defaults do not name it: hydration validates it.
+  const match = (stored as { cameraProfile?: { match?: unknown } } | undefined)?.cameraProfile?.match
+  return match === undefined && isDefault(unedited, stored) ? { ...unedited } : hydrateEditSettings(stored)
+}
+
+/**
  * A database as the app loads it: every persisted part, photos filled in with what older builds did not write.
  * @param db - The database.
  * @returns The project.
  */
 export function toLoadedProject(db: ProjectDB) {
+  const unedited = deepFreeze(hydrateEditSettings(undefined))
   return {
     id: db.id,
     name: db.name,
@@ -84,7 +115,7 @@ export function toLoadedProject(db: ProjectDB) {
       deepFreeze(
         hydrateProcessVersion({
           ...img,
-          editSettings: hydrateEditSettings(img.editSettings),
+          editSettings: loadedSettings(img.editSettings, unedited),
           // Undo and snapshots restore these verbatim, so they need the same fill-in as the live settings.
           history: (img.history ?? []).map(h => ({ ...h, settings: hydrateEditSettings(h.settings) })),
           snapshots: (img.snapshots ?? []).map(s => ({ ...s, settings: hydrateEditSettings(s.settings) }))
