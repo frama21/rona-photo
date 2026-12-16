@@ -6,6 +6,7 @@ import { useAppStore, watchInstall } from "@/app/stores"
 import { registerCatalogues, setLocale, t } from "@/shared/i18n"
 import { i18nSetup } from "../i18n"
 import { hasUnsavedWork } from "../stores/helpers/unsaved-work.helpers"
+import { configureCore } from "./configure-core.service"
 import { startPwa } from "./pwa.service"
 import { startMcpBridge } from "./mcp-start.service"
 import { watchRuntimeErrors } from "./runtime-errors.service"
@@ -29,6 +30,7 @@ import { pendingExportJobId, watchExportResume } from "@/features/export"
  * @returns A promise that resolves when the interface language is ready.
  */
 export function initApp(): Promise<void> {
+  configureCore()
   void initStorage()
   // Before anything async: Chrome may offer installing RONA right after load (Settings > About > Install RONA).
   watchInstall()

@@ -11,5 +11,6 @@ export {
 export { cleanupExportScratch } from "./export-scratch.service"
 export { ExportStorageError } from "./export-storage-error.service"
 export { idbFiles, idbKV } from "./idb-client.service"
+export { IdbWriteError } from "./idb-write-error.service"
 export { OPFSClient } from "./opfs-client.service"
 export { initStorage, requestPersistentStorage, storage, storageBackend } from "./storage.service"

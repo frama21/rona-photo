@@ -146,5 +146,7 @@ export const id: Record<keyof typeof en, string> = {
   "ui.action-hud.flag-reject": "Ditolak",
   "ui.action-hud.flag-none": "Bendera dihapus",
   "ui.action-hud.label": "Label {color}",
-  "ui.action-hud.label-cleared": "Label dihapus"
+  "ui.action-hud.label-cleared": "Label dihapus",
+  "storage.idb-write-failed":
+    "Peramban tidak mau menyimpan file (mode privat memblokirnya). Pakai jendela biasa, atau Chrome/Edge dengan penyimpanan OPFS. {reason}"
 }

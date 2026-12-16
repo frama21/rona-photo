@@ -25,13 +25,12 @@ import { useAppStore } from "@/app/stores"
 import { pushHistory } from "@/app/stores/helpers"
 import { applyPartialSettings, type EditSettings } from "@/shared/entities/edit-settings"
 import { clamp } from "@/core/helpers"
-import { aiSessions } from "@/core/ai/services"
+import { aiSessions, modelsBase } from "@/core/ai/services"
 import { useEditorStore } from "../../../stores"
 import type { EditorState } from "../../../types"
 import {
   CNN_TRUST,
   MODEL_NAME,
-  MODELS_BASE,
   NET_SIZE,
   PARAM_META,
   PARAM_ORDER,
@@ -106,7 +105,7 @@ function toChwTensor(rgba: Uint8ClampedArray, size: number): Float32Array {
  */
 async function isModelAvailable(): Promise<boolean> {
   try {
-    const res = await fetch(`${MODELS_BASE}${MODEL_NAME}.onnx`, { method: "HEAD" })
+    const res = await fetch(`${modelsBase()}${MODEL_NAME}.onnx`, { method: "HEAD" })
     return res.ok
   } catch {
     return false

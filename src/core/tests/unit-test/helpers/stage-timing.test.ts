@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest"
-import { stageTimingSummary, timedStage } from "@/core/helpers"
+import { markImport, stageTimingSummary, timedStage } from "@/core/helpers"
+import { timing } from "@/core/stores"
 
 describe("stage timings", () => {
+  it("hands each sample and mark to the probe the app set, and needs none", async () => {
+    const seen: string[] = []
+    timing.dev = { sample: s => seen.push(`${s.file}:${s.stage}`), mark: name => seen.push(name) }
+    await timedStage("a.cr2", "unit-probe", () => 1)
+    markImport("first-batch")
+    delete timing.dev
+    await timedStage("a.cr2", "unit-probe", () => 1)
+    markImport("later")
+    expect(seen).toEqual(["a.cr2:unit-probe", "first-batch"])
+  })
+
   it("summarise per stage, never name the file, and skip markers that carry a value in their name", async () => {
     await timedStage("holiday-private.cr2", "unit-decode", () => 1)
     await timedStage("holiday-private.cr2", "unit-decode", () => 2)

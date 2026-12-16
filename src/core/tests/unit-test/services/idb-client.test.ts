@@ -11,8 +11,17 @@ vi.mock("idb-keyval", () => ({
 }))
 
 describe("idbFiles.write", () => {
-  it("turns a null rejection into a readable Error", async () => {
+  it("turns a null rejection into a typed error (ADR-0058: core carries no words)", async () => {
     const { idbFiles } = await import("@/core/storage/services/idb-client.service")
-    await expect(idbFiles.write("k", new Blob(["x"]))).rejects.toThrow(/would not store the file/)
+    const err = await idbFiles.write("k", new Blob(["x"])).catch(e => e)
+    expect(err).toMatchObject({ name: "IdbWriteError", code: "idb-write-failed", message: "idb-write-failed" })
+  })
+
+  it("words the error as the app says", async () => {
+    const { IdbWriteError, idbFiles } = await import("@/core/storage/services")
+    const asCode = IdbWriteError.describe
+    IdbWriteError.describe = reason => `Storage refused${reason}`
+    await expect(idbFiles.write("k", new Blob(["x"]))).rejects.toThrow("Storage refused")
+    IdbWriteError.describe = asCode
   })
 })

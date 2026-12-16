@@ -5,13 +5,12 @@
  */
 
 import * as ortTypes from "onnxruntime-web"
-import ortJsepMjsUrl from "onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs?url"
-import ortJsepWasmUrl from "onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm?url"
 import { errorMessage } from "@/core/helpers"
 import { reporter } from "./operation-reporter.service"
 import { modelEntry } from "@/core/ai/helpers"
 import { ModelIntegrityError, verifyModelBytes } from "./model-integrity.service"
-import { MODELS_BASE, MODEL_CACHE } from "@/core/ai/constants/ai-session.constants"
+import { MODEL_CACHE } from "@/core/ai/constants/ai-session.constants"
+import { aiConfig, modelsBase } from "./ai-config.service"
 import type { Ort } from "@/core/ai/types"
 
 /**
@@ -29,7 +28,7 @@ const modelVersion = (modelName: string): string => String(modelEntry(modelName)
  * @returns The URL.
  */
 function modelUrl(modelName: string): string {
-  return `${MODELS_BASE}${modelName}.onnx?v=${modelVersion(modelName)}`
+  return `${modelsBase()}${modelName}.onnx?v=${modelVersion(modelName)}`
 }
 
 let ortPromise: Promise<Ort> | null = null
@@ -39,8 +38,8 @@ let ortPromise: Promise<Ort> | null = null
  * @returns The ORT module.
  */
 async function loadOrt(): Promise<Ort> {
-  ortPromise ??= import("onnxruntime-web").then(ort => {
-    ort.env.wasm.wasmPaths = { mjs: ortJsepMjsUrl, wasm: ortJsepWasmUrl }
+  ortPromise ??= import("onnxruntime-web").then(async ort => {
+    if (aiConfig.ortWasm) ort.env.wasm.wasmPaths = await aiConfig.ortWasm()
     // Threads need cross-origin isolation (COOP: same-origin + COEP: require-corp),
     // set in dev by vite.config.ts and in prod by firebase.json. When it's absent
     // ORT clamps to a single thread on its own, so this stays safe either way.

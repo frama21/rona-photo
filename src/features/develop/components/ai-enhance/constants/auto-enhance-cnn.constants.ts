@@ -5,8 +5,6 @@ export const MODEL_NAME = "auto-enhance-cnn"
 
 export const NET_SIZE = 224
 
-export const MODELS_BASE = (import.meta.env.VITE_MODELS_BASE_URL as string | undefined) ?? "/models/"
-
 /** Output order the ONNX graph was exported with — must match `PARAM_ORDER` in training/auto-enhance-cnn/model.py. */
 export const PARAM_ORDER = [
   "exposure",

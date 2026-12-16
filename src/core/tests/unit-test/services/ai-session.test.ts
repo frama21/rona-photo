@@ -39,6 +39,22 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async () => new Response(new ArrayBuffer(4)))
 })
 
+describe("configureAi", () => {
+  it("loads models and the ONNX Runtime from where the app says", async () => {
+    const { configureAi } = await import("@/core/ai/services/ai-config.service")
+    const urls: string[] = []
+    vi.stubGlobal("fetch", async (url: string) => {
+      urls.push(url)
+      return new Response(new ArrayBuffer(4))
+    })
+    configureAi({ modelsBase: "https://cdn.test/m/", ortWasm: async () => ({ mjs: "/a.mjs", wasm: "/a.wasm" }) })
+    await loaded()
+    expect(urls).toEqual(["https://cdn.test/m/m.onnx?v=1"])
+    const ort = await import("onnxruntime-web")
+    expect(ort.env.wasm.wasmPaths).toEqual({ mjs: "/a.mjs", wasm: "/a.wasm" })
+  })
+})
+
 describe("aiSessions.dispose", () => {
   it("releases an idle model at once", async () => {
     const { aiSessions, session } = await loaded()

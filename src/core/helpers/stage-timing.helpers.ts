@@ -1,10 +1,9 @@
-import type { StageSample } from "@/core/types"
 import { RECENT_MAX } from "@/core/constants"
-import { recent } from "@/core/stores"
+import { recent, timing } from "@/core/stores"
 
 /**
  * Runs `fn` and records how long it took, so an import can be profiled per stage on a real device (Help ▸ Copy
- * diagnostics). Dev builds also keep each sample, with its file, under `globalThis.__ronaImportPerf`. Worker-safe (no
+ * diagnostics). A dev build also gets each sample, with its file (`timing.dev`). Worker-safe (no
  * `window`).
  * @param file - The file being imported.
  * @param stage - The stage's name.
@@ -22,10 +21,7 @@ export async function timedStage<T>(file: string, stage: string, fn: () => Promi
       recent.push({ stage, ms })
       if (recent.length > RECENT_MAX) recent.shift()
     }
-    if (import.meta.env.DEV) {
-      const g = globalThis as unknown as { __ronaImportPerf?: StageSample[] }
-      ;(g.__ronaImportPerf ??= []).push({ file, stage, ms })
-    }
+    timing.dev?.sample({ file, stage, ms })
   }
 }
 
@@ -52,5 +48,5 @@ export function stageTimingSummary(): string[] {
  * @param name - The mark's name.
  */
 export function markImport(name: string): void {
-  if (import.meta.env.DEV) performance.mark(`import:${name}`)
+  timing.dev?.mark(name)
 }

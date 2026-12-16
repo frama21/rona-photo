@@ -8,7 +8,7 @@
 
 import { aiSessions } from "./ai-session.service"
 import { clamp01 } from "@/core/helpers"
-import { MODELS_BASE } from "@/core/ai/constants/ai-image-ops.constants"
+import { modelsBase } from "./ai-config.service"
 import type { Tile, TileAccumulation, TiledModelOptions } from "@/core/ai/types"
 
 /** Thrown when the requested .onnx file is not deployed under /models/. */
@@ -115,7 +115,7 @@ function get2d(canvas: OffscreenCanvas, willReadFrequently = false): OffscreenCa
  * @param modelName - The model's file name without `.onnx`.
  */
 async function assertModelAvailable(modelName: string): Promise<void> {
-  const url = `${MODELS_BASE}${modelName}.onnx`
+  const url = `${modelsBase()}${modelName}.onnx`
   try {
     const response = await fetch(url, { method: "HEAD" })
     if (!response.ok) throw new ModelMissingError(modelName)

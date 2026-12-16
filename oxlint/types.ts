@@ -19,6 +19,8 @@ export interface AstNode {
   argument?: AstNode
   parameter?: AstNode
   source?: { value?: unknown }
+  object?: AstNode
+  property?: AstNode
 }
 
 export interface SourceCode {

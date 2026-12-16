@@ -69,7 +69,13 @@ const cases: [string, string, string[]][] = [
   ["src/core/lib/shared.ts", imp("@/shared/lib/cn"), [RESTRICTED_IMPORT]],
   ["src/core/lib/entities.ts", imp("@/shared/entities/image-record"), []],
   ["src/core/lib/dom.ts", "export const a = document.title\n", [RESTRICTED_GLOBAL]],
-  ["src/core/storage/ok-i18n.ts", 'import { t } from "@/shared/i18n"\nexport const a = [t, document.title]\n', []],
+  ["src/core/storage/ok-dom.ts", "export const a = document.title\n", []],
+  // core carries no translations and no bundler syntax: the app hands them in (ADR-0058)
+  ["src/core/storage/bad-i18n.ts", imp("@/shared/i18n"), [RESTRICTED_IMPORT]],
+  ["src/core/lib/bad-asset.ts", 'import u from "x/y.wasm?url"\nexport const a = u\n', ["rona(no-bundler-syntax)"]],
+  ["src/core/lib/bad-env.ts", "export const a = import.meta.env.DEV\n", ["rona(no-bundler-syntax)"]],
+  ["src/core/lib/ok-meta-url.ts", 'export const a = new URL("./w.ts", import.meta.url)\n', []],
+  ["src/shared/lib/ok-env.ts", "export const a = import.meta.env.DEV\n", []],
   ["src/core/storage/bad-shared.ts", imp("@/shared/lib/cn"), [RESTRICTED_IMPORT]],
   // rona/require-jsdoc
   ["src/shared/helpers/doc-bad.helper.ts", "export function noDoc() {\n  return 1\n}\n", ["rona(require-jsdoc)"]],
