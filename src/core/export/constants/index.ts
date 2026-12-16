@@ -32,3 +32,4 @@ export {
   ZOOM_TILE_MARGIN,
   ZOOM_TILE_PX
 } from "./zoom-tiles.constants"
+export { FILE_EXTENSIONS } from "./export-file-name.constants"

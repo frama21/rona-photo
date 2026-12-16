@@ -1,6 +1,14 @@
-import type { PhotoExportJob } from "@/core/export/types"
 import type { ImageRecord } from "@/core/entities/image-record"
-import type { ExportDestinationKind } from "./export.types"
+import type { PhotoExportJob } from "./export-job.types"
+
+/** `share`: phones and tablets — finished files wait in the export queue and go out through the share sheet. */
+export type ExportDestinationKind = "folder" | "downloads" | "source" | "share"
+
+export interface ExportDestination {
+  kind: ExportDestinationKind
+  /** Required for 'folder'. */
+  directory?: FileSystemDirectoryHandle | null
+}
 
 /** Where a batch writes, and what it must not write over. */
 export interface ExportSite {

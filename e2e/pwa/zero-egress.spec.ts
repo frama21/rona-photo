@@ -62,12 +62,25 @@ test("import -> edit -> AI Auto-Enhance -> export makes no cross-origin request"
   await exposure.focus()
   for (let i = 0; i < 10; i++) await page.keyboard.press("ArrowRight")
 
-  // AI operation: Light panel's "Auto" fetches an ONNX model (same-origin /models/…) and runs
+  // AI operation: Light panel's "Auto" fetches an ONNX model (a same-origin build asset) and runs
   // inference — the one step in the journey with its own network fetch, and the one most likely to
   // regress toward a CDN.
   const auto = page.getByRole("button", { name: "Auto", exact: true })
   await auto.click()
   await expect(auto).toBeEnabled({ timeout: 30_000 })
+  // One copy of the model is kept on the device, by name and hash (ADR-0058).
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const copies: string[] = []
+        for (const name of await caches.keys())
+          for (const request of await (await caches.open(name)).keys())
+            if (request.url.includes("auto-enhance-cnn"))
+              copies.push(`${name} ${new URL(request.url).pathname.replace(/[0-9a-f]{64}$/, "")}`)
+        return copies
+      })
+    )
+    .toEqual(["rona-models /rona-model/auto-enhance-cnn/"])
 
   await page.getByRole("tab", { name: /library/i }).click()
   await page.getByRole("button", { name: "Export", exact: true }).first().click()

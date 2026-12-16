@@ -13,7 +13,7 @@ import { findLiterals, regressions as i18nRegressions } from "./check-i18n-liter
 import { glossaryViolations, messagesOf, styleViolations, untranslated } from "./check-i18n-glossary.ts"
 import { modelProblems } from "./check-models.ts"
 import { MODELS, sha256 } from "./build-model-manifest.ts"
-import { checkHeaders, checkCrossOriginIsolation, checkModelBytes } from "./verify-deployment.ts"
+import { checkHeaders, checkCrossOriginIsolation, checkModelBytes, modelAssetUrl } from "./verify-deployment.ts"
 import { adrProblems } from "./check-adr.ts"
 import { keysOf, problems as keyProblems, usedIn } from "./check-i18n-keys.ts"
 
@@ -318,4 +318,14 @@ test("separation: an empty Map/Set is service state; one filled with data is a c
   // A service may run module-load setup; a helper may not.
   assert.deepEqual(violations("src/x/services/c.service.ts", "onSwitch(() => undefined)\n"), [])
   assert.equal(violations("src/x/helpers/c.helpers.ts", "onSwitch(() => undefined)\n").length, 1)
+})
+
+test("post-deploy verification takes each model's address from the built assets", () => {
+  const assets = ["denoise-Ab_1-x2Z.onnx", "auto-enhance-cnn-09ae2ec4.onnx", "denoise-12345678.js"]
+  assert.equal(modelAssetUrl("https://x", "denoise", assets), "https://x/assets/denoise-Ab_1-x2Z.onnx")
+  assert.equal(
+    modelAssetUrl("https://x", "auto-enhance-cnn", assets),
+    "https://x/assets/auto-enhance-cnn-09ae2ec4.onnx"
+  )
+  assert.equal(modelAssetUrl("https://x", "u2netp", assets), null)
 })

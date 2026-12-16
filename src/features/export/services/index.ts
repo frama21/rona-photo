@@ -10,7 +10,6 @@ export {
 export { recordPhotoFailure } from "./export-failure.service"
 export { ExportPhotoError } from "./export-photo-error.service"
 export { watchExportResume } from "./export-resume.service"
-export { openExportSite, parentOf, placeExport, resolveTarget } from "./export-target.service"
 export {
   loadWatermarkBlob,
   saveWatermarkImage,

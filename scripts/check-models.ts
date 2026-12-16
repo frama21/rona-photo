@@ -16,7 +16,7 @@ interface ModelEntry {
  * Checks each bundled model against the manifest (size, SHA-256) and its README entry.
  * @param manifest - The model manifest.
  * @param read - Reads a model file's bytes.
- * @param readmeText - public/models/README.md.
+ * @param readmeText - src/core/ai/models/README.md.
  * @returns One message per problem.
  */
 export function modelProblems(

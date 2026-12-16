@@ -9,7 +9,7 @@ test-results/
 # Generated / binary assets
 src/core/codecs/*/vendor/
 pnpm-lock.yaml
-public/models/
+src/core/ai/models/
 *.min.js
 *.min.css
 

@@ -12,11 +12,5 @@ export {
   WATERMARK_POSITIONS
 } from "./export-form.constants"
 export { COLOR, RESIZE } from "./export-summary.constants"
-export {
-  DOWNLOADS,
-  FILE_EXTENSIONS,
-  LAST_EXPORT_DIR_KEY,
-  LAST_SETTINGS_KEY,
-  WATERMARK_ASSET_KIND
-} from "./export.constants"
+export { DOWNLOADS, LAST_EXPORT_DIR_KEY, LAST_SETTINGS_KEY, WATERMARK_ASSET_KIND } from "./export.constants"
 export { BIT_DEPTHS } from "./image-settings-column.constants"

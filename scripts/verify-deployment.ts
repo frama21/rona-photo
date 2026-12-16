@@ -2,13 +2,14 @@
 /**
  * Post-deploy verification (SRS-NFR-019, TC-158): after a deploy, confirm the live site actually
  * serves what CI built — production security headers, cross-origin isolation, and every AI model's
- * bytes matching the committed manifest. RAW-decode smoke lives separately as a Playwright spec
- * (`e2e/deploy/raw-smoke.spec.ts`) since it needs a real browser, not just HTTP checks.
+ * bytes matching the committed manifest. The models' addresses are read from `dist/`, so run it after building the
+ * deployed commit. RAW-decode smoke lives separately as a Playwright spec (`e2e/deploy/raw-smoke.spec.ts`) since it
+ * needs a real browser, not just HTTP checks.
  *
  * Usage: node scripts/verify-deployment.ts <deployed-url>
  */
 import { createHash } from "node:crypto"
-import { readFileSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import { documentHeaders, securityHeaders } from "../src/app/config/security-headers.config.ts"
 import { MODELS } from "./build-model-manifest.ts"
 
@@ -70,6 +71,18 @@ export function checkModelBytes(
   return problems
 }
 
+/**
+ * A model's address on the live site, from the files the build emitted (`<name>-<hash>.onnx`).
+ * @param root - The deployed URL, without a trailing slash.
+ * @param name - The model name.
+ * @param assets - The file names in `dist/assets`.
+ * @returns The URL, or null when the build did not emit the model.
+ */
+export function modelAssetUrl(root: string, name: string, assets: string[]): string | null {
+  const file = assets.find(f => new RegExp(`^${name}-[\\w-]{8}\\.onnx$`).test(f))
+  return file ? `${root}/assets/${file}` : null
+}
+
 /** Checks the deployed URL's headers, isolation and model files, and exits non-zero on any problem. */
 async function main() {
   const base = process.argv[2]
@@ -84,8 +97,14 @@ async function main() {
   const res = await fetch(root, { redirect: "follow" })
   problems.push(...checkHeaders(res.headers), ...checkCrossOriginIsolation(res.headers))
 
+  // The same build CI deployed: run after `pnpm build`.
+  const assets = readdirSync("dist/assets")
   for (const m of MODELS) {
-    const url = `${root}/models/${m.name}.onnx`
+    const url = modelAssetUrl(root, m.name, assets)
+    if (!url) {
+      problems.push(`model ${m.name}: not in dist/assets (run pnpm build first)`)
+      continue
+    }
     const r = await fetch(url)
     if (!r.ok) {
       problems.push(`model ${m.name}: ${url} -> HTTP ${r.status}`)

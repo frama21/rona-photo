@@ -208,12 +208,12 @@ export default defineConfig(() => ({
         navigateFallbackDenylist: [/^\/security(\/|$)/, /^\/\.well-known\//],
         // Drop precaches left by older builds once the new worker activates.
         cleanupOutdatedCaches: true,
-        // AI models & ONNX/LibRaw wasm cached on first use → offline capable (FR-SYS-001)
+        // ONNX Runtime and LibRaw wasm cached on first use → offline capable (FR-SYS-001). The AI models are
+        // neither precached nor cached here: core/ai keeps the one verified copy of each (ADR-0058).
         runtimeCaching: [
           {
-            // Allow an optional ?v= cache-busting query (models are versioned in
-            // ai-session.ts so an in-place model update reaches cached users).
-            urlPattern: /\/(models|ort)\/.*\.(onnx|wasm|mjs)(\?.*)?$/,
+            // ONNX Runtime's loader; its .wasm falls under the rule below.
+            urlPattern: /\/assets\/ort-[\w.-]+\.mjs$/,
             handler: "CacheFirst",
             options: {
               cacheName: "rona-ai-assets",

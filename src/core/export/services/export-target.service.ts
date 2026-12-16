@@ -1,7 +1,7 @@
 /** Where an exported photo lands. An original is never written over: the export takes a numbered name instead. */
 import { fileHandleInDirectory, getFileFromPath } from "@/core/storage/helpers"
 import type { ImageRecord } from "@/core/entities/image-record"
-import type { ExportDestination, ExportPlace, ExportSite, ResolvedTarget } from "@/features/export/types"
+import type { ExportDestination, ExportPlace, ExportSite, ResolvedTarget } from "@/core/export/types"
 import { ExportPhotoError } from "./export-photo-error.service"
 
 /**

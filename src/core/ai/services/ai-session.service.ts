@@ -1,35 +1,14 @@
 /**
  * ONNX Runtime Web session manager (TDD §8.2, Phase 3).
- * Models load lazily from same-origin /models/, are cached in Cache Storage
+ * Models load lazily through the model store, which keeps them on the device
  * for offline use (FR-SYS-001), and sessions are reused across inferences.
  */
 
 import * as ortTypes from "onnxruntime-web"
-import { errorMessage } from "@/core/helpers"
 import { reporter } from "./operation-reporter.service"
-import { modelEntry } from "@/core/ai/helpers"
-import { ModelIntegrityError, verifyModelBytes } from "./model-integrity.service"
-import { MODEL_CACHE } from "@/core/ai/constants/ai-session.constants"
-import { aiConfig, modelsBase } from "./ai-config.service"
+import { aiConfig } from "./ai-config.service"
+import { loadModelBytes } from "./model-store.service"
 import type { Ort } from "@/core/ai/types"
-
-/**
- * Cache-busting version per model, from the manifest (`pnpm models:manifest` bumps it when a file's hash changes). The
- * runtime cache is CacheFirst on a static filename, so replacing a `.onnx` in place would never reach users who already
- * cached it: the versioned URL is a new cache key, and stale versions of the same model are pruned on fetch.
- * @param modelName - The model name.
- * @returns The version string.
- */
-const modelVersion = (modelName: string): string => String(modelEntry(modelName)?.version ?? 1)
-
-/**
- * The model's versioned URL.
- * @param modelName - The model name.
- * @returns The URL.
- */
-function modelUrl(modelName: string): string {
-  return `${modelsBase()}${modelName}.onnx?v=${modelVersion(modelName)}`
-}
 
 let ortPromise: Promise<Ort> | null = null
 
@@ -51,89 +30,6 @@ async function loadOrt(): Promise<Ort> {
     return ort
   })
   return ortPromise
-}
-
-/**
- * Downloads a model, from the runtime cache when present (older versions are evicted).
- * @param modelName - The model name.
- * @returns The model's bytes.
- */
-async function fetchModel(modelName: string): Promise<ArrayBuffer> {
-  if ("caches" in self) {
-    try {
-      return await fetchModelCached(modelName)
-    } catch (err) {
-      if (err instanceof ModelIntegrityError || errorMessage(err).includes("HTTP")) throw err
-      // Cache API unavailable — plain fetch below
-    }
-  }
-  const response = await fetch(modelUrl(modelName))
-  if (!response.ok) throw new Error(`Model download failed (HTTP ${response.status})`)
-  const bytes = await response.arrayBuffer()
-  await verifyOnce(modelName, bytes)
-  return bytes
-}
-
-/**
- * Returns the verified cached bytes of a model, dropping a damaged or foreign entry.
- * @param cache - The model cache.
- * @param modelName - The model name.
- * @param url - The model URL.
- * @returns The bytes, or null when there is no usable entry.
- */
-async function readCachedModel(cache: Cache, modelName: string, url: string): Promise<ArrayBuffer | null> {
-  const hit = await cache.match(url)
-  if (!hit) return null
-  const bytes = await hit.arrayBuffer()
-  try {
-    await verifyOnce(modelName, bytes)
-    return bytes
-  } catch (err) {
-    // A damaged or foreign cache entry: drop it and fetch a fresh copy (verified below)
-    if (!(err instanceof ModelIntegrityError)) throw err
-    await cache.delete(url)
-    return null
-  }
-}
-
-/**
- * Downloads a model through the runtime cache (throws when the Cache API is unavailable).
- * @param modelName - The model name.
- * @returns The model's bytes.
- */
-async function fetchModelCached(modelName: string): Promise<ArrayBuffer> {
-  const url = modelUrl(modelName)
-  const versionTag = `v=${modelVersion(modelName)}`
-  const cache = await caches.open(MODEL_CACHE)
-  const cached = await readCachedModel(cache, modelName, url)
-  if (cached) return cached
-  // A version bump changed the URL — evict stale versions of THIS model so
-  // the cache doesn't accumulate old binaries.
-  for (const req of await cache.keys()) {
-    if (req.url.includes(`${modelName}.onnx`) && !req.url.includes(versionTag)) {
-      await cache.delete(req)
-    }
-  }
-  const response = await fetch(url)
-  if (!response.ok) throw new Error(`Model download failed (HTTP ${response.status})`)
-  const bytes = await response.clone().arrayBuffer()
-  await verifyOnce(modelName, bytes) // fail closed before caching or using it
-  await cache.put(url, response)
-  return bytes
-}
-
-/** Models already verified in this session (hashing a 30 MB model twice is wasted work). */
-const verified = new Set<string>()
-
-/**
- * Verifies a model's size and SHA-256 against the manifest, once per model per session.
- * @param modelName - The model name.
- * @param bytes - The model's bytes.
- */
-async function verifyOnce(modelName: string, bytes: ArrayBuffer): Promise<void> {
-  if (verified.has(modelName)) return
-  await verifyModelBytes(modelName, bytes)
-  verified.add(modelName)
 }
 
 class AISessionManager {
@@ -159,7 +55,7 @@ class AISessionManager {
 
     const promise = (async () => {
       try {
-        const [ort, modelBuffer] = await Promise.all([loadOrt(), fetchModel(modelName)])
+        const [ort, modelBuffer] = await Promise.all([loadOrt(), loadModelBytes(modelName)])
         const session = await ort.InferenceSession.create(modelBuffer, {
           executionProviders: ["wasm"],
           graphOptimizationLevel: "all"

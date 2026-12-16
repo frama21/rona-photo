@@ -7,7 +7,7 @@ import { t } from "@/shared/i18n"
 /** Call once, before the app uses the engine. */
 export function configureCore(): void {
   configureAi({
-    modelsBase: (import.meta.env.VITE_MODELS_BASE_URL as string | undefined) ?? "/models/",
+    modelsBase: (import.meta.env.VITE_MODELS_BASE_URL as string | undefined) || undefined,
     ortWasm: () => import("./ort-wasm.service").then(m => m.ortWasmUrls())
   })
   IdbWriteError.describe = reason => t("storage.idb-write-failed", { reason })

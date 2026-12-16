@@ -1,4 +1,4 @@
-import { PARAM_ORDER } from "@/features/develop/components/ai-enhance/constants"
+import { PARAM_ORDER } from "@/core/ai/constants"
 
 export type ParamName = (typeof PARAM_ORDER)[number]
 

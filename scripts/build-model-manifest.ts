@@ -5,12 +5,12 @@
 //
 // The manifest is source (`src/core/ai/model-manifest.data.json`), not a `public/` asset: the app embeds it at
 // build time (`import … from "./model-manifest.data.json"`), and Vite warns (rightly) against importing JS/JSON out of
-// `public/` — those files are meant to be fetched by URL, not bundled. The `.onnx` files themselves stay in
-// `public/models/`, since `ai-session.ts` does fetch those by URL, at runtime, on demand.
+// `public/` — those files are meant to be fetched by URL, not bundled. The `.onnx` files sit beside it in
+// `src/core/ai/models/`; the build emits each as a hashed asset that core/ai fetches on demand.
 import { createHash } from "node:crypto"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 
-export const DIR = "public/models"
+export const DIR = "src/core/ai/models"
 export const MANIFEST = "src/core/ai/model-manifest.data.json"
 
 /** One model's licence facts. */

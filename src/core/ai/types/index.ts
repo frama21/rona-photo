@@ -3,5 +3,18 @@ export type { AiConfig } from "./ai-config.types"
 export type { Tile, TileAccumulation, TiledModelOptions } from "./ai-image-ops.types"
 export type { Ort } from "./ai-session.types"
 export type { Stats } from "./auto-enhance.types"
-export type { ModelEntry } from "./model-manifest.types"
+export type { CachedCopy, ModelEntry } from "./model-manifest.types"
 export type { OperationReporter } from "./operation-reporter.types"
+export type {
+  BatchEnhanceResult,
+  BatchRunOptions,
+  EnhanceJob,
+  EnhanceMode,
+  EnhanceOption,
+  EnhanceOutcome,
+  EnhanceOwner,
+  EnhanceResult,
+  ImageRunOptions
+} from "./enhance.types"
+export type { ParamName, ParamSpec } from "./auto-enhance-cnn.types"
+export type { Detection } from "./subject-mask.types"

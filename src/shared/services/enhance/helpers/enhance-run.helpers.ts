@@ -5,6 +5,7 @@ import { registerOperationCancel, unregisterOperationCancel } from "@/shared/ser
 import { toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
 import { errorMessage } from "@/core/helpers"
+import { isModelAvailable } from "@/core/ai/services"
 import { enhanceImages } from "../services"
 import type { EnhanceMode, EnhanceOption } from "@/shared/services/enhance/types"
 
@@ -86,15 +87,8 @@ export async function executeEnhancement(
 }
 
 /**
- * Whether a model file is served.
+ * Whether a model can be used: on this device already, or on the server.
  * @param name - The model name.
- * @returns True when it is.
+ * @returns True when it can.
  */
-export async function probeModel(name: string): Promise<boolean> {
-  try {
-    const res = await fetch(`/models/${name}.onnx`, { method: "HEAD" })
-    return res.ok
-  } catch {
-    return false
-  }
-}
+export const probeModel = (name: string): Promise<boolean> => isModelAvailable(name)
