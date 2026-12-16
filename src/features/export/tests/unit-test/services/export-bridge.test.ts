@@ -16,7 +16,7 @@ class Dir {
   }
   async getFileHandle(name: string) {
     if (!this.files.has(name)) throw new DOMException("no", "NotFoundError")
-    return { getFile: async () => new File([""], name) }
+    return { getFile: async () => new File(["x"], name) }
   }
 }
 const root = new Dir()
@@ -66,7 +66,7 @@ describe("planBridgeExport", () => {
     expect((await planBridgeExport(images(), params())).files[0].exists).toBe(true)
   })
 
-  it("a folder target keeps the original name and tells when it would replace the original itself", async () => {
+  it("a folder target keeps the original name, and takes a number where the original itself lies", async () => {
     const plan = await planBridgeExport(images(), params({ target: "folder", folder: "exports/web" }))
     expect(plan.files[0].path).toBe("exports/web/a.jpg")
     const venue = await root.getDirectoryHandle("Venue", { create: true })
@@ -74,8 +74,8 @@ describe("planBridgeExport", () => {
     expect(
       (await planBridgeExport(images(), params({ target: "folder", folder: "Venue" }))).files[0]
     ).toMatchObject({
-      path: "Venue/a.jpg",
-      exists: true
+      path: "Venue/a-1.jpg",
+      exists: false
     })
   })
 
@@ -90,7 +90,8 @@ describe("planBridgeExport", () => {
 
 describe("runBridgeExport", () => {
   it("exports beside the originals with the engine's own pipeline and no picker", async () => {
-    exportImages.mockResolvedValue({ exported: 1, failed: [], cancelled: false })
+    const written = [{ imageId: "a", path: "Venue/a-edit.jpg", inProject: "Venue/a-edit.jpg" }]
+    exportImages.mockResolvedValue({ exported: 1, failed: [], cancelled: false, written })
     const r = await runBridgeExport(images(), params({ quality: 70, longEdge: 2048, format: "jpeg" }))
     expect(r).toEqual({ exported: 1, failed: [], cancelled: false, files: ["Venue/a-edit.jpg"] })
     const [, settings, destination] = exportImages.mock.calls[0]
@@ -106,7 +107,7 @@ describe("runBridgeExport", () => {
   })
 
   it("creates the folder inside the project and exports there", async () => {
-    exportImages.mockResolvedValue({ exported: 1, failed: [], cancelled: false })
+    exportImages.mockResolvedValue({ exported: 1, failed: [], cancelled: false, written: [] })
     await runBridgeExport(images(), params({ target: "folder", folder: "exports/web" }))
     const dest = exportImages.mock.calls[0][2]
     expect(dest.kind).toBe("folder")
@@ -117,7 +118,8 @@ describe("runBridgeExport", () => {
     exportImages.mockResolvedValue({
       exported: 0,
       failed: [{ fileName: "a-edit.jpg", reason: "write", imageId: "a", sequence: 1 }],
-      cancelled: false
+      cancelled: false,
+      written: []
     })
     expect(await runBridgeExport(images(), params())).toMatchObject({
       exported: 0,

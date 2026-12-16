@@ -27,12 +27,15 @@ export async function saveWatermarkImage(file: Blob): Promise<string> {
 /**
  * Loads a watermark logo from this session or the project.
  * @param ref - The logo's reference.
+ * @param projectId - The project (the open one by default).
  * @returns The logo, or null.
  */
-async function loadWatermarkImage(ref: string): Promise<Blob | null> {
+async function loadWatermarkImage(
+  ref: string,
+  projectId = useAppStore.getState().catalog.projectId
+): Promise<Blob | null> {
   const session = sessionWatermarks.get(ref)
   if (session) return session
-  const projectId = useAppStore.getState().catalog.projectId
   if (!projectId) return null
   return storage.readAsset(projectId, WATERMARK_ASSET_KIND, ref)
 }
@@ -59,9 +62,10 @@ export async function watermarkLogo(ref: string): Promise<Blob | null> {
 /**
  * The logo of an enabled image watermark.
  * @param wm - The watermark settings.
+ * @param projectId - The project the export belongs to.
  * @returns The logo, or null.
  */
-export async function loadWatermarkBlob(wm: ExportSettings["watermark"]): Promise<Blob | null> {
+export async function loadWatermarkBlob(wm: ExportSettings["watermark"], projectId: string): Promise<Blob | null> {
   if (!wm.enabled || (wm.kind ?? "text") !== "image" || !wm.imageRef) return null
-  return loadWatermarkImage(wm.imageRef)
+  return loadWatermarkImage(wm.imageRef, projectId)
 }

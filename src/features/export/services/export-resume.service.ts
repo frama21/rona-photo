@@ -41,7 +41,7 @@ async function resume(cp: ExportCheckpoint): Promise<void> {
   let destination: ExportDestination = { kind: cp.destinationKind }
   if (cp.destinationKind === "folder") destination = { kind: "folder", directory: await getLastExportFolder() }
   if (cp.destinationKind === "share") await restoreFinishedOutputs(cp.jobId)
-  await executeExport(records, cp.settings, destination, cp.jobId)
+  await executeExport(records, cp.settings, destination, cp.jobId, undefined, cp.written)
 }
 
 /**

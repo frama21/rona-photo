@@ -85,6 +85,7 @@ export const id: Record<keyof typeof en, string> = {
   "export.failure.unavailable": "Browser ini tidak bisa menjalankan ekspor di latar belakang",
   "export.failure.missing-original": "File asli tidak ditemukan",
   "export.progress.photo": "Mengekspor {current} dari {total}…",
+  "export.progress.waiting": "{count, plural, other {Ekspor # foto}} menunggu ekspor yang sedang berjalan",
   "export.progress.photo-eta": "Mengekspor {current} dari {total} — sekitar {eta} lagi",
   "export.execute-export.exported-before-cancel":
     "{count, plural, other {# foto}} sudah diekspor sebelum dibatalkan.",

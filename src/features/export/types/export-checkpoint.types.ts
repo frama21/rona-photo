@@ -9,4 +9,6 @@ export interface ExportCheckpoint {
   total: number
   settings: ExportSettings
   destinationKind: ExportDestinationKind
+  /** Files written so far: the rest of the batch does not write over them. */
+  written?: string[]
 }

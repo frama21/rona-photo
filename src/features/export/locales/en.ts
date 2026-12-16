@@ -86,6 +86,8 @@ export const en = {
   "export.failure.unavailable": "This browser cannot run exports in the background",
   "export.failure.missing-original": "Original file not found",
   "export.progress.photo": "Exporting {current} of {total}…",
+  "export.progress.waiting":
+    "{count, plural, one {Export of # photo} other {Export of # photos}} is waiting for the current export",
   "export.progress.photo-eta": "Exporting {current} of {total} — about {eta} left",
   "export.execute-export.exported-before-cancel":
     "{count, plural, one {# photo} other {# photos}} exported before cancelling.",

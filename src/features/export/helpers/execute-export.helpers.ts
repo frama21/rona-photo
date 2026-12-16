@@ -10,7 +10,7 @@ import { ensureHandlePermission } from "@/core/storage/helpers"
 import { readExportCheckpoint } from "../services/export-checkpoint.service"
 import { ensureDestinationAccess } from "../services/export-access.service"
 import { setExportRetry } from "@/shared/components/export-queue"
-import type { ExportResult } from "../types"
+import type { ExportCheckpoint, ExportResult } from "../types"
 
 /**
  * Runs the batch export in the background (the dialog closes first). Progress
@@ -20,20 +20,25 @@ import type { ExportResult } from "../types"
  * @param destination - Downloads, a folder, next to the originals, or the share queue.
  * @param resumeJobId - The interrupted batch being resumed, if any.
  * @param sequenceOf - `{Sequence}` numbers fixed by an earlier run (a retry), so file names stay the same.
+ * @param taken - Files an earlier run of the batch wrote: they are not written over.
  */
 export async function executeExport(
   records: ImageRecord[],
   settings: ExportSettings,
   destination: ExportDestination,
   resumeJobId?: string,
-  sequenceOf?: ReadonlyMap<string, number>
+  sequenceOf?: ReadonlyMap<string, number>,
+  taken: readonly string[] = []
 ): Promise<void> {
   try {
-    const result = await exportImages(records, settings, destination, resumeJobId, sequenceOf)
+    const result = await exportImages(records, settings, destination, resumeJobId, sequenceOf, taken)
+    const written = [...taken, ...(result.written ?? []).map(w => w.path)]
     // The sheet's "Retry failed" (mobile) and the toast's both run the same retry; cleared when nothing failed.
     const retryable = result.failed.filter(f => f.code !== "missing-original")
     setExportRetry(
-      retryable.length > 0 && !result.cancelled ? () => void retryFailed(retryable, settings, destination) : null
+      retryable.length > 0 && !result.cancelled
+        ? () => void retryFailed(retryable, settings, destination, written)
+        : null
     )
     if (result.paused) {
       toast({
@@ -41,7 +46,10 @@ export async function executeExport(
         title: t("export.paused.title"),
         description: t("export.paused.note"),
         duration: 0,
-        action: { label: t("export.resume.action"), onClick: () => void resumeAfterPause() }
+        action: {
+          label: t("export.resume.action"),
+          onClick: () => void resumeAfterPause(result.resume, destination)
+        }
       })
       return
     }
@@ -67,7 +75,7 @@ export async function executeExport(
           duration: 0,
           action: {
             label: t("export.retry.action", { count: retryable.length }),
-            onClick: () => void retryFailed(retryable, settings, destination)
+            onClick: () => void retryFailed(retryable, settings, destination, written)
           }
         })
       })
@@ -97,14 +105,19 @@ export async function executeExport(
 /**
  * Continues a batch that paused because the folder's permission lapsed: asks for it again (inside the button's
  * gesture), then exports the remaining photos into the same batch.
+ * @param left - What is left of the batch.
+ * @param destination - Where the batch went.
  */
-async function resumeAfterPause(): Promise<void> {
-  const cp = readExportCheckpoint()
-  const directory = await getLastExportFolder()
+async function resumeAfterPause(
+  left: ExportCheckpoint | undefined,
+  destination: ExportDestination
+): Promise<void> {
+  const cp = left ?? readExportCheckpoint()
+  const directory = destination.directory ?? (await getLastExportFolder())
   if (!cp || !directory || !(await ensureHandlePermission(directory, "readwrite"))) return
   const byId = new Map(useAppStore.getState().catalog.images.map(i => [i.id, i]))
   const records = cp.remaining.map(id => byId.get(id)).filter(r => r !== undefined)
-  await executeExport(records, cp.settings, { kind: "folder", directory }, cp.jobId)
+  await executeExport(records, cp.settings, { kind: "folder", directory }, cp.jobId, undefined, cp.written)
 }
 
 /**
@@ -114,11 +127,13 @@ async function resumeAfterPause(): Promise<void> {
  * @param failed - The failures to retry (`imageId` and `sequence` of each).
  * @param settings - The export settings of the batch.
  * @param destination - Where the batch went.
+ * @param taken - The files the batch wrote.
  */
 async function retryFailed(
   failed: ExportResult["failed"],
   settings: ExportSettings,
-  destination: ExportDestination
+  destination: ExportDestination,
+  taken: readonly string[]
 ): Promise<void> {
   const access = await ensureDestinationAccess(destination.kind, destination.directory ?? null)
   if (access === false) return
@@ -131,6 +146,7 @@ async function retryFailed(
     settings,
     { kind: destination.kind, directory: access ?? destination.directory },
     undefined,
-    sequenceOf
+    sequenceOf,
+    taken
   )
 }

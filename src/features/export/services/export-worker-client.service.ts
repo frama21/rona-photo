@@ -91,21 +91,31 @@ export function exportPhotoInWorker(
   callbacks: PhotoCallbacks
 ): { done: Promise<PhotoExportResult>; cancel: () => void } {
   const id = nextId++
+  let cancelled = false
   const done = (async () => {
-    if (!(await ensureProbed()) || !worker) throw new ExportPhotoError("unavailable")
+    const usable = await ensureProbed()
+    if (cancelled) throw new ExportPhotoError("cancelled")
+    if (!usable || !worker) throw new ExportPhotoError("unavailable")
     return new Promise<PhotoExportResult>((resolve, reject) => {
       pending.set(id, { resolve, reject, ...callbacks })
       worker!.postMessage({ type: "photo", id, job }, transfer)
     })
   })()
-  return { done, cancel: () => worker?.postMessage({ type: "cancel", id }) }
+  return {
+    done,
+    cancel: () => {
+      cancelled = true
+      worker?.postMessage({ type: "cancel", id })
+    }
+  }
 }
 
-/** Releases the worker after a batch. */
+/** Releases the worker after a batch. A photo still waiting for it is settled as cancelled. */
 export function disposeExportWorker(): void {
   if (!worker) return
   worker.terminate()
   worker = null
   workerUsable = null
+  for (const p of pending.values()) p.reject(new ExportPhotoError("cancelled"))
   pending.clear()
 }
