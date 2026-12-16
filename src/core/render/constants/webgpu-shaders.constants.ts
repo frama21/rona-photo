@@ -12,7 +12,7 @@
  */
 
 import { ADJUST_CURVE_SLOT, ADJUST_UNIFORM_VEC4, PV2_ADJUST_WGSL } from "./pv2-shaders.constants"
-import { CURVE_SAMPLES } from "@/core/entities/edit-settings/constants/tone-curve.constants"
+import { CURVE_SAMPLES } from "@/core/entities/edit-settings/constants"
 import { COMMON } from "./webgpu-shader-common.constants"
 import { BLUR_MAX_TAPS, BLUR_SIGMA_TEXELS } from "./detail-scale.constants"
 

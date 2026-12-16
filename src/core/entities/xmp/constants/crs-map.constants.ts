@@ -5,7 +5,7 @@ import {
   type ToneCurve,
   COLOR_RANGES
 } from "@/core/entities/edit-settings"
-import { capitalize } from "@/core/entities/xmp/helpers/crs-map.helpers"
+import { capitalize } from "@/core/helpers"
 
 export const CRS_NS = "http://ns.adobe.com/camera-raw-settings/1.0/"
 

@@ -1,7 +1,7 @@
 /** Parses XMP packets (camera-raw or RONA-written) into partial settings, rating, label and unmapped keys. */
 import type { EditSettings } from "@/core/entities/edit-settings"
 import { COLOR_RANGES, createDefaultEditSettings, sanitizeCurvePoints } from "@/core/entities/edit-settings"
-import { capitalize } from "./crs-map.helpers"
+import { capitalize } from "@/core/helpers"
 import {
   GRAIN_KEYS,
   HSL_PREFIXES,

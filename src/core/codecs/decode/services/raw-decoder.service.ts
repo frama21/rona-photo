@@ -4,7 +4,6 @@
  *  - lazy loading (the ~3MB WASM is only fetched when a RAW file appears)
  *  - a serialized decode queue (RAW decode is CPU-bound; one at a time)
  *  - a fast import path using the embedded JPEG preview when available
- *  - metadata → ExifData mapping
  */
 
 import type { ExifData } from "@/core/entities/image-record"
@@ -17,16 +16,14 @@ import type {
 } from "@/core/codecs/decode/types"
 import { FULL_TIMEOUT_MS, IMPORT_TIMEOUT_MS, LINEAR_DECODE_SETTINGS } from "@/core/codecs/decode/constants"
 import type { LibRawColorData, LinearImage, RawColor } from "@/core/color/types"
-import { buildLibRawLinearLut, buildLinearImageAsync, parseRawColor } from "@/core/color/helpers"
-import { fitBitmap } from "@/core/codecs/decode/helpers/fit-bitmap.helpers"
-import { toLinearInWorker } from "@/core/codecs/decode/services/linear-worker-client.service"
-import { enqueueDecode } from "@/core/codecs/decode/services/decode-queue.service"
+import { parseRawColor } from "@/core/color/helpers"
+import { fitBitmap, mapMetadata } from "@/core/codecs/decode/helpers"
+import { enqueueDecode } from "./decode-queue.service"
+import { readImportSource, readPixels, toLinear } from "./raw-pixels.service"
 import { timedStage } from "@/core/helpers"
 import { renderDisplayBitmap } from "@/core/render/services/display-render.service"
 
 let modulePromise: Promise<LibRawModule> | null = null
-/** LibRaw 16-bit code → linear, built on first use. */
-let linearLut: Float32Array | null = null
 
 /**
  * Loads libraw-wasm once, on first use.
@@ -35,125 +32,6 @@ let linearLut: Float32Array | null = null
 function loadModule(): Promise<LibRawModule> {
   modulePromise ??= import("@/core/codecs/decode/vendor/libraw/index.js")
   return modulePromise
-}
-
-/**
- * Degrees, minutes and seconds to signed decimal degrees.
- * @param dms - Degrees, minutes, seconds.
- * @param ref - Hemisphere: N/S/E/W.
- * @returns Decimal degrees, or undefined when invalid.
- */
-function gpsToDecimal(
-  dms: [number, number, number] | undefined,
-  ref: string | null | undefined
-): number | undefined {
-  if (!dms) return undefined
-  const [d, m, s] = dms
-  if (![d, m, s].every(n => Number.isFinite(n))) return undefined
-  const dec = d + m / 60 + s / 3600
-  return ref === "S" || ref === "W" ? -dec : dec
-}
-
-/**
- * A LibRaw number when it is set and positive.
- * @param v - The value.
- * @returns The value, or undefined for missing / zero / negative.
- */
-function positive(v: number | undefined): number | undefined {
-  return v && v > 0 ? v : undefined
-}
-
-/**
- * LibRaw's timestamp (a Date or Unix seconds) as an ISO string.
- * @param t - The timestamp.
- * @returns The ISO string, or undefined when missing or invalid.
- */
-function timestampToIso(t: Date | number | undefined): string | undefined {
-  if (!t) return undefined
-  const d = t instanceof Date ? t : new Date(Number(t) * 1000)
-  return !Number.isNaN(d.getTime()) && d.getTime() > 0 ? d.toISOString() : undefined
-}
-
-/**
- * Maps LibRaw metadata to RONA's EXIF shape.
- * @param meta - LibRaw's metadata.
- * @returns The EXIF data.
- */
-function mapMetadata(meta: Record<string, unknown> | undefined): ExifData {
-  if (!meta) return {}
-  const m = meta as {
-    camera_make?: string
-    camera_model?: string
-    iso_speed?: number
-    shutter?: number
-    aperture?: number
-    focal_len?: number
-    timestamp?: Date | number
-    flip?: number
-    lens?: { Lens?: string }
-    gps_data?: {
-      latitude: [number, number, number]
-      longitude: [number, number, number]
-      latref: string | null
-      longref: string | null
-      gpsparsed: boolean
-    }
-  }
-  const make = m.camera_make?.trim()
-  const model = m.camera_model?.trim()
-  const camera = model && make && !model.startsWith(make) ? `${make} ${model}` : (model ?? make)
-
-  const dateTime = timestampToIso(m.timestamp)
-
-  const lat = m.gps_data?.gpsparsed ? gpsToDecimal(m.gps_data.latitude, m.gps_data.latref) : undefined
-  const lng = m.gps_data?.gpsparsed ? gpsToDecimal(m.gps_data.longitude, m.gps_data.longref) : undefined
-
-  return {
-    camera,
-    lens: m.lens?.Lens || undefined,
-    iso: positive(m.iso_speed) === undefined ? undefined : Math.round(m.iso_speed as number),
-    shutter: positive(m.shutter),
-    aperture: positive(m.aperture),
-    focalLength: positive(m.focal_len),
-    dateTime,
-    orientation: typeof m.flip === "number" ? m.flip : undefined,
-    gps: lat !== undefined && lng !== undefined ? { lat, lng } : undefined
-  }
-}
-
-/**
- * Copies the opened file's 16-bit pixels out of LibRaw (the queue slot is released as soon as this returns, so the
- * next file decodes in LibRaw's worker while this one is converted on the main thread).
- * @param raw - The opened LibRaw instance.
- * @returns The packed 16-bit camera RGB and its size.
- */
-async function readPixels(raw: LibRawInstance): Promise<RawPixels> {
-  const img = await raw.imageData()
-  if (img?.bits !== 16 || !(img.data instanceof Uint16Array))
-    throw new Error("RAW decode produced no 16-bit image data")
-  return { data: img.data, width: img.width, height: img.height, colors: img.colors }
-}
-
-/**
- * Turns LibRaw's pixels into a PV2 linear image in the linear worker (the pixel buffer is transferred, so `px.data` is
- * detached afterwards), or on the main thread, handing it back while it works, when there is no worker.
- * @param px - The pixels from {@link readPixels}.
- * @param meta - The file's full metadata (colour data is read from it).
- * @param maxDim - Longest output side (omit for full size).
- * @param signal - Aborted when the result is no longer needed.
- * @returns The linear image.
- */
-async function toLinear(
-  px: RawPixels,
-  meta: Record<string, unknown> | undefined,
-  maxDim?: number,
-  signal?: AbortSignal
-): Promise<LinearImage> {
-  const color = parseRawColor(meta?.color_data as LibRawColorData | undefined, meta?.normalized_make)
-  const viaWorker = await toLinearInWorker(px, color, maxDim, signal)
-  if (viaWorker) return viaWorker
-  linearLut ??= buildLibRawLinearLut()
-  return buildLinearImageAsync(px.data, px.width, px.height, px.colors, linearLut, color, maxDim)
 }
 
 /**
@@ -228,15 +106,6 @@ async function withInstance<T>(
 }
 
 /**
- * Whether bytes start with a JPEG start-of-image marker.
- * @param data - The bytes.
- * @returns True for a JPEG.
- */
-function isJpeg(data: Uint8Array): boolean {
-  return data.length > 4 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff
-}
-
-/**
  * Fast decode for import: embedded JPEG preview when the metadata announces a large one, otherwise a half-size
  * demosaic rendered through the PV2 pipeline at `maxDim`. Returns full sensor dimensions in metadata.
  * @param file - The RAW file.
@@ -250,31 +119,7 @@ export async function decodeRawForImport(file: File, maxDim?: number): Promise<R
       buffer,
       { ...LINEAR_DECODE_SETTINGS, halfSize: true },
       IMPORT_TIMEOUT_MS,
-      async raw => {
-        const meta = (await timedStage(file.name, "raw:metadata", () => raw.metadata(true))) as
-          Record<string, unknown> | undefined
-        void timedStage(
-          file.name,
-          `raw:thumb=${meta?.thumb_format}/${meta?.thumb_width}x${meta?.thumb_height}`,
-          () => 0
-        )
-        // Preferred when announced: the embedded JPEG. Ask only when the metadata says there is a large enough one:
-        // e.g. an iPhone DNG's only "thumbnail" is a 512 px lossless-JPEG semantic mask, which libjpeg chews through
-        // for minutes, logging "Corrupt JPEG data" tens of thousands of times.
-        // Canon CR2 announces its 5184 × 3456 preview with format "unknown" (the format is only settled once the
-        // thumbnail is unpacked), so "unknown" is asked too; the bytes are checked to be a JPEG below.
-        const hasPreview =
-          (meta?.thumb_format === "jpeg" || meta?.thumb_format === "unknown") &&
-          Math.max(Number(meta.thumb_width ?? 0), Number(meta.thumb_height ?? 0)) >= 1024
-        if (hasPreview)
-          try {
-            const thumb = await raw.thumbnailData()
-            if (thumb?.format === "jpeg" && isJpeg(thumb.data)) return { meta, jpeg: thumb.data }
-          } catch {
-            /* fall through to demosaic */
-          }
-        return { meta, pixels: await timedStage(file.name, "raw:demosaic-half", () => readPixels(raw)) }
-      },
+      raw => readImportSource(raw, file.name),
       abort
     )
   })

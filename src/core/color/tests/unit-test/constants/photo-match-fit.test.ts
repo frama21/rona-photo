@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest"
 import type { PhotoMatch } from "../../../../entities/edit-settings/types/edit-settings.types"
 import { RONA_COLOR } from "../../../profiles/constants/camera-profiles.constants"
 import { cameraProfileFor, finishPv2 } from "../../../profiles/helpers/camera-profile.helpers"
-import { fitPhotoMatch, histogramDistance, toneTargets } from "../../../profiles/helpers/photo-match.helpers"
+import { fitPhotoMatch } from "../../../profiles/helpers/photo-match.helpers"
+import { histogramDistance, toneTargets } from "../../../profiles/helpers/photo-tone.helpers"
 
 const BLOCKS = 64 * 36
 

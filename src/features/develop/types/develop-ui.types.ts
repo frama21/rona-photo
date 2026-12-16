@@ -1,4 +1,4 @@
-import type { CurveMode } from "../components/edit-panel/types/tone-curve.types"
+import type { CurveMode } from "../components/edit-panel/types"
 import type { ToolType } from "./editor.types"
 
 /** Which mobile bottom sheet is open in Develop. */

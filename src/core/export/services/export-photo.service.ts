@@ -8,20 +8,17 @@ import { deepClone } from "@/core/helpers"
 import { croppedDimensions, detailScaleFor } from "@/core/render/helpers"
 import { EXPORT_MIME as MIME, FALLBACK_PPI, OUTPUT_SHARPEN } from "@/core/export/constants"
 import { computeHaloPx, preflightExport, resolveExportProfile, targetDimensions } from "@/core/export/helpers"
-import { detectExportCapabilities } from "./export-capabilities.service"
+import { backendsFor, detectExportCapabilities } from "./export-capabilities.service"
 import { decodeIntoCache } from "./source-decode.service"
 import { bakeRetouchIntoCache } from "./retouch-bake.service"
 import { createTileRenderer } from "./tile-renderer.service"
-import { renderTiled, TileRenderError } from "./tiled-render.service"
+import { renderTiled } from "./tiled-render.service"
 import { BandFinisher } from "./band-finish.service"
-import { EXPORT_OUT_DIR } from "@/core/storage/constants"
-import { memorySink, opfsFileSink, writableSink } from "@/core/storage/services/byte-sink.service"
+import { asJobError, ExportJobError } from "./export-job-error.service"
+import { openSink } from "./export-sink.service"
 import type {
   DecodedSource,
-  ExportBackend,
-  ExportFailureCode,
   ExportPhase,
-  ExportProfile,
   PhotoExportHooks,
   PhotoExportJob,
   PhotoExportResult,
@@ -30,66 +27,7 @@ import type {
 } from "@/core/export/types"
 import type { ByteSink, EncodeMeta, StreamingEncoder } from "@/core/codecs/encode/types"
 
-/** A photo that could not be exported, with a stable reason code the UI translates. */
-export class ExportJobError extends Error {
-  constructor(
-    readonly code: ExportFailureCode,
-    cause?: unknown
-  ) {
-    super(`export-${code}`)
-    this.name = "ExportJobError"
-    this.cause = cause
-  }
-}
-
-/**
- * Maps any failure to an {@link ExportJobError}.
- * @param err - The failure.
- * @param fallback - Code for errors of unknown origin.
- * @returns The typed error.
- */
-function asJobError(err: unknown, fallback: ExportFailureCode): ExportJobError {
-  if (err instanceof ExportJobError) return err
-  const name = (err as Error | undefined)?.name
-  if (name === "AbortError") return new ExportJobError("cancelled", err)
-  if (name === "ExportStorageError" || name === "QuotaExceededError") return new ExportJobError("storage", err)
-  if (err instanceof TileRenderError) return new ExportJobError("render", err)
-  return new ExportJobError(fallback, err)
-}
-
-/**
- * The backends to try, honouring the user's GPU preference (a forced WebGL2 skips WebGPU).
- * @param profile - The device profile.
- * @param pref - Settings ▸ Performance GPU backend.
- * @returns Backends, best first.
- */
-export function backendsFor(profile: ExportProfile, pref: PhotoExportJob["gpuBackend"]): ExportBackend[] {
-  return pref === "webgl2" ? profile.backends.filter(b => b !== "webgpu") : profile.backends
-}
-
-/**
- * Opens where the file goes: a file in the user's folder, or OPFS (falling back to a bounded memory sink).
- * @param job - The photo.
- * @param type - MIME type.
- * @param memoryLimit - Limit for the memory fallback.
- * @returns The sink.
- */
-async function openSink(job: PhotoExportJob, type: string, memoryLimit: number): Promise<ByteSink> {
-  if (job.target.kind === "handle") {
-    const handle = job.target.handle
-    return writableSink(await handle.createWritable(), () => handle.getFile())
-  }
-  try {
-    const root = await navigator.storage.getDirectory()
-    const out = await root.getDirectoryHandle(EXPORT_OUT_DIR, { create: true })
-    const dir = await out.getDirectoryHandle(job.jobId, { create: true })
-    const sink = await opfsFileSink(dir, job.target.fileName, type)
-    if (sink) return sink
-  } catch {
-    // No OPFS here: bounded memory below.
-  }
-  return memorySink(memoryLimit, type)
-}
+export { ExportJobError }
 
 /**
  * The PPI the export keeps: the source file's own (from the catalog, else read from the file), else FALLBACK_PPI.

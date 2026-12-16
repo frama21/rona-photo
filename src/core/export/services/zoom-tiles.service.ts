@@ -7,7 +7,7 @@
 import { deepClone } from "@/core/helpers"
 import { onlyAddsSpots, resolveExportProfile, sourceRegionForTile, zoomHaloPx } from "@/core/export/helpers"
 import { detectExportCapabilities } from "./export-capabilities.service"
-import { backendsFor } from "./export-photo.service"
+import { backendsFor } from "./export-capabilities.service"
 import { decodeIntoCache } from "./source-decode.service"
 import { bakeRetouchIntoCache } from "./retouch-bake.service"
 import { createTileRenderer } from "./tile-renderer.service"

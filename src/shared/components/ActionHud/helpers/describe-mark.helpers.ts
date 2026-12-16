@@ -1,5 +1,5 @@
 import type { MessageKey } from "@/shared/i18n"
-import type { AppEvents } from "@/shared/events/types/app-events.types"
+import type { AppEvents } from "@/shared/events/types"
 import type { Translate } from "../types"
 
 /**

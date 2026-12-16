@@ -8,7 +8,7 @@ import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores"
 import { runForPhoto } from "../../../../helpers"
 import { INTENSITY_META } from "../../constants/lut-panel.constants"
-import { applyLut } from "../../../presets/helpers/lut-gallery.helpers"
+import { applyLut } from "../../../presets/helpers"
 
 /** Desktop LUT section (under the Presets list); mobile uses the Presets ▸ LUT gallery instead. */
 export function LutPanel(): React.JSX.Element {

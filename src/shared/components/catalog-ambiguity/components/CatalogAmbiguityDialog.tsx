@@ -1,14 +1,14 @@
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react"
 import { answerAmbiguity, decideLater, getAmbiguities, subscribeAmbiguities } from "@/shared/services/catalog"
-import { Button } from "@/shared/components/ui/Button"
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle
-} from "@/shared/components/ui/Dialog"
+} from "@/shared/components/ui"
 import { formatBytes, formatDate } from "@/shared/helpers"
 import { useLocale, useT } from "@/shared/i18n"
 import { middle } from "../helpers"

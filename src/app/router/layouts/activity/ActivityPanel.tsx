@@ -7,7 +7,7 @@
 import { useMemo, useState } from "react"
 import { AlertTriangle, Check, ChevronDown, ChevronUp, Circle, X } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import type { Operation } from "@/app/stores/types/stores.types"
+import type { Operation } from "@/app/stores/types"
 import { Progress, IconTooltip, Spinner } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"

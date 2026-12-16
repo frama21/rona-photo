@@ -1,4 +1,4 @@
-import type { CropField } from "@/features/develop/components/viewer/types/crop-keys.types"
+import type { CropField } from "@/features/develop/components/viewer/types"
 import type { MessageKey } from "@/shared/i18n"
 import type { ParamMeta } from "@/core/entities/edit-settings"
 

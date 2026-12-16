@@ -40,6 +40,12 @@ export interface Inflight<T> {
   priority: DecodePriority
 }
 
+/** A matched photo's 8-bit rendering and the camera match (as a key) it was rendered with. */
+export interface MatchedBitmap {
+  key: string
+  bitmap: Promise<ImageBitmap>
+}
+
 /** What the edit source loader needs from its owner. */
 export interface EditSourceDeps {
   /** The open project, or null. */

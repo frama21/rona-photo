@@ -1,4 +1,4 @@
-import { withCoverScale } from "@/core/render/helpers/cover-scale.helpers"
+import { withCoverScale } from "@/core/render/helpers"
 import type { EditSettings } from "@/core/entities/edit-settings"
 import type { TileRect } from "@/core/render/types"
 import { EDGE_SAMPLES, SOURCE_FILTER_PX } from "@/core/export/constants"

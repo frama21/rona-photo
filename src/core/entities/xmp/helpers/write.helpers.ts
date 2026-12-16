@@ -1,7 +1,7 @@
 /** Serialises develop settings as a camera-raw (`crs:`) XMP sidecar. */
 import { isPv2Raw, type ImageRecord } from "@/core/entities/image-record"
 import { pv2WhiteBalanceToCrs } from "./white-balance.helpers"
-import { capitalize } from "./crs-map.helpers"
+import { capitalize } from "@/core/helpers"
 import {
   CRS_NS,
   CRS_PROFILE_NAMES,

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { correctRedEyePixels, poissonBlend } from "../../../helpers/retouch.helpers"
+import { correctRedEyePixels, poissonBlend } from "../../../helpers/retouch-pixels.helpers"
 
 const SIZE = 16
 const CENTER = { centerX: 8, centerY: 8, radius: 6, feather: 0, opacity: 100 }

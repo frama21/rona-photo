@@ -1,6 +1,6 @@
 import { ZOOM_MAX_TILES, ZOOM_TILE_MARGIN, ZOOM_TILE_PX } from "@/core/export/constants"
 import { computeHaloPx } from "@/core/export/helpers/halo.helpers"
-import { detailScaleFor } from "@/core/render/helpers/detail-scale.helpers"
+import { detailScaleFor } from "@/core/render/helpers"
 import type { EditSettings, RetouchSpot } from "@/core/entities/edit-settings"
 import type { TileRect } from "@/core/render/types"
 import type { ZoomPlan, ZoomViewport } from "@/core/export/types"

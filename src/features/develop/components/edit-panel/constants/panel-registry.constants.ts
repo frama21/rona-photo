@@ -1,14 +1,16 @@
 import { MaskingPanel } from "@/features/develop/components/masking"
-import { ColorGradingPanel } from "../components/panels/ColorGradingPanel"
-import { ColorPanel } from "../components/panels/ColorPanel"
-import { CropPanel } from "../components/panels/CropPanel"
-import { DetailPanel } from "../components/panels/DetailPanel"
-import { EffectsPanel } from "../components/panels/EffectsPanel"
-import { GeometryPanel } from "../components/panels/GeometryPanel"
-import { HSLPanel } from "../components/panels/HSLPanel"
-import { LightPanel } from "../components/panels/LightPanel"
-import { OpticsPanel } from "../components/panels/OpticsPanel"
-import { RetouchPanel } from "../components/panels/RetouchPanel"
+import {
+  ColorGradingPanel,
+  ColorPanel,
+  CropPanel,
+  DetailPanel,
+  EffectsPanel,
+  GeometryPanel,
+  HSLPanel,
+  LightPanel,
+  OpticsPanel,
+  RetouchPanel
+} from "../components/panels"
 import { HistorySection } from "../components/HistorySection"
 import { LutSection } from "../components/LutSection"
 import { PresetsSection } from "../components/PresetsSection"

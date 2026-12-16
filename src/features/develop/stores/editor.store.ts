@@ -15,31 +15,19 @@ import {
 } from "@/core/entities/edit-settings"
 import { applyPhotoLookToRecord } from "@/shared/services/catalog"
 import type { EditSettings, PanelKey } from "@/core/entities/edit-settings"
-import { createMask } from "@/core/entities/masks"
 import type { Mask } from "@/core/entities/masks"
 import type { ImageRecord } from "@/core/entities/image-record"
 import { BUILT_IN_PRESETS } from "@/core/entities/preset"
-import { MAX_MASKS_PER_IMAGE, MAX_ZOOM, MIN_ZOOM } from "@/app/config"
 import { useAppStore } from "@/app/stores"
-import {
-  addMask as withMask,
-  addSnapshot,
-  commit,
-  jumpTo,
-  panelForPath,
-  patchMask,
-  removeMask,
-  removeSnapshot,
-  resetState,
-  setMaskValue,
-  setValue
-} from "@/core/edit"
-import { bindStore, uuid, clamp, deepClone } from "@/shared/helpers"
+import { addSnapshot, commit, jumpTo, panelForPath, removeSnapshot, resetState, setValue } from "@/core/edit"
+import { bindStore, uuid, deepClone } from "@/shared/helpers"
 import { AUTO_SYNC_EXCLUDED } from "../constants"
 import type { EditorState } from "../types"
 import { showAction } from "@/shared/components/ActionHud"
 import { t } from "@/shared/i18n"
 import { historyLabelText } from "../helpers/history-label.helpers"
+import { createMaskSlice } from "./editor-mask.store"
+import { createViewSlice } from "./editor-view.store"
 
 /**
  * The identity and time of a new history step or snapshot.
@@ -55,7 +43,7 @@ const touchedPanels = new Set<PanelKey>()
 
 export const useEditorStore = bindStore(
   createStore<EditorState>()(
-    immer((set, get) => {
+    immer((set, get, store) => {
       /**
        * The catalog record of the photo being edited.
        * @returns The record, or undefined when nothing is being edited.
@@ -147,19 +135,9 @@ export const useEditorStore = bindStore(
       return {
         editingImageId: null,
         editSettings: createDefaultEditSettings(),
-        masks: [],
-        activeMaskId: null,
-        activeTool: "none",
-        brushSettings: { size: 80, feather: 50, flow: 100, erase: false },
-        showMaskOverlay: true,
-        suppressMaskOverlay: false,
-        interactions: 0,
-        leftDrag: null,
-        zoom: 0,
-        pan: { x: 0, y: 0 },
-        viewport: { cx: 0.5, cy: 0.5, w: 1, h: 1 },
-        beforeAfter: false,
         renderVersion: 0,
+        ...createMaskSlice(writeBack)(set, get, store),
+        ...createViewSlice(set, get, store),
 
         openInEditor: imageId => {
           const img = useAppStore.getState().catalog.images.find(i => i.id === imageId)
@@ -325,129 +303,7 @@ export const useEditorStore = bindStore(
           })
           writeBack()
           get().commitHistory("Auto Enhance")
-        },
-
-        addMask: kind => {
-          const mask = createMask(kind, get().masks, uuid())
-          const masks = withMask(get().masks, mask, MAX_MASKS_PER_IMAGE)
-          if (!masks) return
-          set(s => {
-            s.masks = masks
-            s.activeMaskId = mask.id
-            s.activeTool = kind
-            s.renderVersion++
-          })
-          writeBack()
-          get().commitHistory(`Added ${kind} mask`)
-        },
-
-        addMaskObject: mask => {
-          const masks = withMask(get().masks, mask, MAX_MASKS_PER_IMAGE)
-          if (!masks) return
-          set(s => {
-            s.masks = masks
-            s.activeMaskId = mask.id
-            s.renderVersion++
-          })
-          writeBack()
-          get().commitHistory(`Added ${mask.name}`)
-        },
-
-        updateMask: (id, updates) => {
-          const masks = patchMask(get().masks, id, updates)
-          if (!masks) return
-          set(s => {
-            s.masks = masks
-            s.renderVersion++
-          })
-          writeBack()
-        },
-
-        deleteMask: id => {
-          set(s => {
-            s.masks = removeMask(get().masks, id)
-            if (s.activeMaskId === id) s.activeMaskId = null
-            s.renderVersion++
-          })
-          writeBack()
-          get().commitHistory("Deleted mask")
-        },
-
-        setActiveMask: id =>
-          set(s => {
-            s.activeMaskId = id
-          }),
-
-        setMaskAdjustment: (maskId, param, value) => {
-          const masks = setMaskValue(get().masks, maskId, param, value)
-          if (!masks) return
-          set(s => {
-            s.masks = masks
-            s.renderVersion++
-          })
-          writeBack()
-        },
-
-        clearMasks: () => {
-          set(s => {
-            s.masks = []
-            s.activeMaskId = null
-            s.renderVersion++
-          })
-          writeBack()
-          get().commitHistory("Cleared all masks")
-        },
-
-        setActiveTool: tool =>
-          set(s => {
-            s.activeTool = tool
-          }),
-
-        setBrushSettings: updates =>
-          set(s => {
-            Object.assign(s.brushSettings, updates)
-          }),
-
-        setShowMaskOverlay: show =>
-          set(s => {
-            s.showMaskOverlay = show
-          }),
-
-        setSuppressMaskOverlay: suppress =>
-          set(s => {
-            s.suppressMaskOverlay = suppress
-          }),
-
-        beginInteraction: () =>
-          set(s => {
-            s.interactions++
-          }),
-
-        endInteraction: () =>
-          set(s => {
-            if (!s.leftDrag) s.interactions = Math.max(0, s.interactions - 1)
-            else if (--s.leftDrag.drags === 0) s.leftDrag = null
-          }),
-
-        setZoom: zoom =>
-          set(s => {
-            s.zoom = zoom === 0 ? 0 : clamp(zoom, MIN_ZOOM, MAX_ZOOM)
-          }),
-
-        setPan: pan =>
-          set(s => {
-            s.pan = pan
-          }),
-
-        setViewport: viewport =>
-          set(s => {
-            s.viewport = viewport
-          }),
-
-        setBeforeAfter: on =>
-          set(s => {
-            s.beforeAfter = on
-          })
+        }
       }
     })
   )

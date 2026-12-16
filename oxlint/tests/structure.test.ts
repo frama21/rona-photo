@@ -121,8 +121,8 @@ const cases: [string, string, string[]][] = [
   ["src/features/library/helpers/ok-small.helpers.ts", big(250), []],
   ["src/features/library/helpers/bad-big.helpers.ts", big(301), [LINES]],
   ["src/features/library/helpers/ok-comments.helpers.ts", `// c\n/** d */\n${big(299)}`, []],
-  ["src/features/library/helpers/webgl-renderer.helpers.ts", big(400), []], // PENDING stem
-  ["src/features/library/components/ImageGrid.tsx", big(400), []], // PENDING stem
+  ["src/features/library/helpers/webgl-renderer.helpers.ts", big(400), [LINES]], // no exception list left
+  ["src/features/library/components/ImageGrid.tsx", big(400), [LINES]],
   ["src/features/library/locales/id.ts", big(400), []], // DATA_EXEMPT
   ["src/core/render/constants/my-shaders.constants.ts", big(400), []], // DATA_EXEMPT
   ["src/core/codecs/x/vendor/lib.ts", big(400), []], // vendor (also ignored by the config)

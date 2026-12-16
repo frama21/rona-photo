@@ -177,33 +177,7 @@ export const DATA_EXEMPT: { re: RegExp; reason: string }[] = [
  * covers `webgl-renderer.service.ts`; `ImageGrid` covers `ImageGrid.tsx`. Delete an entry when its file is split;
  * the list only shrinks. A stem matches in every folder, so keep stems specific.
  */
-export const PENDING: string[] = [
-  "webgpu-renderer",
-  "webgl-renderer",
-  "export",
-  "linear-image",
-  "import-images",
-  "preview-loader",
-  "photo-match",
-  "storage",
-  "project",
-  "filesystem-api",
-  "raw-decoder",
-  "ImageGrid",
-  "stores",
-  "editor",
-  "TopNavbar",
-  "thumbnail",
-  "mcp-tools",
-  "Filmstrip",
-  "CompareView",
-  "PresetsPanel",
-  "export-photo",
-  "exif-writer",
-  "retouch",
-  "ai-mask",
-  "source-tile-cache"
-]
+export const PENDING: string[] = []
 
 const DEEP_BASELINE_FILE = resolve(ROOT, "oxlint/deep-import-baseline.json")
 /**

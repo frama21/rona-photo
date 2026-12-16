@@ -13,39 +13,23 @@
  * the only thing ever cached. Thumbnails, the Smart Preview cache and export always come from AHD.
  */
 
-import { storage } from "@/core/storage/services"
 import type { ImageRecord } from "@/core/entities/image-record"
-import {
-  decodeEnhancedDng,
-  decodeImageFile,
-  decodeRawInterim,
-  encodeLinearCacheOffThread
-} from "@/core/codecs/decode/services"
-import { linearToDisplayRgbaAsync } from "@/core/color/helpers"
+import { decodeRawInterim } from "@/core/codecs/decode/services"
 import type { LinearImage } from "@/core/color/types"
 import type { DecodeOptions } from "@/core/codecs/decode/types"
-import { hasLinearSource, linearPreviewAssetName, previewAssetName } from "../helpers"
+import { hasLinearSource } from "../helpers"
 import { closeBitmap } from "./bitmap-hold.service"
-import { renderDisplayBitmap } from "./display-render.service"
+import { cachePreview, decodeAndCache, displayBitmapOf, readStoredPreview } from "./edit-source-decode.service"
 import { readImportPreview } from "./import-preview.service"
 import { join } from "./joined-load.service"
+import { MatchedBitmaps } from "./matched-bitmap.service"
 import type { EditSource, EditSourceDeps, Inflight, OpenedSource } from "@/core/render/types"
 import { MAX_CACHED, MAX_PREFETCHED } from "@/core/render/constants"
-
-/**
- * The as-shot display rendering of a linear image as a bitmap, built in slices so the UI stays responsive.
- * @param linear - The linear image.
- * @returns The bitmap.
- */
-async function displayBitmapOf(linear: LinearImage): Promise<ImageBitmap> {
-  return createImageBitmap(new ImageData(await linearToDisplayRgbaAsync(linear), linear.width, linear.height))
-}
 
 /** The photos' edit sources: one decode per photo, the recent ones kept in memory. */
 export class EditSourceLoader {
   private readonly sourceCache = new Map<string, EditSource>()
-  /** The 8-bit rendering of a matched PV2 RAW in its camera look, per photo, keyed by its match (`bitmapFor`). */
-  private readonly matchedBitmaps = new Map<string, { key: string; bitmap: Promise<ImageBitmap> }>()
+  private readonly matched = new MatchedBitmaps()
   /** Loads in progress by photo id: a second caller joins instead of decoding the same file again. */
   private readonly inflight = new Map<string, Inflight<EditSource | null>>()
   /** Half-size (interim) decodes in progress by photo id, joined the same way. */
@@ -56,152 +40,12 @@ export class EditSourceLoader {
   constructor(private readonly deps: EditSourceDeps) {}
 
   /**
-   * Scales a bitmap down to the preview resolution (never up).
-   * @param bitmap - The decoded image.
-   * @returns The scaled bitmap, or the input.
-   */
-  private async downscale(bitmap: ImageBitmap): Promise<ImageBitmap> {
-    const scale = Math.min(1, this.deps.previewSize() / Math.max(bitmap.width, bitmap.height))
-    if (scale >= 1) return bitmap
-    const resized = await createImageBitmap(bitmap, {
-      resizeWidth: Math.round(bitmap.width * scale),
-      resizeHeight: Math.round(bitmap.height * scale),
-      resizeQuality: "high"
-    })
-    bitmap.close()
-    return resized
-  }
-
-  /**
-   * Caches the demosaiced preview (and, PV2, its linear source) so later opens skip the multi-second decode.
-   * @param projectId - The project id.
-   * @param image - The photo.
-   * @param source - The demosaiced preview.
-   * @param invalidate - Whether the thumbnail is re-rendered now (the warm-up does it once its colour match is in).
-   */
-  private async cachePreview(
-    projectId: string,
-    image: ImageRecord,
-    source: EditSource,
-    invalidate = true
-  ): Promise<void> {
-    try {
-      const { bitmap, linear } = source
-      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
-      canvas.getContext("2d", { alpha: false })!.drawImage(bitmap, 0, 0)
-      const blob = await canvas.convertToBlob({ type: "image/jpeg", quality: 0.92 })
-      if (linear) {
-        await storage.writeAsset(
-          projectId,
-          "previews",
-          linearPreviewAssetName(image),
-          await encodeLinearCacheOffThread(linear, { source: "ahd" }),
-          "preview"
-        )
-        await this.deps.trimLinear(projectId, image.id) // within the byte budget on disk (ADR-0050)
-      }
-      await storage.writeAsset(projectId, "previews", previewAssetName(image), blob, "preview")
-      // The RAW now has a demosaic to render thumbnails from; let a cold-RAW
-      // thumbnail (still on the camera JPEG) heal to match Develop.
-      if (invalidate) this.deps.thumbnails()?.invalidate(this.latestRecord(image))
-    } catch {
-      // Preview caching is best effort — a failure only costs time next open
-    }
-  }
-
-  /**
    * A photo's record as it is now in the catalog (a match may have landed since it was read).
    * @param image - The photo.
    * @returns The latest record.
    */
   private latestRecord(image: ImageRecord): ImageRecord {
     return this.deps.record(image.id) ?? image
-  }
-
-  /**
-   * A RAW's cached PV2 linear preview with its display rendering, or null when absent or unreadable.
-   * @param projectId - The project id.
-   * @param image - The photo.
-   * @returns The edit source, or null.
-   */
-  private async readCachedLinear(projectId: string, image: ImageRecord): Promise<EditSource | null> {
-    const linear = this.prefetched.get(image.id) ?? (await this.deps.loadLinear(projectId, image))
-    this.prefetched.delete(image.id)
-    if (!linear) return null
-    return { bitmap: await displayBitmapOf(linear), linear }
-  }
-
-  /**
-   * Decodes the photo's original: a PV2 RAW straight to a preview-sized linear image (area-averaged in linear
-   * light), anything else to a downscaled bitmap.
-   * @param image - The photo.
-   * @param original - The original file's bytes.
-   * @param opts - Cancellation and priority of the decode.
-   * @returns The edit source.
-   */
-  private async decodeOriginal(image: ImageRecord, original: Blob, opts: DecodeOptions = {}): Promise<EditSource> {
-    if (image.enhanced) {
-      // The synthetic .DNG is a TIFF, not a real raw — decode via the TIFF
-      // path, never libraw (which would reject it).
-      return { bitmap: await this.downscale(await decodeEnhancedDng(original)) }
-    }
-    // 'full' forces the RAW demosaic path — matching the exporter
-    const file = new File([original], image.fileName, { type: image.mimeType })
-    const decoded = await decodeImageFile(file, "full", this.deps.previewSize(), opts)
-    if (decoded.linear) return { bitmap: decoded.bitmap, linear: decoded.linear }
-    return { bitmap: await this.downscale(decoded.bitmap) }
-  }
-
-  /**
-   * The edit source from the preview cache: a PV2 RAW's linear preview, else the display preview.
-   * @param projectId - The project id.
-   * @param image - The photo.
-   * @param linearMissing - The caller already found no linear cache: skip looking again.
-   * @returns The edit source, or null when nothing usable is cached.
-   */
-  private async readStoredPreview(
-    projectId: string,
-    image: ImageRecord,
-    linearMissing = false
-  ): Promise<EditSource | null> {
-    if (image.isRaw && !image.enhanced && !linearMissing) {
-      const linear = await this.readCachedLinear(projectId, image).catch(() => null)
-      if (linear) return linear
-    }
-    const previewBlob = await storage.readAsset(projectId, "previews", previewAssetName(image), "preview")
-    if (!previewBlob) return null
-    return createImageBitmap(previewBlob).then(
-      bitmap => ({ bitmap }),
-      () => null
-    )
-  }
-
-  /**
-   * Decodes the original (caching a RAW's preview), or null when it is unsupported, missing or fails to decode.
-   * @param projectId - The project id.
-   * @param image - The photo.
-   * @param opts - Cancellation and priority of the decode.
-   * @param cacheInBackground - False when the caller writes the cache itself (`cachePreview`).
-   * @returns The edit source, or null.
-   */
-  private async decodeAndCache(
-    projectId: string,
-    image: ImageRecord,
-    opts: DecodeOptions = {},
-    cacheInBackground = true
-  ): Promise<EditSource | null> {
-    if (image.unsupported) return null
-    const original = await this.deps.originalBlob(image)
-    if (!original) return null
-    try {
-      const source = await this.decodeOriginal(image, original, opts)
-      // Written in the background: the photo is usable now, the cache only saves time on the next open. The bitmap is
-      // drawn synchronously at the start of `cachePreview`, before anything can evict it.
-      if (image.isRaw && cacheInBackground) void this.cachePreview(projectId, image, source)
-      return source
-    } catch {
-      return null
-    }
   }
 
   /**
@@ -248,8 +92,8 @@ export class EditSourceLoader {
     const projectId = this.deps.projectId()
     if (!projectId) return null
     const source =
-      (await this.readStoredPreview(projectId, image, linearMissing)) ??
-      (await this.decodeAndCache(projectId, image, opts))
+      (await readStoredPreview(this.deps, this.prefetched, projectId, image, linearMissing)) ??
+      (await decodeAndCache(this.deps, projectId, image, opts))
     if (source) this.remember(image, source)
     return source
   }
@@ -388,11 +232,11 @@ export class EditSourceLoader {
       return true
     }
     // Background priority: a photo somebody opens goes first, and a running warm-up decode is stopped for it.
-    const source = await this.decodeAndCache(projectId, image, { signal, priority: { level: 1 } }, false)
+    const source = await decodeAndCache(this.deps, projectId, image, { signal, priority: { level: 1 } }, false)
     if (!source) return false
     try {
       // The cache first (the thumbnail renders from it), then the match, then one render in the camera's look.
-      await this.cachePreview(projectId, image, source, false)
+      await cachePreview(this.deps, projectId, image, source, false)
       if (source.linear) await this.deps.storeLook(image, source.linear, projectId)
       await renderNow(this.latestRecord(image)).catch(() => false)
     } finally {
@@ -414,28 +258,10 @@ export class EditSourceLoader {
     if (!source) return null
     const match = this.latestRecord(image).editSettings.cameraProfile.match
     if (!source.linear || !match) return source.bitmap
-    const key = JSON.stringify(match)
-    let entry = this.matchedBitmaps.get(image.id)
-    if (entry?.key !== key) {
-      this.dropMatchedBitmap(image.id)
-      entry = { key, bitmap: renderDisplayBitmap(source.linear, match) }
-      this.matchedBitmaps.set(image.id, entry)
-    }
+    const entry = this.matched.entry(image.id, source.linear, match)
     const bitmap = await entry.bitmap.catch(() => source.bitmap)
     // Evicted while it was being rendered: that bitmap is closed, so start over.
-    return this.matchedBitmaps.get(image.id) === entry ? bitmap : this.bitmapFor(image)
-  }
-
-  /**
-   * Closes and forgets a photo's matched 8-bit rendering.
-   * @param imageId - The photo id.
-   */
-  private dropMatchedBitmap(imageId: string): void {
-    void this.matchedBitmaps
-      .get(imageId)
-      ?.bitmap.then(closeBitmap)
-      .catch(() => undefined)
-    this.matchedBitmaps.delete(imageId)
+    return this.matched.holds(image.id, entry) ? bitmap : this.bitmapFor(image)
   }
 
   /**
@@ -446,12 +272,12 @@ export class EditSourceLoader {
     const source = this.sourceCache.get(imageId)
     if (source) closeBitmap(source.bitmap)
     this.sourceCache.delete(imageId)
-    this.dropMatchedBitmap(imageId)
+    this.matched.drop(imageId)
   }
 
   /** Frees every cached source (the project was closed). */
   dispose(): void {
-    for (const id of [...this.sourceCache.keys(), ...this.matchedBitmaps.keys()]) this.evict(id)
+    for (const id of [...this.sourceCache.keys(), ...this.matched.keys()]) this.evict(id)
     this.prefetched.clear()
   }
 }

@@ -8,3 +8,4 @@ export { clamp, clamp01, degToRad, lerp, mapRange, normalizeAngleDeg, roundTo, s
 export { serialQueue } from "./serial-queue.helpers"
 export { markImport, stageTimingSummary, timedStage } from "./stage-timing.helpers"
 export { createSlicer, yieldToMain } from "./yield.helpers"
+export { capitalize } from "./capitalize.helpers"

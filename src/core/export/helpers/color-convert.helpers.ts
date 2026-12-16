@@ -8,7 +8,7 @@
  * the profile tags the viewer reads to interpret these pixels).
  */
 
-import { srgbToLinear, linearToSrgb } from "@/core/color/helpers/conversions.helpers"
+import { srgbToLinear, linearToSrgb } from "@/core/color/helpers"
 import type { ExportColorSpace } from "@/core/entities/preset"
 import { clamp01 } from "@/core/helpers"
 import { ADOBE_GAMMA, M_ADOBE_RGB, M_DISPLAY_P3 } from "@/core/export/constants"

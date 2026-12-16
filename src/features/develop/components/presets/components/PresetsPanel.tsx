@@ -1,7 +1,7 @@
 /** Presets panel: built-in + user presets with save / import / export (PRD FR-PRE-001/002). */
 
 import * as React from "react"
-import { Download, Plus, Trash2, Upload } from "lucide-react"
+import { Download, Plus, Upload } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { extractPanels, PANEL_LABELS, type PanelKey } from "@/core/entities/edit-settings"
 import { BUILT_IN_PRESETS, type Preset } from "@/core/entities/preset"
@@ -9,7 +9,6 @@ import { cn, uuid, saveBlob } from "@/shared/helpers"
 import {
   Button,
   Checkbox,
-  confirmDialog,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -18,80 +17,19 @@ import {
   DialogTitle,
   Input,
   Label,
-  ListGroup,
-  ListRow,
   toast,
   IconTooltip
 } from "@/shared/components/ui"
 import { parsePresetImport, serializePresets } from "../services"
 import { PresetGallery } from "./PresetGallery"
 import { HoverPreview } from "./HoverPreview"
+import { PresetFolderGroup } from "./PresetFolderGroup"
 import { panelKeyLabel } from "../../edit-panel/helpers/panel-key-label.helpers"
 import { LutPanel } from "../../edit-panel/components/panels/LutPanel"
 import { groupByFolder } from "@/features/develop/components/presets/helpers"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores"
 import { DEFAULT_SAVE_PANELS, PreviewHoverContext } from "@/features/develop/components/presets/constants"
-import type { PresetRowProps } from "@/features/develop/components/presets/types"
-
-function PresetRow({ preset, deletable }: Readonly<PresetRowProps>): React.JSX.Element {
-  const t = useT()
-
-  const applyPreset = useEditorStore(s => s.applyPresetToCurrent)
-  const deletePreset = useAppStore(s => s.catalog.deletePreset)
-  const onHover = React.useContext(PreviewHoverContext)
-
-  return (
-    <ListRow
-      label={preset.name}
-      title={preset.name}
-      onSelect={() => applyPreset(preset.id)}
-      onHover={on => onHover(on ? preset : null)}
-      actions={
-        deletable
-          ? [
-              {
-                label: t("presets.presets-panel.delete-preset", { name: preset.name }),
-                icon: <Trash2 aria-hidden="true" />,
-                danger: true,
-                onClick: () => {
-                  void confirmDialog({
-                    title: t("presets.presets-panel.confirm-delete", { name: preset.name }),
-                    destructive: true
-                  }).then(ok => {
-                    if (!ok) return
-                    deletePreset(preset.id)
-                    toast({
-                      type: "info",
-                      title: t("presets.presets-panel.preset-deleted", { name: preset.name })
-                    })
-                  })
-                }
-              }
-            ]
-          : undefined
-      }
-    />
-  )
-}
-
-function FolderGroup({
-  folder,
-  presets,
-  deletable
-}: Readonly<{
-  folder: string
-  presets: Preset[]
-  deletable: boolean
-}>): React.JSX.Element {
-  return (
-    <ListGroup title={folder}>
-      {presets.map(preset => (
-        <PresetRow key={preset.id} preset={preset} deletable={deletable} />
-      ))}
-    </ListGroup>
-  )
-}
 
 function SavePresetDialog({
   open,
@@ -329,7 +267,7 @@ export function PresetsPanel({ compact = false }: Readonly<{ compact?: boolean }
               {t("presets.presets-panel.built-in")}
             </p>
             {builtInGroups.map(([folder, presets]) => (
-              <FolderGroup key={folder} folder={folder} presets={presets} deletable={false} />
+              <PresetFolderGroup key={folder} folder={folder} presets={presets} deletable={false} />
             ))}
 
             <p className="pt-3 pb-0.5 text-xs font-semibold text-muted-foreground">
@@ -341,7 +279,7 @@ export function PresetsPanel({ compact = false }: Readonly<{ compact?: boolean }
               </p>
             ) : (
               userGroups.map(([folder, presets]) => (
-                <FolderGroup key={folder} folder={folder} presets={presets} deletable />
+                <PresetFolderGroup key={folder} folder={folder} presets={presets} deletable />
               ))
             )}
           </div>
