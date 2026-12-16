@@ -19,6 +19,7 @@ export default defineConfig({
       name: "chromium",
       testIgnore: [
         "golden/**",
+        "headless/**",
         "perf/**",
         "flows/**",
         "visual/**",
@@ -28,6 +29,17 @@ export default defineConfig({
         "deploy/**"
       ],
       use: { ...devices["Desktop Chrome"] }
+    },
+    // The engine without the app or React (ADR-0058), on the dev server, software GL like the golden project.
+    {
+      name: "headless",
+      testMatch: "headless/**/*.spec.ts",
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions: {
+          args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+        }
+      }
     },
     // User-journey flows (UJ-*) on the dev server, software GL like the golden project.
     {
@@ -69,6 +81,8 @@ export default defineConfig({
     // Offline journey on the production build with its service worker (needs `pnpm build`; serves it on E2E_PORT, default :4174).
     {
       name: "pwa",
+      // One at a time: Auto gives the model 4 s, which tests running side by side can exceed.
+      workers: 1,
       testMatch: "pwa/**/*.spec.ts",
       use: {
         ...devices["Desktop Chrome"],

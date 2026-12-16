@@ -36,6 +36,7 @@
     "test:lint": "node --test \"oxlint/tests/*.test.ts\"",
     "check": "pnpm check:deps && pnpm check:cycles && pnpm check:layout && pnpm check:separation && pnpm check:tokens && pnpm check:i18n && pnpm check:models && pnpm check:contrast && pnpm check:files && pnpm check:trace && pnpm test:guards && pnpm test:lint",
     "test:golden": "playwright test --project=golden --reporter=list",
+    "test:headless": "playwright test --project=headless",
     "test:golden:measure": "GOLDEN_MEASURE=1 playwright test --project=golden golden/measure.spec.ts --reporter=list",
     "test:perf": "playwright test --project=perf --reporter=list",
     "check:perf": "node scripts/check-perf.ts",
