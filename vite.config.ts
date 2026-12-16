@@ -210,6 +210,8 @@ export default defineConfig(() => ({
         cleanupOutdatedCaches: true,
         // ONNX Runtime and LibRaw wasm cached on first use → offline capable (FR-SYS-001). The AI models are
         // neither precached nor cached here: core/ai keeps the one verified copy of each (ADR-0058).
+        // ignoreVary: the files are content-hashed, and a host that sends `Vary: Origin` would otherwise make the loader
+        // a miss offline (it is asked for with and without an Origin header).
         runtimeCaching: [
           {
             // ONNX Runtime's loader; its .wasm falls under the rule below.
@@ -217,7 +219,8 @@ export default defineConfig(() => ({
             handler: "CacheFirst",
             options: {
               cacheName: "rona-ai-assets",
-              expiration: { maxEntries: 20, purgeOnQuotaError: true }
+              expiration: { maxEntries: 20, purgeOnQuotaError: true },
+              matchOptions: { ignoreVary: true }
             }
           },
           {
@@ -225,7 +228,8 @@ export default defineConfig(() => ({
             handler: "CacheFirst",
             options: {
               cacheName: "rona-wasm",
-              expiration: { maxEntries: 10, purgeOnQuotaError: true }
+              expiration: { maxEntries: 10, purgeOnQuotaError: true },
+              matchOptions: { ignoreVary: true }
             }
           }
         ]
