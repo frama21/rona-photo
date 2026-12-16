@@ -377,4 +377,39 @@ describe("folder projects", () => {
     expect(kept).toHaveLength(1)
     expect(await folder.text(kept[0])).toContain('"rating":3')
   })
+
+  it.each(["openProjectFromDirectory", "openProject"] as const)(
+    "%s: an edit that lost in a fresh tab is kept in the project folder",
+    async way => {
+      const folder = new FakeDir("Photos")
+      folder.put("a.jpg", "a")
+      // A function on the handle makes fake-idb remember the handle itself instead of a clone without methods.
+      folder.hooks.beforeClose = () => undefined
+      const tab = await openTab()
+      const opened = await tab.catalog.openProjectFromDirectory(folder.handle)
+      const id = opened && "projectId" in opened ? opened.projectId : ""
+      tab.useAppStore.setState(s => void s.catalog.images.push(makeImageRecord("a")))
+      await saved()
+      edit(tab, 0.3)
+      await settle()
+      killTabs(browser, tab)
+      // Another device saved the folder afterwards, with its own edit of the photo.
+      vi.setSystemTime(new Date("2026-12-15T11:00:00Z"))
+      const disk = JSON.parse((await folder.text(".rona-db.json"))!) as {
+        updatedAt: string
+        images: { editedAt?: string; editSettings: { exposure: number } }[]
+      }
+      disk.updatedAt = disk.images[0].editedAt = new Date().toISOString()
+      disk.images[0].editSettings.exposure = -1
+      folder.put(".rona-db.json", JSON.stringify(disk))
+
+      const again = await openTab()
+      if (way === "openProject") await again.catalog.openProject(id)
+      else await again.catalog.openProjectFromDirectory(folder.handle)
+      expect(again.cat().images[0].editSettings.exposure).toBe(-1)
+      const kept = [...folder.files.keys()].find(f => f.startsWith(".rona-db.conflict-"))
+      expect(kept).toBeDefined()
+      expect(await folder.text(kept!)).toContain("h0.3")
+    }
+  )
 })

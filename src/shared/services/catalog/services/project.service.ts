@@ -177,7 +177,7 @@ export async function openProjectFromDirectory(dropped?: FileSystemDirectoryHand
   }
 
   const scanned = await scanDirectory(handle, true)
-  const replay = readOnly ? null : await keptEdits(db)
+  const replay = readOnly ? null : await keptEdits(db, handle)
   const reconcile = reconcileWithFolder(db.images, scanned)
   // Catalog first (ADR-0045): the shared catalog's data wins; a photo it does not know is migrated from the database.
   const ambiguous = readOnly ? [] : await reconcileCatalog(handle, async () => scanned)
@@ -230,10 +230,11 @@ export async function createOpfsProject(name: string): Promise<string> {
 /**
  * The journaled edits of a project that no save holds; a version that lost goes into a file beside it.
  * @param db - The database as read.
+ * @param folder - The project folder, or null for browser storage; `dirHandles` does not have it yet at this point.
  * @returns What to apply, or null.
  */
-const keptEdits = (db: ProjectDB): Promise<Replay | null> =>
-  unsavedEdits(db, copy => keepLosingVersion(copy, dirHandles.get(db.id) ?? null))
+const keptEdits = (db: ProjectDB, folder: FileSystemDirectoryHandle | null): Promise<Replay | null> =>
+  unsavedEdits(db, copy => keepLosingVersion(copy, folder))
 
 /**
  * Opens a recent project, reconnecting its folder when it has one; a project written by a newer build opens read-only.
@@ -271,7 +272,8 @@ export async function openProject(
   const { db, readOnly, upgraded } = openPlan(raw, photosMissing)
   if (!readOnly && upgraded) await storage.backupProjectDB(projectId, raw, handle)
 
-  const replay = readOnly || opts.inPlace ? null : await keptEdits(db)
+  const replay =
+    readOnly || opts.inPlace ? null : await keptEdits(db, db.settings.mode === "directory" ? handle : null)
   if (db.settings.mode === "directory") {
     if (handle) dirHandles.set(projectId, handle)
     await markMissingPhotos(projectId, db, handle, readOnly)

@@ -48,6 +48,8 @@ Nothing you did is lost or ends up on the wrong photo when two things happen at 
 - An older LUT could replace a newer one on screen, and a photo could go blank while its image was still in use.
 - A closing message could leave an invisible area that blocked clicks below it.
 - AI features could fail offline after their first use, because the cached runtime was not found again.
+- Opening a folder whose project had changed elsewhere could keep your unsaved edits in the browser instead of in a
+  file beside the project, where the message said they were.
 
 ## [2.13.0] - 2026-12-14
 
