@@ -141,43 +141,44 @@ export class OPFSClient {
   }
 
   /**
-   * Atomic-ish JSON write with backup (TDD §6.2): write .tmp, back up current, replace.
-   * OPFS has no rename, so replacement is a rewrite; the .bak copy guards corruption.
+   * Writes a JSON file after keeping the previous contents in `.bak` (TDD §6.2). `createWritable` swaps the file in on
+   * close, so a write that is cut short leaves the old one.
    * @param pathSegments - Directory names from the root.
    * @param fileName - The JSON file's name.
    * @param data - The value to serialise.
+   * @returns False when the backup could not be written (the main file was).
    */
-  async atomicWriteJSON(pathSegments: string[], fileName: string, data: unknown): Promise<void> {
+  async atomicWriteJSON(pathSegments: string[], fileName: string, data: unknown): Promise<boolean> {
     const json = JSON.stringify(data)
-    await this.writeFile(pathSegments, `${fileName}.tmp`, json)
     const existing = await this.readFile(pathSegments, fileName)
-    if (existing) {
-      await this.writeFile(pathSegments, `${fileName}.bak`, await existing.text())
-    }
+    const backedUp =
+      !existing ||
+      (await this.writeFile(pathSegments, `${fileName}.bak`, existing).then(
+        () => true,
+        () => false
+      ))
     await this.writeFile(pathSegments, fileName, json)
-    await this.deleteFile(pathSegments, `${fileName}.tmp`)
+    if ((await (await this.readFile(pathSegments, fileName))?.text()) !== json)
+      throw new Error(`${fileName} could not be read back`)
+    return backedUp
   }
 
   /**
-   * Reads a JSON file, falling back to its `.bak` copy when the main file is corrupt.
+   * Reads a JSON file, falling back to its `.bak` copy when the main file is missing or corrupt.
    * @param pathSegments - Directory names from the root.
    * @param fileName - The JSON file's name.
    * @returns The parsed value, or null.
    */
   async readJSON<T>(pathSegments: string[], fileName: string): Promise<T | null> {
-    const file = await this.readFile(pathSegments, fileName)
-    if (!file) return null
-    try {
-      return JSON.parse(await file.text()) as T
-    } catch {
-      // Corrupted main file — try the backup (PRD §5.5 reliability)
-      const bak = await this.readFile(pathSegments, `${fileName}.bak`)
-      if (!bak) return null
+    for (const name of [fileName, `${fileName}.bak`]) {
+      const file = await this.readFile(pathSegments, name)
+      if (!file) continue
       try {
-        return JSON.parse(await bak.text()) as T
+        return JSON.parse(await file.text()) as T
       } catch {
-        return null
+        // Corrupted file: try the backup next (PRD §5.5 reliability).
       }
     }
+    return null
   }
 }

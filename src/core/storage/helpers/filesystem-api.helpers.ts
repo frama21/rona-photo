@@ -267,20 +267,23 @@ async function readFileText(root: FileSystemDirectoryHandle, fileName: string): 
  * @param root - The project folder.
  * @param fileName - The JSON file's name.
  * @param data - The value to serialise.
+ * @returns False when the backup could not be written; that never blocks the main write.
  */
 export async function atomicWriteJSONInDirectory(
   root: FileSystemDirectoryHandle,
   fileName: string,
   data: unknown
-): Promise<void> {
+): Promise<boolean> {
   const json = JSON.stringify(data)
   const current = await readFileText(root, fileName)
-  if (current !== null && !(await wouldShrinkBackup(root, `${fileName}.bak`, current))) {
-    // Best-effort backup; its failure must not block the main write.
-    await writeFileInDirectory(root, `${fileName}.bak`, current)
-  }
+  const backedUp =
+    current === null ||
+    (await wouldShrinkBackup(root, `${fileName}.bak`, current)) ||
+    (await writeFileInDirectory(root, `${fileName}.bak`, current))
   const ok = await writeFileInDirectory(root, fileName, json)
-  if (!ok) throw new Error("Failed to write project database to folder")
+  if (!ok || (await readFileText(root, fileName)) !== json)
+    throw new Error("Failed to write project database to folder")
+  return backedUp
 }
 
 /**

@@ -6,14 +6,22 @@
 import { OPFSClient } from "./opfs-client.service"
 import { idbFiles, idbKV } from "./idb-client.service"
 import {
+  DB_VERSION_KEY,
   PROJECT_DB_BACKUP_FILENAME,
   PROJECT_DB_BACKUP_FOLDER_FILENAME,
   PROJECT_DB_FILENAME,
   PROJECT_DB_FOLDER_FILENAME
 } from "../constants"
-import { atomicWriteJSONInDirectory, readJSONFromDirectory, writeFileInDirectory } from "../helpers"
-import type { AssetKind, ShardedDBMeta, ThumbSize } from "@/core/storage/types"
-import { IMAGES_SHARDED_MARKER, MAX_URL_CACHE, SHARD_SIZE, SHARD_THRESHOLD } from "@/core/storage/constants"
+import {
+  atomicWriteJSONInDirectory,
+  getFileFromPath,
+  readJSONFromDirectory,
+  writeFileInDirectory
+} from "../helpers"
+import { dropJournal } from "./edit-journal.service"
+import { dropShards, readShards, writeShards } from "./project-shards.service"
+import type { AssetKind, DBWrite, ShardedDBMeta, ShardFiles, ThumbSize } from "@/core/storage/types"
+import { IMAGES_SHARDED_MARKER, MAX_URL_CACHE, SHARD_THRESHOLD } from "@/core/storage/constants"
 
 const opfs = new OPFSClient()
 let backend: "opfs" | "idb" = "idb"
@@ -93,9 +101,6 @@ function idbKey(segments: string[], fileName: string): string {
   return [...segments, fileName].join("/")
 }
 
-/** Last-written JSON per chunk key — lets saves skip unchanged shards. */
-const chunkWriteCache = new Map<string, string>()
-
 /**
  * Writes JSON text to the active backend.
  * @param segments - Directory segments.
@@ -136,30 +141,46 @@ async function readJSONFile<T>(segments: string[], fileName: string): Promise<T 
  * Writes a project's main database file on the active backend.
  * @param projectId - The project.
  * @param data - The JSON-serialisable database (or shard meta).
+ * @returns Whether the previous version was kept as a backup.
  */
-async function writeProjectDBFile(projectId: string, data: unknown): Promise<void> {
-  if (backend === "opfs") await opfs.atomicWriteJSON([projectId], PROJECT_DB_FILENAME, data)
-  else await idbFiles.write(idbKey([projectId], PROJECT_DB_FILENAME), JSON.stringify(data))
+async function writeProjectDBFile(projectId: string, data: unknown): Promise<boolean> {
+  if (backend === "opfs") return opfs.atomicWriteJSON([projectId], PROJECT_DB_FILENAME, data)
+  await idbFiles.write(idbKey([projectId], PROJECT_DB_FILENAME), JSON.stringify(data))
+  await idbKV.set(DB_VERSION_KEY + projectId, `${Date.now()}:${Math.random()}`) // no modified time to go by here
+  return true // one IndexedDB put replaces the value whole or not at all
 }
 
 /**
- * Deletes one image chunk file on the active backend.
+ * The text files of a project on the active backend.
  * @param projectId - The project.
- * @param chunkName - The chunk's file name.
- * @returns False when the chunk did not exist.
+ * @returns Read, write and remove by file name.
  */
-async function deleteChunkFile(projectId: string, chunkName: string): Promise<boolean> {
-  if (backend === "opfs") {
-    const exists = await opfs.readFile([projectId], chunkName)
-    if (!exists) return false
-    await opfs.deleteFile([projectId], chunkName)
-    return true
+function projectFiles(projectId: string): ShardFiles {
+  if (backend === "opfs")
+    return {
+      read: async name => (await opfs.readFile([projectId], name))?.text() ?? null,
+      write: (name, text) => opfs.writeFile([projectId], name, text),
+      remove: name => opfs.deleteFile([projectId], name)
+    }
+  return {
+    read: async name => {
+      const raw = await idbFiles.read(idbKey([projectId], name))
+      return typeof raw === "string" ? raw : null
+    },
+    write: (name, text) => idbFiles.write(idbKey([projectId], name), text),
+    remove: name => idbFiles.delete(idbKey([projectId], name))
   }
-  const key = idbKey([projectId], chunkName)
-  const exists = await idbFiles.read(key)
-  if (exists === undefined) return false
-  await idbFiles.delete(key)
-  return true
+}
+
+/**
+ * The main database file of a project on the active backend (its index when the photos are sharded).
+ * @param projectId - The project.
+ * @returns The parsed file, or null.
+ */
+function readProjectDBFile(projectId: string): Promise<(Record<string, unknown> & Partial<ShardedDBMeta>) | null> {
+  return backend === "opfs"
+    ? opfs.readJSON([projectId], PROJECT_DB_FILENAME)
+    : readJSONFile([projectId], PROJECT_DB_FILENAME)
 }
 
 export const storage = {
@@ -178,52 +199,28 @@ export const storage = {
     projectId: string,
     data: unknown,
     dirHandle?: FileSystemDirectoryHandle | null
-  ): Promise<void> {
+  ): Promise<DBWrite> {
     await initStorage()
     const db = data as { images?: unknown[]; settings?: { mode?: string } } & Record<string, unknown>
 
     // Directory-mode projects persist a single `.rona-db.json` in the picked
     // folder (FR-CAT-001), not OPFS. No in-folder sharding: one file, atomic
     // main + `.bak`. OPFS-mode is unchanged.
-    if (dirHandle && db.settings?.mode === "directory") {
-      await atomicWriteJSONInDirectory(dirHandle, PROJECT_DB_FOLDER_FILENAME, data)
-      return
-    }
+    if (dirHandle && db.settings?.mode === "directory")
+      return { backedUp: await atomicWriteJSONInDirectory(dirHandle, PROJECT_DB_FOLDER_FILENAME, data) }
 
     const images = Array.isArray(db.images) ? db.images : []
-
+    const files = projectFiles(projectId)
     if (images.length <= SHARD_THRESHOLD) {
-      await writeProjectDBFile(projectId, data)
-      // Catalog shrank below the shard threshold — drop stale chunk files.
-      // Probe sequentially (not via the in-memory cache) so leftovers from
-      // previous sessions are removed too.
-      for (let i = 0; i < 1000; i++) {
-        const chunkName = `images-${String(i).padStart(3, "0")}.json`
-        chunkWriteCache.delete(`${projectId}/${chunkName}`)
-        if (!(await deleteChunkFile(projectId, chunkName))) break
-      }
-      return
+      const backedUp = await writeProjectDBFile(projectId, data)
+      await dropShards(projectId, files)
+      return { backedUp }
     }
-
-    // Sharded write: meta file + images-NNN.json chunks (skip unchanged ones)
-    const chunkCount = Math.ceil(images.length / SHARD_SIZE)
-    const jobs: Promise<void>[] = []
-    for (let i = 0; i < chunkCount; i++) {
-      const chunkName = `images-${String(i).padStart(3, "0")}.json`
-      const json = JSON.stringify(images.slice(i * SHARD_SIZE, (i + 1) * SHARD_SIZE))
-      const cacheKey = `${projectId}/${chunkName}`
-      if (chunkWriteCache.get(cacheKey) !== json) {
-        chunkWriteCache.set(cacheKey, json)
-        jobs.push(writeJSONFile([projectId], chunkName, json))
-      }
-    }
-    const meta: ShardedDBMeta & Record<string, unknown> = {
-      ...db,
-      images: IMAGES_SHARDED_MARKER,
-      imageChunks: chunkCount
-    }
-    jobs.push(writeProjectDBFile(projectId, meta))
-    await Promise.all(jobs)
+    // Shards first, the index that vouches for them last.
+    const shards = await writeShards(projectId, files, images, () => readProjectDBFile(projectId))
+    const backedUp = await writeProjectDBFile(projectId, { ...db, ...shards.meta })
+    shards.commit()
+    return { backedUp: backedUp && shards.backedUp }
   },
 
   /**
@@ -247,7 +244,63 @@ export const storage = {
     await writeJSONFile([projectId], PROJECT_DB_BACKUP_FILENAME, json)
   },
 
-  async readProjectDB<T>(projectId: string, dirHandle?: FileSystemDirectoryHandle | null): Promise<T | null> {
+  /**
+   * A stamp of the project database as it is on disk: a different one means something else wrote it meanwhile.
+   * @param projectId - The project.
+   * @param dirHandle - The folder of a directory-mode project.
+   * @returns The stamp, or null when there is no database.
+   */
+  async projectDBVersion(projectId: string, dirHandle?: FileSystemDirectoryHandle | null): Promise<string | null> {
+    await initStorage()
+    if (!dirHandle && backend === "idb") return (await idbKV.get<string>(DB_VERSION_KEY + projectId)) ?? null
+    const file = dirHandle
+      ? await getFileFromPath(dirHandle, PROJECT_DB_FOLDER_FILENAME)
+      : await opfs.readFile([projectId], PROJECT_DB_FILENAME)
+    return file && `${file.lastModified}:${file.size}`
+  },
+
+  /**
+   * Keeps a version of the project that is about to lose, as a complete database beside the real one.
+   * @param projectId - The project.
+   * @param data - The database.
+   * @param dirHandle - The folder of a directory-mode project.
+   * @param at - The time that names the file; the same time replaces the same copy.
+   * @returns The file's name, or null when it could not be written.
+   */
+  async writeConflictCopy(
+    projectId: string,
+    data: unknown,
+    dirHandle: FileSystemDirectoryHandle | null | undefined,
+    at: Date
+  ): Promise<string | null> {
+    await initStorage()
+    const json = JSON.stringify(data)
+    const time = at.toISOString().slice(0, 19).replace(/[T:]/g, "-")
+    const name = (dirHandle ? PROJECT_DB_FOLDER_FILENAME : PROJECT_DB_FILENAME).replace(
+      /\.json$/,
+      `.conflict-${time}.json`
+    )
+    try {
+      if (dirHandle) {
+        await writeFileInDirectory(dirHandle, name, json)
+        return (await (await getFileFromPath(dirHandle, name))?.text()) === json ? name : null
+      }
+      const files = projectFiles(projectId)
+      await files.write(name, json)
+      return (await files.read(name)) === json ? name : null
+    } catch {
+      return null
+    }
+  },
+
+  /**
+   * Reads a project database. Photos no copy of which could be read are counted in `imagesMissing`: such a project
+   * must not be written back, or the next save would make the loss permanent.
+   */
+  async readProjectDB<T>(
+    projectId: string,
+    dirHandle?: FileSystemDirectoryHandle | null
+  ): Promise<(T & { imagesMissing?: number }) | null> {
     await initStorage()
     // Directory-mode: the in-folder file wins. The single-file form is never
     // sharded, so it can be returned directly. Falling through to OPFS/IDB
@@ -256,23 +309,16 @@ export const storage = {
       const inFolder = await readJSONFromDirectory<T>(dirHandle, PROJECT_DB_FOLDER_FILENAME)
       if (inFolder) return inFolder
     }
-    let db: (Record<string, unknown> & Partial<ShardedDBMeta>) | null
-    if (backend === "opfs") {
-      db = await opfs.readJSON([projectId], PROJECT_DB_FILENAME)
-    } else {
-      db = await readJSONFile([projectId], PROJECT_DB_FILENAME)
-    }
+    const db = await readProjectDBFile(projectId)
     if (!db) return null
-
+    let found: unknown = db
     if (db.images === IMAGES_SHARDED_MARKER && typeof db.imageChunks === "number") {
-      const chunks = await Promise.all(
-        Array.from({ length: db.imageChunks }, (_, i) =>
-          readJSONFile<unknown[]>([projectId], `images-${String(i).padStart(3, "0")}.json`)
-        )
-      )
-      ;(db as Record<string, unknown>).images = chunks.flatMap(c => c ?? [])
+      const { images, missing } = await readShards(projectId, projectFiles(projectId), db as ShardedDBMeta)
+      found = { ...db, images, ...(missing > 0 ? { imagesMissing: missing } : {}) }
+      // What vouches for the shards is the file's business, not the project's.
+      for (const key of ["imageCount", "imageChecksums"]) delete (found as Record<string, unknown>)[key]
     }
-    return db as T
+    return found as T & { imagesMissing?: number }
   },
 
   async listProjects(): Promise<string[]> {
@@ -289,7 +335,11 @@ export const storage = {
   async deleteProject(projectId: string): Promise<void> {
     await initStorage()
     if (backend === "opfs") await opfs.deleteDir([projectId])
-    else await idbFiles.deleteWithPrefix(`${projectId}/`)
+    else {
+      await idbFiles.deleteWithPrefix(`${projectId}/`)
+      await idbKV.delete(DB_VERSION_KEY + projectId)
+    }
+    await dropJournal(projectId)
   },
 
   // ---- Binary assets (thumbnails, previews, originals, mask bitmaps) ----

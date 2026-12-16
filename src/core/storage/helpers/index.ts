@@ -21,3 +21,4 @@ export {
   supportsFileSystemAccess,
   writeFileInDirectory
 } from "./filesystem-api.helpers"
+export { withProjectLock } from "./project-lock.helpers"
