@@ -55,8 +55,7 @@ test("after the first load: offline import -> edit -> export, no failed requests
   await page.getByRole("tab", { name: /library/i }).click()
   await page.getByRole("button", { name: "Export", exact: true }).first().click()
   const dialog = page.getByRole("dialog")
-  await dialog.getByRole("combobox", { name: "Destination" }).click()
-  await page.getByRole("option", { name: /download/i }).click()
+  await dialog.getByRole("button", { name: /download/i }).click()
   const download = page.waitForEvent("download", { timeout: 90_000 })
   await dialog
     .getByRole("button", { name: /^Export/ })
