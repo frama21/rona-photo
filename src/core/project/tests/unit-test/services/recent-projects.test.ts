@@ -4,10 +4,8 @@ import { addRecent, readRecents, removeRecent } from "../../../services/recent-p
 import type { RecentProject } from "@/core/entities/project-db"
 
 const kv = vi.hoisted(() => new Map<string, unknown>())
-vi.mock("@/core/storage/services/storage.service", () => ({
-  storage: {
-    kv: { get: async (k: string) => kv.get(k), set: async (k: string, v: unknown) => void kv.set(k, v) }
-  }
+vi.mock("@/core/storage/services/idb-client.service", () => ({
+  idbKV: { get: async (k: string) => kv.get(k), set: async (k: string, v: unknown) => void kv.set(k, v) }
 }))
 
 const project = (id: string) => ({ id, name: id }) as unknown as RecentProject

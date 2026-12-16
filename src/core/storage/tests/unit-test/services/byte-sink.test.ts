@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { cleanupExportScratch } from "../../../services/export-scratch.service"
 import { ExportStorageError } from "../../../services/export-storage-error.service"
 import { memorySink, opfsFileSink, writableSink } from "../../../services/byte-sink.service"
-import { fileHandleInDirectory } from "../../../helpers/filesystem-api.helpers"
+import { fileHandleInDirectory } from "../../../helpers/directory-files.helpers"
 import { EXPORT_OUT_DIR, EXPORT_TMP_DIR } from "../../../constants/export-scratch.constants"
 
 /**

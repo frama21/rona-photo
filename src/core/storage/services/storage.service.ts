@@ -6,7 +6,8 @@
 import { assetStorage } from "./asset-storage.service"
 import { idbKV } from "./idb-client.service"
 import { projectDbStorage } from "./project-db-storage.service"
-import { initStorage, opfs, requestPersistentStorage, storageBackend } from "./storage-backend.service"
+import { requestPersistentStorage } from "./persistent-storage.service"
+import { initStorage, opfs, storageBackend } from "./storage-backend.service"
 
 export { initStorage, requestPersistentStorage, storageBackend }
 

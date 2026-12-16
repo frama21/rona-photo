@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 
+// The recent list reads its key-value store directly, not through the storage facade.
+vi.mock("idb-keyval", () => import("../../../../test/fake-idb"))
 vi.mock("@/core/storage/services/storage.service", () => ({
   storage: {
     opfsProjectDir: async () => null,

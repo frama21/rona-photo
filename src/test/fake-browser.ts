@@ -71,15 +71,7 @@ export async function openTab() {
   const { useAppStore } = await import("@/app/stores")
   const persistence = await import("@/app/stores/persistence")
   const catalog = await import("@/shared/services/catalog/services")
-  persistence.registerDirHandleResolver(catalog.getProjectDirHandle)
-  persistence.registerDbWatch({
-    stamp: catalog.stampProjectDb,
-    changed: catalog.projectDbChanged,
-    keepCopy: catalog.keepLosingVersion,
-    backupFailed: catalog.warnBackupFailed
-  })
-  persistence.registerCatalogSync(catalog.syncCatalog)
-  const stop = persistence.startPersistence(useAppStore)
+  const stop = catalog.wirePersistence()
   const tab = {
     useAppStore,
     persistence,

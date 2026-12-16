@@ -11,7 +11,7 @@ import {
   CAMERA_PROFILE_IDS,
   DEFAULT_CAMERA_PROFILE,
   PCT,
-  RANGES,
+  RANGE_PATHS,
   SIGNED
 } from "@/core/entities/edit-settings/constants"
 import { clampToneCurve } from "./tone-curve.helpers"
@@ -25,19 +25,18 @@ import { createDefaultToneCurve } from "./defaults.helpers"
 const clamp = (v: number, [lo, hi]: Range) => Math.min(hi, Math.max(lo, v))
 
 /**
- * Applies `fn` to the number at a dotted path if there is one.
+ * Applies `fn` to the number at a path if there is one.
  * @param root - The settings object.
- * @param path - Dot-separated path to the number.
+ * @param keys - The keys leading to the number.
  * @param fn - Maps the old number to the new one.
  */
-function at(root: Record<string, unknown>, path: string, fn: (v: number) => number): void {
-  const keys = path.split(".")
+function at(root: Record<string, unknown>, keys: readonly string[], fn: (v: number) => number): void {
   let node: unknown = root
-  for (const k of keys.slice(0, -1)) {
+  for (let i = 0; i < keys.length - 1; i++) {
     if (!node || typeof node !== "object") return
-    node = (node as Record<string, unknown>)[k]
+    node = (node as Record<string, unknown>)[keys[i]]
   }
-  const leaf = keys.at(-1)!
+  const leaf = keys[keys.length - 1]
   if (node && typeof node === "object" && typeof (node as Record<string, unknown>)[leaf] === "number")
     (node as Record<string, number>)[leaf] = fn((node as Record<string, number>)[leaf])
 }
@@ -49,17 +48,17 @@ function at(root: Record<string, unknown>, path: string, fn: (v: number) => numb
  */
 export function clampEditSettings(settings: EditSettings): EditSettings {
   const root = settings as unknown as Record<string, unknown>
-  for (const [path, range] of Object.entries(RANGES)) at(root, path, v => clamp(v, range))
+  for (const [keys, range] of RANGE_PATHS) at(root, keys, v => clamp(v, range))
   for (const wheel of ["shadows", "midtones", "highlights", "global"] as const) {
-    at(root, `colorGrading.${wheel}.hue`, v => clamp(v, [0, 360]))
-    at(root, `colorGrading.${wheel}.sat`, v => clamp(v, PCT))
-    at(root, `colorGrading.${wheel}.lum`, v => clamp(v, SIGNED))
+    at(root, ["colorGrading", wheel, "hue"], v => clamp(v, [0, 360]))
+    at(root, ["colorGrading", wheel, "sat"], v => clamp(v, PCT))
+    at(root, ["colorGrading", wheel, "lum"], v => clamp(v, SIGNED))
   }
   const hsl = settings.hsl as unknown as Record<string, Record<string, number>> | undefined
   if (hsl)
     for (const range of Object.keys(hsl))
       for (const channel of ["hue", "sat", "lum"])
-        at(hsl as Record<string, unknown>, `${range}.${channel}`, v => clamp(v, SIGNED))
+        at(hsl as Record<string, unknown>, [range, channel], v => clamp(v, SIGNED))
   const profile = settings.cameraProfile
   if (profile && !CAMERA_PROFILE_IDS.includes(profile.id)) profile.id = DEFAULT_CAMERA_PROFILE
   const curve: unknown = settings.toneCurve

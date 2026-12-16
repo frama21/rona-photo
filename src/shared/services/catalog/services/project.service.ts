@@ -44,6 +44,7 @@ import { noteProjectDb } from "./db-watch.service"
 import { readCatalogForOpen, syncCatalog } from "./catalog-sync.service"
 import { reconcileCatalog } from "./catalog-reconcile.service"
 import { setAmbiguities } from "./catalog-ambiguity.service"
+import { wirePersistence } from "./persistence-wiring.service"
 import type { OpenFolderOutcome } from "@/shared/services/catalog/types"
 import type { ScannedFile } from "@/core/storage/types"
 
@@ -105,6 +106,7 @@ function loadIntoStore(
     catalogStatus: opts.catalogStatus
   }
   noteProjectDb(db.id, opts.version)
+  wirePersistence()
   loadWithoutSaving(() => useAppStore.getState().catalog.setProject(project))
   // A reload in place keeps the screen the user is on.
   if (!opts.inPlace) useAppStore.getState().ui.setView("library")

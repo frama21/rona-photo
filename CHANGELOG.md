@@ -21,6 +21,7 @@ Nothing you did is lost or ends up on the wrong photo when two things happen at 
 
 ### Changed
 
+- The app downloads less before the first screen, and a project with thousands of photos opens faster.
 - **An export never replaces an original.** With the same name and format beside the original, the new file gets a
   number (`photo-1.jpg`). A file from an earlier export is still replaced as before.
 - **Undoing a batch edit** leaves photos you edited since as they are, and keeps ratings and other marks given since.

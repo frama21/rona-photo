@@ -7,13 +7,13 @@ import {
 } from "../../../edit-settings/helpers/settings-utils.helpers"
 import { createDefaultEditSettings, createDefaultToneCurve } from "../../../edit-settings/helpers/defaults.helpers"
 import { hydrateEditSettings } from "../../../edit-settings/helpers/hydrate.helpers"
+import { sanitizeCurvePoints } from "../../../edit-settings/helpers/tone-curve.helpers"
 import {
   parametricCurve,
   pointCurve,
   sampleToneCurve,
-  sanitizeCurvePoints,
   toneCurveTable
-} from "../../../edit-settings/helpers/tone-curve.helpers"
+} from "../../../edit-settings/helpers/tone-curve-math.helpers"
 
 describe("sanitizeCurvePoints", () => {
   it("sorts, clamps, drops junk and near-duplicates", () => {

@@ -13,7 +13,8 @@ export {
   readProjectLocked,
   unsavedEdits
 } from "./project-open.service"
-export { addRecent, readRecents, removeRecent, renameStoredProject } from "./recent-projects.service"
+export { addRecent, readRecents, removeRecent } from "./recent-projects.service"
+export { renameStoredProject } from "./rename-stored.service"
 export { writeSidecarFiles } from "./sidecar-write.service"
 export { eraseImage } from "./erase-image.service"
 export { importPhoto, rebuildThumbnails } from "./import-photo.service"

@@ -1,7 +1,8 @@
 /** The rules of opening a project in core/project: what may be written, what is kept first, what reaches the app. */
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { openPlan, toLoadedProject } from "../../../helpers/project-open.helpers"
-import { addRecent, renameStoredProject } from "../../../services/recent-projects.service"
+import { addRecent } from "../../../services/recent-projects.service"
+import { renameStoredProject } from "../../../services/rename-stored.service"
 import { keepDiskVersion } from "../../../services/db-watch.service"
 import { keepForeignCopy, markMissingPhotos } from "../../../services/project-open.service"
 import { writeSidecarFiles } from "../../../services/sidecar-write.service"
@@ -18,9 +19,11 @@ vi.mock("@/core/storage/services/storage.service", () => ({
   storage: {
     readProjectDB: async () => stored,
     projectDBVersion: async () => "1:1",
-    writeProjectDB: (...a: unknown[]) => writeProjectDB(...a),
-    kv: { get: async (k: string) => kv.get(k), set: async (k: string, v: unknown) => void kv.set(k, v) }
+    writeProjectDB: (...a: unknown[]) => writeProjectDB(...a)
   }
+}))
+vi.mock("@/core/storage/services/idb-client.service", () => ({
+  idbKV: { get: async (k: string) => kv.get(k), set: async (k: string, v: unknown) => void kv.set(k, v) }
 }))
 
 const db = () =>
@@ -62,6 +65,11 @@ describe("openPlan", () => {
 })
 
 describe("toLoadedProject", () => {
+  it("hands out photos frozen all the way down, so the store takes them as they are", () => {
+    const [image] = toLoadedProject(db()).images
+    expect([image, image.editSettings.toneCurve.rgb, image.keywords].every(Object.isFrozen)).toBe(true)
+  })
+
   it("carries every persisted part and fills in what an older build did not write", () => {
     const source = db()
     delete (source.images[0] as { history?: unknown }).history

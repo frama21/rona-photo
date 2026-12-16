@@ -1,12 +1,7 @@
 /** Folder scan: dot-entries (the project DB and its backup) are never imported as photos (FR-CAT-001). */
 import { describe, it, expect, vi } from "vitest"
-import {
-  deleteFileInDirectory,
-  ensureHandlePermission,
-  fileExtension,
-  scanDirectory,
-  supportsFileSystemAccess
-} from "../../../helpers/filesystem-api.helpers"
+import { fileExtension, scanDirectory, supportsFileSystemAccess } from "../../../helpers/filesystem-api.helpers"
+import { deleteFileInDirectory, ensureHandlePermission } from "../../../helpers/directory-files.helpers"
 import { FakeDir } from "../../../../../test/fake-dir"
 
 function fileHandle(name: string) {

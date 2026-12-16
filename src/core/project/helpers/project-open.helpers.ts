@@ -52,6 +52,21 @@ export function openPlan(raw: ProjectDB, photosMissing: number) {
 }
 
 /**
+ * Freezes a freshly read value all the way down. The store takes a photo's records as they are when they are already
+ * frozen (walking 10,000 of them in immer cost a third of a second), and the saver may trust a frozen photo to be the
+ * one it wrote.
+ * @param value - Data read from a database.
+ * @returns The same value.
+ */
+function deepFreeze<T>(value: T): T {
+  if (typeof value === "object" && value !== null && !Object.isFrozen(value)) {
+    for (const key in value) deepFreeze(value[key])
+    Object.freeze(value)
+  }
+  return value
+}
+
+/**
  * A database as the app loads it: every persisted part, photos filled in with what older builds did not write.
  * @param db - The database.
  * @returns The project.
@@ -66,13 +81,15 @@ export function toLoadedProject(db: ProjectDB) {
     // Settings written by an older build can lack fields this build renders
     // with; hydrating on load keeps the engine from ever seeing `undefined`.
     images: db.images.map(img =>
-      hydrateProcessVersion({
-        ...img,
-        editSettings: hydrateEditSettings(img.editSettings),
-        // Undo and snapshots restore these verbatim, so they need the same fill-in as the live settings.
-        history: (img.history ?? []).map(h => ({ ...h, settings: hydrateEditSettings(h.settings) })),
-        snapshots: (img.snapshots ?? []).map(s => ({ ...s, settings: hydrateEditSettings(s.settings) }))
-      })
+      deepFreeze(
+        hydrateProcessVersion({
+          ...img,
+          editSettings: hydrateEditSettings(img.editSettings),
+          // Undo and snapshots restore these verbatim, so they need the same fill-in as the live settings.
+          history: (img.history ?? []).map(h => ({ ...h, settings: hydrateEditSettings(h.settings) })),
+          snapshots: (img.snapshots ?? []).map(s => ({ ...s, settings: hydrateEditSettings(s.settings) }))
+        })
+      )
     ),
     collections: db.collections,
     smartCollections: db.smartCollections,

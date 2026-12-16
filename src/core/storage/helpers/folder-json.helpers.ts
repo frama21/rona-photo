@@ -1,7 +1,7 @@
 /** The JSON database of a directory-mode project (FR-CAT-001): written with a last-good `.bak`, read back from either. */
 
 import type { FolderJSONRead } from "@/core/storage/types"
-import { getFileFromPath, writeFileInDirectory } from "./filesystem-api.helpers"
+import { getFileFromPath, writeFileInDirectory } from "./directory-files.helpers"
 
 /**
  * Reads a file's text from a directory handle, or null if absent/unreadable.

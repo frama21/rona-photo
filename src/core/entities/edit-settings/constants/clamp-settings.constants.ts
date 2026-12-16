@@ -53,3 +53,6 @@ export const RANGES: Record<string, Range> = {
   "crop.angle": [-45, 45],
   "lut.intensity": PCT
 }
+
+/** RANGES with each path split once: opening a project clamps every photo and history step, millions of lookups. */
+export const RANGE_PATHS = Object.entries(RANGES).map(([path, range]) => [path.split("."), range] as const)

@@ -24,6 +24,7 @@ export { keepLosingVersion, warnBackupFailed } from "./keep-version.service"
 export { applySidecar, importFiles, isImporting, stopImport } from "./import-images.service"
 export { leaveProject } from "./leave-project.service"
 export { openProjectWithNewFiles } from "./open-project.service"
+export { wirePersistence } from "./persistence-wiring.service"
 export { dirHandles, getProjectDirHandle, getRecentProjects } from "./project-registry.service"
 export { renameProjectById } from "./rename-project.service"
 export {

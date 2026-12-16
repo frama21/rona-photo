@@ -2,9 +2,12 @@
 export {
   deleteFileInDirectory,
   ensureHandlePermission,
-  fileExtension,
   fileHandleInDirectory,
   getFileFromPath,
+  writeFileInDirectory
+} from "./directory-files.helpers"
+export {
+  fileExtension,
   isRawName,
   loadDirectoryHandle,
   pathStem,
@@ -12,8 +15,7 @@ export {
   scanDirectory,
   sidecarInfo,
   sidecarOwners,
-  supportsFileSystemAccess,
-  writeFileInDirectory
+  supportsFileSystemAccess
 } from "./filesystem-api.helpers"
 export {
   atomicWriteJSONInDirectory,

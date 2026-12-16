@@ -18,13 +18,15 @@ export {
 } from "./settings-utils.helpers"
 export {
   clampToneCurve,
-  composeToneCurve,
   isParametricFlat,
   isStraightCurve,
   isToneCurveIdentity,
+  sanitizeCurvePoints
+} from "./tone-curve.helpers"
+export {
+  composeToneCurve,
   parametricCurve,
   pointCurve,
   sampleToneCurve,
-  sanitizeCurvePoints,
   toneCurveTable
-} from "./tone-curve.helpers"
+} from "./tone-curve-math.helpers"
