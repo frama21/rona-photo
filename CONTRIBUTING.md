@@ -65,6 +65,7 @@ WASM toolchains and SonarQube are services of the same profile (README §Docker)
 | `pnpm check`                            | All the guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard self-tests |
 | `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` — the whole local quality gate                               |
 | `pnpm test:golden`                      | Golden-image render tests (Chromium + SwiftShader, deterministic)                                                                                                 |
+| `pnpm test:headless`                    | The engine without React: import, preset, undo and export through `core`'s doors                                                                                  |
 | `pnpm test:flows`                       | Playwright user-journey tests on the dev server                                                                                                                   |
 | `pnpm test:pwa`                         | Offline + zero-egress + Trusted Types trial, on the production build                                                                                              |
 | `pnpm audit` / `pnpm sbom`              | Dependency vulnerability check / generate a CycloneDX SBOM                                                                                                        |
@@ -156,7 +157,7 @@ core area, a shared area) keeps its declarations in kind folders:
 | helpers   | `helpers/x.helpers.ts`     | Pure functions                                                               |
 | hooks     | `hooks/useX.ts`            | React hooks                                                                  |
 | services  | `services/x.service.ts`    | Classes, facades, I/O, module-level state and its setup                      |
-| stores    | `stores/x.store.ts`        | zustand stores                                                               |
+| stores    | `stores/x.store.ts`        | `zustand/vanilla` stores, bound to React with `bindStore`                    |
 
 `index.ts`, `routes.ts`, `locales/{en,id}.ts`, `*.config.ts`, `*.worker.ts`, `*.d.ts`, `app/router/paths.ts` and tests
 keep their own role. `rona/filename-convention` checks the names: PascalCase for component files and for component folders that have a same-named entry, `kebab-case` plus the kind suffix elsewhere. `rona/max-lines` caps a file at 300 lines (a page at 120; the unsplit exceptions are listed in `PENDING` in `oxlint/structure.config.ts`). `node scripts/split.ts <file>` moves misplaced declarations and rewrites their importers.
