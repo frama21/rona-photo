@@ -7,7 +7,7 @@ export function ImportProgress() {
   const running = operations.find(op => op.state === "running")
   if (!running) return null
   return (
-    <div className="flex w-80 items-center gap-2 text-xs text-muted-foreground">
+    <div className="flex w-80 items-center justify-center gap-2 text-xs text-muted-foreground">
       <Spinner />
       <span className="truncate">{running.label}</span>
       {running.progress >= 0 && (
