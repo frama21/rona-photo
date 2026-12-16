@@ -222,7 +222,7 @@ Without WebGPU or WebGL2, the app falls back to a CPU preview of the core adjust
 Virtual), and the `asChild` prop. A guard fails the build if any of them returns. Virtualisation is an in-repo core
 of roughly 40 lines, and composition uses Base UI's `render` prop.
 
-**Bundled AI models** (in `public/models/`):
+**Bundled AI models** (in `src/core/ai/models/`):
 
 | Model              | Purpose                                        |
 | ------------------ | ---------------------------------------------- |
@@ -790,7 +790,7 @@ The persisted-store oracle must stay green.
 
 ### 11.7 Updating an AI model
 
-1. Replace the `.onnx` file in `public/models/` (same name).
+1. Replace the `.onnx` file in `src/core/ai/models/` (same name).
 2. Run `pnpm models:manifest`. It recomputes size and SHA-256 and bumps the version when the hash changes.
 3. Run `pnpm check:models`. It checks the file, the licence and the attribution.
 4. Commit the updated `src/core/ai/model-manifest.data.json`.

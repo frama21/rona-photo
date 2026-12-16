@@ -6,8 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Nothing you did is lost or ends up on the wrong photo when two things happen at once. First step of the headless core
-(ADR-0058); the app looks the same.
+Nothing you did is lost or ends up on the wrong photo when two things happen at once. The engine now stands on its own
+(headless core, ADR-0058); the app looks the same.
 
 ### Added
 
@@ -28,6 +28,8 @@ Nothing you did is lost or ends up on the wrong photo when two things happen at 
 - **Reload and Keep mine**, asked when a project changed outside RONA, keep the version that was not used as a file
   beside the project.
 - **AI agents** are told RONA is busy while you drag a Develop control.
+- **AI models** are stored once on your device (they used to be kept twice), and an update downloads only the model
+  that changed. Models you already have are not downloaded again.
 
 ### Fixed
 

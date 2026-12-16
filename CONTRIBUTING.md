@@ -343,9 +343,9 @@ export const createMySlice: SliceCreator<MySlice> = (set, get) => ({
 
 ## 7. Updating an AI Model
 
-Full procedure: [`public/models/README.md`](public/models/README.md#updating-a-model). Short version:
+Full procedure: [`src/core/ai/models/README.md`](src/core/ai/models/README.md#updating-a-model). Short version:
 
-1. Replace the `.onnx` file in `public/models/` (same filename).
+1. Replace the `.onnx` file in `src/core/ai/models/` (same filename).
 2. `pnpm models:manifest` — recomputes size/SHA-256 and bumps the version automatically when the
    hash changed.
 3. `pnpm check:models` — confirms the manifest matches the file, has a licence and attribution, and
