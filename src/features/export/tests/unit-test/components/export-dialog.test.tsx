@@ -5,6 +5,8 @@ import { defaultSettings, insertAtCursor, mergeSettings } from "@/features/expor
 import { watermarkOrigin } from "@/core/export/helpers"
 import { resolutionPpi } from "@/core/codecs/exif/helpers"
 import type { ExportSettings, WatermarkSettings } from "@/core/entities/preset"
+import type { ImageRecord } from "@/core/entities/image-record"
+import { makeImageRecord } from "@/test/factories"
 
 afterEach(cleanup)
 
@@ -46,6 +48,30 @@ describe("MetadataSection", () => {
     expect(setCameraInfo).toHaveBeenCalledWith(false)
     fireEvent.click(screen.getByRole("switch", { name: "Location (GPS)" }))
     expect(update).toHaveBeenCalledWith("includeLocation", true)
+  })
+})
+
+describe("MetadataSection location warning", () => {
+  const withGps = makeImageRecord("gps", { exif: { gps: { lat: 1, lng: 2 } } })
+  const without = makeImageRecord("plain")
+  const formOf = (includeLocation: boolean, records: ImageRecord[]) => ({
+    settings: { ...defaultSettings(85), includeLocation },
+    update: vi.fn(),
+    records,
+    cameraInfo: false,
+    setCameraInfo: vi.fn()
+  })
+
+  it("warns when location is on and a photo in the batch has one", () => {
+    render(<MetadataSection form={formOf(true, [without, withGps])} />)
+    expect(screen.getByRole("note").textContent).toBeTruthy()
+  })
+
+  it("stays quiet when location is off, or no photo has one", () => {
+    const { rerender } = render(<MetadataSection form={formOf(false, [withGps])} />)
+    expect(screen.queryByRole("note")).toBeNull()
+    rerender(<MetadataSection form={formOf(true, [without])} />)
+    expect(screen.queryByRole("note")).toBeNull()
   })
 })
 
