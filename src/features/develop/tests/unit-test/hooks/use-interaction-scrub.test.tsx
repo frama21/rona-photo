@@ -1,5 +1,5 @@
 /** useInteractionScrub pairs begin/end, ignores repeats and ends on unmount; a drag source calls it. */
-import { describe, it, expect, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, beforeEach, afterEach } from "bun:test"
 import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react"
 import { useState } from "react"
 import { useEditorStore } from "../../../stores"

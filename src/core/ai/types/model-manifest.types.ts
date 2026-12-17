@@ -9,3 +9,10 @@ export interface ModelEntry {
   credit?: string
   source: string
 }
+
+/** One cached copy of a model, and whether it is the one under the current key. */
+export interface CachedCopy {
+  cache: Cache
+  request: Request
+  current: boolean
+}

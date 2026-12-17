@@ -14,6 +14,7 @@ export const id: Record<keyof typeof en, string> = {
     "Tarik foto atau folder ke sini, atau tekan Enter untuk memilih file",
   "import.import-dialog.duplicates-skipped": "{count, plural, other {# foto yang diduga duplikat dilewati}}",
   "import.import-dialog.failed-count": "{count} gagal",
+  "import.import-dialog.folder-not-writable": "Folder proyek tidak bisa ditulisi",
   "import.import-dialog.import": "Impor",
   "import.import-dialog.import-count": "Impor {count} foto",
   "import.import-dialog.import-failed": "Impor gagal",

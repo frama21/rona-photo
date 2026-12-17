@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 import { ChevronLeft, Image as ImageIcon, Type } from "lucide-react"
-import type { WatermarkKind } from "@/shared/entities/preset"
+import type { WatermarkKind } from "@/core/entities/preset"
 import { Button, Input, SegmentedControl } from "@/shared/components/ui"
 import type { ExportForm } from "@/features/export/types"
 import { WatermarkPreview } from "./WatermarkPreview"

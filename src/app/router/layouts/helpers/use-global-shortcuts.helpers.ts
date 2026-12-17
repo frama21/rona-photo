@@ -1,7 +1,7 @@
 import type { AppStore } from "@/app/stores"
 import { undoLibraryAction } from "@/shared/services/catalog/helpers/batch-undo.helpers"
 import { visibleImages } from "@/shared/services/catalog/helpers/filtering.helpers"
-import type { ColorLabel, Flag, Rating } from "@/shared/entities/image-record"
+import type { ColorLabel, Flag, Rating } from "@/core/entities/image-record"
 import {
   effectiveShortcut,
   isCharacterShortcut,

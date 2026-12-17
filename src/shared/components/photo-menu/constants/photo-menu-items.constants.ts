@@ -1,4 +1,4 @@
-import type { ColorLabel } from "@/shared/entities/image-record"
+import type { ColorLabel } from "@/core/entities/image-record"
 import type { MessageKey } from "@/shared/i18n"
 
 export const LABEL_MENU: { value: ColorLabel; labelKey: MessageKey }[] = [

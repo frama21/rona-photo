@@ -1,12 +1,17 @@
-import { vi } from "vitest"
+import { vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { useAppStore } from "@/app/stores"
 import { makeImageRecord } from "./factories"
 
 /** Records what would be persisted; the real storage backend needs OPFS/IndexedDB. */
-export const writeProjectDB = vi.fn(async () => undefined)
-vi.mock("@/core/storage/services/storage.service", () => ({
+export const writeProjectDB = vi.fn(async () => ({ backedUp: true }))
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     opfsProjectDir: async () => null,
+    projectDBVersion: async (_id: string, folder?: FileSystemDirectoryHandle | null) =>
+      folder ? String((await (await folder.getFileHandle(".rona-db.json")).getFile()).lastModified) : null,
+    readProjectDB: async () => null,
+    writeConflictCopy: async () => "copy.json",
     get writeProjectDB() {
       return writeProjectDB
     }

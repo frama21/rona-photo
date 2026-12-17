@@ -1,5 +1,5 @@
 /** Size/depth guards before parsing untrusted input (SRS-NFR-018). */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { assertSize, InputLimitError, isWithinJsonDepth } from "@/shared/services"
 
 describe("assertSize", () => {

@@ -83,7 +83,7 @@ export class ZoomTileCache {
 
   /** Drops every tile and closes its bitmap. */
   clear(): void {
-    for (const key of [...this.tiles.keys()]) this.drop(key)
+    for (const key of this.tiles.keys()) this.drop(key)
   }
 
   /**

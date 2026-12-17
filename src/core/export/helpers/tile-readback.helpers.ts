@@ -1,5 +1,5 @@
 import type { Renderer } from "@/core/render/types"
-import { flipRowsInPlace } from "@/core/render/helpers/tile-uniforms.helpers"
+import { flipRowsInPlace } from "@/core/render/helpers"
 
 /**
  * Reads a renderer's last (tile) render as top-down RGBA: 8-bit through the same RGBA8 copy the preview and

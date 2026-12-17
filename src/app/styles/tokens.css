@@ -3,7 +3,7 @@
  *
  * Neutral (R=G=B) chrome, one accent, a two-tone focus ring. Values are plain colours (no HSL triplets) so
  * `color-mix()` and opacity modifiers work everywhere. Components never carry colour literals — they use these tokens
- * (guard: `pnpm check:tokens`), and every text/graphic pair is re-checked in CI (`pnpm check:contrast`, SRS-A11-004).
+ * (guard: `bun run check:tokens`), and every text/graphic pair is re-checked in CI (`bun run check:contrast`, SRS-A11-004).
  *
  * Theme is `data-theme` on <html> (set pre-paint by src/app/theme-init.ts); light is the :root default.
  * Accent is `data-accent` (ember | teal | blue), ember by default (ADR-0039); only the accent tokens change,

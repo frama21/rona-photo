@@ -1,4 +1,4 @@
-import { resolveExportProfile } from "@/core/export/helpers"
+import { resolveExportProfile } from "@/core/export"
 import type { ImportProfile } from "@/shared/services/catalog/types"
 import type { ConnectionHints } from "@/shared/types"
 import { isBatteryLow } from "@/shared/services/battery.service"

@@ -2,6 +2,15 @@
 // shrinks: a hit that is not already listed is a new deep import, printed and refused. `--init` accepts every hit.
 import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { resolve } from "node:path"
+
+/**
+ * Orders two strings by UTF-16 code units, like the default `sort()`: stable across locales and runtimes.
+ * @param a - First string.
+ * @param b - Second string.
+ * @returns Negative, zero or positive.
+ */
+const byCode = (a: string, b: string): number => Number(a > b) - Number(a < b)
 
 const FILE = "oxlint/deep-import-baseline.json"
 const old: Record<string, string[]> = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : {}
@@ -15,8 +24,8 @@ function currentHits(): Record<string, string[]> {
   let out = ""
   try {
     out = execFileSync(
-      "pnpm",
-      ["exec", "oxlint", "-c", "oxlint/structure-rules.oxlintrc.json", "-f", "unix", "src"],
+      resolve("node_modules/.bin/oxlint"),
+      ["-c", "oxlint/structure-rules.oxlintrc.json", "-f", "unix", "src"],
       {
         encoding: "utf8"
       }
@@ -27,9 +36,11 @@ function currentHits(): Record<string, string[]> {
     writeFileSync(FILE, `${JSON.stringify(old, null, 2)}\n`)
   }
   const hits: Record<string, string[]> = {}
-  for (const m of out.matchAll(/^(src\/[^:]+):\d+:\d+: Import "([^"]+)" reaches past/gm))
-    (hits[m[1]] ??= []).push(m[2])
-  for (const k of Object.keys(hits)) hits[k] = [...new Set(hits[k])].sort()
+  for (const m of out.matchAll(/^(src\/[^:]+):\d+:\d+: Import "([^"]+)" reaches past/gm)) {
+    hits[m[1]] ??= []
+    hits[m[1]].push(m[2])
+  }
+  for (const k of Object.keys(hits)) hits[k] = [...new Set(hits[k])].sort(byCode)
   return hits
 }
 

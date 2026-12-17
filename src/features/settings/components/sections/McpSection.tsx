@@ -10,7 +10,7 @@ import {
   Spinner,
   Switch
 } from "@/shared/components/ui"
-import { MCP_BRIDGE_PORTS } from "@/shared/entities/mcp-bridge"
+import { MCP_BRIDGE_PORTS } from "@/core/entities/mcp-bridge"
 import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 import { agentConfigSnippet, statusTone } from "./helpers"
@@ -48,7 +48,10 @@ export function McpSection() {
   const withCode = (text: string) =>
     text.split("`").map((part, i) =>
       i % 2 ? (
-        <code key={i} className="font-mono text-xs">
+        <code
+          key={i} // NOSONAR: the parts come from splitting a fixed message and are never reordered, so the position is their identity
+          className="font-mono text-xs"
+        >
           {part}
         </code>
       ) : (

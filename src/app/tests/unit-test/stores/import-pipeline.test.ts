@@ -1,9 +1,11 @@
 /** The staged import (ADR-0028): in-order insertion in growing batches, bounded concurrency, dedupe before insert, cancel. */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { waitUntil } from "@/test/wait"
 
 const writeAsset = vi.fn(async () => undefined)
 const deleteAssetsFor = vi.fn(async () => undefined)
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   initStorage: async () => undefined,
   storage: {
     writeAsset: (...a: unknown[]) => writeAsset(...(a as [])),
@@ -16,7 +18,7 @@ vi.mock("@/core/storage/services/storage.service", () => ({
 /** Decoder stand-in: latency per file is set by its name (`slow-*`), the hash by `dupe-*`. */
 let inFlight = 0
 let maxInFlight = 0
-vi.mock("@/core/codecs/decode/services/decode-image.service", () => ({
+await mockModule("@/core/codecs/decode/services/decode-image.service", () => ({
   isRawFile: (name: string) => name.endsWith(".CR2"),
   UnsupportedFormatError: class extends Error {},
   decodeImageFile: async (file: File) => {
@@ -28,30 +30,33 @@ vi.mock("@/core/codecs/decode/services/decode-image.service", () => ({
     return { bitmap: { close() {}, width: 8, height: 8 }, width: 8, height: 8 }
   }
 }))
-vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
+await mockModule("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
   generateThumbnails: async () => [{ name: "sm", blob: new Blob(["x"]), width: 1, height: 1 }]
 }))
 /** Hashes handed out in order (one per imported photo); empty = every photo gets the all-zero hash. */
-const hashes = vi.hoisted(() => ({ queue: [] as string[] }))
-vi.mock("@/core/codecs/decode/helpers/phash.helpers", () => ({
+const hashes = { queue: [] as string[] }
+await mockModule("@/core/codecs/decode/helpers/phash.helpers", () => ({
   computePHash: () => hashes.queue.shift() ?? "0000000000000000"
 }))
-vi.mock("@/core/codecs/exif/helpers/extract-exif.helpers", () => ({ extractExif: async () => ({}) }))
-const concurrency = vi.hoisted(() => ({ value: 2 }))
-vi.mock("@/shared/services/catalog/helpers/import-profile.helpers", () => ({
+await mockModule("@/core/codecs/exif/helpers/extract-exif.helpers", () => ({ extractExif: async () => ({}) }))
+const concurrency = { value: 2 }
+await mockModule("@/shared/services/catalog/helpers/import-profile.helpers", () => ({
   importProfile: () => ({ concurrency: concurrency.value })
 }))
 const warm = vi.fn()
-vi.mock("@/shared/services/processing/services/warmup.service", () => ({
+await mockModule("@/shared/services/processing/services/warmup.service", () => ({
   warmLinearCaches: (...a: unknown[]) => warm(...a)
 }))
-vi.mock("@/shared/services/catalog/services/project.service", () => ({
+await mockModule("@/shared/services/catalog/services/project.service", () => ({
   refreshRecentCount: async () => undefined,
   onProjectSwitch: () => undefined
 }))
 
 import { useAppStore } from "@/app/stores"
-import { importFiles } from "@/shared/services/catalog"
+import { MAX_CATALOG_SIZE } from "@/app/config"
+import { importFiles, isImporting, stopImport } from "@/shared/services/catalog"
+import { dirHandles } from "@/shared/services/catalog/services/project-registry.service"
+import { FakeDir } from "../../../../test/fake-dir"
 
 const scanned = (names: string[]) =>
   names.map(n => ({ relativePath: n, file: new File(["x"], n, { type: "image/jpeg" }) }))
@@ -62,6 +67,7 @@ beforeEach(() => {
   maxInFlight = 0
   concurrency.value = 2
   useAppStore.setState(useAppStore.getInitialState(), true)
+  dirHandles.set("p1", new FakeDir("p").handle) // the folder the originals are copied into
   useAppStore.getState().catalog.setProject({
     id: "p1",
     name: "P",
@@ -93,9 +99,9 @@ describe("importFiles", () => {
     const adds: string[][] = []
     const original = useAppStore.getState().catalog.addImages
     useAppStore.setState(s => {
-      s.catalog.addImages = records => {
+      s.catalog.addImages = (records, projectId) => {
         adds.push(records.map(r => r.fileName))
-        original(records)
+        return original(records, projectId)
       }
     })
     const names = ["slow-1.jpg", "b.jpg", "c.jpg", "d.jpg", "e.jpg", "f.jpg", "g.jpg", "h.jpg"]
@@ -151,9 +157,10 @@ describe("importFiles", () => {
     const controller = new AbortController()
     const original = useAppStore.getState().catalog.addImages
     useAppStore.setState(s => {
-      s.catalog.addImages = records => {
-        original(records)
+      s.catalog.addImages = (records, projectId) => {
+        const added = original(records, projectId)
         controller.abort() // the user cancels as soon as the first photos appear
+        return added
       }
     })
     const names = Array.from({ length: 12 }, (_, i) => `n${i}.jpg`)
@@ -165,6 +172,83 @@ describe("importFiles", () => {
     // Files written for photos that never made it into the catalog are removed again.
     expect(deleteAssetsFor).toHaveBeenCalled()
     expect(useAppStore.getState().status.operations.some(o => o.state === "running")).toBe(false)
+  })
+
+  /** Puts another project into the store, as switching does. */
+  const openOther = () =>
+    useAppStore.setState(s => {
+      s.catalog.projectId = "p2"
+      s.catalog.images = []
+      s.catalog.activeImageId = null
+    })
+
+  it("1: photos still being imported never land in the project opened meanwhile, and their files are removed", async () => {
+    const written = new Set<string>()
+    writeAsset.mockImplementation((async (project: string, _kind: string, name: string) => {
+      if (project === "p1") written.add(name.split(".")[0])
+    }) as never)
+    deleteAssetsFor.mockImplementation((async (_project: string, id: string) => void written.delete(id)) as never)
+    let kept = 0
+    const unsub = useAppStore.subscribe(s => {
+      kept = s.catalog.images.length
+      if (kept === 0) return
+      unsub()
+      openOther() // the moment the first photo is in
+    })
+    const summary = await importFiles(scanned(Array.from({ length: 12 }, (_, i) => `n${i}.jpg`)))
+    expect(useAppStore.getState().catalog.images).toEqual([])
+    expect(summary.cancelled).toBe(true)
+    expect(summary.imported).toBe(kept)
+    await waitUntil(() => expect(written.size).toBe(kept)) // nobody waits for the clean-up
+    expect(useAppStore.getState().status.operations.some(o => o.state === "running")).toBe(false)
+  })
+
+  it("1: an import meant for a project that is no longer open does not start", async () => {
+    openOther()
+    const summary = await importFiles(scanned(["a.jpg"]), { projectId: "p1" })
+    expect(summary).toMatchObject({ imported: 0, cancelled: true })
+    expect(useAppStore.getState().catalog.images).toEqual([])
+  })
+
+  it("1: stopping the import to leave returns at once, without waiting for the photo being decoded", async () => {
+    const run = importFiles(scanned(["slow-a.jpg", "slow-b.jpg"]))
+    await Promise.resolve()
+    expect(isImporting()).toBe(true)
+    const began = performance.now()
+    stopImport()
+    expect((await run).cancelled).toBe(true)
+    expect(performance.now() - began).toBeLessThan(20) // a slow photo takes 30 ms
+    expect(isImporting()).toBe(false)
+    expect(useAppStore.getState().catalog.images).toEqual([])
+    await waitUntil(() => expect(deleteAssetsFor).toHaveBeenCalledTimes(2)) // the decodes that were running
+  })
+
+  it("5: a second import waits its turn, so it sees the first one's photos as duplicates", async () => {
+    hashes.queue.push("00000000000000ff", "ff000000000000ff", "00000000000000ff", "ff000000000000ff")
+    const first = importFiles(scanned(["slow-a.jpg", "b.jpg"]), { skipDuplicates: true })
+    const second = importFiles(scanned(["a.jpg", "b.jpg"]), { skipDuplicates: true })
+    const labels = useAppStore.getState().status.operations.map(o => o.label)
+    expect(labels).toEqual([expect.stringMatching(/waiting/i)])
+    expect((await first).imported).toBe(2)
+    expect(await second).toMatchObject({ imported: 0, skippedDuplicates: 2 })
+    expect(useAppStore.getState().catalog.images).toHaveLength(2)
+  })
+
+  it("5: two imports at once cannot go past the catalog limit together", async () => {
+    const full = Array.from({ length: MAX_CATALOG_SIZE - 3 }, (_, i) => ({ id: `x${i}`, phash: "" }))
+    useAppStore.setState(s => void (s.catalog.images = full as never))
+    await Promise.all([importFiles(scanned(["a.jpg", "b.jpg"])), importFiles(scanned(["c.jpg", "d.jpg"]))])
+    expect(useAppStore.getState().catalog.images).toHaveLength(MAX_CATALOG_SIZE)
+  })
+
+  it("5: an import cancelled while it waits never starts", async () => {
+    const first = importFiles(scanned(["slow-a.jpg"]))
+    const second = importFiles(scanned(["b.jpg"]))
+    const waiting = useAppStore.getState().status.operations[0]
+    useAppStore.getState().status.cancelOperation(waiting.id)
+    expect((await second).cancelled).toBe(true)
+    await first
+    expect(useAppStore.getState().catalog.images.map(i => i.fileName)).toEqual(["slow-a.jpg"])
   })
 
   it("an already-aborted signal imports nothing", async () => {

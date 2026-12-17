@@ -17,7 +17,7 @@ import { ScreenChange } from "./screen"
 export function AppShell({ view, children }: Readonly<{ view: "library" | "develop"; children: ReactNode }>) {
   // A shell mounted inside a View Transition already cross-fades in with it: playing the enter animation too restarts
   // from opacity 0 when the transition ends (a blank frame, then a second fade). Decided once, at mount.
-  const [enter] = useState(() => !document.documentElement.hasAttribute("data-vt"))
+  const [enter] = useState(() => document.documentElement.dataset.vt === undefined)
   if (view === "develop") {
     return (
       // Mobile (UID §8.2): the photo fills the whole screen; the navbar and the tool chrome float over it

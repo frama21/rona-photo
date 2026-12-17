@@ -22,7 +22,7 @@ export function LauncherFrame({ className }: Readonly<{ className?: string }>) {
   return (
     // The click on the bare frame is a pointer shortcut; keyboard users have the buttons inside.
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-    <div
+    <div // NOSONAR: the frame holds real buttons, so it cannot be a button itself (no button inside a button)
       onClick={e => {
         // Only the bare frame: its buttons and the name field do their own thing.
         if ((e.target as HTMLElement).closest("button, input, form")) return

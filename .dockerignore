@@ -8,7 +8,9 @@ playwright-report
 storybook-static
 graphify-out
 perf
-design-system
+# The guide copy stays out, but the build imports the shared code in design-system/lib.
+design-system/*
+!design-system/lib
 .git
 .claude
 .env*

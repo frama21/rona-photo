@@ -1,4 +1,4 @@
-import type { ExportSettings } from "@/shared/entities/preset"
+import type { ExportSettings } from "@/core/entities/preset"
 import type { t as Translate } from "@/shared/i18n"
 import { COLOR, RESIZE } from "@/features/export/constants"
 

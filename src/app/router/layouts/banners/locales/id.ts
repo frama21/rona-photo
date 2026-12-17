@@ -8,6 +8,8 @@ export const id: Record<keyof typeof en, string> = {
   "shell.project-banners.retry-save": "Coba lagi",
   "shell.project-banners.this-project-was-saved":
     "Proyek ini disimpan oleh RONA versi yang lebih baru, jadi dibuka dalam mode hanya-baca dan perubahanmu tidak akan disimpan. Perbarui RONA untuk mengeditnya.",
+  "shell.project-banners.photos-unreadable":
+    "{count, plural, other {# foto di project ini tidak bisa dibaca}} dari penyimpanan browser, jadi project dibuka baca-saja untuk melindungi yang tersisa. File aslimu tidak diubah.",
   "shell.project-banners.update-note":
     "Pekerjaanmu tersimpan. Versi baru dipasang saat kamu menutup proyek ini, atau muat ulang sekarang.",
   "shell.project-banners.update-ready": "Versi baru sudah siap",

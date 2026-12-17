@@ -1,4 +1,4 @@
-import type { RetouchSpot } from "@/shared/entities/edit-settings"
+import type { RetouchSpot } from "@/core/entities/edit-settings"
 import type { PixelRect } from "@/core/export/types"
 
 /**

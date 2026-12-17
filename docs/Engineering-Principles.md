@@ -10,26 +10,26 @@
 ## 1. How to use this document
 
 - **While coding:** read the rule and the "Do / Don't" for the principle you are touching.
-- **Before merging:** run the checklist in §13 (mirrors the PR template in doc 06 Appendix B).
+- **Before merging:** run the checklist in §13 (mirrors the self-review checklist in doc 06 Appendix B).
 - **When handing over:** §11 lists what a new maintainer must find on day one.
 - **When a rule must be broken:** add an inline waiver that cites an ADR; waivers are counted and reported.
 
 ## 2. Principle map and enforcement
 
-| Principle                   | Core rule (one line)                                                       | Main enforcement                                                                                               |
-| --------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| DRY                         | One source of truth per fact, algorithm and constant                       | Named-utility test (one export each), token/i18n catalogues, param metadata                                    |
-| YAGNI                       | Build only what a requirement asks for now                                 | Requirement-linked PRs, dependency ADRs, "no speculative options" review question                              |
-| KISS                        | Prefer the simplest correct design                                         | `rona/max-lines` (300 code lines, 120 for pages), `check:files` ratchet (400); route table over router library |
-| SOLID                       | Small responsibilities, extensible by registration, depend on abstractions | Layer/feature boundaries, registries, ports/adapters, interface segregation reviews                            |
-| Clean code                  | Names explain, functions do one thing, comments say _why_                  | oxlint, Prettier, naming conventions, TSDoc on public APIs                                                     |
-| Reusable                    | Extract at the third use, not the first; keep reuse behind public APIs     | Rule of three, `shared/` promotion checklist, design-system Storybook for shared UI                            |
-| Semantic                    | Use elements, tokens, names and versions that mean what they say           | `jsx-a11y`, semantic tokens only, Conventional Commits, SemVer                                                 |
-| Well documented             | Docs live with code and change with code                                   | Docs-as-code, ADRs, per-feature README, doc ownership check                                                    |
-| Easy to understand          | A newcomer follows a flow in one pass                                      | Structure map, naming rules, size limits, glossary                                                             |
-| Easy to use                 | Good defaults, forgiving UX, ergonomic APIs                                | UX principles (doc 03), API design rules, error-message rules                                                  |
-| Easy to handover            | Anyone can build, run, test, release and debug from the repo alone         | Handover kit, runbooks, clean-machine drill                                                                    |
-| Accessibility (WCAG 2.2 AA) | Every feature is operable, perceivable, understandable, robust             | `jsx-a11y`, axe in e2e, contrast script, manual audit, definition of done                                      |
+| Principle                   | Core rule (one line)                                                       | Main enforcement                                                                                                             |
+| --------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| DRY                         | One source of truth per fact, algorithm and constant                       | Review (one owner per utility), token/i18n catalogues, param metadata                                                        |
+| YAGNI                       | Build only what a requirement asks for now                                 | Requirement-linked PRs, dependency ADRs, "no speculative options" review question                                            |
+| KISS                        | Prefer the simplest correct design                                         | `rona/max-lines` (300 code lines, 120 for pages), `check:files` ratchet (400); one typed `paths` builder over a small router |
+| SOLID                       | Small responsibilities, extensible by registration, depend on abstractions | Layer/feature boundaries, registries, ports/adapters, interface segregation reviews                                          |
+| Clean code                  | Names explain, functions do one thing, comments say _why_                  | oxlint, `bun fmt`, naming conventions, TSDoc on public APIs                                                                  |
+| Reusable                    | Extract at the third use, not the first; keep reuse behind public APIs     | Rule of three, `shared/` promotion checklist, design-system Storybook for shared UI                                          |
+| Semantic                    | Use elements, tokens, names and versions that mean what they say           | `jsx-a11y`, semantic tokens only, Conventional Commits, SemVer                                                               |
+| Well documented             | Docs live with code and change with code                                   | Docs-as-code, ADRs, per-feature README, `check:adr`                                                                          |
+| Easy to understand          | A newcomer follows a flow in one pass                                      | Structure map, naming rules, size limits, glossary                                                                           |
+| Easy to use                 | Good defaults, forgiving UX, ergonomic APIs                                | UX principles (doc 03), API design rules, error-message rules                                                                |
+| Easy to handover            | Anyone can build, run, test, release and debug from the repo alone         | Handover kit, runbooks, clean-machine drill                                                                                  |
+| Accessibility (WCAG 2.2 AA) | Every feature is operable, perceivable, understandable, robust             | `jsx-a11y`, axe in e2e, contrast script, manual audit, definition of done                                                    |
 
 ## 3. DRY — Don't Repeat Yourself
 
@@ -44,14 +44,14 @@
 5. DRY is about **knowledge**, not text: two similar-looking functions with different reasons to change stay separate.
 
 ```ts
-// Don't                                   // Do
+// Don't                                   // Do (inside core)
 const c1 = Math.min(1, Math.max(0, v))
 import { clamp01 } from "@/core/helpers"
 const c2 = v < 0 ? 0 : v > 1 ? 1 : v
 const c = clamp01(v)
 ```
 
-**Enforcement.** Not a `jscpd` percentage gate — not adopted, no such tool or config exists in the repo; a named-utility test asserts one export each (SRS-ARC-008); token-literal lint; i18n literal lint; `no-restricted-imports` for banned duplicate paths.
+**Enforcement.** Not a `jscpd` percentage gate — not adopted, no such tool or config exists in the repo; one exported implementation per utility is held by review (SRS-ARC-008); `check:tokens` for colour literals; `check:i18n` for string literals; `rona/core-door` keeps one path into the engine.
 
 ## 4. YAGNI — You Aren't Gonna Need It
 
@@ -65,7 +65,7 @@ const c = clamp01(v)
 4. Delete dead code in the same PR that makes it dead.
 5. Deferred features (PRD §8.3) stay deferred; the architecture only keeps the _seam_ (e.g. mask-kind registry), not the feature.
 
-**Enforcement.** PR template field for requirement IDs; dependency-guard script and ADR requirement; `ts-prune`/`knip`-style unused-export report in CI (proposed).
+**Enforcement.** requirement IDs in the self-review checklist (§13); dependency-guard script and ADR requirement; a `ts-prune`/`knip`-style unused-export report is proposed.
 
 ## 5. KISS — Keep It Simple
 
@@ -74,24 +74,24 @@ const c = clamp01(v)
 **Rules**
 
 1. Pick the simplest design that satisfies the requirement and passes the tests; write down why a complex option was rejected.
-2. Limits: a file stays within 300 lines of code, a `pages/*Page.tsx` within 120 (blank and comment lines don't count; `rona/max-lines`, with a baseline of files still to split, and the `check:files` ratchet at 400). As guidelines, not lint rules: cyclomatic complexity ≤ 10; function ≤ 50 lines; component ≤ 250 lines; ≤ 4 parameters (use an options object beyond that); nesting ≤ 3; no nested ternaries.
+2. Limits: a file stays within 300 lines of code, a `pages/*Page.tsx` within 120 (blank and comment lines don't count; `rona/max-lines`, whose list of files still to split is empty, and the `check:files` ratchet at 400). As guidelines, not lint rules: cyclomatic complexity ≤ 10; function ≤ 50 lines; component ≤ 250 lines; ≤ 4 parameters (use an options object beyond that); nesting ≤ 3; no nested ternaries.
 3. Prefer data over code (tables, registries) to long `switch` chains.
 4. Prefer composition over inheritance; prefer functions over classes unless state and lifecycle are the point (e.g. `RenderController`).
 5. No clever code: if it needs a comment to be understood, rename or restructure first.
 
-**Enforcement.** oxlint `rona/max-lines` and `pnpm check:files` (no complexity, function-length, parameter or nesting rule is configured; those limits are review items); waivers must cite an ADR (SRS-ARC-009).
+**Enforcement.** oxlint `rona/max-lines` and `bun run check:files` (no complexity, function-length, parameter or nesting rule is configured; those limits are review items); waivers must cite an ADR (SRS-ARC-009).
 
 ## 6. SOLID (applied to TypeScript and React)
 
-| Letter                      | Meaning in RONA                                         | Example                                                                                                                                               | Anti-pattern to avoid                              |
-| --------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| **S** Single responsibility | A module has one reason to change                       | `ImageViewer` split into viewer, crop overlay, mask gizmos, retouch overlay, input hook                                                               | 700-line component mixing input, drawing and state |
-| **O** Open/closed           | Extend by registering, not by editing callers           | Mask-kind registry; migration registry; panel-section registry; shortcut registry                                                                     | `switch (mask.kind)` repeated in five files        |
-| **L** Liskov substitution   | Implementations are interchangeable behind an interface | WebGL2, WebGPU and CPU backends all satisfy `Renderer` and pass the _same_ golden suite                                                               | A backend that throws where another returns        |
-| **I** Interface segregation | Consumers depend on the small part they need            | Thumbnails need `render` + `readPixels`; export needs the same plus `setSource` — expose narrow types                                                 | One 30-method "god" interface                      |
-| **D** Dependency inversion  | High-level code depends on abstractions                 | Persistence depends on the `core/storage` facade; features depend on `app/stores`, `shared/events` and entry points; core depends on nothing above it | Feature reading `localStorage` or OPFS directly    |
+| Letter                      | Meaning in RONA                                         | Example                                                                                                                                                                                                                         | Anti-pattern to avoid                              |
+| --------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| **S** Single responsibility | A module has one reason to change                       | `ImageViewer` split into viewer, crop overlay, mask gizmos, retouch overlay, input hook                                                                                                                                         | 700-line component mixing input, drawing and state |
+| **O** Open/closed           | Extend by registering, not by editing callers           | Mask-kind registry; migration registry; panel-section registry; shortcut registry                                                                                                                                               | `switch (mask.kind)` repeated in five files        |
+| **L** Liskov substitution   | Implementations are interchangeable behind an interface | WebGL2, WebGPU and CPU backends all satisfy `Renderer` and pass the _same_ golden suite                                                                                                                                         | A backend that throws where another returns        |
+| **I** Interface segregation | Consumers depend on the small part they need            | Thumbnails need `render` + `readPixels`; export needs the same plus `setSource` — expose narrow types                                                                                                                           | One 30-method "god" interface                      |
+| **D** Dependency inversion  | High-level code depends on abstractions                 | Persistence depends on the `core/storage` facade; features depend on `app/stores`, `shared/events` and entry points; core depends on nothing above it and is reached through five doors, `core/{edit,render,export,project,ai}` | Feature reading `localStorage` or OPFS directly    |
 
-**React-specific:** pages compose, components render, hooks orchestrate, `helpers/` compute, `services/` perform I/O, `stores/` hold state (one kind per file, ADR-0021). Props are minimal and typed; state lives at the lowest level that needs it; effects are for synchronising with the outside world, not for deriving state.
+**React-specific:** pages compose, components render, hooks orchestrate, `helpers/` compute, `services/` perform I/O, `stores/` hold state as `zustand/vanilla` stores that `bindStore` connects to React (one kind per file, ADR-0021; ADR-0058). Props are minimal and typed; state lives at the lowest level that needs it; effects are for synchronising with the outside world, not for deriving state.
 
 **Enforcement.** Layer/feature boundaries (SRS-ARC-003), registry tests, ports with in-memory doubles, review question "what is the single reason this file changes?".
 
@@ -104,7 +104,7 @@ const c = clamp01(v)
 | Types      | Strict TS; no `any` (waiver with reason); prefer `unknown` at boundaries then validate; discriminated unions for states; `readonly` by default in engine data                                             |
 | Errors     | Never swallow; convert to typed codes at boundaries; user-facing text only in the UI via i18n; no `catch {}` (OWASP A10:2025)                                                                             |
 | Comments   | Explain **why** (constraints, browser quirks, math choices) — never _what_; TSDoc on every public export; delete commented-out code                                                                       |
-| Formatting | Prettier; import order (React → libraries → aliases → relative → types); `cn()` for conditional classes                                                                                                   |
+| Formatting | `bun fmt` (`[fmt]` in `bunfig.toml`); import order (React → libraries → aliases → relative → types); `cn()` for conditional classes                                                                       |
 | Tests      | Test behaviour, not implementation; one reason to fail; deterministic; names read as sentences                                                                                                            |
 | State      | Immutable updates (immer in store); no mutation of props; no derived state stored                                                                                                                         |
 
@@ -137,12 +137,12 @@ export function nextRetryDelayMs(attempt: number): number {
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | HTML                 | Use the right element: `<button>` for actions, `<a>` for navigation, `<label>`, headings in order, lists for lists, `<dialog>` where suitable; ARIA only to fill gaps  |
 | Design tokens        | Name by **role** (`--fg-muted`, `--accent-soft`), not by value (`--grey-600`); components use roles                                                                    |
-| Code names           | Domain language (`EditSettings`, `commit`, `snapshot`); consistent verbs; error codes `E_AREA_REASON`                                                                  |
+| Code names           | Domain language (`EditSettings`, `commit`, `snapshot`); consistent verbs; typed errors                                                                                 |
 | Versions and commits | **SemVer** for releases; **Conventional Commits** (`feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `chore`); schema versions are integers with a migration per step |
 | i18n keys            | `feature.area.name`; keys describe meaning, not English text                                                                                                           |
 | Data                 | Units and ranges explicit (EV, Kelvin, px); no magic numbers — named constants                                                                                         |
 
-**Enforcement.** `jsx-a11y`, axe, key-naming check in `check:i18n`, token-role review.
+**Enforcement.** `jsx-a11y`, axe, catalogue checks in `check:i18n`, token-role review.
 
 ## 10. Well documented
 
@@ -153,34 +153,34 @@ export function nextRetryDelayMs(attempt: number): number {
 | Code           | TSDoc on public exports; comments for _why_; per-feature `README.md` (purpose, public API, dependencies, gotchas)   | With the code                    |
 | UI             | Design-system Storybook docs per component (props, states, a11y notes); RONA has no Storybook of its own (ADR-0054) | With the component               |
 | Operations     | Runbooks: release, rollback, model update, header verification, incident response                                   | With the process                 |
-| Changes        | `CHANGELOG.md` (Keep a Changelog); PR template with requirement IDs                                                 | Each release/PR                  |
+| Changes        | `CHANGELOG.md` (Keep a Changelog); requirement IDs from the self-review checklist                                   | Each release/PR                  |
 
 **Rules.** Docs-as-code (Markdown in the repo, reviewed like code); a PR that changes behaviour updates the doc **in the same PR**; each document has an owner; out-of-date docs are defects; the v1.3.0 "gotchas" list is preserved as **SRS-CON**.
 
-**Enforcement.** Doc-ownership check (TC-015), link checker, TSDoc/README presence check for new features, release checklist.
+**Enforcement.** `bun run check:adr` (TC-015, run by hand), JSDoc lint, review checklist, release checklist.
 
 ## 11. Easy to understand and easy to hand over
 
 ### 11.1 Easy to understand
 
-- **One structure, one vocabulary.** `app / features / core / shared` (ADR-0053); glossary in the README; the same word means the same thing everywhere.
-- **Predictable layout.** A feature holds kind folders (`components/`, `hooks/`, `helpers/`, `services/`, `stores/`, `constants/`, `types/`, `locales/`, `pages/`, `tests/`) behind one `index.ts` (ADR-0053); tests sit beside the unit.
+- **One structure, one vocabulary.** `app / features / core / shared` (ADR-0053); `core` is a headless engine with no React or UI code (ADR-0058); glossary in the README; the same word means the same thing everywhere.
+- **Predictable layout.** A feature holds kind folders (`components/`, `hooks/`, `helpers/`, `services/`, `stores/`, `constants/`, `types/`, `locales/`, `pages/`, `tests/`) behind one `index.ts` or `routes.ts` (ADR-0053); tests sit in the unit's `tests/` folder, one per module in `core`.
 - **Small units.** Size and complexity limits (§5); flows read top-down.
 - **Explicit boundaries.** A reader can tell where a module may and may not reach (§2 of the SDD).
 - **Self-explaining errors and logs.** Typed codes with meaning.
 
 ### 11.2 Handover kit (Definition of "handover-ready")
 
-| Item                          | Content                                                                                                                                                                 |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `README.md`                   | What RONA is, quick start, scripts, structure map, links                                                                                                                |
-| `CONTRIBUTING.md`             | Recipes: add a feature slice, add a UI component, add a mask kind, add a migration, update a model, add a locale key                                                    |
-| `docs/`                       | The eight documents + ADR log + runbooks                                                                                                                                |
-| SRS-CON (in `SRS.md`)         | The deliberately unusual behaviours and _why_ — e.g. document-scoped CSP, `MODEL_VERSIONS`                                                                              |
-| Release and rollback runbooks | Step-by-step, including post-deploy checks                                                                                                                              |
-| Access checklist              | Hosting, domain, CI, package registry, secrets, 2FA — with recovery instructions (no secrets in the repo)                                                               |
-| Onboarding path               | **Day 1:** run, read structure, run tests. **Day 2:** trace one journey through the code. **Day 3:** ship a small fix through CI. **Week 1:** add a small feature slice |
-| **Handover drill**            | A person who did not write the code follows only the repo to build, test, change a token, add a key, release to preview (P4, WP-4.4)                                    |
+| Item                          | Content                                                                                                                                                                           |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `README.md`                   | What RONA is, quick start, scripts, structure map, links                                                                                                                          |
+| `CONTRIBUTING.md`             | Recipes: add a feature slice, a UI component (with its locale keys) or a store slice, update a model; testing and gotchas                                                         |
+| `docs/`                       | The eight documents + ADR log + runbooks                                                                                                                                          |
+| SRS-CON (in `SRS.md`)         | The deliberately unusual behaviours and _why_ — e.g. document-scoped CSP, `MODEL_VERSIONS`                                                                                        |
+| Release and rollback runbooks | Step-by-step, including post-deploy checks                                                                                                                                        |
+| Access checklist              | Hosting, domain, CI, package registry, secrets, 2FA — with recovery instructions (no secrets in the repo)                                                                         |
+| Onboarding path               | **Day 1:** run, read structure, run tests. **Day 2:** trace one journey through the code. **Day 3:** ship a small fix through `bun run ci`. **Week 1:** add a small feature slice |
+| **Handover drill**            | A person who did not write the code follows only the repo to build, test, change a token, add a key, release to preview (P4, WP-4.4)                                              |
 
 ## 12. Accessibility — WCAG 2.2 AA as an engineering principle
 
@@ -238,6 +238,7 @@ export function nextRetryDelayMs(attempt: number): number {
 
 ## 15. Revision history
 
-| Version | Date       | Change                                           |
-| ------- | ---------- | ------------------------------------------------ |
-| 0.1     | 2026-09-19 | First draft aligned to SDD 0.1 and Test Plan 0.1 |
+| Version | Date       | Change                                                                                                                        |
+| ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 0.1     | 2026-09-19 | First draft aligned to SDD 0.1 and Test Plan 0.1                                                                              |
+| 1.1     | 2026-12-16 | Brought in line with the code: headless engine and its doors, stores, test folders, and the enforcement that actually exists. |

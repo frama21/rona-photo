@@ -1,8 +1,6 @@
-import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { EditSettings } from "@/core/entities/edit-settings"
 import { AUTO_PARAMS } from "@/features/develop/components/edit-panel/constants/light-panel.constants"
 import { snap } from "@/shared/helpers"
-import { useAppStore } from "@/app/stores"
-import { useEditorStore } from "@/features/develop/stores"
 
 /**
  * Cuts an Auto result down to AUTO_PARAMS (the heuristic and the model also estimate white balance) and snaps each
@@ -18,15 +16,6 @@ export function toAutoSettings(settings: Partial<EditSettings>): Partial<EditSet
     if (snapped !== null) out[key] = snapped
   }
   return out as Partial<EditSettings>
-}
-
-/**
- * The photo being edited (or the active one).
- * @returns Its id, or null.
- */
-export function activeImageId(): string | null {
-  const s = useAppStore.getState()
-  return useEditorStore.getState().editingImageId ?? s.catalog.activeImageId
 }
 
 /**

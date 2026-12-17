@@ -1,5 +1,6 @@
-import type { EditSettings, PanelKey, PhotoLook } from "@/shared/entities/edit-settings"
-import type { Mask } from "@/shared/entities/masks"
+import type { EditSettings, PanelKey, PhotoLook } from "@/core/entities/edit-settings"
+import type { Mask } from "@/core/entities/masks"
+import type { StateCreator } from "zustand/vanilla"
 
 export type ToolType =
   "none" | "crop" | "brush" | "linear" | "radial" | "heal" | "clone" | "redeye" | "guided-upright"
@@ -31,6 +32,11 @@ export interface EditorState {
    * draft; the full render follows when it returns to 0.
    */
   interactions: number
+  /**
+   * Drags still running when another photo opened, and the photo they began on: their live values and their undo step
+   * stay with that photo instead of landing on the one now open.
+   */
+  leftDrag: { photoId: string | null; drags: number } | null
   zoom: number // 0 = fit
   pan: { x: number; y: number }
   /**
@@ -90,3 +96,45 @@ export interface EditorState {
   setViewport: (viewport: { cx: number; cy: number; w: number; h: number }) => void
   setBeforeAfter: (on: boolean) => void
 }
+
+/** A part of the editor store, written against its immer `set`. */
+export type EditorSlice<T> = StateCreator<EditorState, [["zustand/immer", never]], [], T>
+
+/** The mask part of the editor store. */
+export type EditorMaskSlice = Pick<
+  EditorState,
+  | "masks"
+  | "activeMaskId"
+  | "addMask"
+  | "addMaskObject"
+  | "updateMask"
+  | "deleteMask"
+  | "setActiveMask"
+  | "setMaskAdjustment"
+  | "clearMasks"
+>
+
+/** The tools and view part of the editor store. */
+export type EditorViewSlice = Pick<
+  EditorState,
+  | "activeTool"
+  | "brushSettings"
+  | "showMaskOverlay"
+  | "suppressMaskOverlay"
+  | "interactions"
+  | "leftDrag"
+  | "zoom"
+  | "pan"
+  | "viewport"
+  | "beforeAfter"
+  | "setActiveTool"
+  | "setBrushSettings"
+  | "setShowMaskOverlay"
+  | "setSuppressMaskOverlay"
+  | "beginInteraction"
+  | "endInteraction"
+  | "setZoom"
+  | "setPan"
+  | "setViewport"
+  | "setBeforeAfter"
+>

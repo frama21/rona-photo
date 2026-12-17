@@ -5,7 +5,7 @@
  */
 
 import type { IFD } from "utif"
-import { fileExtension } from "../helpers/formats.helpers"
+import { fileExtension } from "../helpers"
 import { MAX_TIFF_IFDS, MAX_TIFF_MEGAPIXELS, RAW_EXTENSIONS } from "@/core/codecs/decode/constants"
 import type { DecodeOptions, DecodeResult } from "@/core/codecs/decode/types"
 import type { LinearImage } from "@/core/color/types"

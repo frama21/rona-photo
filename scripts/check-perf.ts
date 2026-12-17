@@ -1,4 +1,4 @@
-// Compares the last `pnpm test:perf` run (perf/baseline.json) with the accepted gates (perf/thresholds.json).
+// Compares the last `bun run test:perf` run (perf/baseline.json) with the accepted gates (perf/thresholds.json).
 import { readFileSync } from "node:fs"
 
 interface PerfResult {

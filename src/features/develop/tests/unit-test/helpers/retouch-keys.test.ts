@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest"
-import type { RetouchSpot } from "@/shared/entities/edit-settings"
+import { describe, it, expect } from "bun:test"
+import type { RetouchSpot } from "@/core/entities/edit-settings"
 import { nudgeSpot, setSpotField, spotFields } from "../../../components/viewer/helpers/retouch-keys.helpers"
 
 const spot: RetouchSpot = {

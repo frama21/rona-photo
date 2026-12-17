@@ -8,7 +8,7 @@ import {
   type CurveChannel,
   type CurvePoint,
   type ToneCurve
-} from "@/shared/entities/edit-settings"
+} from "@/core/entities/edit-settings"
 import { useEditorStore } from "../../../../stores"
 import { useInteractionScrub } from "../../../../hooks"
 import {
@@ -210,8 +210,7 @@ export function PointCurveGraph(
         />
         {points.map(([x, y], i) => (
           <g
-            // Position is the identity while dragging; the index is stable within one gesture.
-            key={i}
+            key={i} // NOSONAR: points have no id; the index is the identity (data-index, drag, focus) and is stable within one gesture
             data-index={i}
             role="slider"
             tabIndex={0}

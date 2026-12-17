@@ -8,7 +8,7 @@
 import { useRef } from "react"
 import { useAppStore } from "@/app/stores"
 import { visibleImages } from "@/shared/services/catalog"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { sameIgnoringEdits } from "../helpers"
 
 /**

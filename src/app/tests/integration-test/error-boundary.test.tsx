@@ -1,6 +1,7 @@
-import { describe, it, expect, afterEach, vi } from "vitest"
+import { describe, it, expect, afterEach, vi } from "bun:test"
 import { cleanup, render, screen } from "@testing-library/react"
 import { GlobalErrorBoundary } from "../../providers"
+import { useAppStore } from "@/app/stores"
 import { getSnapshot, dismissToast } from "@/shared/components/ui/services/toast.service"
 
 afterEach(() => {
@@ -45,5 +46,35 @@ describe("GlobalErrorBoundary", () => {
     expect(screen.getByText("still here")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /reload/i })).toBeNull()
     expect(getSnapshot().map(i => i.description)).toEqual(["modal crashed"])
+  })
+
+  it("claims the edits are saved only when the last project write succeeded", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const note = () => screen.getByText(/bad data/).textContent ?? ""
+    const saved = () => useAppStore.getState().status.setDbSaveStatus("saved")
+    saved()
+    render(
+      <GlobalErrorBoundary>
+        <Boom message="bad data" />
+      </GlobalErrorBoundary>
+    )
+    expect(note()).toContain("saved locally")
+    cleanup()
+    useAppStore.getState().status.setDbSaveStatus("error")
+    render(
+      <GlobalErrorBoundary>
+        <Boom message="bad data" />
+      </GlobalErrorBoundary>
+    )
+    expect(note()).toContain("may not have been saved")
+    cleanup()
+    useAppStore.getState().status.setDbSaveStatus("saving")
+    render(
+      <GlobalErrorBoundary>
+        <Boom message="bad data" />
+      </GlobalErrorBoundary>
+    )
+    expect(note()).toContain("may not have been saved")
+    useAppStore.getState().status.setDbSaveStatus("idle")
   })
 })

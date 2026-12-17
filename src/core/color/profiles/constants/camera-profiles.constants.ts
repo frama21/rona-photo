@@ -1,5 +1,5 @@
 import type { CameraProfile } from "@/core/color/profiles/types"
-import type { CameraProfileId } from "@/shared/entities/edit-settings"
+import type { CameraProfileId } from "@/core/entities/edit-settings"
 
 /**
  * The bundled camera profiles (ADR-0023, made camera-neutral in ADR-0025). One global standard for every camera:

@@ -8,11 +8,8 @@
  */
 
 import type { LinearImage } from "@/core/color/types"
-import type { PhotoMatch } from "@/shared/entities/edit-settings"
-import { readPhotoMatch } from "@/shared/entities/edit-settings"
+import { readPhotoMatch } from "@/core/entities/edit-settings"
 import {
-  CLIP_HIGH,
-  CLIP_LOW,
   GRID_X,
   GRID_Y,
   HIST_X,
@@ -22,16 +19,23 @@ import {
   MIN_GAIN,
   MONO_PREVIEW_CHROMA,
   MONO_RAW_CHROMA,
-  QUANTILES,
-  RANK_WINDOW,
   RONA_COLOR,
   SUBSAMPLE,
   TONE_PREFERENCE
 } from "@/core/color/profiles/constants"
-import { cameraProfileFor, finishPv2 } from "@/core/color/profiles/helpers/camera-profile.helpers"
-import { buildHalfToFloatTable, cameraToWorking, deltaE2000, srgbToLab } from "@/core/color/helpers"
+import { cameraProfileFor, finishPv2 } from "./camera-profile.helpers"
+import { clampParams, meanError, minimise, toMatch } from "./photo-fit.helpers"
+import { histogramDistance, toneTargets } from "./photo-tone.helpers"
+import { buildHalfToFloatTable, cameraToWorking, srgbToLab } from "@/core/color/helpers"
 import { createSlicer } from "@/core/helpers"
-import type { Lab, Params, PhotoMatchResult, ToneTargets } from "@/core/color/profiles/types"
+import type {
+  FitCandidate,
+  FitInputs,
+  Lab,
+  Params,
+  PhotoMatchResult,
+  ToneTargets
+} from "@/core/color/profiles/types"
 
 /**
  * Block-averages a linear image in the working space (linear Rec.2020, baseline exposure applied).
@@ -103,184 +107,6 @@ function blockSrgb(rgba: ArrayLike<number>, gx = GRID_X, gy = GRID_Y, sub = SUBS
 }
 
 /**
- * Keeps parameters in the ranges `readPhotoMatch` accepts.
- * @param v - The raw parameters.
- * @param sectors - How many sectors are in use (0 or 2).
- * @returns The clamped parameters.
- */
-function clampParams(v: Params, sectors: number): Params {
-  /**
-   * Limits a value to a range.
-   * @param x - The value.
-   * @param lo - Lower bound.
-   * @param hi - Upper bound.
-   * @returns The limited value.
-   */
-  const c = (x: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, x))
-  const out = [c(v[0], 0.6, 3), c(v[1], 0.2, 1.5), c(v[2], 0.9, 2), c(v[3], 0.4, 1.8)]
-  for (let s = 0; s < sectors; s++)
-    out.push(
-      ((v[4 + s * 4] % 360) + 360) % 360,
-      c(v[5 + s * 4], 15, 90),
-      c(v[6 + s * 4], -40, 40),
-      c(v[7 + s * 4], 0.4, 1.8)
-    )
-  return out
-}
-
-/**
- * Parameters as a match.
- * @param v - The parameters.
- * @returns The match.
- */
-function toMatch(v: Params): PhotoMatch {
-  const sectors: PhotoMatch["sectors"] = []
-  for (let i = 4; i + 3 < v.length; i += 4)
-    sectors.push({ center: v[i], width: v[i + 1], hueShift: v[i + 2], saturation: v[i + 3] })
-  return { curve: { contrast: v[0], pivot: v[1], white: v[2] }, saturation: v[3], sectors }
-}
-
-/**
- * Mean ΔE2000 between the profile's rendering of some blocks and the preview's colour there.
- * @param ids - The blocks.
- * @param work - Working-space colour per block.
- * @param target - Preview colour per block, in Lab.
- * @param match - The profile refinement, or undefined for the bundled profile.
- * @returns The mean error.
- */
-function meanError(ids: number[], work: Float64Array, target: Lab[], match: PhotoMatch | undefined): number {
-  const profile = cameraProfileFor(RONA_COLOR.id, match)
-  let sum = 0
-  for (const k of ids) {
-    const o = finishPv2([work[k * 3], work[k * 3 + 1], work[k * 3 + 2]], profile, 1)
-    sum += deltaE2000(srgbToLab(o[0] * 255, o[1] * 255, o[2] * 255), target[k])
-  }
-  return sum / Math.max(1, ids.length)
-}
-
-/**
- * Nelder–Mead minimisation that yields to the event loop as it goes.
- * @param f - The objective.
- * @param x0 - The start.
- * @param step - The initial step per parameter.
- * @param iterations - How many iterations to run.
- * @param tick - Hands the main thread back when it has been held a while.
- * @returns The best point found.
- */
-async function minimise(
-  f: (x: Params) => number,
-  x0: Params,
-  step: number[],
-  iterations: number,
-  tick: () => Promise<void>
-): Promise<Params> {
-  const n = x0.length
-  let sim: Params[] = [x0, ...x0.map((_, i) => x0.map((v, j) => (j === i ? v + step[i] : v)))]
-  let fs = sim.map(f)
-  for (let it = 0; it < iterations; it++) {
-    const order = fs.map((_, i) => i).sort((a, b) => fs[a] - fs[b])
-    sim = order.map(i => sim[i])
-    fs = order.map(i => fs[i])
-    const centre = sim[0].map((_, j) => sim.slice(0, n).reduce((a, s) => a + s[j], 0) / n)
-    /**
-     * A point on the line from the centre through the worst vertex.
-     * @param t - Distance along it (negative = mirrored through the centre).
-     * @returns The point.
-     */
-    const along = (t: number): Params => centre.map((v, j) => v + t * (sim[n][j] - v))
-    const xr = along(-1)
-    const fr = f(xr)
-    if (fr < fs[0]) {
-      const xe = along(-2)
-      const fe = f(xe)
-      sim[n] = fe < fr ? xe : xr
-      fs[n] = Math.min(fe, fr)
-    } else if (fr < fs[n - 1]) {
-      sim[n] = xr
-      fs[n] = fr
-    } else {
-      const xc = along(fr < fs[n] ? -0.5 : 0.5)
-      const fc = f(xc)
-      if (fc < Math.min(fr, fs[n])) {
-        sim[n] = xc
-        fs[n] = fc
-      } else {
-        for (let i = 1; i <= n; i++) {
-          sim[i] = sim[0].map((v, j) => v + 0.5 * (sim[i][j] - v))
-          fs[i] = f(sim[i])
-        }
-      }
-    }
-    await tick()
-  }
-  return sim[fs.indexOf(Math.min(...fs))]
-}
-
-/**
- * Rec.709 luma of an sRGB colour, the same weights the Develop histogram uses.
- * @param r - Red, 0-255.
- * @param g - Green, 0-255.
- * @param b - Blue, 0-255.
- * @returns Luma, 0-255.
- */
-function luma(r: number, g: number, b: number): number {
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-/**
- * Pairs the preview's luma histogram with the RAW by rank: the n-th brightest RAW samples should become as bright as the
- * n-th brightest preview pixels. Quantiles where the preview clipped are left out, so its clipped highlights and crushed
- * shadows do not pull the curve. Where a pixel sits is never used.
- * @param work - Working-space colour per sample (`blockWork`).
- * @param targetSrgb - The preview's sRGB colour per sample (`blockSrgb`); its sample count may differ.
- * @returns The paired quantiles.
- */
-export function toneTargets(work: Float64Array, targetSrgb: Float64Array): ToneTargets {
-  const nt = targetSrgb.length / 3
-  const tl = Float64Array.from({ length: nt }, (_, k) =>
-    luma(targetSrgb[k * 3], targetSrgb[k * 3 + 1], targetSrgb[k * 3 + 2])
-  ).sort()
-  const nw = work.length / 3
-  // Working-space luminance (Rec.2020 Y): the tone curve keeps it in order, so ranks carry over to the rendering.
-  const y = Float64Array.from(
-    { length: nw },
-    (_, k) => 0.2627 * work[k * 3] + 0.678 * work[k * 3 + 1] + 0.0593 * work[k * 3 + 2]
-  )
-  const order = Array.from({ length: nw }, (_, k) => k).sort((p, q) => y[p] - y[q])
-  const out: ToneTargets = { work: [], luma: [] }
-  const half = Math.max(0, Math.round(RANK_WINDOW * nw))
-  for (const q of QUANTILES) {
-    const target = tl[Math.round(q * (nt - 1))]
-    if (target <= CLIP_LOW || target >= CLIP_HIGH) continue
-    const centre = Math.round(q * (nw - 1))
-    const from = Math.max(0, centre - half)
-    const to = Math.min(nw - 1, centre + half)
-    const rgb: [number, number, number] = [0, 0, 0]
-    for (let i = from; i <= to; i++) for (let c = 0; c < 3; c++) rgb[c] += work[order[i] * 3 + c]
-    for (let c = 0; c < 3; c++) rgb[c] /= to - from + 1
-    out.work.push(rgb)
-    out.luma.push(target)
-  }
-  return out
-}
-
-/**
- * Mean luma difference (0-255) between the profile's rendering and the preview, quantile by quantile.
- * @param tone - The paired quantiles.
- * @param match - The profile refinement, or undefined for the bundled profile.
- * @returns The mean difference.
- */
-export function histogramDistance(tone: ToneTargets, match: PhotoMatch | undefined): number {
-  const profile = cameraProfileFor(RONA_COLOR.id, match)
-  let sum = 0
-  for (let i = 0; i < tone.work.length; i++) {
-    const o = finishPv2(tone.work[i], profile, 1)
-    sum += Math.abs(luma(o[0] * 255, o[1] * 255, o[2] * 255) - tone.luma[i])
-  }
-  return sum / Math.max(1, tone.work.length)
-}
-
-/**
  * Fits the profile's tone curve (contrast, pivot, white) to the preview's histogram, the bundled saturation kept.
  * @param tone - The paired quantiles.
  * @param tick - Hands the main thread back.
@@ -316,51 +142,61 @@ function midChroma(labs: Lab[]): number {
 }
 
 /**
- * Fits the default profile to the preview. The tone curve comes from the luma histogram; saturation and two hue
- * sectors from the blocks. Half the blocks (even columns) train the colour fit; the other half judge it, so a fit
- * that only memorised its own blocks is rejected. Two fits that also move the curve by blocks compete; the
- * histogram's curve is kept unless one of them is clearly better on the held-out blocks.
- * @param work - Working-space colour per block (`blockWork`, the 64 × 36 grid).
- * @param targetSrgb - The preview's sRGB colour per block (`blockSrgb`, the same grid).
- * @param tone - The histogram pairing (`toneTargets`); taken from the blocks when absent.
- * @returns The match and its errors, or null when it does not beat the bundled profile enough.
+ * The preview's colour per block, in Lab.
+ * @param targetSrgb - The preview's sRGB colour per block.
+ * @returns Lab per block.
  */
-export async function fitPhotoMatch(
-  work: Float64Array,
-  targetSrgb: Float64Array,
-  tone: ToneTargets = toneTargets(work, targetSrgb)
-): Promise<PhotoMatchResult | null> {
+function targetLabs(targetSrgb: Float64Array): Lab[] {
   const target: Lab[] = []
   for (let k = 0; k < GRID_X * GRID_Y; k++)
     target.push(srgbToLab(targetSrgb[k * 3], targetSrgb[k * 3 + 1], targetSrgb[k * 3 + 2]))
-  const train: number[] = []
-  const hold: number[] = []
-  for (let k = 0; k < GRID_X * GRID_Y; k++) ((k % GRID_X) % 2 ? hold : train).push(k)
-  const tick = createSlicer()
-  const before = meanError(hold, work, target, undefined)
-  const histogramBefore = histogramDistance(tone, undefined)
+  return target
+}
 
-  // The camera rendered this photo in black and white (a Monochrome picture style), while the RAW holds colour.
+/**
+ * Whether the camera rendered this photo in black and white (a Monochrome picture style) while the RAW holds colour.
+ * @param work - Working-space colour per block.
+ * @param target - The preview's colour per block, in Lab.
+ * @returns True for a black-and-white preview of a colour RAW.
+ */
+function isMonochromePreview(work: Float64Array, target: Lab[]): boolean {
   const bundled = cameraProfileFor(RONA_COLOR.id)
   const rawLabs = Array.from({ length: GRID_X * GRID_Y }, (_, k) => {
     const o = finishPv2([work[k * 3], work[k * 3 + 1], work[k * 3 + 2]], bundled, 1)
     return srgbToLab(o[0] * 255, o[1] * 255, o[2] * 255)
   })
-  if (midChroma(target) < MONO_PREVIEW_CHROMA && midChroma(rawLabs) > MONO_RAW_CHROMA) {
-    const match = readPhotoMatch(toMatch(clampParams([...(await fitTone(tone, tick)), RONA_COLOR.saturation], 0)))
-    const histogramAfter = match ? histogramDistance(tone, match) : histogramBefore
-    const helps = match !== undefined && histogramAfter <= histogramBefore * (1 - MIN_GAIN)
-    return {
-      match: helps ? match : null,
-      monochrome: true,
-      before,
-      after: helps ? meanError(hold, work, target, match) : before,
-      histogramBefore,
-      histogramAfter: helps ? histogramAfter : histogramBefore
-    }
-  }
-  if (before < MIN_ERROR) return null
+  return midChroma(target) < MONO_PREVIEW_CHROMA && midChroma(rawLabs) > MONO_RAW_CHROMA
+}
 
+/**
+ * Fits the tone curve of a black-and-white preview; the colour stays the bundled profile's.
+ * @param fit - The blocks and the errors to beat.
+ * @returns The result, its match null when the histogram does not improve enough.
+ */
+async function fitMonochrome(fit: FitInputs): Promise<PhotoMatchResult> {
+  const { work, target, tone, hold, before, histogramBefore } = fit
+  const curve = await fitTone(tone, fit.tick)
+  const match = readPhotoMatch(toMatch(clampParams([...curve, RONA_COLOR.saturation], 0)))
+  const histogramAfter = match ? histogramDistance(tone, match) : histogramBefore
+  const helps = match !== undefined && histogramAfter <= histogramBefore * (1 - MIN_GAIN)
+  return {
+    match: helps ? match : null,
+    monochrome: true,
+    before,
+    after: helps ? meanError(hold, work, target, match) : before,
+    histogramBefore,
+    histogramAfter: helps ? histogramAfter : histogramBefore
+  }
+}
+
+/**
+ * The three colour fits: the histogram's curve with saturation and sectors fitted on the blocks, and two fits that
+ * start from it and may move the curve too.
+ * @param fit - The blocks and the errors to beat.
+ * @returns The three parameter sets, histogram-toned first.
+ */
+async function fitColourParams(fit: FitInputs): Promise<[Params, Params, Params]> {
+  const { work, target, train, tone, tick } = fit
   // Tone from the histogram, held fixed while saturation and the sectors are fitted on the blocks.
   const curve = await fitTone(tone, tick)
   const sat0 = RONA_COLOR.saturation
@@ -398,28 +234,81 @@ export async function fitPhotoMatch(
     ),
     2
   )
-  // A fit whose tone strays from the preview's histogram has learnt the blocks, not the photo (they did not line up).
-  const scored = [h, a, b].flatMap((params, i) => {
+  return [h, a, b]
+}
+
+/**
+ * Scores the candidates on the held-out blocks. A fit whose tone strays from the preview's histogram has learnt the
+ * blocks, not the photo (they did not line up), so it is left out.
+ * @param fit - The blocks and the errors to beat.
+ * @param candidates - The parameter sets, histogram-toned first.
+ * @returns The usable candidates.
+ */
+function scoreCandidates(fit: FitInputs, candidates: Params[]): FitCandidate[] {
+  const { work, target, tone, hold, histogramBefore } = fit
+  return candidates.flatMap((params, i) => {
     const match = readPhotoMatch(toMatch(params))
     if (!match) return []
     const histogramAfter = histogramDistance(tone, match)
     if (histogramAfter > histogramBefore) return []
     return [{ match, after: meanError(hold, work, target, match), histogramAfter, histogramTone: i === 0 }]
   })
-  if (scored.length === 0) return null
+}
+
+/**
+ * The histogram's tone curve is kept unless another candidate is clearly better on the held-out blocks.
+ * @param scored - The usable candidates (at least one).
+ * @returns The candidate to use.
+ */
+function pickCandidate(scored: FitCandidate[]): FitCandidate {
   const lowest = Math.min(...scored.map(s => s.after))
   const fromHistogram = scored.find(s => s.histogramTone)
-  const chosen =
-    fromHistogram && fromHistogram.after <= lowest * (1 + TONE_PREFERENCE)
-      ? fromHistogram
-      : scored.find(s => s.after === lowest)!
-  if (chosen.after > before * (1 - MIN_GAIN)) return null
+  return fromHistogram && fromHistogram.after <= lowest * (1 + TONE_PREFERENCE)
+    ? fromHistogram
+    : scored.find(s => s.after === lowest)!
+}
+
+/**
+ * Fits the default profile to the preview. The tone curve comes from the luma histogram; saturation and two hue
+ * sectors from the blocks. Half the blocks (even columns) train the colour fit; the other half judge it, so a fit
+ * that only memorised its own blocks is rejected. Two fits that also move the curve by blocks compete; the
+ * histogram's curve is kept unless one of them is clearly better on the held-out blocks.
+ * @param work - Working-space colour per block (`blockWork`, the 64 × 36 grid).
+ * @param targetSrgb - The preview's sRGB colour per block (`blockSrgb`, the same grid).
+ * @param tone - The histogram pairing (`toneTargets`); taken from the blocks when absent.
+ * @returns The match and its errors, or null when it does not beat the bundled profile enough.
+ */
+export async function fitPhotoMatch(
+  work: Float64Array,
+  targetSrgb: Float64Array,
+  tone: ToneTargets = toneTargets(work, targetSrgb)
+): Promise<PhotoMatchResult | null> {
+  const target = targetLabs(targetSrgb)
+  const train: number[] = []
+  const hold: number[] = []
+  for (let k = 0; k < GRID_X * GRID_Y; k++) ((k % GRID_X) % 2 ? hold : train).push(k)
+  const fit: FitInputs = {
+    work,
+    target,
+    tone,
+    train,
+    hold,
+    before: meanError(hold, work, target, undefined),
+    histogramBefore: histogramDistance(tone, undefined),
+    tick: createSlicer()
+  }
+  if (isMonochromePreview(work, target)) return fitMonochrome(fit)
+  if (fit.before < MIN_ERROR) return null
+  const scored = scoreCandidates(fit, await fitColourParams(fit))
+  if (scored.length === 0) return null
+  const chosen = pickCandidate(scored)
+  if (chosen.after > fit.before * (1 - MIN_GAIN)) return null
   return {
     match: chosen.match,
     monochrome: false,
-    before,
+    before: fit.before,
     after: chosen.after,
-    histogramBefore,
+    histogramBefore: fit.histogramBefore,
     histogramAfter: chosen.histogramAfter
   }
 }

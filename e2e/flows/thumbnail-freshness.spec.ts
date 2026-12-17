@@ -42,7 +42,7 @@ async function inApp<T, A = undefined>(
 const thumbIsCurrent = (page: Page): Promise<boolean> =>
   inApp(page, async load => {
     const { useAppStore } = await load("/src/app/stores/index.ts")
-    const { renderSignature, SOURCE_SIG } = await load("/src/shared/entities/image-record/index.ts")
+    const { renderSignature, SOURCE_SIG } = await load("/src/core/entities/image-record/index.ts")
     const { catalog } = useAppStore.getState()
     const img = catalog.images[0]
     const sig = renderSignature(img)
@@ -57,7 +57,7 @@ const thumbIsCurrent = (page: Page): Promise<boolean> =>
 const currentSig = (page: Page): Promise<string> =>
   inApp(page, async load => {
     const { useAppStore } = await load("/src/app/stores/index.ts")
-    const { renderSignature } = await load("/src/shared/entities/image-record/index.ts")
+    const { renderSignature } = await load("/src/core/entities/image-record/index.ts")
     return renderSignature(useAppStore.getState().catalog.images[0])
   })
 
@@ -149,7 +149,7 @@ test("pasted settings refresh the thumbnail", async ({ page }) => {
 
 // An MCP-style batch edit has no test hook in the app today (the loopback bridge needs a running relay); it reaches the
 // catalog through the same `updateImage` path as the paste case above, which the freshness service observes.
-test.skip("an MCP batch edit refreshes the thumbnails", () => {})
+test.fixme("an MCP batch edit refreshes the thumbnails", () => {}) // NOSONAR: a documented gap (no test hook yet), kept visible as a fixme
 
 test("after the project is reopened, an edited photo is brought to its current generation", async ({ page }) => {
   // The photo is edited in Develop, then the page is reloaded and the project opened again.

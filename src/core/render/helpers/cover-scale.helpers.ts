@@ -1,4 +1,4 @@
-import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { EditSettings } from "@/core/entities/edit-settings"
 import { outputToSourceUV } from "@/core/export/helpers/tile-geometry.helpers"
 import { EDGE_STEPS, EPS, MAX_COVER } from "@/core/render/constants"
 

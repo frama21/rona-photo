@@ -6,7 +6,7 @@ import {
   HEADROOM,
   SMOOTH_RADIUS
 } from "@/features/develop/components/histogram/constants"
-import type { ChannelFlags, HistogramData } from "@/core/render/types"
+import type { ChannelFlags, HistogramData } from "@/core/render"
 import { useT } from "@/shared/i18n"
 
 /**
@@ -148,4 +148,15 @@ export function clippedChannelNames(channels: ChannelFlags, t: ReturnType<typeof
 export function zoneAt(fraction: number): (typeof DRAG_ZONES)[number] {
   const index = Math.min(DRAG_ZONES.length - 1, Math.max(0, Math.floor(fraction * DRAG_ZONES.length)))
   return DRAG_ZONES[index]
+}
+
+/**
+ * Where a zone's name sits: the end zones pin it to the box's edge so it is never clipped.
+ * @param index - The zone's position.
+ * @param count - How many zones there are.
+ * @returns The flex justify class.
+ */
+export function zoneJustify(index: number, count: number): string {
+  if (index === 0) return "justify-start"
+  return index === count - 1 ? "justify-end" : "justify-center"
 }

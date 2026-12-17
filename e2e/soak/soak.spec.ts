@@ -2,8 +2,8 @@
  * Soak test (SRS-NFR-004, TC-…): open, edit and navigate photos on the PRODUCTION build for SOAK_MINUTES (default 10) and
  * check that the JS heap does not grow without bound. Heap is read after a forced GC every ~10 s; the slope of a
  * linear fit over the samples after the first fifth (warm-up) must stay near zero.
- *   pnpm build && pnpm test:soak                  # 10 minutes
- *   SOAK_MINUTES=2 pnpm test:soak                 # quick check
+ *   bun run build && bun run test:soak                  # 10 minutes
+ *   SOAK_MINUTES=2 bun run test:soak                 # quick check
  * Results go to perf/soak.json.
  */
 import { test, expect, type CDPSession } from "@playwright/test"

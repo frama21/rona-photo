@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Eye, EyeOff, FlipHorizontal2, Trash2 } from "lucide-react"
-import type { CombineMode, Mask } from "@/shared/entities/masks"
+import type { CombineMode, Mask } from "@/core/entities/masks"
 import { formatSigned } from "@/shared/helpers"
 import {
   Button,
@@ -232,11 +232,12 @@ export function MaskCard({
   const partTone = isActive
     ? "shadow-[inset_2px_0_0_var(--accent-strong)]"
     : "shadow-[inset_2px_0_0_var(--border-strong)]"
+  const nestedTone = isComponent ? `ml-3 ${partTone}` : ""
   const iconBtn =
     "h-7 min-w-7 shrink-0 px-0 pointer-coarse:size-11 bg-transparent data-pressed:bg-transparent [&_svg]:size-3.5"
 
   return (
-    <li className={`list-none rounded-sm ${rowTone} ${isComponent ? `ml-3 ${partTone}` : ""}`}>
+    <li className={`list-none rounded-sm ${rowTone} ${nestedTone}`}>
       <div className="flex min-h-8 items-center gap-0.5 pr-1 pl-2 pointer-coarse:min-h-11">
         {isComponent && (
           <IconTooltip label={t("masking.mask-card.combines-into-group", { mode: combineMode })}>

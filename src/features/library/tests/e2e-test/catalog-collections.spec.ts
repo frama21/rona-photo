@@ -91,11 +91,13 @@ test("NATA's sort folders show as collections, keep their members and follow NAT
   const side = page.getByRole("complementary", { name: "Catalog sidebar" })
   await expect(side.getByRole("button", { name: /^Good/ })).toContainText("2", { timeout: 60_000 })
   await expect(side.getByRole("button", { name: /^Venue/ })).toContainText("1")
-  await page.waitForTimeout(3000) // the saves after the import have run
-  expect(await collections(page)).toEqual([
-    { name: "Good", paths: ["Good/one.jpg", "Good/two.jpg"] },
-    { name: "Venue", paths: ["Venue/three.jpg"] }
-  ])
+  // The saves after the import land in the folder: poll until it holds the collections.
+  await expect
+    .poll(() => collections(page), { timeout: 15_000 })
+    .toEqual([
+      { name: "Good", paths: ["Good/one.jpg", "Good/two.jpg"] },
+      { name: "Venue", paths: ["Venue/three.jpg"] }
+    ])
 
   // 2. A rename in RONA reaches the catalog.
   await side.getByRole("button", { name: /^Venue/ }).click({ button: "right" })
@@ -119,8 +121,7 @@ test("NATA's sort folders show as collections, keep their members and follow NAT
   await page.goto(projectUrl)
   await expect(side.getByRole("button", { name: /^Good/ })).toContainText("3", { timeout: 60_000 })
   await expect(side.getByRole("button", { name: /^Venue/ })).toHaveCount(0)
-  await page.waitForTimeout(3000)
-  expect(await collections(page)).toEqual([
-    { name: "Good", paths: ["Good/one.jpg", "Good/three.jpg", "Good/two.jpg"] }
-  ])
+  await expect
+    .poll(() => collections(page), { timeout: 15_000 })
+    .toEqual([{ name: "Good", paths: ["Good/one.jpg", "Good/three.jpg", "Good/two.jpg"] }])
 })

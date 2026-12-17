@@ -1,4 +1,4 @@
-import { BY_VALUE } from "../constants/panel-registry.constants"
+import { BY_VALUE } from "../constants"
 import type { RegistryPanelProps } from "../types"
 
 /** One panel from the registry (nothing for an unknown id). */

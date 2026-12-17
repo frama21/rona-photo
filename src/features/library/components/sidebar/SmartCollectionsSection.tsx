@@ -6,7 +6,7 @@ import {
   type SmartRule,
   type SmartRuleField,
   type SmartRuleOp
-} from "@/shared/entities/project-db"
+} from "@/core/entities/project-db"
 import { useAppStore } from "@/app/stores"
 import { cn, uuid } from "@/shared/helpers"
 import {

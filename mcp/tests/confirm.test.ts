@@ -1,5 +1,5 @@
-// @vitest-environment node
-import { describe, expect, it, vi } from "vitest"
+import "@/test/node-env"
+import { describe, expect, it, vi } from "bun:test"
 import { confirm } from "../confirm"
 
 /** A stand-in for the SDK's low-level server: what the client advertises and what it answers. */
@@ -17,7 +17,7 @@ describe("confirm (elicitation)", () => {
 
   it("is DENIED when the client cannot ask", async () => {
     const s = server(false, () => ({ action: "accept", content: { confirm: true } }))
-    await expect(confirm(s, "Reset?")).rejects.toMatchObject({ code: "DENIED" })
+    await expect(confirm(s, "Reset?")).rejects.toHaveProperty("code", "DENIED")
     expect((s as unknown as { elicitInput: ReturnType<typeof vi.fn> }).elicitInput).not.toHaveBeenCalled()
   })
 
@@ -32,7 +32,7 @@ describe("confirm (elicitation)", () => {
         server(true, () => answer),
         "Reset?"
       )
-    ).rejects.toMatchObject({ code: "DENIED" })
+    ).rejects.toHaveProperty("code", "DENIED")
   })
 
   it("is DENIED when asking fails", async () => {
@@ -43,6 +43,6 @@ describe("confirm (elicitation)", () => {
         }),
         "Reset?"
       )
-    ).rejects.toMatchObject({ code: "DENIED" })
+    ).rejects.toHaveProperty("code", "DENIED")
   })
 })

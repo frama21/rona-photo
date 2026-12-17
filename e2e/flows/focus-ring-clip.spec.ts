@@ -6,6 +6,20 @@
 import { test, expect, type Page } from "@playwright/test"
 import { createProjectWithPhoto } from "./helpers"
 
+/** Resolves once no finite animation or transition is running (a scroll-driven one never settles, so it is skipped). */
+const settle = (page: Page) =>
+  page.waitForFunction(async () => {
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))) // let a just-started animation begin
+    return document
+      .getAnimations()
+      .every(
+        a =>
+          a.timeline !== document.timeline ||
+          a.effect?.getComputedTiming().iterations === Infinity ||
+          a.playState !== "running"
+      )
+  })
+
 /**
  * Finds focusable elements whose 4 px focus ring would be clipped by an overflow ancestor.
  * @param page - The page.
@@ -122,7 +136,7 @@ async function coveredRings(page: Page): Promise<string[]> {
  * @param state - What is on screen.
  */
 async function audit(page: Page, all: string[], state: string): Promise<void> {
-  await page.waitForTimeout(350) // let enter animations settle: they move controls
+  await settle(page)
   for (const line of await clippedRings(page)) all.push(`[${state}] ${line}`)
   for (const line of await coveredRings(page)) all.push(`[${state}] covered by a neighbour -> ${line}`)
 }

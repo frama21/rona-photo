@@ -1,4 +1,4 @@
-import type { Preset } from "@/shared/entities/preset"
+import type { Preset } from "@/core/entities/preset"
 
 export interface PresetRowProps {
   preset: Preset

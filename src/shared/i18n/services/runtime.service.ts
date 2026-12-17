@@ -68,7 +68,7 @@ export function subscribeLocale(listener: () => void): () => void {
  * @returns The supported locale to start with.
  */
 export function detectLocale(
-  languages: readonly string[] = typeof navigator === "undefined" ? [] : navigator.languages,
+  languages: readonly string[] = globalThis.navigator?.languages ?? [],
   locales: readonly Locale[] = supported
 ): Locale {
   for (const tag of languages) {

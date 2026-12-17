@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
 import { act, cleanup, render, screen } from "@testing-library/react"
 import { ActionHud } from "../../ActionHud"
 import { resetActionHud, showAction } from "../../services"
@@ -19,6 +19,10 @@ describe("describeMark", () => {
     expect(describeMark({ kind: "rating", ids: ["a"], value: 0 }, t)).toBe("Rating cleared")
     expect(describeMark({ kind: "flag", ids: ["a"], value: "pick" }, t)).toBe("Picked")
     expect(describeMark({ kind: "label", ids: ["a", "b"], value: "red" }, t)).toBe("Red label, 2 photos")
+  })
+
+  it("words a removed colour label as cleared", () => {
+    expect(describeMark({ kind: "label", ids: ["a"], value: "none" }, t)).toBe("Label cleared")
   })
 })
 

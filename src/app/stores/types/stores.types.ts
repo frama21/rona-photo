@@ -1,21 +1,25 @@
-import type { GpuPreference } from "@/core/render/types"
-import type { CropGuide, EditSettings, PanelKey } from "@/shared/entities/edit-settings"
+import type { GpuPreference } from "@/core/render"
+import type { CropGuide, EditSettings, PanelKey } from "@/core/entities/edit-settings"
 import type { ShortcutAction, ShortcutBinding, ShortcutOverrides } from "@/app/config"
-import type { ColorLabel, Flag, ImageRecord, Rating } from "@/shared/entities/image-record"
-import type { ExportPreset, Preset } from "@/shared/entities/preset"
+import type { CatalogStatus } from "@/core/entities/catalog"
+import type { ColorLabel, Flag, ImageRecord, Rating } from "@/core/entities/image-record"
+import type { ExportPreset, Preset } from "@/core/entities/preset"
 import type {
   Collection,
   KeywordSet,
   ProjectMode,
   ProjectSettings,
   SmartCollection
-} from "@/shared/entities/project-db"
+} from "@/core/entities/project-db"
 
 // ---------------------------------------------------------------------------
 // Catalog slice (TDD §4.2)
 // ---------------------------------------------------------------------------
 
 export type CatalogView = "grid" | "loupe" | "compare" | "survey"
+/** The shared catalog as read: `none` when the project has no `.creative-suite.json`. */
+export type SharedCatalogStatus = "none" | CatalogStatus
+
 export type SortField = "captureDate" | "importDate" | "fileName" | "rating" | "editTime" | "custom"
 export type SortDirection = "asc" | "desc"
 export type ThumbSizeSetting = "small" | "medium" | "large"
@@ -63,8 +67,10 @@ export interface CatalogSlice {
   luts: string[]
   /** The database was written by a newer build: edits stay in memory and are never saved (SRS-DAT-004). */
   readOnly: boolean
+  /** Photos no copy of which could be read from a damaged database (it then opens read-only). */
+  photosMissing: number
   /** The shared catalog `.creative-suite.json`: `readonly`/`corrupt` is shown but never written (ADR-0045). */
-  catalogStatus: "none" | "valid" | "readonly" | "corrupt"
+  catalogStatus: SharedCatalogStatus
 
   selectedImageIds: string[]
   activeImageId: string | null
@@ -73,8 +79,8 @@ export interface CatalogSlice {
   view: CatalogView
   /** Full settings snapshot from the last "Copy Edit" (mobile Library) — transient, never persisted. */
   copiedEditSettings: EditSettings | null
-  /** The last batch edit's targets as they were before it (sync, paste, match) — one level, transient. */
-  lastBatch: { label: string; before: ImageRecord[] } | null
+  /** The last batch edit: when it ran and its targets as they were before it (sync, paste, match) — one level, transient. */
+  lastBatch: { label: string; at: string; before: ImageRecord[] } | null
   /** The last "Remove from catalog", so Undo can bring the photos back — one level, transient. */
   lastRemoval: RemovalSnapshot | null
   gridThumbSize: ThumbSizeSetting
@@ -106,13 +112,15 @@ export interface CatalogSlice {
     luts?: string[]
     thumbSigs: Record<string, string>
     readOnly?: boolean
+    photosMissing?: number
     catalogStatus?: "none" | "valid" | "readonly" | "corrupt"
   }) => void
   setCatalogStatus: (status: "none" | "valid" | "readonly" | "corrupt") => void
   closeProject: () => void
 
   // Images
-  addImages: (records: ImageRecord[]) => void
+  /** Adds photos to the project they were made for; false (and nothing added) when another one is open by now. */
+  addImages: (records: ImageRecord[], projectId: string) => boolean
   /** `undoable` keeps what was removed for `restoreRemoved` (Remove from catalog); deleting from disk is never undoable. */
   removeImages: (ids: string[], opts?: { undoable?: boolean }) => void
   /** Puts the last undoable removal back; returns how many photos came back. */
@@ -166,8 +174,11 @@ export interface CatalogSlice {
 
   // Sync edits (PRD FR-PRE-003)
   syncSettings: (fromId: string, toIds: string[], panels?: PanelKey[]) => void
-  /** Puts the last batch edit's targets back as they were (settings and history); returns how many. */
-  undoLastBatch: () => number
+  /**
+   * Takes the last batch edit back: settings, masks and history of its targets. A target edited again since is left
+   * alone and counted as `skipped`; ratings and other marks are never touched.
+   */
+  undoLastBatch: () => { undone: number; skipped: number }
   /** Mobile Library "Copy Edit" / "Paste Edit": snapshot one photo's full settings, apply to any number of others. */
   copyEditSettings: (fromId: string) => void
   pasteEditSettings: (toIds: string[]) => void

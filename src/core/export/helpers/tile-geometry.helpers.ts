@@ -1,4 +1,4 @@
-import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { EditSettings } from "@/core/entities/edit-settings"
 
 /**
  * CPU port of the geometry pass's output→source mapping (crop window, post-crop zoom/pan, aspect squeeze, keystone,
@@ -69,4 +69,16 @@ export function outputToSourceUV(
     out.push([(cx * m) / srcAspect + 0.5, cy * m + 0.5])
   }
   return out
+}
+
+/**
+ * Whether the settings move pixels in any way other than by cropping.
+ * @param settings - The develop settings.
+ * @returns True when the geometry pass would do something.
+ */
+export function hasGeometry({ geometry: g, crop, lensProfile: lens }: EditSettings): boolean {
+  const moved = [g.rotate, g.rotate90, g.vertical, g.horizontal, g.aspect, g.xOffset, g.yOffset, g.scale - 100]
+  if (crop.enabled) moved.push(crop.angle)
+  if (lens.enabled) moved.push(lens.distortion, lens.caRed, lens.caBlue)
+  return g.flipH || g.flipV || moved.some(v => v !== 0)
 }

@@ -1,7 +1,7 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // ADR/doc ownership guard (SRS-ARC-018, TC-015): a change touching a structural path should carry
 // an ADR or a doc update in the same diff — inspection tooling, not a hard CI gate (the SRS type is
-// "I", not "T"): a reviewer or contributor runs `pnpm check:adr [baseRef]` before opening/merging a
+// "I", not "T"): a reviewer or contributor runs `bun run check:adr [baseRef]` before opening/merging a
 // PR that touches architecture, and decides whether a waiver is warranted.
 import { execFileSync } from "node:child_process"
 
@@ -13,10 +13,9 @@ export const STRUCTURAL_PATTERNS = [
   /^vite\.config\.ts$/,
   /^playwright\.config\.ts$/,
   /^src\/core\//,
-  /^src\/shared\/entities\//,
   /^src\/app\/stores\//,
   /^package\.json$/,
-  /^pnpm-lock\.yaml$/
+  /^bun\.lock$/
 ]
 
 /** A path that counts as the "docs were touched" half of the pair. */

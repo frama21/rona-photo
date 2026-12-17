@@ -1,5 +1,5 @@
 import { useEditorStore } from "@/features/develop/stores"
-import { clamp } from "@/core/helpers"
+import { clamp } from "@/shared/helpers"
 import { MAX_ZOOM, MIN_ZOOM } from "@/app/config"
 
 /**

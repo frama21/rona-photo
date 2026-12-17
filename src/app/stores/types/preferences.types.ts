@@ -1,4 +1,4 @@
-import type { StateCreator } from "zustand"
+import type { StateCreator } from "zustand/vanilla"
 import type { AppStore, UISlice } from "./stores.types"
 
 export type Set = Parameters<StateCreator<AppStore, [["zustand/immer", never]], [], UISlice>>[0]

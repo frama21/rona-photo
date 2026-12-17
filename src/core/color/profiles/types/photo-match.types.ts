@@ -1,4 +1,4 @@
-import type { PhotoMatch } from "@/shared/entities/edit-settings"
+import type { PhotoMatch } from "@/core/entities/edit-settings"
 
 export type Lab = [number, number, number]
 
@@ -25,4 +25,34 @@ export interface PhotoMatchResult {
   /** Mean luma-quantile difference (0-255) to the preview: with the bundled profile, and with the match. */
   histogramBefore: number
   histogramAfter: number
+}
+
+/** What one fit works on: the blocks, the split between fitting and judging them, and the errors to beat. */
+export interface FitInputs {
+  /** Working-space colour per block. */
+  work: Float64Array
+  /** The preview's colour per block, in Lab. */
+  target: Lab[]
+  /** The tone targets (the preview's histogram). */
+  tone: ToneTargets
+  /** Blocks that train the colour fit. */
+  train: number[]
+  /** Blocks that judge it. */
+  hold: number[]
+  /** Mean ΔE2000 on the held-out blocks with the bundled profile. */
+  before: number
+  /** Histogram distance with the bundled profile. */
+  histogramBefore: number
+  /** Hands the main thread back. */
+  tick: () => Promise<void>
+}
+
+/** One fitted candidate, scored on the held-out blocks. */
+export interface FitCandidate {
+  match: PhotoMatch
+  /** Mean ΔE2000 on the held-out blocks. */
+  after: number
+  histogramAfter: number
+  /** The tone curve came from the histogram alone. */
+  histogramTone: boolean
 }

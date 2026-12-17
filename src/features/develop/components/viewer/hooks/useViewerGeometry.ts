@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { MAX_ZOOM, MIN_ZOOM } from "@/app/config"
-import { clamp } from "@/core/helpers"
+import { clamp } from "@/shared/helpers"
 import { useEditorStore } from "../../../stores"
 import type { ViewerGeometry } from "@/features/develop/components/viewer/types"
 

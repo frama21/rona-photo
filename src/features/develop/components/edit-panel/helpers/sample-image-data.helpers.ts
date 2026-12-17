@@ -1,6 +1,6 @@
 import { useAppStore } from "@/app/stores"
 import { loadEditBitmap } from "@/shared/services/catalog"
-import { samplePixels } from "@/core/render/helpers"
+import { samplePixels } from "@/core/render"
 import { useEditorStore } from "../../../stores"
 
 /**

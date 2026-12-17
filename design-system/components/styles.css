@@ -314,7 +314,12 @@ button, a, [role="button"], [role="tab"], [role="switch"], label.cs-choice, .cs-
 .cs-launcher-top { position: absolute; top: var(--space-2); right: var(--space-3); display: flex; gap: var(--space-1); z-index: 1; }
 .cs-launcher-logo { display: flex; line-height: 0; }
 .cs-launcher .display { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
-.cs-launcher-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-4); color: var(--fg-muted); font-size: 12px; line-height: 16px; text-align: center; }
+.cs-launcher-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-1) var(--space-2); color: var(--fg-muted); font-size: 12px; line-height: 16px; text-align: center; }
+.cs-launcher-foot > * + *::before { content: "·"; content: "·" / ""; margin-right: var(--space-2); }
+@container (max-width: 560px) {
+  .cs-launcher-foot > :first-child { flex-basis: 100%; }
+  .cs-launcher-foot > :nth-child(2)::before { content: none; }
+}
 .cs-launcher[data-empty="true"] { grid-template-areas: "head drop"; grid-template-rows: auto; align-items: center; }
 .cs-launcher-head { grid-area: head; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .cs-launcher-head .cs-launcher-copy { display: flex; flex-direction: column; gap: var(--space-3); }

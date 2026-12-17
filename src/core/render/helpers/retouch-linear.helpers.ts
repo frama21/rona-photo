@@ -3,12 +3,12 @@
  * copy of the linear camera image so healing keeps its float precision and highlight headroom.
  */
 
-import type { RetouchSpot } from "@/shared/entities/edit-settings"
+import type { RetouchSpot } from "@/core/entities/edit-settings"
 import type { LinearImage } from "@/core/color/types"
 import type { PatchPlacement, RetouchFrame } from "@/core/render/types"
 import { fromHalf, linearToSrgb, toHalf } from "@/core/color/helpers/raw-transfer.helpers"
 import { applyMat3, invertMat3 } from "@/core/color/helpers"
-import { correctRedEyePixels, poissonBlend } from "./retouch.helpers"
+import { correctRedEyePixels, poissonBlend } from "./retouch-pixels.helpers"
 
 /**
  * Reads a square block of linear pixels (RGBA float, alpha 1), clamping reads to the image edge.

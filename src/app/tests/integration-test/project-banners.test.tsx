@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest"
+import { describe, it, expect, afterEach } from "bun:test"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
 import { ProjectBanners } from "../../router/layouts/banners/ProjectBanners"
@@ -38,5 +38,12 @@ describe("ProjectBanners (UI/UX §5.4)", () => {
     expect(useAppStore.getState().ui.updateApplyRequested).toBe(false)
     fireEvent.click(screen.getByRole("button", { name: "Reload" }))
     expect(useAppStore.getState().ui.updateApplyRequested).toBe(true)
+  })
+
+  it("says how many photos could not be read in a read-only project", () => {
+    render(<ProjectBanners />)
+    act(() => useAppStore.setState(s => ({ catalog: { ...s.catalog, readOnly: true, photosMissing: 3 } })))
+    expect(screen.getByRole("status").textContent).not.toContain("newer version of RONA")
+    expect(screen.getByRole("status").textContent).toContain("3 photos of this project could not be read")
   })
 })

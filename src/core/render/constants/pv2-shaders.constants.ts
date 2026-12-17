@@ -1,4 +1,4 @@
-import { CURVE_SAMPLES } from "@/shared/entities/edit-settings/constants/tone-curve.constants"
+import { CURVE_SAMPLES } from "@/core/entities/edit-settings/constants"
 import {
   PV2_BLACKS,
   PV2_CONTRAST,

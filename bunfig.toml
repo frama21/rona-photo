@@ -1,0 +1,58 @@
+# The same install layout pnpm had: a package sees only what it declares, so nothing leans on a hoisted neighbour.
+[install]
+linker = "isolated"
+
+# `bun run`: scripts and the tools they start (vite, tsc, playwright, ...) run on bun, not on a Node they would find by shebang.
+[run]
+bun = true
+
+# `bun test`: the Vite-only spellings first, then the shared setup (jest-dom matchers, English catalogue).
+[test]
+preload = ["./src/test/vite-syntax.ts", "./src/test/dom-setup.ts", "./src/test/setup.ts"]
+# Playwright specs share the `.spec` suffix bun test looks for; they run under `playwright test`.
+pathIgnorePatterns = ["e2e/**", "**/e2e-test/**", "design-system/**"]
+# What `bun test --coverage` leaves out (the same set the Vitest config had); scripts/check-coverage.ts applies it too.
+coverageSkipTestFiles = true
+coverageReporter = ["lcov"]
+coveragePathIgnorePatterns = [
+  "**/tests/**",
+  "src/test/**",
+  "**/__tests__/**",
+  "**/*.d.ts",
+  "**/index.ts",
+  "src/app/services/init.service.ts",
+  "src/app/main.tsx"
+]
+
+# `bun fmt` (the formatter): the options and the files it leaves alone.
+[fmt]
+semi = false
+printWidth = 115
+singleQuote = false
+arrowParens = "avoid"
+trailingComma = "none"
+endOfLine = "auto"
+tabWidth = 2
+ignorePatterns = [
+  # Build output & deps
+  "node_modules/**",
+  "dist/**",
+  "dev-dist/**",
+  "coverage/**",
+  "playwright-report/**",
+  "test-results/**",
+  # Generated / binary assets
+  "src/core/codecs/*/vendor/**",
+  "bun.lock",
+  "src/core/ai/models/**",
+  "*.min.js",
+  "*.min.css",
+  # Docs snapshots that are not hand-authored
+  "CHANGELOG.md",
+  "src/test/compat/snapshots",
+  "e2e/golden/references",
+  "docs/revamp/traceability-matrix.md",
+  "docs/revamp/i18n-review-id.md",
+  # Synced copy of the creative-suite design-system guide; formatted at its source (ADR-0037)
+  "design-system/**"
+]

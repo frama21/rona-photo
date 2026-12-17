@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { matchShortcut, SHORTCUTS } from "@/app/config"
 import { migratePrefs } from "@/app/stores/helpers/migrations.helpers"
 

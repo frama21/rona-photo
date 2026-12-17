@@ -15,15 +15,14 @@ import { HistogramWidget } from "../../histogram"
 import { ToolRail } from "../../ToolRail"
 import { commitCrop } from "../../viewer"
 import { MobileToolPanel } from "./MobileToolPanel"
-import { EDIT_SECTIONS, PANEL_SECTIONS } from "../constants/panel-registry.constants"
-import { isToolPanel, panelLabel } from "../helpers/panel-registry.helpers"
+import { EDIT_SECTIONS, PANEL_SECTIONS, LOCK_CLASS, LOCKED_CLASS } from "../constants"
+import { isToolPanel, panelLabel } from "../helpers"
 import { DesktopSection } from "./DesktopSection"
 import { RegistryPanel } from "./RegistryPanel"
-import { ResetPanelButton } from "./panels/PanelChrome"
+import { ResetPanelButton } from "./panels"
 import { useT } from "@/shared/i18n"
 import { useDevelopUiStore, useEditorStore } from "../../../stores"
 import { cn, scrollBehavior } from "@/shared/helpers"
-import { LOCK_CLASS, LOCKED_CLASS } from "../constants/panel-lock.constants"
 
 function PanelFooter(): React.JSX.Element {
   const t = useT()

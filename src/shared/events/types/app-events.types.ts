@@ -28,6 +28,8 @@ export interface AppEvents {
   "photo-marked": { kind: "rating" | "flag" | "label"; ids: string[]; value: string | number }
   /** A global shortcut aimed at the editor; Develop handles it while mounted. */
   shortcut: { action: EditorShortcut }
+  /** Asks whether the user is dragging a control that edits a photo; Develop answers true while one is held. */
+  adjusting: undefined
   /** Browser Back: an open module overlay (a mobile sheet or drawer) closes itself and reports it handled. */
   back: undefined
 }

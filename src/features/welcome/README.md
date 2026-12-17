@@ -25,19 +25,19 @@ tests/        unit-test/ (stores/welcome-actions.test.ts); no integration or e2e
 
 Imports only from `@/app/`, `@/shared/` and `@/core/`; features never import other features (oxlint `rona/element-types`).
 
-- `@/shared/i18n`, `components`, `services`, `helpers`, `entities`
+- `@/shared/i18n`, `components`, `services`, `helpers`
 - `@/app/stores`, `@/app/config`, `@/app/router` (paths)
-- `@/core/storage`, `@/core/helpers`
-- It reads the modal registry (`hasModal`) to show the Help-menu items for shortcuts, suite workflow and diagnostics, and opens `import` and `settings` with `openModal`.
+- `@/core/storage`, `@/core/entities`
+- It opens `import` and `settings` (the Help button on Shortcuts, the footer on About) with `openModal`.
 
-Used by: the route glob; `src/app/App.tsx` (`routeForView("welcome")`); `AppView`, `AppLocation`, `paths.welcome`, `PATTERNS.welcome`; `ui.store.ts` (initial `view: "welcome"`); `src/app/router/layouts/navbar/TopNavbar.tsx` deep-imports `@/features/welcome/services/welcome-actions.service` (the one place app code reaches into a feature file).
+Used by: the route glob; `src/app/App.tsx` (`routeForView("welcome")`); `AppView`, `AppLocation`, `paths.welcome`, `PATTERNS.welcome`; `ui.store.ts` (initial `view: "welcome"`); `src/app/router/layouts/navbar/ProjectMenu.tsx` dynamically imports `@/features/welcome/services` (the one place app code reaches inside a feature folder).
 
 ## Tests
 
 Target layout is `tests/{unit-test,integration-test,e2e-test}`.
 
-- `pnpm test:unit`
-- `pnpm exec vitest run src/features/welcome`
+- `bun run test:unit`
+- `bun test --parallel src/features/welcome`
 
 No e2e specs live here; the screen is covered by `e2e/smoke.spec.ts`, `e2e/flows/navigation.spec.ts`, `wcag.spec.ts` and `e2e/visual/screens.spec.ts`.
 
@@ -47,5 +47,5 @@ Not supported: `scripts/check-feature-removal.ts` refuses it (`CORE` set). Refer
 
 - `routeForView("welcome")` in `App.tsx`; `route-registry.test.ts` expects the three views.
 - `"welcome"` in `AppView`, `RouteEntry.view`, `AppLocation`, `paths`, `PATTERNS`, `ui.store.ts` and `route-sync.service.ts`.
-- The dynamic import in `TopNavbar.tsx` (compile error).
+- The dynamic import in `ProjectMenu.tsx` (compile error).
 - The e2e specs listed above.

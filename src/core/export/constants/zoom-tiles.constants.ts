@@ -12,9 +12,6 @@ export const ZOOM_MAX_TILES = 64
 /** Budget of the main thread's tile LRU, in bytes (RGBA8). */
 export const ZOOM_TILE_BUDGET_BYTES = 64 * 1024 * 1024
 
-/** Pan / zoom settle time before tiles are requested, and the wait after the last edit. */
-export const ZOOM_DEBOUNCE_MS = 150
-
 /** Zoom (screen px per preview px) above which the preview is upscaled and tiles are wanted. */
 export const ZOOM_TILES_FROM = 1.0001
 

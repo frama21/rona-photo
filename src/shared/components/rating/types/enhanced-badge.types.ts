@@ -1,4 +1,4 @@
-import type { EnhancementInfo } from "@/shared/entities/image-record"
+import type { EnhancementInfo } from "@/core/entities/image-record"
 
 export interface EnhancedBadgeProps {
   enhanced?: EnhancementInfo

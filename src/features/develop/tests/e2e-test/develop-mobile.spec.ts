@@ -1,6 +1,20 @@
 /** Mobile Develop (phone): the bottom bar saves space while a panel is open, and the histogram overlay is switched in the Info dialog. */
-import { test, expect } from "@playwright/test"
+import { test, expect, type Page } from "@playwright/test"
 import { createProjectWithPhoto } from "../../../../../e2e/flows/helpers"
+
+/** Resolves once no finite animation or transition is running (a scroll-driven one never settles, so it is skipped). */
+const settle = (page: Page) =>
+  page.waitForFunction(async () => {
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))) // let a just-started animation begin
+    return document
+      .getAnimations()
+      .every(
+        a =>
+          a.timeline !== document.timeline ||
+          a.effect?.getComputedTiming().iterations === Infinity ||
+          a.playState !== "running"
+      )
+  })
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
@@ -22,7 +36,7 @@ test("the action bar is one centred group; with a panel open its names fade and 
   await expect(page.getByRole("region", { name: "Adjustments" })).toBeVisible()
   await expect(edit).toHaveAttribute("aria-pressed", "true")
   await expect(edit).toHaveAccessibleName("Edit") // the name stays as the accessible name (design guide, ActionBar)
-  await page.waitForTimeout(400)
+  await settle(page)
   expect(await edit.getByText("Edit").evaluate(e => getComputedStyle(e).opacity)).toBe("0")
   expect(await bar.evaluate(e => e.getBoundingClientRect().height)).toBeLessThan(closedHeight)
   expect(await edit.evaluate(e => getComputedStyle(e).color)).not.toBe(closedColor)
@@ -59,7 +73,7 @@ test("opening a panel grows the bottom stack once, to its final height, without 
   await createProjectWithPhoto(page, "mob-height")
   await page.getByRole("gridcell").first().click()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
-  await page.waitForTimeout(1200)
+  await settle(page)
 
   // Every frame for 1 s after the tap: the stack (the sheet's parent) must rise monotonically to where it settles.
   const sampled = page.evaluate(
@@ -91,7 +105,7 @@ test("tier-2 (the tool row) keeps room around icon and name, and its highlight s
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
   await page.getByRole("button", { name: "Edit", exact: true }).first().click()
   await expect(page.getByRole("region", { name: "Adjustments" })).toBeVisible()
-  await page.waitForTimeout(600)
+  await settle(page)
 
   // Tier-2: the icon and its name never touch (>= 4 px apart) and the button has side padding.
   const gap = await page.getByRole("button", { name: "Color", exact: true }).evaluate(b => {
@@ -168,7 +182,7 @@ test("a phone's Develop has Back beside the logo; the tool sheet follows its con
   await page.getByRole("button", { name: "Edit", exact: true }).first().click()
   const sheet = page.getByRole("region", { name: "Adjustments" })
   await expect(sheet).toBeVisible()
-  await page.waitForTimeout(500)
+  await settle(page)
   const viewport = page.viewportSize()!
   expect((await sheet.boundingBox())!.height).toBeLessThanOrEqual(viewport.height * 0.4 + 1)
   await page.getByRole("button", { name: "Back", exact: true }).click()

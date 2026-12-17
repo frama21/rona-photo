@@ -9,6 +9,8 @@ export const en = {
   "shell.project-banners.retry-save": "Retry",
   "shell.project-banners.this-project-was-saved":
     "This project was saved by a newer version of RONA, so it opens read-only and nothing you change will be saved. Update RONA to edit it.",
+  "shell.project-banners.photos-unreadable":
+    "{count, plural, one {# photo of this project could not be read} other {# photos of this project could not be read}} from browser storage, so it opens read-only to protect what is left. Your original files are not touched.",
   "shell.project-banners.update-note":
     "Your work is saved. It installs when you close this project, or reload now.",
   "shell.project-banners.update-ready": "A new version is ready",

@@ -1,12 +1,10 @@
 import { useRef } from "react"
 import { ChipTabs } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { panelLabel } from "../helpers/panel-registry.helpers"
+import { panelLabel, isEditTool } from "../helpers"
 import { RegistryPanel } from "./RegistryPanel"
-import { isEditTool } from "../helpers/edit-tools.helpers"
 import { useEditorStore } from "../../../stores"
-import { EDIT_TOOLS } from "../constants/edit-tools.constants"
-import { GROUPS } from "@/features/develop/components/edit-panel/constants/mobile-tool-panel.constants"
+import { EDIT_TOOLS, GROUPS } from "@/features/develop/components/edit-panel/constants"
 
 /**
  * Mobile sheet content: one Edit tool's panel, or a bottom tab's panels. No titles — the selected tool or chip already

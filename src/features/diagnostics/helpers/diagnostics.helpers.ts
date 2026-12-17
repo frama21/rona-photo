@@ -8,11 +8,10 @@
 
 import { APP_COMMIT, APP_VERSION } from "@/app/config"
 import { DEFAULT_PREFERENCES, useAppStore } from "@/app/stores"
-import { detectWebGPU } from "@/core/render/services"
-import { gpuInfo } from "@/core/render/helpers"
+import { detectWebGPU, gpuInfo } from "@/core/render"
 import { getLocale } from "@/shared/i18n"
 import { formatExportTraces, recentErrors, recentExportTraces } from "@/shared/services"
-import { stageTimingSummary } from "@/core/helpers"
+import { stageTimingSummary } from "@/shared/helpers"
 import type { DiagnosticsBundle } from "@/features/diagnostics/types"
 import { REDACTED_EXTENSIONS } from "@/features/diagnostics/constants"
 

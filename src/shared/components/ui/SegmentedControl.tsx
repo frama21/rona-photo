@@ -47,7 +47,7 @@ export function SegmentedControl({
     return () => ro?.disconnect()
   }, [value, options])
   return (
-    <div
+    <div // NOSONAR: <fieldset> is not a reliable flex/@container host (UA min-width and layout quirks) for the sliding thumb
       ref={box}
       role="group"
       aria-label={label}

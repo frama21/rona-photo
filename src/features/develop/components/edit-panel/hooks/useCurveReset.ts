@@ -1,4 +1,4 @@
-import { createDefaultToneCurve, isStraightCurve } from "@/shared/entities/edit-settings"
+import { createDefaultToneCurve, isStraightCurve } from "@/core/entities/edit-settings"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores"
 import { CURVE_MODE_HISTORY, CURVE_MODE_KEY, PARAMETRIC_FIELDS } from "../constants/tone-curve.constants"

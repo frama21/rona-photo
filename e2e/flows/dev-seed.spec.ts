@@ -1,4 +1,4 @@
-/** The dev-only demo seeder (lazy-loaded, absent from production builds — `pnpm check:dist`) still works in dev. */
+/** The dev-only demo seeder (lazy-loaded, absent from production builds — `bun run check:dist`) still works in dev. */
 import { test, expect } from "@playwright/test"
 
 test("Settings ▸ Performance ▸ Developer seeds demo photos in a dev build", async ({ page }) => {

@@ -22,7 +22,7 @@ export { CONTENT_SECURITY_POLICY, securityHeaders }
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const require = createRequire(import.meta.url)
 
-// pnpm does not hoist workbox-window (a vite-plugin-pwa dependency), but the
+// workbox-window is a vite-plugin-pwa dependency, not ours (a strict install layout does not hoist it), but the
 // virtual:pwa-register module imports it from app code. Resolve the package
 // through vite-plugin-pwa's own dependency tree and alias its ESM entry.
 const workboxWindow = resolve(
@@ -79,7 +79,7 @@ const classicScript = (url: string, source: string): Plugin => {
  * without 'unsafe-inline' blocks it, the preamble never runs, and the dev app
  * is a blank page. A dev CSP could only exist by adding 'unsafe-inline' — i.e.
  * a different, weaker policy than production's, which is worse than none: it
- * would pass while the real policy fails. `pnpm preview` is the CSP check.
+ * would pass while the real policy fails. `bun run preview` is the CSP check.
  */
 function cspMetaPlugin(): Plugin {
   return {
@@ -208,16 +208,19 @@ export default defineConfig(() => ({
         navigateFallbackDenylist: [/^\/security(\/|$)/, /^\/\.well-known\//],
         // Drop precaches left by older builds once the new worker activates.
         cleanupOutdatedCaches: true,
-        // AI models & ONNX/LibRaw wasm cached on first use → offline capable (FR-SYS-001)
+        // ONNX Runtime and LibRaw wasm cached on first use → offline capable (FR-SYS-001). The AI models are
+        // neither precached nor cached here: core/ai keeps the one verified copy of each (ADR-0058).
+        // ignoreVary: the files are content-hashed, and a host that sends `Vary: Origin` would otherwise make the loader
+        // a miss offline (it is asked for with and without an Origin header).
         runtimeCaching: [
           {
-            // Allow an optional ?v= cache-busting query (models are versioned in
-            // ai-session.ts so an in-place model update reaches cached users).
-            urlPattern: /\/(models|ort)\/.*\.(onnx|wasm|mjs)(\?.*)?$/,
+            // ONNX Runtime's loader; its .wasm falls under the rule below.
+            urlPattern: /\/assets\/ort-[\w.-]+\.mjs$/,
             handler: "CacheFirst",
             options: {
               cacheName: "rona-ai-assets",
-              expiration: { maxEntries: 20, purgeOnQuotaError: true }
+              expiration: { maxEntries: 20, purgeOnQuotaError: true },
+              matchOptions: { ignoreVary: true }
             }
           },
           {
@@ -225,7 +228,8 @@ export default defineConfig(() => ({
             handler: "CacheFirst",
             options: {
               cacheName: "rona-wasm",
-              expiration: { maxEntries: 10, purgeOnQuotaError: true }
+              expiration: { maxEntries: 10, purgeOnQuotaError: true },
+              matchOptions: { ignoreVary: true }
             }
           }
         ]
@@ -303,7 +307,7 @@ export default defineConfig(() => ({
   build: {
     target: "es2022",
     modulePreload: true,
-    // Real per-chunk budgets live in scripts/size-budget.json (pnpm check:size). The only chunk over Vite's generic
+    // Real per-chunk budgets live in scripts/size-budget.json (bun run check:size). The only chunk over Vite's generic
     // 500 kB warning is libheif-bundle (~2 MB, its WASM inlined), lazy-loaded only when a HEIC is imported (ADR-0019).
     chunkSizeWarningLimit: 2100,
     rollupOptions: {
@@ -317,17 +321,18 @@ export default defineConfig(() => ({
           )
           return `assets/${page ? page[1] : "[name]"}-[hash].js`
         },
-        manualChunks(id: string) {
-          if (!id.includes("node_modules")) return undefined
-          // Anchored to node_modules/: `@base-ui/react/` must not land in the React chunk. Base UI itself is left to
-          // automatic splitting so dialogs, menus and selects only ship with the screens that use them.
-          if (/[\\/]node_modules[\\/](react-dom|react|scheduler)[\\/]/.test(id)) return "react-vendor"
-          if (/[\\/](lucide-react)[\\/]/.test(id)) {
-            return "ui-vendor"
-          }
-          if (/[\\/](zustand|immer)[\\/]/.test(id)) return "state"
-          if (/[\\/]node_modules[\\/]exifreader[\\/]/.test(id)) return "exif-reader"
-          return undefined
+        // Everything the entry imports statically goes into one `startup` chunk: split finely, Welcome needed ~55
+        // requests before first paint, ten round trips on a slow link (SRS-NFR-002). The vendor chunks keep their names,
+        // the size budgets match them.
+        codeSplitting: {
+          groups: [
+            // Anchored to node_modules/: `@base-ui/react/` must not land in the React chunk.
+            { name: "react-vendor", test: /[\\/]node_modules[\\/](react-dom|react|scheduler)[\\/]/, priority: 2 },
+            { name: "ui-vendor", test: /[\\/]lucide-react[\\/]/, priority: 1 },
+            { name: "state", test: /[\\/](zustand|immer)[\\/]/, priority: 1 },
+            { name: "exif-reader", test: /[\\/]node_modules[\\/]exifreader[\\/]/, priority: 1 },
+            { name: "startup", tags: ["$initial"] }
+          ]
         }
       }
     },

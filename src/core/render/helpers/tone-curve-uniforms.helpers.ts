@@ -1,4 +1,4 @@
-import { toneCurveTable, type EditSettings } from "@/shared/entities/edit-settings"
+import { toneCurveTable, type EditSettings } from "@/core/entities/edit-settings"
 
 /**
  * Sets the WebGL2 adjust pass's tone-curve uniforms (ADR-0052): `uCurveOn`, and `uCurve` when the curve bends.

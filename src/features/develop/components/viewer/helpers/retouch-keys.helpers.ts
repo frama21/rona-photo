@@ -3,8 +3,8 @@
  * with a drag. Values are percentages of the image; the source is edited as an offset from the destination.
  */
 
-import type { RetouchSpot } from "@/shared/entities/edit-settings"
-import { clamp } from "@/core/helpers"
+import type { RetouchSpot } from "@/core/entities/edit-settings"
+import { clamp } from "@/shared/helpers"
 import type { SpotField, SpotPatch, SpotRing } from "@/features/develop/components/viewer/types"
 import { ARROWS } from "@/features/develop/components/viewer/constants/retouch-keys.constants"
 

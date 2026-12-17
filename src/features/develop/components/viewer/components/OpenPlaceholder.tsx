@@ -1,4 +1,4 @@
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { useThumbnail } from "@/shared/services/catalog"
 import { cn } from "@/shared/helpers"
 

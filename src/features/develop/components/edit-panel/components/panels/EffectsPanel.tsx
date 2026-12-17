@@ -1,4 +1,4 @@
-import { EFFECTS_PARAMS } from "@/shared/entities/edit-settings"
+import { EFFECTS_PARAMS } from "@/core/entities/edit-settings"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelSections } from "./PanelChrome"
 import { useT } from "@/shared/i18n"

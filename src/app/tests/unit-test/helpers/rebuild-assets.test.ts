@@ -1,14 +1,16 @@
 /** A project opened from a moved folder has photos and edits but no thumbnails here (ADR-0027): they are rebuilt. */
-import { describe, it, expect, vi, beforeEach } from "vitest"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { t } from "@/shared/i18n"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 
 const files = new Map<string, Blob>()
 const key = (kind: string, size: string | undefined, name: string) => `${kind}/${size ?? ""}/${name}`
-vi.mock("@/shared/services/processing/services/thumbnail-freshness.service", () => ({
+await mockModule("@/shared/services/processing/services/thumbnail-freshness.service", () => ({
   requestStaleThumbnails: vi.fn(),
   startThumbnailFreshness: vi.fn()
 }))
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     readAsset: async (_p: string, kind: string, name: string, size?: string) =>
       files.get(key(kind, size, name)) ?? null,
@@ -18,10 +20,10 @@ vi.mock("@/core/storage/services/storage.service", () => ({
   }
 }))
 const decode = vi.fn(async (..._a: unknown[]) => ({ bitmap: { close: vi.fn(), width: 8, height: 8 } }))
-vi.mock("@/core/codecs/decode/services/decode-image.service", () => ({
+await mockModule("@/core/codecs/decode/services/decode-image.service", () => ({
   decodeImageFile: (...a: unknown[]) => decode(...a)
 }))
-vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
+await mockModule("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
   generateThumbnails: async () => [
     { name: "sm", blob: new Blob(["s"]), width: 1, height: 1 },
     { name: "md", blob: new Blob(["m"]), width: 1, height: 1 },
@@ -30,19 +32,19 @@ vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
   ]
 }))
 const getOriginalBlob = vi.fn(async (..._a: unknown[]) => new Blob(["orig"]) as Blob | null)
-vi.mock("@/shared/services/catalog/services/project.service", () => ({
+await mockModule("@/shared/services/catalog/services/project.service", () => ({
   getOriginalBlob: (...a: unknown[]) => getOriginalBlob(...a),
   onProjectSwitch: () => undefined
 }))
 const warm = vi.fn()
-vi.mock("@/shared/services/processing/services/warmup.service", () => ({
+await mockModule("@/shared/services/processing/services/warmup.service", () => ({
   warmLinearCaches: (...a: unknown[]) => warm(...a)
 }))
-vi.mock("@/shared/services/catalog/helpers/import-profile.helpers", () => ({
+await mockModule("@/shared/services/catalog/helpers/import-profile.helpers", () => ({
   importProfile: () => ({ concurrency: 2 })
 }))
 const trim = vi.fn(async (..._a: unknown[]) => undefined)
-vi.mock("@/shared/services/processing/services/linear-cache.service", () => ({
+await mockModule("@/shared/services/processing/services/linear-cache.service", () => ({
   trimLinearCache: (...a: unknown[]) => trim(...a)
 }))
 
@@ -143,11 +145,46 @@ describe("rebuildMissingAssets", () => {
     expect(warm).toHaveBeenCalledWith(["edited"], expect.any(String))
   })
 
+  it("1: stops when another project is opened: no original, thumbnail or signature crosses over", async () => {
+    open([img("a"), img("b"), img("c"), img("d")])
+    getOriginalBlob.mockImplementation(async () => {
+      useAppStore.setState(s => {
+        s.catalog.projectId = "other"
+        s.catalog.thumbSigs = {}
+      })
+      return new Blob(["o"])
+    })
+    await rebuildMissingAssets()
+    expect(getOriginalBlob).toHaveBeenCalledTimes(1)
+    expect(files.size).toBe(0)
+    expect(useAppStore.getState().catalog.thumbSigs).toEqual({})
+  })
+
   it("a project with everything in place starts nothing, and trims the linear cache to its limit", async () => {
     open([img("a")])
     files.set(key("thumbnails", "md", "a.jpg"), new Blob(["x"]))
     expect(await rebuildMissingAssets()).toBe(0)
     expect(warm).not.toHaveBeenCalled()
     expect(trim).toHaveBeenCalledWith("p")
+  })
+
+  it("prepares an edited RAW whose thumbnail is behind as a job of its own when nothing needs rebuilding", async () => {
+    open([img("a", { processed: true })])
+    files.set(key("thumbnails", "md", "a.jpg"), new Blob(["x"]))
+    expect(await rebuildMissingAssets()).toBe(0)
+    const job = useAppStore.getState().status.operations.find(o => o.id.startsWith("prepare-"))
+    expect(job).toMatchObject({ state: "running", stepIndex: 0 })
+    expect<unknown>(job?.steps).toEqual([t("import.import-dialog.step-prepare")])
+    expect(warm).toHaveBeenCalledWith(["a"], job!.id)
+    expect(useAppStore.getState().status.operations.some(o => o.id.startsWith("rebuild-"))).toBe(false)
+  })
+
+  it("ends the job and passes the error on when something unexpected stops the rebuild", async () => {
+    open([img("a"), img("b")])
+    getOriginalBlob.mockRejectedValue(new Error("storage went away"))
+    await expect(rebuildMissingAssets()).rejects.toThrow("storage went away")
+    const job = useAppStore.getState().status.operations.find(o => o.id.startsWith("rebuild-"))
+    expect(job).toMatchObject({ state: "done" })
+    expect(warm).not.toHaveBeenCalled()
   })
 })

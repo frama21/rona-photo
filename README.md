@@ -1,12 +1,17 @@
 <div align="center">
 
-# ◉ RONA
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/rona-logo-horizontal-on-dark.svg">
+    <img src="docs/assets/brand/rona-logo-horizontal.svg" alt="RONA" width="320">
+  </picture>
+</h1>
 
 **Professional photo editing. In your browser. Nothing leaves your device.**
 
 A fully client-side photo editor: a RAW-aware catalog, a non-destructive Develop pipeline on WebGL2 (or WebGPU), on-device AI, and an installable, offline-first PWA. No uploads, no cloud, no subscription.
 
-`v2.13.0` · `React 19` · `TypeScript 7` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
+`v2.14.0` · `React 19` · `TypeScript 7` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
 
 </div>
 
@@ -35,12 +40,12 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
 ```
 
 1. **Welcome.** Create a project in browser storage (works everywhere; RONA asks the browser to keep it permanently), or bind a real folder with **Open folder** (shown only where the browser supports it: Chrome/Edge desktop). A folder that already holds a RONA project (`.rona-db.json`) is restored as it is, including one moved from another device: your edits, history and presets come back and thumbnails are rebuilt. Recent projects reopen with one tap.
-2. **Import.** Drop in photos. RAW files decode on-device through LibRaw (WebAssembly). The camera's embedded preview is used on import, so the first photos show at once and the Library shows each RAW as its camera shot it; the editing source is made when you open the photo: it shows its camera picture at once (edit panel locked), becomes editable on a half-size decode, then switches to the full-quality decode without a colour jump, and the RAW keeps its camera's look. That conversion runs in a background worker, and the result is cached as a lossless Smart Preview so reopening takes about 80 ms. An activity card shows the import's progress, what is happening now and a cancel. HEIC uses the browser's own decoder in Safari and libheif elsewhere. EXIF, thumbnails and duplicate hashes are computed, and existing camera-raw `.xmp` / `.rona.json` sidecars are read back.
+2. **Import.** Drop in photos. RAW files decode on-device through LibRaw (WebAssembly). The camera's embedded preview is used on import, so the first photos show at once and the Library shows each RAW as its camera shot it; the editing source is made when you open the photo: it shows its camera picture at once (edit panel locked), becomes editable on a half-size decode, then switches to the full-quality decode without a colour jump, and the RAW keeps its camera's look. That conversion runs in a background worker, and the result is cached as a lossless Smart Preview so reopening takes about 80 ms. An activity card shows the import's progress, what is happening now and a cancel. HEIC uses the browser's own decoder in Safari and libheif elsewhere. EXIF, thumbnails and duplicate hashes are computed, and existing camera-raw `.xmp` / `.rona.json` sidecars are read back. In a folder project, a photo added from outside the folder is copied into it, without writing over anything there. A second import waits for the first.
 3. **Library.** Browse a virtualised grid. Rate, flag and colour-label photos, add hierarchical keywords, build collections and Smart Collections, search, and compare.
 4. **Develop.** Every edit is a set of numbers, never baked-in pixels. The GPU pipeline re-renders the original on every change (a half-size draft while a control is being dragged, full size on release, so sliders stay smooth), and each change is a labelled undo step.
 5. **Export.** A batch queue renders and encodes in a Web Worker with sizing, sharpening, colour space, watermark and metadata options.
 
-Projects save automatically with atomic writes and backup recovery. Nothing, not photos, edits or telemetry, is sent over the network.
+Projects save automatically with atomic writes and backup recovery, and every finished edit is noted at once, so it survives a tab that dies before the save. Nothing, not photos, edits or telemetry, is sent over the network.
 
 **On desktop**, Develop has the Navigator and the Info · History · Sets · Snapshots tabs (Info first) on the left, and on the right the histogram, a centred tool row (Edit · Crop & Straighten · Masking · Presets) and the edit sections, in the same order as the phone: Light · Color · Effects · Detail · Optics · Healing · Profile. Geometry sits inside Crop and LUTs inside Presets.
 
@@ -76,7 +81,7 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 - **Geometry & Optics**: crop with aspect presets and six composition guides, free and 90° rotate, flip, keystone, distortion, CA and vignetting correction, **Auto and Guided Upright**.
 - **Local adjustments**: Brush / Linear / Radial (rotatable) masks with their own Light, Color and Effects settings, combined with **Add / Subtract / Intersect**.
 - **AI, fully on-device**: Select Subject and Select Background (PicoDet-S + U²-Net, fully automatic), and **AI Enhancement** (denoise or 2×/4× super-resolution for RAW, saved as a best-effort `.dng`).
-- Healing, Clone and Red Eye; full labelled history, unlimited undo/redo, snapshots.
+- Healing, Clone and Red Eye; full labelled history with undo/redo (up to 200 steps per photo), snapshots.
 - **Presets**: built-in pack, partial presets, JSON import/export, **`.lrtemplate`/`.xmp` preset import**, a thumbnail gallery on mobile, **LUTs** (`.cube`/`.3dl`) next to the presets, Sync / Auto-Sync / Match Total Exposures across photos. After a sync every target thumbnail updates at once with a status badge, and one Undo (toast or Ctrl/Cmd+Z in Library) puts them all back.
 - **XMP sidecars**: writes camera-raw (`crs:`) `.xmp` (plus `.rona.json`) next to originals in folder-bound projects.
 
@@ -86,13 +91,13 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 - JPEG / PNG / TIFF in sRGB, Adobe RGB or Display P3 (ICC embedded), EXIF for every format. Copyright is always written; **Camera info** and **Location (GPS)** are two independent switches, and GPS is off by default.
 - **8- or 16-bit** PNG/TIFF straight from the float pipeline, output sharpening (default None), resize modes, filename templates with tap-to-insert tokens. Each file keeps its source PPI (240 when the file has none).
 - **Watermark editor**: text or logo, opacity and size, with a live preview on your photo and nine dots to place it.
-- Batch queue **rendered and encoded in a Web Worker**, tile by tile at full resolution with streaming JPEG/TIFF/PNG encoders, so memory doesn't grow with the photo (ADR-0026); progress, ETA and cancel; export presets; quick export (⌘⇧E). On phones and tablets finished photos go out one by one through **Share / Save**, and an interrupted batch can be resumed.
+- Batch queue **rendered and encoded in a Web Worker**, tile by tile at full resolution with streaming JPEG/TIFF/PNG encoders, so memory doesn't grow with the photo (ADR-0026); progress, ETA and cancel; export presets; quick export (⌘⇧E). On phones and tablets finished photos go out one by one through **Share / Save**, and an interrupted batch can be resumed. A second export waits for the first, and an export never replaces an original (the new file gets a number).
 
 ### Platform
 
 - **Installable PWA**, offline after the first load, with an _Update now_ notice that never reloads mid-edit. On desktop, the top bar doubles as the window's title bar (Window Controls Overlay).
 - **English and Indonesian**, switchable at any time.
-- **WCAG 2.2 AA**: keyboard alternatives for every drag tool, visible focus, skip link, screen-reader semantics. Light/Dark theme with five accent colours (Ember, the brand colour, by default).
+- **WCAG 2.2 AA**: keyboard alternatives for every drag tool, visible focus, skip link, screen-reader semantics. Light/Dark theme with three accent colours (Teal, Ember and Blue; Ember, the brand colour, by default).
 - Keyboard shortcuts (G, D, F, L, 1–5 rate (Shift+1–5 too), Shift+0 clear, 6–9 label (Shift+6–9 too), 0 purple in Library, P/X flag, U unflag, `\`, R, Q, K, M…); touch gestures (pinch zoom, swipe, edge-swipe drawer, long-press rating, hold to see the original).
 - **Security**:
   - a strict CSP ships with the app
@@ -111,44 +116,46 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 
 ### Prerequisites
 
-- **Node.js ≥ 22.23.4** and **pnpm ≥ 12** (`corepack enable` picks up the exact pnpm version pinned in `package.json`)
+- **Node.js ≥ 22.23.4** and **bun ≥ 1.4.5** (the exact version is pinned in `package.json`)
 - **Chrome/Edge 120+** is recommended for development (folder binding). Firefox and Safari use browser-storage projects.
 
 ### Run
 
 ```bash
-pnpm install
-pnpm dev           # http://localhost:5173 + LAN URL printed as "Network"
+bun install
+bun run dev           # http://localhost:5173 + LAN URL printed as "Network"
 ```
 
 **First edit to export in 60 seconds:** **New project** → drop photos into the import dialog → double-click a photo → drag _Exposure_ → `⌘⇧E`.
 
 ### Scripts
 
-| Script                                  | Description                                                                                                                                                                                         |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                              | Vite dev server (COOP/COEP headers pre-configured for WASM)                                                                                                                                         |
-| `pnpm build`                            | Type-check + production build + PWA assets + the MCP server package (`dist/mcp`)                                                                                                                    |
-| `pnpm preview`                          | Serve the production build locally (this is where the CSP is validated)                                                                                                                             |
-| `pnpm test`                             | Vitest, every `*.test.ts(x)` (unit and integration)                                                                                                                                                 |
-| `pnpm test:unit` / `test:integration`   | Vitest on `tests/unit-test/` (and `src/test`) only / on `tests/integration-test/` only                                                                                                              |
-| `pnpm test:all`                         | `test` + `test:e2e` + `test:flows`                                                                                                                                                                  |
-| `pnpm test:e2e`                         | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                                       |
-| `pnpm lint` / `lint:fix`                | oxlint (`.oxlintrc.json`) incl. the layer and module boundary rules as custom rules in `oxlint/` (ADR-0020); `pnpm test:lint` tests them                                                            |
-| `pnpm typecheck`                        | `tsc --noEmit`                                                                                                                                                                                      |
-| `pnpm format`                           | Prettier                                                                                                                                                                                            |
-| `pnpm check`                            | All guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard self-tests                                       |
-| `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` (`pnpm ci` alone is a pnpm built-in): the whole local quality gate                             |
-| `pnpm check:size`                       | Per-chunk gzip budgets (`scripts/size-budget.json`) and the initial-JS budget                                                                                                                       |
-| `pnpm test:golden` / `test:perf`        | Golden-image render tests / production performance baseline                                                                                                                                         |
-| `pnpm test:visual` / `test:pwa`         | Screenshot baselines (3 widths × 2 themes × 2 languages) / offline journey on the production build; component docs are the suite design system's Storybook (`design-system/` at the workspace root) |
-| `pnpm test:xbrowser`                    | Firefox and WebKit end-to-end runs                                                                                                                                                                  |
-| `pnpm brand` / `pnpm icons`             | Draw the logo, icons and `brand-overview.png` into `docs/assets/brand` (Playwright Chromium; ADR-0035) / copy the icons and favicon into `public/`                                                  |
-| `pnpm models:manifest` / `check:models` | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (see `public/models/README.md`)                                                                            |
-| `pnpm audit` / `pnpm sbom`              | Dependency vulnerability check (kept clean via `overrides` in `pnpm-workspace.yaml`) / generate a CycloneDX SBOM to `sbom.json`                                                                     |
-| `pnpm verify:deploy <url>`              | Post-deploy check: production headers, cross-origin isolation, AI model hashes against a live URL                                                                                                   |
-| `pnpm sonar`                            | Start SonarQube (Docker), run `test:coverage`, then scan (`SONAR_TOKEN` in `.env`); kept at 0 issues                                                                                                |
-| `pnpm check:adr [baseRef]`              | Reviewer aid: flags a structural-path change with no `docs/`/README touch in the same diff against `baseRef` (default `main`); not a CI gate, see `CONTRIBUTING.md`                                 |
+| Script                                     | Description                                                                                                                                                                                         |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run dev`                              | Vite dev server (COOP/COEP headers pre-configured for WASM)                                                                                                                                         |
+| `bun run build`                            | Type-check + production build + PWA assets + the MCP server package (`dist/mcp`)                                                                                                                    |
+| `bun run preview`                          | Serve the production build locally (this is where the CSP is validated)                                                                                                                             |
+| `bun run test`                             | `bun test --parallel`, every `*.test.ts(x)` (unit and integration)                                                                                                                                  |
+| `bun run test:unit` / `test:integration`   | `bun test` on `tests/unit-test/` (and `src/test`) only / on `tests/integration-test/` only                                                                                                          |
+| `bun run test:all`                         | `test` + `test:e2e` + `test:flows`                                                                                                                                                                  |
+| `bun run test:e2e`                         | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                                       |
+| `bun run lint` / `lint:fix`                | oxlint (`.oxlintrc.json`) incl. the layer and module boundary rules as custom rules in `oxlint/` (ADR-0020); `bun run test:lint` tests them                                                         |
+| `bun run typecheck`                        | `bun check --no-script -b`: the app, `src/core` on its own (no JSX, Vite or React types), the Node configs and the MCP server                                                                       |
+| `bun run format`                           | `bun fmt` (`[fmt]` in `bunfig.toml`)                                                                                                                                                                |
+| `bun run check`                            | All guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard and lint-rule self-tests                         |
+| `bun run ci`                               | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` (`bun ci` alone is bun's frozen install, so keep `run`): the whole local quality gate          |
+| `bun run check:size`                       | Per-chunk gzip budgets (`scripts/size-budget.json`) and the initial-JS budget                                                                                                                       |
+| `bun run test:headless`                    | The engine in a page without React or the app (`e2e/headless/`)                                                                                                                                     |
+| `bun run test:flows`                       | User-journey flows on the dev server, plus the phone export flow on a WebKit iPhone profile                                                                                                         |
+| `bun run test:golden` / `test:perf`        | Golden-image render tests / production performance baseline                                                                                                                                         |
+| `bun run test:visual` / `test:pwa`         | Screenshot baselines (3 widths × 2 themes × 2 languages) / offline journey on the production build; component docs are the suite design system's Storybook (`design-system/` at the workspace root) |
+| `bun run test:xbrowser`                    | Firefox and WebKit end-to-end runs                                                                                                                                                                  |
+| `bun run brand` / `bun run icons`          | Draw the logo, icons and `brand-overview.png` into `docs/assets/brand` (Playwright Chromium; ADR-0035) / copy the icons and favicon into `public/`                                                  |
+| `bun run models:manifest` / `check:models` | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (see `src/core/ai/models/README.md`)                                                                       |
+| `bun audit` / `bun run sbom`               | Dependency vulnerability check (kept clean via `overrides` in `package.json`) / generate a CycloneDX SBOM to `sbom.json`                                                                            |
+| `bun run verify:deploy <url>`              | Post-deploy check: production headers, cross-origin isolation, AI model hashes against a live URL                                                                                                   |
+| `bun run sonar`                            | Run `test:coverage`, start SonarQube (Docker) and scan; kept at 0 issues (setup: `bun run sonar:setup`, [`sonarqube/README.md`](sonarqube/README.md))                                               |
+| `bun run check:adr [baseRef]`              | Reviewer aid: flags a structural-path change with no `docs/`/README touch in the same diff against `baseRef` (default `main`); not a CI gate, see `CONTRIBUTING.md`                                 |
 
 Commits run format, lint and typecheck through a `lefthook` pre-commit hook.
 
@@ -156,7 +163,7 @@ Commits run format, lint and typecheck through a `lefthook` pre-commit hook.
 
 ## Architecture
 
-Four top-level folders under `src/` plus `src/test/`, with import rules enforced by oxlint (`rona/element-types`, `rona/entry-point`, `rona/no-deep-import`, `rona/no-export-all`) (ADR-0020, ADR-0053). Every unit (a feature, a component folder, a core or shared area) is split into kind folders (`constants/ types/ helpers/ hooks/ services/ stores/ components/ pages/ locales/ tests/`), one kind per file and composition-only pages (ADR-0021). Each kind folder and each component folder has an `index.ts` with explicit named exports (no `export *`); code outside a unit imports the nearest barrel, never a file inside it.
+Four top-level folders under `src/` plus `src/test/`, with import rules enforced by oxlint (`rona/element-types`, `rona/entry-point`, `rona/no-deep-import`, `rona/no-export-all`, `rona/core-door`) (ADR-0020, ADR-0053, ADR-0058). Every unit (a feature, a component folder, a core or shared area) is split into kind folders (`constants/ types/ helpers/ hooks/ services/ stores/ components/ pages/ locales/ tests/`), one kind per file and composition-only pages (ADR-0021). Each kind folder and each component folder has an `index.ts` with explicit named exports (no `export *`); code outside a unit imports the nearest barrel, never a file inside it. The engine in `src/core` is headless (no React, no app code, no translations) and is reached through five doors, `core/{edit,render,export,project,ai}/index.ts` (the data model, codecs, color, storage and types have none). Its stores are `zustand/vanilla`, and `shared/helpers/bind-store.helpers.ts` is the one place a store meets React (ADR-0058).
 
 ```text
 src/
@@ -166,19 +173,21 @@ src/
 ├── features/   # one folder per feature: welcome, library, develop (routes); settings, import, export,
 │               # diagnostics, shortcuts-help, enhance, preset-sync, suite-workflow (modals); each owns its
 │               # screen state, its locales/ and its tests, and can be deleted without editing the app
-├── core/       # React-free, worker-safe engine: render (WebGL2/WebGPU/CPU), codecs (RAW/HEIC/TIFF,
-│               # encoders, EXIF), color, ai (ONNX), export, workers, storage (OPFS/IDB/File System Access)
-├── shared/     # components (UI kit on Base UI + complex shared components), entities (data model and
-│               # trust-boundary guards), services (catalog, processing, enhance), events (typed bus),
-│               # constants, types, helpers, hooks, i18n runtime
-└── test/       # Vitest setup, factories, compat oracle, fixtures, fuzz
+├── core/       # headless engine: edit, render (WebGL2/WebGPU/CPU), export, project (open, save, import,
+│               # shared catalog), ai (ONNX + bundled models), plus entities (data model and trust-boundary
+│               # guards), codecs (RAW/HEIC/TIFF, encoders, EXIF), color, storage (OPFS/IDB/File System
+│               # Access), workers
+├── shared/     # components (UI kit on Base UI + complex shared components), services (catalog, processing,
+│               # enhance), events (typed bus), constants, types, helpers, hooks, i18n runtime
+└── test/       # bun test setup (preload, DOM, mock helpers), factories, compat oracle, fixtures, fuzz
+
+training/       # standalone PyTorch project that trains the Auto-Enhance CNN
+                # (outside the Vite build; only the exported .onnx ships)
+e2e/            # cross-cutting Playwright suites: flows, headless, pwa, golden, perf, soak, visual, xbrowser,
+                # deploy (a feature's own specs live in src/features/<x>/tests/e2e-test/)
+design-system/  # read-only copy of the creative-suite design-system guide (spec, tokens, component guides,
+                # logos, catalogue contract); synced from the workspace root, never edited here (ADR-0037)
 ```
-
-training/ # standalone PyTorch project that trains the Auto-Enhance CNN # (outside the Vite build; only the exported .onnx ships)
-e2e/ # cross-cutting Playwright suites: flows, pwa, golden, perf, soak, visual, xbrowser, deploy # (a feature's own specs live in src/features/<x>/tests/e2e-test/)
-design-system/ # read-only copy of the creative-suite design-system guide (spec, tokens, component guides, # logos, catalogue contract); synced from the workspace root, never edited here (ADR-0037)
-
-````
 
 **Render pipeline**: runs per frame on WebGL2 or WebGPU behind one `Renderer` interface, with a CPU fallback.
 
@@ -189,7 +198,7 @@ source ─▶ GEOMETRY (crop·rotate·keystone·distortion·CA)
                     compound Add/Subtract/Intersect groups)
        ─▶ BLUR     (half-res gaussian for clarity/NR)
        ─▶ FINISH   (clarity·sharpen·NR·vignette·grain) ─▶ canvas / export
-````
+```
 
 **Decoding.** Import goes through `core/codecs/decode/`:
 
@@ -200,15 +209,15 @@ source ─▶ GEOMETRY (crop·rotate·keystone·distortion·CA)
 
 The large WASM decoders load only when a file needs them.
 
-**Storage model.** Originals stay in _your_ folder (folder mode) or in OPFS (browser-storage mode). Edits live in a per-project JSON database: `.rona-db.json` in folder mode, OPFS otherwise. Writes are debounced and atomic with `.bak` recovery, and optional `.rona.json` / `.xmp` sidecars sit next to your files. The schema only ever grows additively, so a v1.3.0 project still opens, and v1.3.0 can still read it back.
+**Storage model.** Originals stay in _your_ folder (folder mode) or in OPFS (browser-storage mode). Edits live in a per-project JSON database: `.rona-db.json` in folder mode, OPFS otherwise. Writes are debounced and atomic with `.bak` recovery, and optional `.rona.json` / `.xmp` sidecars sit next to your files. Finished edits are also journaled in IndexedDB until a verified save holds them. The schema only ever grows additively, so a database written by an earlier version still opens (data saved under the old LUMEN name is not read, ADR-0034).
 
 **Routes and modals.** Each page feature exports `routes` from `routes.ts`; the router collects `/src/features/*/routes.ts` by glob and checks that no path is used twice (`assertUniquePaths`). Each modal feature exports `modal` from its `index.ts`; the modal host collects `/src/features/*/index.ts` the same way and registers the ids, so menus hide the items of a removed feature. Every route renders inside its own error boundary (`RouteErrorBoundary`): a crash shows an in-place "Try again" screen, or "Reload" after a failed chunk load, and the app shell stays usable. `scripts/check-feature-removal.ts` proves a feature folder can be deleted.
 
-**i18n.** Messages live in `<unit>/locales/{en,id}.ts` parts, placed at the deepest unit that uses the keys (43 parts). `src/app/i18n/catalogues/{en,id}.ts` merge every part with `import.meta.glob` into one lazy chunk per locale (a duplicate key throws in dev and tests); `src/app/config/i18n.config.ts` holds the locales and the fallback. Only `src/app/i18n` may import a `locales/` folder.
+**i18n.** Messages live in `<unit>/locales/{en,id}.ts` parts, placed at the deepest unit that uses the keys (42 parts). `src/app/i18n/catalogues/{en,id}.ts` merge every part with `import.meta.glob` into one lazy chunk per locale (a duplicate key throws in dev and tests); `src/app/config/i18n.config.ts` holds the locales and the fallback. Only `src/app/i18n` may import a `locales/` folder.
 
-**Tests.** A unit's tests sit beside it: `<unit>/tests/unit-test/<kind>/` (Vitest, mirroring the kind folders), `<unit>/tests/integration-test/` (Vitest, several units together) and `src/features/<x>/tests/e2e-test/` (that feature's Playwright specs). `pnpm test:unit`, `pnpm test:integration` and `pnpm test:all` run them; cross-cutting Playwright specs stay in `e2e/`, shared setup and fixtures in `src/test/`.
+**Tests.** A unit's tests sit beside it: `<unit>/tests/unit-test/<kind>/` (`bun test`, mirroring the kind folders), `<unit>/tests/integration-test/` (`bun test`, several units together) and `src/features/<x>/tests/e2e-test/` (that feature's Playwright specs). `bun run test:unit`, `bun run test:integration` and `bun run test:all` run them; cross-cutting Playwright specs stay in `e2e/`, shared setup and fixtures in `src/test/`.
 
-Architecture decisions are recorded as ADRs (ADR-0001 to ADR-0057) in the project's decision log, which is kept outside this repository.
+Architecture decisions are recorded as ADRs (ADR-0001 to ADR-0058) in the project's decision log, which is kept outside this repository.
 
 ---
 
@@ -220,8 +229,8 @@ until you turn it on, it talks to your browser over `127.0.0.1` only, and nothin
 Desktop only.
 
 1. **Add the server to your agent.** The easiest way: open **Settings > MCP** and copy the config (copy button). It runs
-   `npx -y <your RONA address>/mcp`, needs Node 24 and no clone of this repo: `pnpm build` packs the server as the file
-   `dist/mcp`, and its launcher downloads it again on every start, so it stays current. `pnpm dev` serves the same
+   `npx -y <your RONA address>/mcp`, needs Node 24 and no clone of this repo: `bun run build` packs the server as the file
+   `dist/mcp`, and its launcher downloads it again on every start, so it stays current. `bun run dev` serves the same
    package at `/mcp` (for example `npx -y http://localhost:5173/mcp`). `RONA_MCP_PORT` is added when you change the
    port. Most agents read this `mcpServers` format:
 
@@ -229,7 +238,7 @@ Desktop only.
    { "mcpServers": { "rona": { "command": "npx", "args": ["-y", "http://localhost:5173/mcp"] } } }
    ```
 
-   From a clone (after `pnpm install`) the entry can also be `{ "command": "node", "args": ["rona-photo/mcp/server.ts"] }`.
+   From a clone (after `bun install`) the entry can also be `{ "command": "node", "args": ["rona-photo/mcp/server.ts"] }`.
    Where the config goes depends on the agent; Settings > MCP groups the same agents by config format in an accordion,
    each section with its own copyable config:
 
@@ -350,29 +359,29 @@ Cross-Origin-Embedder-Policy: require-corp
 - `X-Frame-Options: DENY` (clickjacking)
 - `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS
 
-It also sends `Content-Security-Policy-Report-Only` (the Trusted Types trial), but on the HTML document only (`/`, `/index.html`), never on worker scripts. `pnpm verify:deploy <url>` confirms it all against the live site.
+It also sends `Content-Security-Policy-Report-Only` (the Trusted Types trial), but on the HTML document only (`/`, `/index.html`), never on worker scripts. `bun run verify:deploy <url>` confirms it all against the live site.
 
 Deploying elsewhere? Mirror `securityHeaders` and `documentHeaders` from `src/app/config/security-headers.config.ts`, and keep the CSP document-scoped as described below. The full rationale is in [docs/Security.md](docs/Security.md).
 
 ### Docker
 
-[`Dockerfile`](Dockerfile) builds the app and serves `dist/` on nginx with the same headers as `firebase.json` (the
-nginx config is inline in the Dockerfile, no extra config file). [`docker-compose.yml`](docker-compose.yml) wraps it:
+[`Dockerfile`](Dockerfile) installs, builds and runs the tooling with bun alone (`oven/bun`, no Node) and serves `dist/` on
+`nginxinc/nginx-unprivileged`, as a non-root user, with the same headers as `firebase.json` (the nginx config is inline
+in the Dockerfile, no extra config file). [`docker-compose.yml`](docker-compose.yml) wraps it:
 
-| Command                                                           | What it does                                                                                                              |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `docker compose up -d --build`                                    | Production build on nginx, http://localhost:8080 (`APP_PORT` to change)                                                   |
-| `docker compose --profile development up app-dev`                 | Vite dev server with hot reload, http://localhost:5173 (`DEV_PORT`)                                                       |
-| `docker compose --profile development run --rm tools pnpm run ci` | Any project command in the Linux dev image (lint, tests, guards, build)                                                   |
-| `docker compose --profile development run --rm wasm-jpeg`         | Rebuild the libjpeg-turbo WASM (emsdk 3.1.74) into `vendor/`                                                              |
-| `docker compose --profile development run --rm wasm-libraw`       | Rebuild RONA's LibRaw WASM (emsdk 5.0.7) into `vendor/`                                                                   |
-| `docker compose --profile development up -d sonarqube`            | SonarQube on http://localhost:9000                                                                                        |
-| `pnpm sonar`                                                      | Starts SonarQube, runs `pnpm test:coverage`, then the scanner (`SONAR_TOKEN` in `.env`); results on http://localhost:9000 |
+| Command                                                     | What it does                                                                                                                          |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `docker compose up -d --build`                              | Production build on nginx, http://localhost:8080 (`APP_PORT` to change)                                                               |
+| `docker compose --profile development up app-dev`           | Vite dev server with hot reload, http://localhost:5173 (`DEV_PORT`)                                                                   |
+| `docker compose --profile development run --rm tools`       | Any project command in the Linux dev image (lint, tests, guards, build)                                                               |
+| `docker compose --profile development run --rm wasm-jpeg`   | Rebuild the libjpeg-turbo WASM (emsdk 3.1.74) into `vendor/`                                                                          |
+| `docker compose --profile development run --rm wasm-libraw` | Rebuild RONA's LibRaw WASM (emsdk 5.0.7) into `vendor/`                                                                               |
+| `docker compose --profile development up -d sonarqube`      | SonarQube on http://localhost:9000                                                                                                    |
+| `bun run sonar`                                             | Runs `bun run test:coverage`, starts SonarQube, then the scanner (token from `bun run sonar:setup`); results on http://localhost:9000 |
 
-- **Memory.** `pnpm build` peaks at about 1.4 GB resident. The image caps V8's heap at 2 GB (`NODE_MAX_OLD_SPACE`, in
-  MB), so a small host garbage-collects instead of being killed; give Docker at least 3 GB for builds.
+- **Memory.** `bun run build` peaks at about 1.5 GB resident: give Docker at least 3 GB for builds.
 - **Commit shown in Copy diagnostics** is filled in automatically: Compose passes `.git` as a separate build context
-  that is mounted only while `pnpm build` runs (it never enters the image). A plain `docker build` without it reports
+  that is mounted only while `bun run build` runs (it never enters the image). A plain `docker build` without it reports
   `unknown`; `APP_COMMIT` overrides it (e.g. CI without a checkout).
 - **Testing on a phone.** `http://<LAN IP>` is not a secure context: the browser disables OPFS, SharedArrayBuffer
   (LibRaw), Web Share and the wake lock. Use HTTPS, or `adb reverse tcp:5173 tcp:5173` and open `http://localhost:5173`
@@ -381,7 +390,7 @@ nginx config is inline in the Dockerfile, no extra config file). [`docker-compos
 
 ### Do not add a site-wide Content-Security-Policy header
 
-The CSP is injected into `dist/index.html` at build time as a `<meta http-equiv>` tag, so it applies wherever you host it and you don't need to configure one. It is deliberately absent in `pnpm dev`, where it would block React Refresh's inline preamble. `pnpm preview` is where you validate the CSP.
+The CSP is injected into `dist/index.html` at build time as a `<meta http-equiv>` tag, so it applies wherever you host it and you don't need to configure one. It is deliberately absent in `bun run dev`, where it would block React Refresh's inline preamble. `bun run preview` is where you validate the CSP.
 
 If you add a CSP header anyway, scope it to HTML documents only. A blanket `/*` header **silently breaks RAW decoding**:
 
@@ -410,18 +419,18 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 | [docs/Security.md](docs/Security.md)                                       | Security model, threat model, headers/CSP/Trusted Types, ASVS/Top-10 mapping                          |
 | [docs/i18n-review-id.md](docs/i18n-review-id.md)                           | Indonesian translation review and glossary                                                            |
 | [training/auto-enhance-cnn/](training/auto-enhance-cnn/README.md)          | Auto-Enhance CNN: architecture, training framework, evaluation report                                 |
-| [public/models/README.md](public/models/README.md)                         | Bundled ONNX models, licences/attribution, model-update procedure                                     |
+| [src/core/ai/models/README.md](src/core/ai/models/README.md)               | Bundled ONNX models, licences/attribution, model-update procedure                                     |
 | [CHANGELOG.md](CHANGELOG.md)                                               | Release notes (Keep a Changelog / SemVer)                                                             |
 
 ## Status
 
-**v2.13.0.** Everything above is live, including:
+**v2.14.0.** Everything above is live, including:
 
 - RAW (LibRaw) and HEIC (libheif) decoding
 - AI Subject/Background masking, Auto Upright, XMP interop, AI Denoise and Super-Resolution
 - the AI-assisted Light ▸ Auto
 
-The on-device models (`picodet-s`, `u2netp`, `superres-x4`, `denoise`, `auto-enhance-cnn`) are bundled in `public/models/`, and each is SHA-256 verified before use.
+The on-device models (`picodet-s`, `u2netp`, `superres-x4`, `denoise`, `auto-enhance-cnn`) are bundled in `src/core/ai/models/`, and each is SHA-256 verified before use.
 
 The v2.0.0 revamp brought the new UI kit, English and Indonesian, WCAG 2.2 AA, and the security hardening. v2.1.x brought the full-screen mobile and tablet experience, plus iPhone HEIC and DNG support. v2.2.0 refined the phone layout. v2.3.0 brings camera-accurate RAW rendering (Process Version 2 with camera profiles), real page addresses (a refresh keeps your place), undoable batch sync with live thumbnail updates, and the `app / modules / core / shared` codebase. v2.4.0 gives the desktop sidebar the phone's order, adds the Profile tool, and makes touch sliders smooth. v2.5.0 makes export tiled and streaming on every device (no more crashes on phones), adds Share / Save on phones, redesigns the export dialog, and adds a Docker setup and SonarQube scan. v2.6.0 fixes folder exports, replaces the browser's confirm boxes with in-app dialogs, adds tooltips to every icon button and an Import button next to Export. v2.7.0 makes Open folder restore a project moved between devices instead of overwriting it, imports RAWs several times faster with an activity card that shows every step, opens RAWs and pages through photos in Develop much faster, and renders every preview from the same source as Develop. v2.8.0 is a feedback, motion and mobile pass: failures and slow loads are visible, Library to Develop and the Develop tabs and tools move smoothly, focus rings are never clipped, Undo for Remove from catalog and Retry for failed exports, dropping photos on Welcome, a Changelog in Settings, and a denser phone Develop with a histogram on the photo. v2.9.0 gives each RAW the look of its camera's own JPEG (fitted per photo, kept through resets, presets, sync, undo and Before / After), opens a RAW at once on its camera preview, decodes a RAW only when it is opened and keeps at most 20 decoded RAWs per project, and lets geometry zoom in just enough to leave no black corners. v2.10.0 renames the product to RONA (data saved under the old name is not read), with a new logo and Ember as the default accent. See [CHANGELOG.md](CHANGELOG.md).
 
@@ -431,4 +440,4 @@ RONA makes **zero network requests with your image data**. Decoding, editing, AI
 
 ## License
 
-Copyright 2026 Fajar Ramdani A. Licensed under the [Apache License, Version 2.0](LICENSE); third-party notices are in [NOTICE](NOTICE). Bundled third-party components keep their own licences: LibRaw 0.22.1 (LGPL-2.1/CDDL; built with libraw-wasm (ISC) and RONA's streaming wrapper by `scripts/build-libraw-wasm.sh` — the wrapper source is `scripts/libraw-wasm/libraw_wrapper.cpp`, licence texts in `src/core/codecs/decode/vendor/libraw/`), libheif (LGPL-3.0), libjpeg-turbo 3.0.4 (IJG + BSD-3-Clause + zlib; built by `scripts/build-jpeg-wasm.sh`, licence text in [src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md](src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md)), and the ONNX models listed in [public/models/README.md](public/models/README.md).
+Copyright 2026 Fajar Ramdani A. Licensed under the [Apache License, Version 2.0](LICENSE); third-party notices are in [NOTICE](NOTICE). Bundled third-party components keep their own licences: LibRaw 0.22.1 (LGPL-2.1/CDDL; built with libraw-wasm (ISC) and RONA's streaming wrapper by `scripts/build-libraw-wasm.sh` — the wrapper source is `scripts/libraw-wasm/libraw_wrapper.cpp`, licence texts in `src/core/codecs/decode/vendor/libraw/`), libheif (LGPL-3.0), libjpeg-turbo 3.0.4 (IJG + BSD-3-Clause + zlib; built by `scripts/build-jpeg-wasm.sh`, licence text in [src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md](src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md)), and the ONNX models listed in [src/core/ai/models/README.md](src/core/ai/models/README.md).

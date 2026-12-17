@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { migratePrefs } from "@/app/stores/helpers/migrations.helpers"
 import { PREFS_VERSION } from "@/app/stores/constants/migrations.constants"
 
@@ -28,7 +28,7 @@ describe("preference migration registry (TC-054, SRS-DAT-009)", () => {
     expect(out.ui).toMatchObject({ ...kept, theme: "dark", accentColor: "ember" })
     // "Interface density" was removed (v2 → v3): the stored value is dropped.
     expect(out.ui).not.toHaveProperty("density")
-    expect(["en", "id"]).toContain(out.ui?.locale)
+    expect<unknown[]>(["en", "id"]).toContain(out.ui?.locale)
     expect(out.catalog).toEqual(V1_STORE.catalog)
   })
 
@@ -44,7 +44,7 @@ describe("preference migration registry (TC-054, SRS-DAT-009)", () => {
   it("maps a retired or unknown accent (violet, emerald, rose, chartreuse) to ember and an unknown language to a supported one", () => {
     const out = migratePrefs({ ui: { accentColor: "chartreuse", locale: "fr" } }, 0)
     expect(out.ui?.accentColor).toBe("ember")
-    expect(["en", "id"]).toContain(out.ui?.locale)
+    expect<unknown[]>(["en", "id"]).toContain(out.ui?.locale)
   })
 
   it("only applies the steps after the stored version, and leaves a newer store alone", () => {

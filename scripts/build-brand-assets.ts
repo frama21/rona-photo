@@ -1,6 +1,6 @@
 // Copies the brand assets (docs/assets/brand) into public/ for the app icon, favicon and PWA manifest
 // (REQ-DSN-006). SVGs are stripped of their provenance <metadata> block (~6 KB each, not needed at runtime).
-// Run with `pnpm icons` after the brand files change.
+// Run with `bun run icons` after the brand files change.
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"

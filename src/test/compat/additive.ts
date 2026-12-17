@@ -1,4 +1,4 @@
-import { hydrateEditSettings } from "@/shared/entities/edit-settings"
+import { hydrateEditSettings } from "@/core/entities/edit-settings"
 
 /**
  * EditSettings fields added after v1.3.0 (ADR-0008 amendment). v1.3.0 drops unknown fields on hydrate, so each

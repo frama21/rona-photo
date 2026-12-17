@@ -4,6 +4,7 @@ import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 import { SECTIONS as ALL_SECTIONS } from "../constants"
 import { useFinePointer } from "../hooks"
+import { tabTarget } from "../helpers"
 
 /**
  * The section list, a vertical tablist (a row of tabs on a phone). The section lives in the store so callers can
@@ -34,10 +35,8 @@ export function SettingsNav() {
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const last = sections.length - 1
     const i = sections.findIndex(s => s.id === current)
-    const step =
-      e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0
-    if (!step && e.key !== "Home" && e.key !== "End") return
-    const next = e.key === "Home" ? 0 : e.key === "End" ? last : (i + step + last + 1) % (last + 1)
+    const next = tabTarget(e.key, i, last)
+    if (next === null) return
     e.preventDefault()
     setSection(sections[next].id)
     e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus()
@@ -46,7 +45,7 @@ export function SettingsNav() {
   return (
     // The tabs inside are the focusable parts; the list only receives their key presses.
     // oxlint-disable-next-line jsx-a11y/interactive-supports-focus
-    <div
+    <div // NOSONAR: a tablist is not a tab stop; the selected tab inside holds the focus (roving tabindex)
       ref={listRef}
       role="tablist"
       aria-orientation="vertical"

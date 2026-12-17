@@ -1,6 +1,6 @@
 import { clamp } from "@/core/helpers"
 import { DEFAULT_OPACITY } from "../constants"
-import type { ExportSettings, WatermarkSettings } from "@/shared/entities/preset"
+import type { ExportSettings, WatermarkSettings } from "@/core/entities/preset"
 
 /**
  * Top-left corner of the watermark box for a position.

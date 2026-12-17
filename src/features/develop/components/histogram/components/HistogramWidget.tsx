@@ -2,8 +2,7 @@ import { labelOf } from "../../../helpers"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Triangle } from "lucide-react"
 import { useHistogram, useInteractionScrub } from "../../../hooks"
-import { summarizeHistogram } from "@/core/render/helpers"
-import type { ChannelFlags } from "@/core/render/types"
+import { summarizeHistogram, type ChannelFlags } from "@/core/render"
 import { describeHistogram } from "../helpers"
 import { Skeleton, Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers"
@@ -11,7 +10,7 @@ import { ExifReadout } from "./ExifReadout"
 import { HistogramZones } from "./HistogramZones"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores"
-import { clippedChannelNames, draw, zoneAt } from "@/features/develop/components/histogram/helpers"
+import { clippedChannelNames, draw, zoneAt, zoneJustify } from "@/features/develop/components/histogram/helpers"
 import { DRAG_ZONES } from "@/features/develop/components/histogram/constants"
 import type { HistogramDrag } from "@/features/develop/components/histogram/types"
 
@@ -191,7 +190,7 @@ export function HistogramWidget(
                     key={z.path}
                     className={cn(
                       "relative flex min-w-0 flex-1 basis-0 items-end",
-                      i === 0 ? "justify-start" : i === DRAG_ZONES.length - 1 ? "justify-end" : "justify-center",
+                      zoneJustify(i, DRAG_ZONES.length),
                       i > 0 && "border-l border-foreground/15",
                       z.label === hoverZone && "bg-foreground/10"
                     )}

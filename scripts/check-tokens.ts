@@ -17,7 +17,7 @@ const LITERAL = new RegExp(
 
 /** Files that legitimately hold colour: tokens and canvas drawing code. */
 export const EXCLUDED = [
-  /^src\/(core|shared\/entities)\//,
+  /^src\/core\//,
   /^src\/test\//,
   /\/(__tests__|tests)\//,
   /^src\/app\/styles\/tokens\.css$/,
@@ -30,7 +30,7 @@ export const EXCLUDED = [
  * @returns The number of literals.
  */
 export function countLiterals(text: string): number {
-  return (text.match(LITERAL) ?? []).length
+  return [...text.matchAll(LITERAL)].length
 }
 
 /**

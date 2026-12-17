@@ -9,7 +9,7 @@ import type { ZoomTilesView } from "../types"
  */
 export function ZoomTilesOverlay({ overlayRef, box, shown }: Readonly<ZoomTilesView>) {
   return (
-    <canvas
+    <canvas // NOSONAR: a canvas is not focusable (no tabindex, no content); it is a decorative overlay, so aria-hidden is right
       ref={overlayRef}
       aria-hidden="true"
       className="pointer-events-none absolute max-w-none transition-opacity duration-(--dur-base) motion-reduce:transition-none"

@@ -64,8 +64,8 @@ export function watchPreloadIntent(): () => void {
    * @param e - The pointerover or focusin event.
    */
   const onIntent = (e: Event) => {
-    const el = (e.target as Element | null)?.closest?.("[data-preload]")
-    const what = el?.getAttribute("data-preload")
+    const el = (e.target as Element | null)?.closest?.<HTMLElement>("[data-preload]")
+    const what = el?.dataset.preload
     if (!what) return
     const wanted = what.split(" ")
     if (wanted.includes("routes")) void preloadRoutes()

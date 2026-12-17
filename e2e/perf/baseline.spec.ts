@@ -1,6 +1,6 @@
 /**
  * Performance baseline of the PRODUCTION build (WP-0.3, REQ-PRF-002/006).
- *   pnpm build && pnpm test:perf         -> writes perf/baseline.json
+ *   bun run build && bun run test:perf         -> writes perf/baseline.json
  * Two profiles: `desktop` (unthrottled) and `low-end` (CPU 4x, Slow-4G for the cold load; PRD A-13).
  * Chromium here renders with SwiftShader, so GPU-bound numbers are pessimistic; the metrics that
  * matter for regression (JS scripting per frame, DOM node count, open time) are CPU-side.
@@ -9,16 +9,13 @@
  */
 import { test, expect, type Page, type BrowserContext, type CDPSession } from "@playwright/test"
 import { gpuMeta } from "./gpu-meta"
+import { createProject, median, opfsEntries, pct, writeBigDb } from "./helpers"
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { gzipSync } from "node:zlib"
 
 const BASE = `http://localhost:${process.env.E2E_PORT ?? 4174}`
 const PROFILES = { desktop: { cpu: 1, slow4g: false }, "low-end": { cpu: 4, slow4g: true } } as const
 type Result = Record<string, unknown>
-
-const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
-const pct = (xs: number[], p: number) =>
-  [...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(xs.length * p))]
 
 async function throttle(cdp: CDPSession, cpu: number, slow4g: boolean) {
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpu })
@@ -91,17 +88,6 @@ async function coldLoad(browserCtx: () => Promise<BrowserContext>, cpu: number, 
     transferBytes: mid.transferBytes,
     initialJs: mid.js
   }
-}
-
-async function createProject(page: Page, name: string) {
-  await page.getByRole("button", { name: /new project/i }).click()
-  await page.getByRole("textbox").first().fill(name)
-  await page.getByRole("button", { name: "Create" }).click()
-  await page
-    .getByRole("button", { name: "Import photos" })
-    .or(page.getByRole("button", { name: "Close" }))
-    .first()
-    .waitFor()
 }
 
 /** A real 4000x3000 JPEG (noise + gradient) built in the page and handed to the import input. */
@@ -200,70 +186,6 @@ async function sliderDrag(page: Page, cdp: CDPSession): Promise<Result> {
   }
 }
 
-/** Writes a 10k-image project DB into OPFS in the app's sharded format. */
-async function writeBigDb(page: Page, projectId: string, count: number, name: string) {
-  await page.evaluate(
-    async ([id, n, nm]) => {
-      const root = await navigator.storage.getDirectory()
-      const dir = await root.getDirectoryHandle(id as string)
-      const write = async (file: string, text: string) => {
-        const fh = await dir.getFileHandle(file, { create: true })
-        const w = await fh.createWritable()
-        await w.write(text)
-        await w.close()
-      }
-      const def = JSON.parse(await (await (await dir.getFileHandle("project-db.json")).getFile()).text())
-      const zero = def.images[0]
-      const day = (i: number) => new Date(Date.UTC(2024, 0, 1 + (i % 700))).toISOString()
-      const image = (i: number) => ({
-        id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
-        fileName: `IMG_${String(i).padStart(5, "0")}.jpg`,
-        relativePath: `s/IMG_${i}.jpg`,
-        fileSize: 5e6,
-        mimeType: "image/jpeg",
-        dimensions: { width: 6000, height: 4000 },
-        captureDate: day(i),
-        importDate: day(i),
-        exif: {
-          camera: "ILCE-7M4",
-          lens: "FE 35mm",
-          iso: 100 * (1 + (i % 32)),
-          aperture: 2.8,
-          shutter: 0.004,
-          focalLength: 35
-        },
-        rating: i % 6,
-        colorLabel: ["none", "red", "yellow", "green", "blue", "purple"][i % 6],
-        flag: "none",
-        keywords: i % 3 ? ["Trip/Bali"] : [],
-        metadata: {},
-        editSettings: zero?.editSettings ?? {},
-        masks: [],
-        snapshots: [],
-        history: [],
-        historyIndex: -1,
-        phash: String(i).padStart(16, "0"),
-        isRaw: false,
-        unsupported: false,
-        missing: false,
-        processed: false
-      })
-      const images = Array.from({ length: n as number }, (_, i) => image(i))
-      const chunks = Math.ceil((n as number) / 500)
-      for (let c = 0; c < chunks; c++)
-        await write(
-          `images-${String(c).padStart(3, "0")}.json`,
-          JSON.stringify(images.slice(c * 500, (c + 1) * 500))
-        )
-      await write(
-        "project-db.json",
-        JSON.stringify({ ...def, name: nm, images: "__rona_sharded__", imageChunks: chunks })
-      )
-    },
-    [projectId, count, name] as const
-  )
-}
-
 test.describe.configure({ mode: "serial" })
 
 for (const [profile, cfg] of Object.entries(PROFILES)) {
@@ -299,19 +221,9 @@ for (const [profile, cfg] of Object.entries(PROFILES)) {
       .click()
       .catch(() => undefined)
     await page.goto(BASE)
-    const before = await page.evaluate(async () => {
-      const r = await navigator.storage.getDirectory()
-      const n: string[] = []
-      for await (const k of (r as never as { keys(): AsyncIterable<string> }).keys()) n.push(k)
-      return n
-    })
+    const before = await opfsEntries(page)
     await createProject(page, "perf-10k")
-    const after = await page.evaluate(async () => {
-      const r = await navigator.storage.getDirectory()
-      const n: string[] = []
-      for await (const k of (r as never as { keys(): AsyncIterable<string> }).keys()) n.push(k)
-      return n
-    })
+    const after = await opfsEntries(page)
     const projectId = after.find(k => !before.includes(k))!
     await page.waitForTimeout(1500) // NOSONAR: let the initial DB write land
     const t0 = Date.now()
@@ -433,7 +345,7 @@ for (const [profile, cfg] of Object.entries(PROFILES)) {
       date: new Date().toISOString().slice(0, 10),
       browser: browser.version(),
       ...(await gpuMeta(browser)),
-      build: "pnpm build (production, vite preview)",
+      build: "bun run build (production, vite preview)",
       chunksGzipOver5KB: Object.fromEntries(dist.filter(d => d.gz > 5000).map(d => [d.f, d.gz]))
     }
     all[profile] = result

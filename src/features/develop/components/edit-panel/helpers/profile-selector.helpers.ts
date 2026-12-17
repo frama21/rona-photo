@@ -1,4 +1,4 @@
-import { DEFAULT_CAMERA_PROFILE, type CameraProfileId, type PhotoMatch } from "@/shared/entities/edit-settings"
+import { DEFAULT_CAMERA_PROFILE, type CameraProfileId, type PhotoMatch } from "@/core/entities/edit-settings"
 import { PROFILE_LABEL_KEYS } from "../constants/profile-selector.constants"
 
 /**

@@ -1,7 +1,5 @@
 import { formatNumber } from "./format-intl.helpers"
 
-export { formatNumber, formatRelative } from "./format-intl.helpers"
-
 /**
  * Human-readable file size, e.g. "1.5 MB".
  * @param bytes - The size in bytes.

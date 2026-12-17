@@ -7,7 +7,7 @@ import { useAppStore } from "@/app/stores"
 import { APP_VERSION } from "@/app/config"
 import { toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers"
+import { errorMessage } from "@/shared/helpers"
 import {
   MCP_ANOTHER_TAB_CODE,
   MCP_BRIDGE_PROTOCOL,
@@ -18,7 +18,7 @@ import {
   type McpErrorCode,
   type McpHello,
   type McpTabMessage
-} from "@/shared/entities/mcp-bridge"
+} from "@/core/entities/mcp-bridge"
 import { auditLog } from "./mcp-audit.service"
 import { McpToolError } from "./mcp-tool-error.service"
 import { toolFor } from "./mcp-tools.service"

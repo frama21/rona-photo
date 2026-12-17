@@ -1,4 +1,4 @@
-import type { StateCreator } from "zustand"
+import type { StateCreator } from "zustand/vanilla"
 import type { AppStore, CatalogSlice } from "./stores.types"
 
 /** Creates one slice of the global store (immer middleware). */

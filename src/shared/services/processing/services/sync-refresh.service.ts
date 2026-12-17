@@ -30,9 +30,34 @@ async function ensurePreview(id: string): Promise<boolean> {
   if (!projectId || !image) return false
   if (await storage.readAsset(projectId, "previews", previewAssetName(image), "preview")) return true
   const source = await loadEditSource(image) // decodes and caches the preview
-  // ponytail: always evicts; if the photo is open in Develop it just re-reads the cached preview on next use.
+  // ponytail: always evicts; a photo open in Develop keeps its bitmap (the viewer holds it) and re-reads the cache later.
   evictEditBitmap(id)
   return source !== null
+}
+
+/**
+ * Renders one photo's thumbnail from an up-to-date preview. Never throws.
+ * @param id - The photo id.
+ * @returns True when the thumbnail was rendered.
+ */
+async function refreshThumbnail(id: string): Promise<boolean> {
+  try {
+    if (!(await ensurePreview(id))) return false
+    // Re-read the record after the preview: the first PV2 decode can add its as-shot white.
+    const image = useAppStore.getState().catalog.images.find(i => i.id === id)
+    return image ? await renderThumbnailNow(image) : false
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The badge a finished refresh leaves on the photo.
+ * @param ok - Whether the thumbnail was rendered.
+ * @returns "done" or "failed".
+ */
+function outcomeStatus(ok: boolean): "done" | "failed" {
+  return ok ? "done" : "failed"
 }
 
 /** Drains the queue one photo at a time, reporting progress. */
@@ -46,18 +71,11 @@ async function drain(): Promise<void> {
   let id: string | undefined
   while ((id = queue.shift())) {
     mark([id], "working")
-    let ok = false
-    try {
-      // Re-read the record after the preview: the first PV2 decode can add its as-shot white.
-      if (await ensurePreview(id)) {
-        const image = useAppStore.getState().catalog.images.find(i => i.id === id)
-        ok = image ? await renderThumbnailNow(image) : false
-      }
-    } catch {
-      ok = false
-    }
-    mark([id], ok ? "done" : "failed")
-    if (ok) {
+    const { projectId } = useAppStore.getState().catalog
+    const ok = await refreshThumbnail(id)
+    const switched = useAppStore.getState().catalog.projectId !== projectId
+    mark([id], switched ? null : outcomeStatus(ok))
+    if (ok && !switched) {
       const doneId = id
       setTimeout(() => {
         if (useSyncRefreshStore.getState().status[doneId] === "done") mark([doneId], null)
@@ -69,6 +87,11 @@ async function drain(): Promise<void> {
   }
   status.completeOperation(opId)
   running = false
+}
+
+/** Drops the photos still waiting (call on project close); the one being rendered ends by itself, unreported. */
+export function stopSyncRefresh(): void {
+  useSyncRefreshStore.getState().set(queue.splice(0), null)
 }
 
 on("images-changed", ({ ids }) => {

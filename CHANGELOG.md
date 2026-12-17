@@ -4,6 +4,88 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.14.0] - 2026-12-17
+
+Nothing you did is lost or ends up on the wrong photo when two things happen at once: edits survive a tab that dies,
+imports and exports wait their turn, and a batch of fixes closes the places where one project could write into another.
+The engine now stands on its own (headless core, ADR-0058), the app looks the same, and the project's tooling moved
+to bun.
+
+### Added
+
+- **Edits survive a tab that dies.** Every finished edit is noted at once and put back the next time the project opens,
+  instead of waiting for the save about a second later. If the project was saved elsewhere in the meantime, the edits
+  that do not fit that version are kept in a file beside it.
+- **Leaving a project during an import asks first.** Closing it or opening another one offers to stop the import; the
+  photos already imported stay.
+- **Imports and exports wait their turn.** A second one starts when the first has finished, and the status bar says it
+  is waiting.
+
+### Changed
+
+- **bun runs everything.** bun replaces pnpm (`bun install`, `bun run <script>`; dependency versions are unchanged),
+  `bun test` replaces Vitest and jsdom gives way to happy-dom, `bun check` replaces `tsc`, and `bun fmt` replaces
+  Prettier (its options and ignore list moved from `.prettierrc` and `.prettierignore` into `bunfig.toml`). Every
+  package script runs on bun, not on a Node found by shebang. The production image and the tooling image run on bun
+  alone, and the production one serves with `nginx-unprivileged` as a non-root user.
+- **The tests run in about a minute instead of two, and cover every line of the app.** The engine, stores, hooks,
+  shared helpers, each feature's logic and all the screens are covered by a test, which took about 1,800 new ones
+  (4,235 in all). Coverage comes from bun's `lcov`, and the coverage gate sits at 100% for every area.
+- **SonarQube is at zero issues.** `sonarqube/` holds the scan config, `bun run sonar:setup` (server, admin password,
+  token, MCP server), `bun run sonar` and `bun run sonar:export` (the open issues as Markdown). The 325 findings of the
+  first scan were fixed: long functions split, nested ternaries removed, stable React keys, and tests that name the
+  exact value they expect.
+- **Leaving the page** with unsaved work still asks first, now with `preventDefault` alone (the old `returnValue`
+  is deprecated).
+- **Welcome screen on a phone.** The privacy line, About and the version are centred and separated by dots, and
+  "Opening project…" and the import progress sit in the middle.
+- The app downloads less before the first screen, and a project with thousands of photos opens faster.
+- **An export never replaces an original.** With the same name and format beside the original, the new file gets a
+  number (`photo-1.jpg`). A file from an earlier export is still replaced as before.
+- **Undoing a batch edit** leaves photos you edited since as they are, and keeps ratings and other marks given since.
+  The message says how many were left alone.
+- **Reload and Keep mine**, asked when a project changed outside RONA, keep the version that was not used as a file
+  beside the project.
+- **AI agents** are told RONA is busy while you drag a Develop control.
+- **AI models** are stored once on your device (they used to be kept twice), and an update downloads only the model
+  that changed. Models you already have are not downloaded again.
+
+### Fixed
+
+- On a device without WebGL2 or WebGPU, the photo in Develop and the preset and snapshot previews stayed blank
+  instead of using the CPU.
+- On a device without WebGL2 or WebGPU, exporting ignored flips and left black areas after a rotation or a
+  straighten. It now applies the same geometry as the GPU.
+- A second export started during the first one could leave both without any file.
+- Photos from an import still running could be added to the project opened next.
+- A thumbnail or LUT still being made while you switched projects could be written to, or read from, the other one.
+- A photo removed while it was being exported was still recorded in the shared catalog.
+- Two tabs on one project could overwrite each other's edits; the later one now asks.
+- "Saved" was shown while the newest edit had not been written yet.
+- In browser-storage projects of more than 1,000 photos, a part of the project file that could not be read was skipped
+  and then lost with the next save. It is now read from its backup; if that fails too, the project opens read-only.
+- A backup is also used when the project file is missing, and a backup that cannot be written is reported.
+- Opening two projects quickly could show the one clicked first.
+- Auto, Auto WB, Auto Upright, Remove CA, AI masks, imported LUTs and a slider still held wrote to the photo open at the
+  end instead of the one they were started on.
+- AI Enhance could write into another project, or undo edits made while it ran.
+- Masks removed by a reset or a batch undo came back with the next edit.
+- An older LUT could replace a newer one on screen, and a photo could go blank while its image was still in use.
+- A closing message could leave an invisible area that blocked clicks below it.
+- AI features could fail offline after their first use, because the cached runtime was not found again.
+- Opening a folder whose project had changed elsewhere could keep your unsaved edits in the browser instead of in a
+  file beside the project, where the message said they were.
+- In a folder project, a photo added from outside the folder was not copied into it and was missing when the project
+  was opened again. It is now copied into the folder; an existing file is never written over. A folder that cannot be
+  written to refuses the photo instead of listing one that is not there.
+- The "Background (AI)" mask did not reach outside the box around the detected person. Masks made before this need to
+  be generated again.
+- A heal spot crossing the right or bottom edge of a photo came out dark.
+- In browser storage, a photo from a subfolder could not be saved.
+- A photo or thumbnail rewritten while it was being loaded could keep showing its old version.
+- Full-resolution zoom could show empty tiles after one failed re-read of the photo.
+- An export that was cancelled or failed after a lost graphics context did not release its memory.
+
 ## [2.13.0] - 2026-12-14
 
 Install RONA from Settings, rename a project from the recent list, GitHub links, a Help button that opens the

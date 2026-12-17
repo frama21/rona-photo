@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, beforeEach, afterEach } from "bun:test"
 import { cleanup, render } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
 import { useGlobalShortcuts } from "../../router/layouts/hooks/useGlobalShortcuts"

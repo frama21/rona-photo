@@ -3,7 +3,7 @@
  * dev/preview `securityHeaders` are the single source of truth in `vite.config.ts`; this locks them to
  * the approved value and proves `firebase.json`'s production header set doesn't drift from them.
  */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { readFileSync } from "node:fs"
 import { CONTENT_SECURITY_POLICY, documentHeaders, securityHeaders, TRUSTED_TYPES_REPORT_ONLY } from "@/app/config"
 

@@ -3,17 +3,13 @@
  * at once, the app's undo applies and the project saves as usual. Params are checked again here: the server is a
  * separate process and its messages are not trusted (Mcp.mdx, "Keamanan").
  */
+import { resetState } from "@/core/edit"
 import { useAppStore } from "@/app/stores"
 import type { CatalogSlice } from "@/app/stores"
 import { APP_VERSION } from "@/app/config"
-import {
-  applyPartialSettings,
-  createDefaultEditSettings,
-  isSettingsModified,
-  keepPhotoMatch
-} from "@/shared/entities/edit-settings"
-import { BUILT_IN_PRESETS } from "@/shared/entities/preset"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import { applyPartialSettings, createDefaultEditSettings, isSettingsModified } from "@/core/entities/edit-settings"
+import { BUILT_IN_PRESETS } from "@/core/entities/preset"
+import type { ImageRecord } from "@/core/entities/image-record"
 import {
   matchesPhotoFilter,
   parseAdjust,
@@ -26,7 +22,7 @@ import {
   resolvePhotos,
   summarizePhoto,
   type McpParsed
-} from "@/shared/entities/mcp-bridge"
+} from "@/core/entities/mcp-bridge"
 import { planBridgeExport, runBridgeExport } from "@/features/export"
 import { checkSettingsPatch, isBusy, whatIsBusy } from "./helpers"
 import { McpToolError } from "./mcp-tool-error.service"
@@ -273,16 +269,16 @@ const resetEdits: McpToolHandler = async params => {
   const n = batch(
     "Reset All (AI agent)",
     found.map(i => i.id),
-    img => ({
-      settings: keepPhotoMatch(createDefaultEditSettings(), img.editSettings),
-      masks: []
-    })
+    img => {
+      const clean = resetState(img)
+      return { settings: clean.editSettings, masks: clean.masks }
+    }
   )
   return { data: { reset: n }, summary: `reset ${n} photos` }
 }
 
 /**
- * Takes back the last batch the AI agent made.
+ * Takes back the last batch the AI agent made, except on photos edited again since (`skipped`).
  * @returns The data for the caller and a line for the audit log.
  */
 const undo: McpToolHandler = async () => {
@@ -292,8 +288,8 @@ const undo: McpToolHandler = async () => {
     throw new McpToolError("NOT_FOUND", "Nothing from the AI agent to undo")
   const label = lastMcpLabel
   lastMcpLabel = null
-  const n = catalog.undoLastBatch()
-  return { data: { undone: label, photos: n }, summary: `undid ${label}` }
+  const { undone, skipped } = catalog.undoLastBatch()
+  return { data: { undone: label, photos: undone, skipped }, summary: `undid ${label}` }
 }
 
 /**
@@ -335,9 +331,10 @@ const exportPhotos: McpToolHandler = async (params, ctx) => {
   const stop = followExport(ctx)
   try {
     const r = await runBridgeExport(found, p)
+    const failedNote = r.failed.length ? `, ${r.failed.length} failed` : ""
     const out: McpToolOutcome = {
       data: { exported: r.exported, failed: r.failed, cancelled: r.cancelled, files: r.files.slice(0, 50) },
-      summary: `exported ${r.exported}${r.failed.length ? `, ${r.failed.length} failed` : ""}`
+      summary: `exported ${r.exported}${failedNote}`
     }
     return out
   } catch (err) {

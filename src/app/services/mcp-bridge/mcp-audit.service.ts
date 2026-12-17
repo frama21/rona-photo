@@ -6,7 +6,7 @@ import { storage } from "@/core/storage/services"
 import { getProjectDirHandle } from "@/shared/services/catalog"
 import { useAppStore } from "@/app/stores"
 import type { McpAuditEntry } from "./types"
-import { MCP_LOG_FILENAME, MCP_LOG_MAX_LINES, compactParams } from "@/shared/entities/mcp-bridge"
+import { MCP_LOG_FILENAME, MCP_LOG_MAX_LINES, compactParams } from "@/core/entities/mcp-bridge"
 
 /** One write at a time, in order. */
 let chain: Promise<unknown> = Promise.resolve()

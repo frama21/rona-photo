@@ -1,6 +1,7 @@
 /**
  * Undo for batch edits in Library (Sync Settings, Paste, Match Exposure): a toast with an Undo button right after
- * the batch, and Ctrl/Cmd+Z in Library (use-global-shortcuts) — both restore every target's settings and history.
+ * the batch, and Ctrl/Cmd+Z in Library (use-global-shortcuts) — both restore the settings and history of every target
+ * that was not edited again since.
  */
 import { toast } from "@/shared/components/ui"
 import { useAppStore } from "@/app/stores"
@@ -49,14 +50,19 @@ export function undoLibraryAction(): boolean {
 }
 
 /**
- * Undoes the last batch edit and says so.
+ * Undoes the last batch edit and says so, including how many photos it left alone because they were edited again.
  * @returns True when there was one to undo.
  */
 export function undoLastBatch(): boolean {
   const label = useAppStore.getState().catalog.lastBatch?.label
-  const count = useAppStore.getState().catalog.undoLastBatch()
-  if (count === 0) return false
-  toast({ type: "info", title: t("catalog.batch-undo.undone", { count }), description: label })
+  const { undone, skipped } = useAppStore.getState().catalog.undoLastBatch()
+  if (undone + skipped === 0) return false
+  const kept = t("catalog.batch-undo.skipped", { count: skipped })
+  toast({
+    type: "info",
+    title: undone > 0 ? t("catalog.batch-undo.undone", { count: undone }) : kept,
+    description: undone > 0 && skipped > 0 ? `${label} · ${kept}` : label
+  })
   return true
 }
 

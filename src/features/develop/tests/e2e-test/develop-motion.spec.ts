@@ -4,6 +4,20 @@
  */
 import { test, expect, type Page } from "@playwright/test"
 
+/** Resolves once no finite animation or transition is running (a scroll-driven one never settles, so it is skipped). */
+const settle = (page: Page) =>
+  page.waitForFunction(async () => {
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))) // let a just-started animation begin
+    return document
+      .getAnimations()
+      .every(
+        a =>
+          a.timeline !== document.timeline ||
+          a.effect?.getComputedTiming().iterations === Infinity ||
+          a.playState !== "running"
+      )
+  })
+
 /**
  * Imports non-square generated JPEGs (the demo photos are square, which hides aspect bugs).
  * @param page - The page.
@@ -48,7 +62,7 @@ test("moving to another photo never shows it stretched", async ({ page }) => {
   ])
   await page.getByRole("gridcell").first().dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
-  await page.waitForTimeout(1500)
+  await settle(page)
 
   for (let step = 0; step < 2; step++) {
     // Sample every frame for ~1.5 s after the arrow key: the canvas box must have the aspect of its own buffer.
@@ -83,7 +97,7 @@ test("changing the left tab and the right panel's tool animates the new content 
   await projectWithPhotos(page, [[1200, 800]])
   await page.getByRole("gridcell").first().dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
-  await page.waitForTimeout(800)
+  await settle(page)
 
   /**
    * Counts the animations running on the content of a region right now.
@@ -100,7 +114,7 @@ test("changing the left tab and the right panel's tool animates the new content 
       selector
     )
 
-  await page.waitForTimeout(600)
+  await settle(page)
   const historyTab = page.getByRole("tab", { name: "History" })
   await historyTab.click()
   // The content rises in, and the pill slides (a running transition inside the tab list).
@@ -111,7 +125,7 @@ test("changing the left tab and the right panel's tool animates the new content 
     )
   ).toBeGreaterThan(0)
 
-  await page.waitForTimeout(600)
+  await settle(page)
   await page.getByRole("button", { name: /crop/i }).first().click()
   expect(await running('aside[aria-label="Adjustments"]')).toBeGreaterThan(0)
   // The highlight under the tool rail slides to the pressed tool.
@@ -123,7 +137,7 @@ test("switching tabs or tools never grows a panel's scrollable area (no scrollba
   await projectWithPhotos(page, [[1200, 800]])
   await page.getByRole("gridcell").first().dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
-  await page.waitForTimeout(1500)
+  await settle(page)
 
   /**
    * Samples every frame for 600 ms: the overflow (scrollHeight - clientHeight) of each scrolling element in a region.

@@ -33,7 +33,7 @@ libjpeg-turbo 3.0.4
   Licence text: src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md
   https://libjpeg-turbo.org
 
-ONNX models (public/models/, details in public/models/README.md)
+ONNX models (src/core/ai/models/, details in src/core/ai/models/README.md)
   superres-x4.onnx: Real-ESRGAN realesr-general-x4v3, Copyright (c) 2021 Xintao Wang,
     BSD-3-Clause, https://github.com/xinntao/Real-ESRGAN
   denoise.onnx: "1xDeNoise_realplksr_otf" by Philip Hofmann, CC-BY-4.0, used

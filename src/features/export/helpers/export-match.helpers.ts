@@ -1,4 +1,4 @@
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { useAppStore } from "@/app/stores"
 import { loadEditSource, shouldMatch, storePhotoLook } from "@/shared/services/catalog"
 

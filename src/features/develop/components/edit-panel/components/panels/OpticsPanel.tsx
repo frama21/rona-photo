@@ -1,15 +1,15 @@
 import { useState } from "react"
 import { Zap } from "lucide-react"
-import { estimateChromaticAberration } from "@/core/ai/helpers"
+import { estimateChromaticAberration } from "@/core/ai"
 import { Button, Label, Switch, toast } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers"
+import { cn, errorMessage } from "@/shared/helpers"
 import { sampleActiveImageData } from "../../helpers/sample-image-data.helpers"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelCaption, PanelSections } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores"
+import { runForPhoto } from "../../../../helpers"
 import { meta } from "../../helpers/optics-panel.helpers"
-import { errorMessage } from "@/core/helpers"
 
 /**
  * Greys out and fully deactivates a slider group when its switch is off.
@@ -59,28 +59,29 @@ export function OpticsPanel({ compact = false }: Readonly<{ compact?: boolean }>
   const handleRemoveCa = async (): Promise<void> => {
     setCaBusy(true)
     try {
-      const imageData = await sampleActiveImageData()
-      if (!imageData) {
+      await runForPhoto(useEditorStore.getState().editingImageId, sampleActiveImageData, imageData => {
+        if (!imageData) {
+          toast({
+            type: "warning",
+            title: t("develop.optics-panel.remove-ca-unavailable"),
+            description: t("common.could-not-load")
+          })
+          return
+        }
+        const { caRed, caBlue } = estimateChromaticAberration(imageData)
+        const editor = useEditorStore.getState()
+        const hadDefringe = editor.editSettings.defringe.amount
+        editor.setAdjustment("lensProfile.enabled", true)
+        editor.setAdjustment("lensProfile.caRed", caRed)
+        editor.setAdjustment("lensProfile.caBlue", caBlue)
+        editor.setAdjustment("defringe.enabled", true)
+        if (hadDefringe === 0) editor.setAdjustment("defringe.amount", 60)
+        editor.commitHistory("Remove Chromatic Aberration")
         toast({
-          type: "warning",
-          title: t("develop.optics-panel.remove-ca-unavailable"),
-          description: t("common.could-not-load")
+          type: "success",
+          title: t("develop.optics-panel.chromatic-aberration-removed"),
+          description: t("develop.optics-panel.ca-summary", { red: caRed, blue: caBlue })
         })
-        return
-      }
-      const { caRed, caBlue } = estimateChromaticAberration(imageData)
-      const editor = useEditorStore.getState()
-      const hadDefringe = editor.editSettings.defringe.amount
-      editor.setAdjustment("lensProfile.enabled", true)
-      editor.setAdjustment("lensProfile.caRed", caRed)
-      editor.setAdjustment("lensProfile.caBlue", caBlue)
-      editor.setAdjustment("defringe.enabled", true)
-      if (hadDefringe === 0) editor.setAdjustment("defringe.amount", 60)
-      editor.commitHistory("Remove Chromatic Aberration")
-      toast({
-        type: "success",
-        title: t("develop.optics-panel.chromatic-aberration-removed"),
-        description: t("develop.optics-panel.ca-summary", { red: caRed, blue: caBlue })
       })
     } catch (err) {
       toast({

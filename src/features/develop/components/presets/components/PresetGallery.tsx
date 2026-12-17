@@ -2,8 +2,8 @@
 
 import * as React from "react"
 import { useAppStore } from "@/app/stores"
-import { renderSignature, type ImageRecord } from "@/shared/entities/image-record"
-import { BUILT_IN_PRESETS, type Preset } from "@/shared/entities/preset"
+import { renderSignature, type ImageRecord } from "@/core/entities/image-record"
+import { BUILT_IN_PRESETS, type Preset } from "@/core/entities/preset"
 import { cn } from "@/shared/helpers"
 import { useImageGestures } from "@/shared/hooks"
 import { ChipTabs, LookStrip } from "@/shared/components/ui"

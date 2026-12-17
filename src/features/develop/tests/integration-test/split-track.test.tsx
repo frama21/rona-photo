@@ -1,5 +1,5 @@
 /** Parametric curve region edges (DS GraphEditor `cs-tone-split`): a double click or tap on a handle resets it. */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
 import { useEditorStore } from "../../stores"

@@ -28,25 +28,25 @@ Imports only from `@/app/`, `@/shared/` and `@/core/`; features never import oth
 
 - `@/app/stores` (modal state, status), `@/app/config`
 - `@/shared/components`, `@/shared/i18n`, `@/shared/services`
-- `@/core/render` (GPU detection), `@/core/helpers` (stage timings)
+- `@/core/render` (GPU detection), `@/shared/helpers` (stage timings)
 
 Used by:
 
 - `src/app/modals/constants/modal-host.constants.ts` finds its `modal` through a glob of `src/features/*/index.ts`.
 - `src/app/stores/types/stores.types.ts` (`ModalId`) and `src/app/stores/constants/ui.constants.ts` (`MODAL_FLAG`).
-- Entry points: `src/app/router/layouts/navbar/TopNavbar.tsx` and `src/features/welcome/components/WelcomeTopBar.tsx` (both guarded by `hasModal("diagnostics")`), and `src/features/settings/components/sections/AboutSection.tsx` (not guarded).
+- Entry point: `src/features/settings/components/sections/AboutSection.tsx` (not guarded).
 
 ## Tests
 
 Target layout is `tests/{unit-test,integration-test,e2e-test}`.
 
-- `pnpm test:unit` / `pnpm test:integration`
-- `pnpm exec vitest run src/features/diagnostics`
-- `pnpm exec playwright test --project=flows src/features/diagnostics/tests/e2e-test`
+- `bun run test:unit` / `bun run test:integration`
+- `bun test --parallel src/features/diagnostics`
+- `bunx playwright test --project=flows src/features/diagnostics/tests/e2e-test`
 
 ## Removing this feature
 
-Delete `src/features/diagnostics/`. The modal (glob of `index.ts`) and the messages (glob of `locales/`) are discovered, so no app code needs editing. Check with `node scripts/check-feature-removal.ts diagnostics` (heavy: tsc, lint, cycles, i18n checks, vitest on a scratch copy).
+Delete `src/features/diagnostics/`. The modal (glob of `index.ts`) and the messages (glob of `locales/`) are discovered, so no app code needs editing. Check with `bun scripts/check-feature-removal.ts diagnostics` (heavy: bun check, lint, cycles, i18n checks, bun tests on a scratch copy).
 
 Leftovers after deletion:
 

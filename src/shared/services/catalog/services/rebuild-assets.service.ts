@@ -11,9 +11,8 @@
 import { storage } from "@/core/storage/services"
 import { useAppStore } from "@/app/stores"
 import { DEFAULT_PREVIEW_RESOLUTION } from "@/app/config"
-import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
-import { decodeImageFile } from "@/core/codecs/decode/services"
-import { generateThumbnails } from "@/core/codecs/decode/helpers"
+import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@/core/entities/image-record"
+import { rebuildThumbnails } from "@/core/project"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import { warmLinearCaches } from "@/shared/services/processing/services/warmup.service"
 import { isThumbnailCurrent } from "@/shared/services/processing/services/thumbnail.service"
@@ -22,6 +21,13 @@ import { trimLinearCache } from "@/shared/services/processing/services/linear-ca
 import { importProfile, sizesFor } from "@/shared/services/catalog/helpers"
 import { t } from "@/shared/i18n"
 import { getOriginalBlob } from "./project.service"
+
+/**
+ * Whether the project is still the open one: ids, originals and signatures come from the store.
+ * @param projectId - The project.
+ * @returns False once another one is open.
+ */
+const isOpen = (projectId: string): boolean => useAppStore.getState().catalog.projectId === projectId
 
 /**
  * Whether a photo's thumbnail file exists on this device.
@@ -44,11 +50,12 @@ async function hasThumbnail(projectId: string, id: string, sig: string): Promise
 async function findMissing(projectId: string, signal: AbortSignal): Promise<ImageRecord[]> {
   const missing: ImageRecord[] = []
   for (const image of useAppStore.getState().catalog.images) {
-    if (signal.aborted) break
+    if (signal.aborted || !isOpen(projectId)) break
     if (image.missing || image.unsupported || image.enhanced) continue
     const sig = useAppStore.getState().catalog.thumbSigs[image.id] ?? SOURCE_SIG
     if (await hasThumbnail(projectId, image.id, sig)) continue
     if (sig !== SOURCE_SIG && (await hasThumbnail(projectId, image.id, SOURCE_SIG))) {
+      if (!isOpen(projectId)) break
       useAppStore.getState().catalog.setThumbSig(image.id, SOURCE_SIG)
       continue
     }
@@ -65,25 +72,13 @@ async function findMissing(projectId: string, signal: AbortSignal): Promise<Imag
  * @returns True when they were written (false when the original is unreachable or cannot be decoded).
  */
 async function rebuildOne(projectId: string, image: ImageRecord, previewResolution: number): Promise<boolean> {
+  if (!isOpen(projectId)) return false
   const original = await getOriginalBlob(image)
-  if (!original) return false
+  if (!original || !isOpen(projectId)) return false
   try {
-    const file = new File([original], image.fileName, { type: image.mimeType })
-    const { bitmap } = await decodeImageFile(file, "import", previewResolution)
-    const thumbs = await generateThumbnails(bitmap, sizesFor(previewResolution))
-    bitmap.close()
-    for (const thumb of thumbs) {
-      const kind = thumb.name === "preview" ? "previews" : "thumbnails"
-      await storage.writeAsset(
-        projectId,
-        kind,
-        `${image.id}.jpg`,
-        thumb.blob,
-        thumb.name as "sm" | "md" | "lg" | "preview"
-      )
-    }
+    await rebuildThumbnails(projectId, image, original, previewResolution, sizesFor(previewResolution))
     // The unedited generation now exists; requestStaleThumbnails then paints the edits over it.
-    useAppStore.getState().catalog.setThumbSig(image.id, SOURCE_SIG)
+    if (isOpen(projectId)) useAppStore.getState().catalog.setThumbSig(image.id, SOURCE_SIG)
     return true
   } catch {
     return false // an undecodable original: the photo stays as it is, the others go on
@@ -103,6 +98,7 @@ export async function rebuildMissingAssets(): Promise<number> {
   const controller = new AbortController()
   void trimLinearCache(projectId) // a project opened from before ADR-0033 may hold a linear cache for every RAW
   const missing = await findMissing(projectId, controller.signal)
+  if (!isOpen(projectId)) return 0
   if (missing.length === 0) {
     requestStaleThumbnails()
     warmRaws(projectId)
@@ -126,7 +122,7 @@ export async function rebuildMissingAssets(): Promise<number> {
   let done = 0
   let rebuilt = 0
   try {
-    for (let i = 0; i < missing.length && !controller.signal.aborted; i += concurrency) {
+    for (let i = 0; i < missing.length && !controller.signal.aborted && isOpen(projectId); i += concurrency) {
       const batch = missing.slice(i, i + concurrency)
       const results = await Promise.all(batch.map(image => rebuildOne(projectId, image, previewResolution)))
       rebuilt += results.filter(Boolean).length
@@ -137,7 +133,7 @@ export async function rebuildMissingAssets(): Promise<number> {
           opId,
           Math.round((done / missing.length) * 100),
           t("import.import-dialog.rebuilding-progress", { done, total: missing.length }),
-          t("import.import-dialog.import-now", { name: batch[batch.length - 1].fileName })
+          t("import.import-dialog.import-now", { name: batch.at(-1)?.fileName ?? "" })
         )
     }
   } catch (err) {
@@ -147,7 +143,7 @@ export async function rebuildMissingAssets(): Promise<number> {
   }
   unregisterOperationCancel(opId)
   // Rebuilt photos sit on the unedited generation: edited ones get a real regeneration (ADR-0048).
-  requestStaleThumbnails()
+  if (isOpen(projectId)) requestStaleThumbnails()
   // Carry on into the background preparation as the last step of the same job, or end it when there is none.
   if (!warmRaws(projectId, opId)) useAppStore.getState().status.completeOperation(opId)
   return rebuilt

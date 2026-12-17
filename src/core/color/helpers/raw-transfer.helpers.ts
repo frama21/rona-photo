@@ -3,7 +3,7 @@
  * floats (the GPU texture format). React-free and worker-safe.
  */
 
-import { LIBRAW_GAMMA } from "@/core/color/constants"
+import { HALF_ONE, LIBRAW_GAMMA } from "@/core/color/constants"
 
 /**
  * Coefficients of dcraw/LibRaw `gamma_curve(pwr, ts)` (port of its 48-step bisection).
@@ -133,4 +133,35 @@ export function linearToSrgb(c: number): number {
   if (!(c > 0)) return 0 // NOSONAR: !(x > 0) also rejects NaN, x <= 0 would not
   if (c >= 1) return 1
   return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055
+}
+
+/**
+ * Converts rows of LibRaw's packed 16-bit pixels to half-float RGBA (alpha 1) — the same values
+ * `buildLinearImage` produces at full size, one strip at a time, so a 48 MP RAW never exists as a whole
+ * linear image.
+ * @param src - LibRaw's packed pixels (`colors` per pixel).
+ * @param width - Image width.
+ * @param colors - Channels per source pixel (3, or 1 for monochrome).
+ * @param lut - 16-bit code → linear value.
+ * @param y0 - First row.
+ * @param rows - Row count.
+ * @param out - Destination, at least `width × rows × 4` halves.
+ * @param toHalf - Half-float encoder (reused across strips).
+ */
+export function linearRowsToHalf( // NOSONAR: per-strip hot path; positional args avoid an allocation per strip
+  src: Uint16Array,
+  width: number,
+  colors: number,
+  lut: Float32Array,
+  y0: number,
+  rows: number,
+  out: Uint16Array,
+  toHalf: (v: number) => number
+): void {
+  const base = y0 * width
+  for (let p = 0; p < width * rows; p++) {
+    const s = (base + p) * colors
+    for (let ch = 0; ch < 3; ch++) out[p * 4 + ch] = toHalf(lut[src[s + (colors === 3 ? ch : 0)]])
+    out[p * 4 + 3] = HALF_ONE
+  }
 }

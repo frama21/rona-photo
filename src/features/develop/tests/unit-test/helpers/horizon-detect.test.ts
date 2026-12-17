@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { detectHorizonAngle } from "../../../helpers"
 
 /**
@@ -43,6 +43,15 @@ function flatImage(w = 64, h = 64): ImageData {
 describe("detectHorizonAngle", () => {
   it.each([3, -7, 0])("detects a %s degree horizon within 0.8 degrees", deg => {
     const { angle, confidence } = detectHorizonAngle(tiltedHorizon(deg))
+    expect(Math.abs(angle - deg)).toBeLessThanOrEqual(0.8)
+    expect(confidence).toBeGreaterThan(0.2)
+  })
+
+  it.each([3, -7])("detects a %s degree horizon with a dark sky above a bright ground too", deg => {
+    const image = tiltedHorizon(deg)
+    for (let i = 0; i < image.data.length; i += 4)
+      image.data[i] = image.data[i + 1] = image.data[i + 2] = 250 - image.data[i]!
+    const { angle, confidence } = detectHorizonAngle(image)
     expect(Math.abs(angle - deg)).toBeLessThanOrEqual(0.8)
     expect(confidence).toBeGreaterThan(0.2)
   })

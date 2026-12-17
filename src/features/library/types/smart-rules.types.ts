@@ -1,4 +1,4 @@
-import type { SmartRuleField, SmartRuleOp } from "@/shared/entities/project-db"
+import type { SmartRuleField, SmartRuleOp } from "@/core/entities/project-db"
 
 export interface RuleDraft {
   field: SmartRuleField

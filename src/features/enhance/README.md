@@ -26,11 +26,11 @@ tests/        unit-test/stores
 types/        enhance.types
 ```
 
-There are no `services/` or `constants/` folders. The enhance engine lives in `src/shared/services/enhance`.
+There are no `services/` or `constants/` folders. The inference and the batch loop live in `@/core/ai`; `src/shared/services/enhance` wires them to the store.
 
 ## Dependencies
 
-- `@/shared/i18n`, `@/shared/components`, `@/shared/helpers`, `@/shared/entities`.
+- `@/shared/i18n`, `@/shared/components`, `@/shared/helpers`, `@/core/entities`.
 - `@/shared/services` (the enhance run, model probe and batch code).
 - `@/app/stores` (`ModalEntry`, UI store: `enhanceTargetIds`, catalog).
 
@@ -44,17 +44,17 @@ Depended on by: `src/app/modals/constants/modal-host.constants.ts` collects `mod
 Target layout is `tests/{unit-test,integration-test,e2e-test}`. Today only `tests/unit-test/stores` exists.
 
 ```
-pnpm test:unit
-pnpm exec vitest run src/features/enhance
+bun run test:unit
+bun test --parallel src/features/enhance
 ```
 
 There are no integration or e2e tests here yet. If `tests/e2e-test` is added, run it with
-`pnpm exec playwright test --project=flows src/features/enhance/tests/e2e-test`.
+`bunx playwright test --project=flows src/features/enhance/tests/e2e-test`.
 
 ## Removing this feature
 
 Delete `src/features/enhance`. The modal is found by glob, and the messages in `locales/` are merged by glob in
-`src/app/i18n/catalogues`. Check with `node scripts/check-feature-removal.ts enhance` (heavy, see the script header).
+`src/app/i18n/catalogues`. Check with `bun scripts/check-feature-removal.ts enhance` (heavy, see the script header).
 
 Concrete references that remain and would not break the build, but would leave a dead id:
 

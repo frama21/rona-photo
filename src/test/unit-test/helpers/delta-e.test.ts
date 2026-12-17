@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { deltaE2000, imageDeltaE, srgbToLab } from "../../support/delta-e"
 
 describe("ΔE2000 (Sharma et al. 2005 reference pairs)", () => {

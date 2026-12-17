@@ -1,4 +1,4 @@
-import type { PanelKey } from "@/shared/entities/edit-settings"
+import type { PanelKey } from "@/core/entities/edit-settings"
 import { ALL_PANELS, DEFAULT_UNCHECKED } from "../constants"
 
 /**

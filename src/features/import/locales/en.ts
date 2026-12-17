@@ -15,6 +15,7 @@ export const en = {
   "import.import-dialog.duplicates-skipped":
     "{count, plural, one {# suspected duplicate skipped} other {# suspected duplicates skipped}}",
   "import.import-dialog.failed-count": "{count} failed",
+  "import.import-dialog.folder-not-writable": "The project folder cannot be written to",
   "import.import-dialog.import": "Import",
   "import.import-dialog.import-count": "{count, plural, one {Import # photo} other {Import # photos}}",
   "import.import-dialog.import-failed": "Import failed",

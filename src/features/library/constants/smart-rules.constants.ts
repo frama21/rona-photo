@@ -1,4 +1,4 @@
-import type { SmartRuleField, SmartRuleOp } from "@/shared/entities/project-db"
+import type { SmartRuleField, SmartRuleOp } from "@/core/entities/project-db"
 import type { MessageKey } from "@/shared/i18n"
 
 export const RULE_FIELDS: { value: SmartRuleField; labelKey: MessageKey }[] = [

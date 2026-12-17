@@ -3,8 +3,8 @@
  * a zoom session (photo change, leaving Develop) or finishing an export never stops the other. A hand-rolled RPC like
  * the export client: one session, requests answered tile by tile.
  */
-import type { TileRect } from "@/core/render/types"
-import type { ZoomOpened, ZoomOpenJob, ZoomTileRequest } from "@/core/export/types"
+import type { TileRect } from "@/core/render"
+import type { ZoomOpened, ZoomOpenJob, ZoomTileRequest } from "@/core/export"
 import type { ZoomWaiter } from "@/features/develop/types"
 
 let worker: Worker | null = null

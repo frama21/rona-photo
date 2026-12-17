@@ -7,7 +7,7 @@ import { useT } from "@/shared/i18n"
  * sideways instead of wrapping, with an icon-only copy button in its top-right corner.
  * @param props - The config text and the copy button's accessible name.
  */
-export function McpConfigBlock({ text, copyLabel }: { text: string; copyLabel: string }) {
+export function McpConfigBlock({ text, copyLabel }: Readonly<{ text: string; copyLabel: string }>) {
   const t = useT()
   /** Copies the config to the clipboard and confirms it. */
   const copy = async () => {

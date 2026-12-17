@@ -65,6 +65,7 @@ export function ProjectBanners(): React.JSX.Element | null {
   const t = useT()
 
   const readOnly = useAppStore(s => s.catalog.readOnly)
+  const photosMissing = useAppStore(s => s.catalog.photosMissing)
   const saveFailed = useAppStore(s => s.status.dbSaveStatus === "error")
   const updateReady = useAppStore(s => s.ui.updateReady)
   const requestUpdateApply = useAppStore(s => s.ui.requestUpdateApply)
@@ -94,7 +95,9 @@ export function ProjectBanners(): React.JSX.Element | null {
       {corrupt && <DamagedCatalogBanner />}
       {readOnly && (
         <Banner tone="warning" title={t("shell.project-banners.read-only-project")}>
-          {t("shell.project-banners.this-project-was-saved")}
+          {photosMissing > 0
+            ? t("shell.project-banners.photos-unreadable", { count: photosMissing })
+            : t("shell.project-banners.this-project-was-saved")}
         </Banner>
       )}
       {updateReady && (

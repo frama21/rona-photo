@@ -1,13 +1,18 @@
 /** The tab's side of the bridge: nothing connects while it is off, the hello says which project is open, calls run one at a time. */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test"
+import { advanceTimers } from "@/test/wait"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { resetStore } from "../../../../test/store-test-utils"
 import { useAppStore } from "@/app/stores"
 
 const toast = vi.fn()
-vi.mock("@/shared/components/ui", () => ({ toast: (...a: unknown[]) => toast(...a) }))
+await mockModule("@/shared/components/ui", () => ({ toast: (...a: unknown[]) => toast(...a) }))
 const tool = vi.fn()
-vi.mock("../../../services/mcp-bridge/mcp-tools.service", () => ({ toolFor: () => tool }))
-vi.mock("../../../services/mcp-bridge/mcp-audit.service", () => ({ auditLog: vi.fn(async () => undefined) }))
+await mockModule("@/app/services/mcp-bridge/mcp-tools.service", () => ({ toolFor: () => tool }))
+await mockModule("@/app/services/mcp-bridge/mcp-audit.service", () => ({
+  auditLog: vi.fn(async () => undefined)
+}))
 
 /** A WebSocket the test drives by hand. */
 class FakeSocket {
@@ -51,12 +56,12 @@ beforeEach(() => {
   FakeSocket.all = []
   toast.mockReset()
   tool.mockReset()
-  vi.stubGlobal("WebSocket", FakeSocket)
+  stubGlobal("WebSocket", FakeSocket)
   resetStore(["a"])
 })
 afterEach(() => {
   mod.syncBridge(false, 41173)
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
   vi.useRealTimers()
 })
 
@@ -77,11 +82,11 @@ describe("bridge client", () => {
     expect(last().sent.at(-1)).toMatchObject({ type: "hello", project: null })
   })
 
-  it("is connected (with one toast) only once the connection stays", () => {
+  it("is connected (with one toast) only once the connection stays", async () => {
     mod.syncBridge(true, 41173)
     last().open()
     expect(status()).toBe("waiting")
-    vi.advanceTimersByTime(500)
+    await advanceTimers(500)
     expect(status()).toBe("connected")
     expect(toast).toHaveBeenCalledTimes(1)
     expect(toast.mock.calls[0][0]).toMatchObject({ type: "info", title: "AI agent connected" })
@@ -90,25 +95,25 @@ describe("bridge client", () => {
     expect(toast.mock.calls[1][0]).toMatchObject({ title: "AI agent disconnected" })
   })
 
-  it("a second tab (4001) shows another-tab, no toast, and keeps trying", () => {
+  it("a second tab (4001) shows another-tab, no toast, and keeps trying", async () => {
     mod.syncBridge(true, 41173)
     last().open()
     last().drop(4001)
-    vi.advanceTimersByTime(500)
+    await advanceTimers(500)
     expect(status()).toBe("another-tab")
     expect(toast).not.toHaveBeenCalled()
     const n = FakeSocket.all.length
-    vi.advanceTimersByTime(1500)
-    expect(FakeSocket.all.length).toBe(n + 1)
+    await advanceTimers(1500)
+    expect(FakeSocket.all).toHaveLength(n + 1)
   })
 
-  it("retries quietly while the server is not running (no toast per attempt)", () => {
+  it("retries quietly while the server is not running (no toast per attempt)", async () => {
     mod.syncBridge(true, 41173)
     last().drop()
-    vi.advanceTimersByTime(1100)
+    await advanceTimers(1100)
     last().drop()
-    vi.advanceTimersByTime(2100)
-    expect(FakeSocket.all.length).toBe(3)
+    await advanceTimers(2100)
+    expect(FakeSocket.all).toHaveLength(3)
     expect(toast).not.toHaveBeenCalled()
     expect(status()).toBe("waiting")
   })
@@ -122,7 +127,7 @@ describe("bridge client", () => {
     last().onmessage?.({ data: new ArrayBuffer(4) as never })
     expect(tool).not.toHaveBeenCalled()
     for (let i = 0; i < 22; i++) last().receive({ type: "call", id: `c${i}`, method: "list_photos", params: {} })
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     // c0 runs, c1..c20 wait, c21 is refused
     expect(last().sent.at(-1)).toMatchObject({ id: "c21", ok: false, error: { code: "BUSY" } })
     tool.mockReset()
@@ -134,12 +139,12 @@ describe("bridge client", () => {
     last().open()
     tool.mockResolvedValueOnce({ data: { n: 1 }, summary: "one" })
     last().receive({ type: "call", id: "c1", method: "list_photos", params: {} })
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     expect(last().sent.at(-1)).toEqual({ type: "result", id: "c1", ok: true, data: { n: 1, summary: "one" } })
     const { McpToolError } = await import("../../../services/mcp-bridge/mcp-tool-error.service")
     tool.mockRejectedValueOnce(new McpToolError("BUSY", "later"))
     last().receive({ type: "call", id: "c2", method: "list_photos", params: {} })
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     expect(last().sent.at(-1)).toEqual({
       type: "result",
       id: "c2",
@@ -148,7 +153,7 @@ describe("bridge client", () => {
     })
     tool.mockRejectedValueOnce(new Error("odd"))
     last().receive({ type: "call", id: "c3", method: "list_photos", params: {} })
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     expect(last().sent.at(-1)).toMatchObject({ ok: false, error: { code: "FAILED", message: "odd" } })
   })
 
@@ -169,10 +174,10 @@ describe("bridge client", () => {
     })
     last().receive({ type: "call", id: "1", method: "x", params: {} })
     last().receive({ type: "call", id: "2", method: "x", params: {} })
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     expect(order).toEqual(["first start"])
     release()
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     expect(order).toEqual(["first start", "first end", "second"])
   })
 
@@ -187,24 +192,24 @@ describe("bridge client", () => {
       { type: "result" }
     ])
       last().receive(m)
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     expect(tool).not.toHaveBeenCalled()
     expect(last().sent).toHaveLength(1) // only the hello
   })
 
-  it("off closes the connection and stops retrying; a new port reconnects", () => {
+  it("off closes the connection and stops retrying; a new port reconnects", async () => {
     mod.syncBridge(true, 41173)
     const first = last()
     first.open()
-    vi.advanceTimersByTime(500)
+    await advanceTimers(500)
     mod.syncBridge(true, 41200)
     expect(first.closed).toBe(true)
     expect(last().url).toBe("ws://127.0.0.1:41200")
     mod.syncBridge(false, 41200)
     expect(status()).toBe("off")
     const n = FakeSocket.all.length
-    vi.advanceTimersByTime(60_000)
-    expect(FakeSocket.all.length).toBe(n)
+    await advanceTimers(60_000)
+    expect(FakeSocket.all).toHaveLength(n)
   })
 })
 
@@ -212,13 +217,13 @@ describe("zero egress while off", () => {
   it("startMcpBridge loads nothing and opens no socket until it is turned on", async () => {
     const { startMcpBridge } = await import("../../../services/mcp-start.service")
     startMcpBridge()
-    await vi.advanceTimersByTimeAsync(10)
+    await advanceTimers(10)
     expect(FakeSocket.all).toHaveLength(0)
     useAppStore.getState().mcp.setEnabled(true)
-    await vi.advanceTimersByTimeAsync(10)
+    await advanceTimers(10)
     expect(FakeSocket.all).toHaveLength(1)
     useAppStore.getState().mcp.setEnabled(false)
-    await vi.advanceTimersByTimeAsync(10)
+    await advanceTimers(10)
     expect(useAppStore.getState().mcp.status).toBe("off")
   })
 })

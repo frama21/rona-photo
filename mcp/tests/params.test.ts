@@ -1,5 +1,5 @@
-// @vitest-environment node
-import { describe, expect, it } from "vitest"
+import "@/test/node-env"
+import { describe, expect, it } from "bun:test"
 import {
   compactParams,
   isSafeRelativePath,
@@ -12,7 +12,7 @@ import {
   parseSetMarks,
   resolvePhotos,
   type McpPhotoLike
-} from "../../src/shared/entities/mcp-bridge/index"
+} from "../../src/core/entities/mcp-bridge/index"
 
 const photo = (id: string, over: Partial<McpPhotoLike> = {}): McpPhotoLike => ({
   id,
@@ -105,7 +105,7 @@ describe("photo helpers", () => {
       o: { a: 1, b: 2 },
       n: 3
     })
-    expect((c.photos as unknown[]).length).toBe(6)
+    expect(c.photos as unknown[]).toHaveLength(6)
     expect((c.s as string).length).toBeLessThan(300)
     expect(c.o).toBe("{a,b}")
     expect(c.n).toBe(3)

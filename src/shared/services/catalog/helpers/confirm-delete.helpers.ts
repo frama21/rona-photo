@@ -6,7 +6,7 @@
 import { confirmDialog, toast } from "@/shared/components/ui"
 import { deleteImagesFromDisk } from "../services/delete-images.service"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers"
+import { errorMessage } from "@/shared/helpers"
 
 /**
  * Runs the deletion after an explicit confirmation. Returns photos erased.

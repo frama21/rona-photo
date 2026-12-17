@@ -1,4 +1,4 @@
-import type { TileRect } from "@/core/render/types"
+import type { TileRect } from "@/core/render"
 
 /** A request waiting for the zoom worker. */
 export interface ZoomWaiter {

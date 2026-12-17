@@ -23,9 +23,9 @@
   },
   "include": [
     "vite.config.ts",
-    "vitest.config.ts",
     "playwright.config.ts",
     "scripts/**/*.ts",
+    "sonarqube/**/*.ts",
     "oxlint/**/*.ts",
     "src/app/config/security-headers.config.ts",
     "design-system/lib/mcp-dev-route.ts"

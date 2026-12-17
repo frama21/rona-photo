@@ -1,6 +1,6 @@
 import { Flag, X } from "lucide-react"
-import type { ImageRecord, Rating } from "@/shared/entities/image-record"
-import { COLOR_LABELS } from "@/shared/entities/image-record"
+import type { ImageRecord, Rating } from "@/core/entities/image-record"
+import { COLOR_LABELS } from "@/core/entities/image-record"
 import { SegmentedControl, SwatchPicker } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { RatingStars } from "./RatingStars"

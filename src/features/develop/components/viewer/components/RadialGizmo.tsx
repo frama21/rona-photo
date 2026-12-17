@@ -1,4 +1,4 @@
-import type { RadialMask } from "@/shared/entities/masks"
+import type { RadialMask } from "@/core/entities/masks"
 import { ROTATE_HANDLE_GAP } from "@/features/develop/components/viewer/constants"
 import type { Point } from "@/features/develop/components/viewer/types/mask-geometry.types"
 import { useEditorStore } from "../../../stores"

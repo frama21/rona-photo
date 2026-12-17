@@ -1,10 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 
-const { preload, other } = vi.hoisted(() => ({
+const { preload, other } = {
   preload: vi.fn(() => Promise.resolve()),
   other: vi.fn(() => Promise.resolve())
-}))
-vi.mock("@/app/modals/constants/modal-host.constants", () => ({
+}
+await mockModule("@/app/modals/constants/modal-host.constants", () => ({
   MODALS: [
     { id: "settings", preload },
     { id: "export", preload: other }

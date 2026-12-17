@@ -10,11 +10,12 @@ import { useAppStore } from "@/app/stores"
 import { importLutFile } from "@/shared/services/catalog"
 import { confirmDialog, LookStrip, Slider, SliderField, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { LookTile } from "./PresetGallery"
 import { usePresetPreviews } from "@/features/develop/components/presets/hooks"
 import type { Look } from "@/features/develop/components/presets/types"
 import { useEditorStore } from "../../../stores"
+import { runForPhoto } from "../../../helpers"
 // The develop hooks barrel reaches back here through the panels (useWarmPanels), so this takes the shared hook.
 import { useScrubPair } from "@/shared/hooks"
 import { NONE } from "@/features/develop/components/presets/constants"
@@ -61,7 +62,7 @@ function LutStrip({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Elemen
    */
   const handleFile = async (file: File): Promise<void> => {
     try {
-      applyLut(await importLutFile(file))
+      await runForPhoto(useEditorStore.getState().editingImageId, () => importLutFile(file), applyLut)
     } catch {
       toast({
         type: "error",

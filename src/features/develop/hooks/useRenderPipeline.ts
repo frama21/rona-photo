@@ -10,10 +10,9 @@
  */
 
 import { useEffect, useState, useCallback, useRef, useMemo } from "react"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { useAppStore } from "@/app/stores"
-import { RenderController } from "@/core/render/services"
-import type { ResolvedBackend } from "@/core/render/types"
+import { closeBitmap, RenderController, type ResolvedBackend } from "@/core/render"
 import { loadMaskBitmap, openEditSource, getLutForSettings } from "@/shared/services/catalog"
 import { setHistogram } from "../services"
 import { useDevelopUiStore, useEditorStore } from "../stores"
@@ -115,6 +114,7 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
         setLoading(false)
         useDevelopUiStore.getState().setRawPreview("jpeg")
         const previewBitmap = opened.bitmap
+        if (previewBitmap) closeBitmap(previewBitmap) // freed once the controller shows something else
         let fitted = false // the colour match was fitted on the half-size source: the final one keeps it
         let finished = false
         void opened.interim?.then(async linear => {
@@ -143,7 +143,6 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
           controller.setSource(source.bitmap, source.linear ?? null)
           useDevelopUiStore.getState().setRawPreview("none")
           bumpRenderVersion()
-          previewBitmap?.close()
         })
         return
       }

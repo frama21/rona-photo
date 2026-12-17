@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { Droplets } from "lucide-react"
-import { cn } from "@/shared/helpers"
-import { COLOR_PARAMS } from "@/shared/entities/edit-settings"
-import { estimateAutoWB } from "@/core/ai/helpers"
+import { cn, errorMessage } from "@/shared/helpers"
+import { COLOR_PARAMS } from "@/core/entities/edit-settings"
+import { estimateAutoWB } from "@/core/ai"
 import { Button, CHIP_CLASS, Label, Switch, toast, Spinner } from "@/shared/components/ui"
 import { sampleActiveImageData } from "../../helpers/sample-image-data.helpers"
 import { AdjustmentSlider } from "../AdjustmentSlider"
@@ -11,11 +11,11 @@ import { ColorGradingPanel } from "./ColorGradingPanel"
 import { HSLPanel } from "./HSLPanel"
 import { useT } from "@/shared/i18n"
 import { useDevelopUiStore, useEditorStore } from "../../../../stores"
-import { useEditingImage } from "@/features/develop/hooks/useEditingImage"
-import { isPv2Raw } from "@/shared/entities/image-record"
+import { runForPhoto } from "../../../../helpers"
+import { useEditingImage } from "@/features/develop/hooks"
+import { isPv2Raw } from "@/core/entities/image-record"
 import { asShotWbDisplays } from "../../helpers/color-panel.helpers"
 import { PILL_TIGHT, TEMP_GRADIENT, TINT_GRADIENT } from "../../constants/color-panel.constants"
-import { errorMessage } from "@/core/helpers"
 
 /**
  * `compact` (mobile): Color holds Grading and Color Mix (HSL) as sub-views opened from chips
@@ -46,20 +46,21 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
   const handleAutoWB = async (): Promise<void> => {
     setBusy(true)
     try {
-      const imageData = await sampleActiveImageData()
-      if (!imageData) {
-        toast({
-          type: "warning",
-          title: t("develop.color-panel.auto-wb-unavailable"),
-          description: t("common.could-not-load")
-        })
-        return
-      }
-      const { temp, tint } = estimateAutoWB(imageData)
-      const editor = useEditorStore.getState()
-      editor.setAdjustment("temp", temp)
-      editor.setAdjustment("tint", tint)
-      editor.commitHistory("Auto White Balance")
+      await runForPhoto(useEditorStore.getState().editingImageId, sampleActiveImageData, imageData => {
+        if (!imageData) {
+          toast({
+            type: "warning",
+            title: t("develop.color-panel.auto-wb-unavailable"),
+            description: t("common.could-not-load")
+          })
+          return
+        }
+        const { temp, tint } = estimateAutoWB(imageData)
+        const editor = useEditorStore.getState()
+        editor.setAdjustment("temp", temp)
+        editor.setAdjustment("tint", tint)
+        editor.commitHistory("Auto White Balance")
+      })
     } catch (err) {
       toast({
         type: "error",
@@ -83,6 +84,10 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
       </div>
     )
   }
+
+  let wbNote: string | null = null
+  if (rawPreview) wbNote = t("develop.color-panel.wb-preview")
+  else if (asShot) wbNote = t("develop.color-panel.as-shot", { kelvin: asShot.kelvin, tint: asShot.tint })
 
   return (
     <div key="base" className={props.compact ? "animate-sub-in" : undefined}>
@@ -146,13 +151,7 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
           </Button>
         </PanelActions>
       )}
-      {rawPreview ? (
-        <p className="text-xs text-muted-foreground">{t("develop.color-panel.wb-preview")}</p>
-      ) : asShot ? (
-        <p className="text-xs text-muted-foreground">
-          {t("develop.color-panel.as-shot", { kelvin: asShot.kelvin, tint: asShot.tint })}
-        </p>
-      ) : null}
+      {wbNote && <p className="text-xs text-muted-foreground">{wbNote}</p>}
       <AdjustmentSlider
         label={t("common.temp")}
         path="temp"

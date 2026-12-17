@@ -76,8 +76,8 @@ export function Toaster({ position }: Readonly<{ position?: ToastPosition }> = {
     previous.current = items
     if (gone.length === 0) return
     setGhosts(g => [...g, ...gone])
-    const timer = window.setTimeout(() => setGhosts(g => g.filter(x => !gone.includes(x))), 200)
-    return () => window.clearTimeout(timer)
+    // Not cleared on the next change: that would leave these ghosts, invisible, over the controls below them for good.
+    window.setTimeout(() => setGhosts(g => g.filter(x => !gone.includes(x))), 200)
   }, [items])
   const shown = [
     ...items.map(item => ({ item, leaving: false })),
@@ -117,7 +117,7 @@ export function Toaster({ position }: Readonly<{ position?: ToastPosition }> = {
       {/* Two live regions that are always mounted (a live region inserted together with its text is announced
           unreliably): errors interrupt, everything else waits its turn. The cards inside are plain. */}
       {(["error", "polite"] as const).map(kind => (
-        <div
+        <div // NOSONAR: the role depends on the kind; <output> cannot be an alert
           key={kind}
           role={kind === "error" ? "alert" : "status"}
           aria-live={kind === "error" ? "assertive" : "polite"}

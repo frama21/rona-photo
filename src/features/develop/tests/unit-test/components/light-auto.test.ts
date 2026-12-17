@@ -1,6 +1,5 @@
-import { describe, expect, it } from "vitest"
-import type { EditSettings } from "@/shared/entities/edit-settings"
-import { blendAutoEnhance } from "@/features/develop/components/ai-enhance"
+import { describe, expect, it } from "bun:test"
+import type { EditSettings } from "@/core/entities/edit-settings"
 import { toAutoSettings } from "@/features/develop/components/edit-panel/helpers/light-panel.helpers"
 
 describe("Light Auto output", () => {
@@ -25,18 +24,5 @@ describe("Light Auto output", () => {
       saturation: -6
     })
     expect(Object.is((out as { shadows: number }).shadows, -0)).toBe(false)
-  })
-
-  it("moves each heuristic value toward the model only as far as the model is reliable", () => {
-    const heuristic = { exposure: 1, whites: 0, highlights: -20, shadows: 10 } as Partial<EditSettings>
-    const cnn = { exposure: 2, whites: -60, highlights: 60, shadows: -40, saturation: 50 } as Partial<EditSettings>
-    const out = blendAutoEnhance(heuristic, cnn) as Record<string, number>
-    expect(out.exposure).toBeCloseTo(1.58) // trusted: exposure R² 0.58
-    expect(out.whites).toBeCloseTo(-9) // barely: whites R² 0.15
-    expect(out.highlights).toBeCloseTo(-10.4) // a wild +60 only nudges it: highlights R² 0.12
-    expect(blendAutoEnhance({ highlights: -5 }, { highlights: 90 }).highlights).toBe(0) // recovery only: never above 0
-    expect(out.shadows).toBe(0) // recovery only: never pushed below 0
-    expect(out.saturation).toBeCloseTo(6.5) // not in the heuristic: starts from neutral 0
-    expect(blendAutoEnhance(heuristic, null)).toEqual(heuristic)
   })
 })

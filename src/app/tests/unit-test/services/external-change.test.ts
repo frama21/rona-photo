@@ -1,12 +1,13 @@
 /** `.rona-db.json` changed outside RONA (Mcp.mdx): reload quietly when nothing is unsaved, ask when something is. */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { resetStore } from "../../../../test/store-test-utils"
 import { useAppStore } from "@/app/stores"
 
 const toast = vi.fn()
-vi.mock("@/shared/components/ui", () => ({ toast: (...a: unknown[]) => toast(...a) }))
+await mockModule("@/shared/components/ui", () => ({ toast: (...a: unknown[]) => toast(...a) }))
 const openProject = vi.fn(async (..._a: unknown[]) => true)
-vi.mock("@/shared/services/catalog/services/project.service", () => ({
+await mockModule("@/shared/services/catalog/services/project.service", () => ({
   openProject: (...a: unknown[]) => openProject(...a)
 }))
 
@@ -17,8 +18,11 @@ const folder = {
 } as unknown as FileSystemDirectoryHandle
 
 const holds: boolean[] = []
-vi.mock("@/app/stores/persistence", () => ({
+let unsaved = false
+await mockModule("@/app/stores/persistence", () => ({
   holdAutosave: (v: boolean) => holds.push(v),
+  hasUnsavedChanges: () => unsaved,
+  persistedProjectChanged: () => false,
   scheduleProjectSave: vi.fn()
 }))
 
@@ -31,6 +35,7 @@ beforeEach(async () => {
   openProject.mockClear()
   holds.length = 0
   modified = 100
+  unsaved = false
   resetStore(["a", "b"])
   useAppStore.setState(s => {
     s.catalog.projectMode = "directory"
@@ -65,7 +70,7 @@ describe("checkExternalChange", () => {
       return true
     })
     expect(await ext.checkExternalChange()).toBe("reloaded")
-    expect(openProject).toHaveBeenCalledWith("p1", { inPlace: true })
+    expect(openProject).toHaveBeenCalledWith("p1", expect.objectContaining({ inPlace: true }))
     expect(toast).toHaveBeenCalledWith({ type: "info", title: "Project updated outside RONA" })
     const s = useAppStore.getState()
     expect(s.catalog.selectedImageIds).toEqual(["b"])
@@ -76,7 +81,7 @@ describe("checkExternalChange", () => {
 
   it("with unsaved changes it raises the banner, holds autosave and does not reload", async () => {
     modified = 200
-    useAppStore.getState().status.setDbSaveStatus("saving")
+    unsaved = true
     expect(await ext.checkExternalChange()).toBe("conflict")
     expect(openProject).not.toHaveBeenCalled()
     expect(useAppStore.getState().status.externalDbChange).toBe(true)
@@ -88,7 +93,7 @@ describe("checkExternalChange", () => {
 
   it("Reload takes the other version and releases autosave; Keep mine saves over it", async () => {
     modified = 200
-    useAppStore.getState().status.setDbSaveStatus("error")
+    unsaved = true
     await ext.checkExternalChange()
     await ext.reloadFromDisk()
     expect(openProject).toHaveBeenCalledTimes(1)
@@ -96,7 +101,7 @@ describe("checkExternalChange", () => {
     expect(holds).toEqual([true, false])
 
     modified = 300
-    useAppStore.getState().status.setDbSaveStatus("saving")
+    unsaved = true
     await ext.checkExternalChange()
     await ext.keepMine()
     expect(openProject).toHaveBeenCalledTimes(1)
@@ -105,7 +110,7 @@ describe("checkExternalChange", () => {
     expect(await watch.projectDbChanged("p1", folder)).toBe(false) // my version is the known one now
   })
 
-  it("ignores OPFS and read-only projects", async () => {
+  it("ignores a read-only project, and one whose database has no stamp", async () => {
     modified = 200
     useAppStore.setState(s => {
       s.catalog.readOnly = true

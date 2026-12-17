@@ -1,6 +1,6 @@
 import { labelOf } from "../../../helpers"
-import type { CropAspect, CropGuide } from "@/shared/entities/edit-settings"
-import { ASPECT_PRESETS, CROP_GUIDES } from "@/core/render/constants"
+import type { CropAspect, CropGuide } from "@/core/entities/edit-settings"
+import { ASPECT_PRESETS, CROP_GUIDES } from "@/features/develop/constants"
 import { useAppStore } from "@/app/stores"
 import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui"
 import { applyCropAspect, commitCrop } from "../helpers"

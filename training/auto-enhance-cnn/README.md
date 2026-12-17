@@ -1,8 +1,8 @@
 # Auto-Enhance CNN — training framework
 
 Trains the CNN behind the Light panel's **Auto** button (FR-AI-001). The exported model ships as
-`public/models/auto-enhance-cnn.onnx` (fp16, ≈2.5 MB). In the app, Auto blends each parameter as
-`heuristic + CNN_TRUST × (cnn − heuristic)` (`src/features/ai/lib/auto-enhance-cnn.ts`), applies only
+`src/core/ai/models/auto-enhance-cnn.onnx` (fp16, ≈2.5 MB). In the app, Auto blends each parameter as
+`heuristic + CNN_TRUST × (cnn − heuristic)` (`src/core/ai/helpers/auto-enhance-cnn.helpers.ts`), applies only
 the Light sliders plus Vibrance and Saturation (never white balance), and commits one undo step.
 
 **Status (round 3, Sep 2026):** the model currently shipped is still `runs/r2_big` (the round-2 sweep winner, Aug 2026). This
@@ -14,7 +14,7 @@ model has been trained yet** (no GPU/FiveK in that session). See
 the pass/fail criteria for the next GPU run, and the [runbook](#runbook-the-next-training-run) below.
 
 This directory is **standalone**. It sits outside `src/` on purpose: it is not part of
-the Vite build, is not covered by the FSD import-boundary lint rules, and is not in
+the Vite build, is not covered by the import-boundary lint rules, and is not in
 `tsconfig`. Nothing in the web app imports from here — the only thing that crosses over
 is the exported `.onnx` file and the parameter ranges in `param_spec.json`.
 
@@ -38,7 +38,7 @@ photo (app decode)┤                                    ├─ head ─► 10 p
   (Light + Vibrance + Saturation) is trained; temp/tint are forced to exactly 0.
 
 The key idea: `rona_render.py` is a faithful PyTorch transcription of the **actual
-fragment shader the app runs** (the ADJUST pass in `src/engine/render/shaders.ts`), including
+fragment shader the app runs** (the ADJUST pass in `src/core/render/constants/shaders.constants.ts`), including
 the clamp the default HSL-mixer pass applies before vibrance (added in round 3).
 Every operation in that shader is elementwise and differentiable, so the CNN can be
 trained end-to-end _through_ the renderer.
@@ -113,7 +113,7 @@ python smoke_test.py     # train -> evaluate -> sweep (dry) -> export, synthetic
 one of the 10 parameters receives a finite non-zero gradient.
 
 > That last check is not ceremonial — it caught a real bug. `tint` was receiving zero
-> gradient because `color.ts` computes `1 + abs(t)*0.25`, and torch's `abs()` has
+> gradient because `conversions.helpers.ts` (in `src/core/color/helpers/`) computes `1 + abs(t)*0.25`, and torch's `abs()` has
 > subgradient 0 at exactly zero, which is precisely where training starts (`tanh(0) → 0`).
 > `tint` would have silently never learned. See the comment in `white_balance_gains`.
 
@@ -148,10 +148,10 @@ python export_onnx.py --ckpt runs/r3_ft/best.pt --out models/
 
 **Shipping a new checkpoint into the app** (only if it passes §R3.5):
 
-1. copy `models/auto-enhance-cnn.fp16.onnx` to `public/models/auto-enhance-cnn.onnx`;
-2. run `pnpm models:manifest` in the app repo — it rewrites the size / SHA-256 in
-   `src/shared/config/model-manifest.data.json` and bumps the version, so cached copies are replaced;
-3. copy the report's recommended `CNN_TRUST` (§1a) into `src/features/ai/lib/auto-enhance-cnn.ts`;
+1. copy `models/auto-enhance-cnn.fp16.onnx` to `src/core/ai/models/auto-enhance-cnn.onnx`;
+2. run `bun run models:manifest` in the app repo — it rewrites the size / SHA-256 in
+   `src/core/ai/model-manifest.data.json` and bumps the version; devices then download the new file once;
+3. copy the report's recommended `CNN_TRUST` (§1a) into `src/core/ai/constants/auto-enhance-cnn.constants.ts`;
 4. commit `runs/<run>/best.pt` + `history.json` + `config.json` + `split.json` (reproducibility).
 
 Useful knobs: `--device cpu` works (the model is small); `--vram-gb 12` caps a shared GPU;
@@ -277,10 +277,10 @@ diff against this table before assuming they helped.
 
 Shipped, and what the app does with it:
 
-- `.onnx` lives at `public/models/auto-enhance-cnn.onnx` (the fp16 export), verified against
-  its SHA-256 in `src/shared/config/model-manifest.data.json` before use.
-- `computeAutoEnhanceCNN()` in `src/features/ai/lib/auto-enhance-cnn.ts` runs inference via
-  `aiSessions` directly, gated by a HEAD probe so a missing model degrades to the heuristic.
+- `.onnx` lives at `src/core/ai/models/auto-enhance-cnn.onnx` (the fp16 export), verified against
+  its SHA-256 in `src/core/ai/model-manifest.data.json` before use.
+- `computeAutoEnhanceCNN()` in `src/core/ai/services/auto-enhance-cnn.service.ts` runs inference via
+  `aiSessions` directly, gated by `isModelAvailable` so a missing model degrades to the heuristic.
 - Preprocessing: the unedited edit bitmap (the LibRaw decode for RAWs), sampled at 256 px
   and resized to 224×224 CHW in `[0,1]`; ImageNet normalisation is inside the graph.
 - Postprocessing (`decodeAutoEnhanceCNNOutput`) mirrors `PARAM_SPEC` and clamps to slider

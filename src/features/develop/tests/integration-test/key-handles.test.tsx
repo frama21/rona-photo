@@ -1,9 +1,9 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, beforeEach, afterEach } from "bun:test"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
 import { useEditorStore } from "../../stores"
-import type { RetouchSpot } from "@/shared/entities/edit-settings"
-import type { LinearMask, RadialMask } from "@/shared/entities/masks"
+import type { RetouchSpot } from "@/core/entities/edit-settings"
+import type { LinearMask, RadialMask } from "@/core/entities/masks"
 import { MaskKeyHandles } from "../../components/viewer/components/MaskKeyHandles"
 import { RetouchKeyHandles } from "../../components/viewer/components/RetouchKeyHandles"
 

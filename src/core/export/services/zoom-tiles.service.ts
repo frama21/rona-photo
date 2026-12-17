@@ -6,8 +6,7 @@
  */
 import { deepClone } from "@/core/helpers"
 import { onlyAddsSpots, resolveExportProfile, sourceRegionForTile, zoomHaloPx } from "@/core/export/helpers"
-import { detectExportCapabilities } from "./export-capabilities.service"
-import { backendsFor } from "./export-photo.service"
+import { backendsFor, detectExportCapabilities } from "./export-capabilities.service"
 import { decodeIntoCache } from "./source-decode.service"
 import { bakeRetouchIntoCache } from "./retouch-bake.service"
 import { createTileRenderer } from "./tile-renderer.service"
@@ -22,13 +21,15 @@ import type {
   ZoomTileRequest
 } from "@/core/export/types"
 import type { TileRect, TileSpec } from "@/core/render/types"
-import type { RetouchSpot } from "@/shared/entities/edit-settings"
+import type { RetouchSpot } from "@/core/entities/edit-settings"
 
 /** A photo open for zoom: its source cache and a tile renderer. */
 export class ZoomSession {
   private renderer: TileRenderer | null = null
   private baked: RetouchSpot[] = []
   private bitmaps: ImageBitmap[]
+  /** The cache was freed and no new one has replaced it yet. */
+  private stale = false
 
   private constructor(
     private readonly open: ZoomOpenJob,
@@ -120,7 +121,7 @@ export class ZoomSession {
     }
     if (signal.aborted) return
     const wanted = req.settings.retouch
-    if (!onlyAddsSpots(this.baked, wanted)) await this.reopen()
+    if (this.stale || !onlyAddsSpots(this.baked, wanted)) await this.reopen()
     if (this.baked.length < wanted.length) {
       await bakeRetouchIntoCache(this.source.cache, wanted.slice(this.baked.length), this.source.color)
       this.baked = deepClone(wanted)
@@ -191,12 +192,14 @@ export class ZoomSession {
 
   /** Re-decodes the source (retouch spots changed other than by adding) and bakes the current spots. */
   private async reopen(): Promise<void> {
+    this.stale = true // until the new decode lands, so a failed one is tried again
     await this.source.cache.dispose()
     this.source = await decodeIntoCache(
       { jobId: `zoom-${crypto.randomUUID()}`, ...this.open },
       this.profile.memoryBudgetBytes
     )
     this.baked = []
+    this.stale = false
   }
 
   /** Closes the AI-mask bitmaps this session owns. */

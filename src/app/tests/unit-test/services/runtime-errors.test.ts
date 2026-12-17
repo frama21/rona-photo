@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
+import { describe, it, expect, beforeEach, afterEach, vi } from "bun:test"
 import { clearErrorLog, recentErrors } from "@/shared/services"
 import { getSnapshot, dismissToast } from "@/shared/components/ui/services/toast.service"
 import { isIgnorableError, watchRuntimeErrors } from "../../../services"
@@ -36,6 +36,14 @@ describe("runtime error watcher", () => {
     vi.advanceTimersByTime(6000)
     reject(new Error("third"))
     expect(getSnapshot().map(i => i.description)).toEqual(["first", "third"])
+  })
+
+  it("reports an uncaught error from its error object, else from its message", () => {
+    window.dispatchEvent(new ErrorEvent("error", { error: new Error("boom"), message: "ignored" }))
+    expect(getSnapshot().map(i => i.description)).toEqual(["boom"])
+    vi.advanceTimersByTime(6000)
+    window.dispatchEvent(new ErrorEvent("error", { message: "only message" }))
+    expect(getSnapshot().map(i => i.description)).toEqual(["boom", "only message"])
   })
 
   it("does not toast an aborted request", () => {

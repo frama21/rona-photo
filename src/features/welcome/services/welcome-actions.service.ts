@@ -5,10 +5,10 @@ import { IMPORTABLE_EXTENSIONS } from "@/app/config"
 import { collectDropped } from "@/shared/services"
 import { requestPersistentStorage } from "@/core/storage/services"
 import type { OpenFolderOutcome } from "@/shared/services/catalog"
-import type { RecentProject } from "@/shared/entities/project-db"
+import type { RecentProject } from "@/core/entities/project-db"
 import { confirmDialog, promptDialog, toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers"
+import { errorMessage } from "@/shared/helpers"
 import { useWelcomeStore } from "../stores"
 
 /**
@@ -17,20 +17,24 @@ import { useWelcomeStore } from "../stores"
  */
 const catalog = () => import("@/shared/services/catalog")
 
+/** The running project action. */
+let current: Promise<void> = Promise.resolve()
+
 /**
- * Runs a project action unless one is already running, flagging Welcome busy meanwhile.
+ * Runs a project action unless one is already running, flagging Welcome busy meanwhile. An import into the open project
+ * is stopped first, if the user agrees.
  * @param action - The action.
  * @returns When done.
  */
 async function whileBusy(action: () => Promise<void>): Promise<void> {
+  const left = await (await catalog()).leaveProject()
+  if (left === "stay") return
+  if (left === "stopped") await current // the action that was importing ends now
   const { busy, setBusy } = useWelcomeStore.getState()
   if (busy) return
   setBusy(true)
-  try {
-    await action()
-  } finally {
-    setBusy(false)
-  }
+  current = action().finally(() => setBusy(false))
+  await current
 }
 
 /**
@@ -68,7 +72,8 @@ async function openFolderOutcome(dropped?: FileSystemDirectoryHandle): Promise<v
       toast({ type: "info", title: t("welcome.welcome-page.no-photos-found-in") })
       return
     }
-    const summary = await (await catalog()).importFiles(files)
+    const summary = await (await catalog()).importFiles(files, { projectId: outcome.projectId })
+    if (useAppStore.getState().catalog.projectId !== outcome.projectId) return // closed during the import
     // The folder may already have a catalog (NATA's sort folders): its collections now find their photos.
     await (await catalog()).adoptCatalogAfterImport(outcome.handle)
     toast({
@@ -100,7 +105,10 @@ async function finishRestore(outcome: Extract<OpenFolderOutcome, { kind: "restor
   }
   const { toImport, restored, edited, missing } = outcome.reconcile
   const summary =
-    toImport.length > 0 ? await (await catalog()).importFiles(toImport) : { imported: 0, errors: [] as unknown[] }
+    toImport.length > 0
+      ? await (await catalog()).importFiles(toImport, { projectId: outcome.projectId })
+      : { imported: 0, errors: [] as unknown[] }
+  if (useAppStore.getState().catalog.projectId !== outcome.projectId) return // closed during the import
   if (toImport.length > 0) await (await catalog()).adoptCatalogAfterImport(outcome.handle) // members in the new files join their collections
   // The database came with the folder, but thumbnails and previews live in this browser: make the ones it lacks.
   void (await catalog()).rebuildMissingAssets()
@@ -143,7 +151,10 @@ export function createBrowserProject(name: string): Promise<void> {
  * @param id - The project id.
  * @returns When done.
  */
-export function openRecentProject(id: string): Promise<void> {
+export async function openRecentProject(id: string): Promise<void> {
+  // Back from Welcome to the project that is still open: its import goes on.
+  if (useAppStore.getState().catalog.projectId === id && (await catalog()).isImporting())
+    return useAppStore.getState().ui.setView("library")
   return whileBusy(async () => {
     try {
       const ok = await (await catalog()).openProject(id)
@@ -246,8 +257,9 @@ export function dropPhotosAsProject(
         toast({ type: "info", title: t("welcome.welcome-page.no-photos-in-drop") })
         return
       }
-      await (await catalog()).createOpfsProject("My Photos")
-      const summary = await (await catalog()).importFiles(files)
+      const projectId = await (await catalog()).createOpfsProject("My Photos")
+      const summary = await (await catalog()).importFiles(files, { projectId })
+      if (useAppStore.getState().catalog.projectId !== projectId) return // closed during the import
       toast({
         type: "success",
         title: t("welcome.welcome-page.imported-photos", { count: summary.imported }),

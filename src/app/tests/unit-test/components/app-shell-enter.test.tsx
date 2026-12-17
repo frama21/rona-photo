@@ -1,12 +1,13 @@
 /** A shell mounted inside a View Transition must not also play its enter animation (it restarted from opacity 0 after it). */
-import { describe, it, expect, afterEach, vi } from "vitest"
+import { describe, it, expect, afterEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { cleanup, render } from "@testing-library/react"
 
-vi.mock("../../../router/layouts/navbar/TopNavbar", () => ({ TopNavbar: () => null }))
-vi.mock("../../../router/layouts/banners/ProjectBanners", () => ({ ProjectBanners: () => null }))
-vi.mock("../../../router/layouts/status-bar/StatusBar", () => ({ StatusBar: () => null }))
-vi.mock("../../../router/layouts/activity/ActivityPanel", () => ({ ActivityPanel: () => null }))
-vi.mock("../../../router/layouts/screen/ScreenChange", () => ({ ScreenChange: () => null }))
+await mockModule("@/app/router/layouts/navbar/TopNavbar", () => ({ TopNavbar: () => null }))
+await mockModule("@/app/router/layouts/banners/ProjectBanners", () => ({ ProjectBanners: () => null }))
+await mockModule("@/app/router/layouts/status-bar/StatusBar", () => ({ StatusBar: () => null }))
+await mockModule("@/app/router/layouts/activity/ActivityPanel", () => ({ ActivityPanel: () => null }))
+await mockModule("@/app/router/layouts/screen/ScreenChange", () => ({ ScreenChange: () => null }))
 
 import { AppShell } from "../../../router/layouts/AppShell"
 

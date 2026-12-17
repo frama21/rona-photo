@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { buildKeywordTree, collectKeywordSuggestions, splitKeywordPath } from "@/shared/helpers"
 import type { KeywordNode } from "@/shared/types"
 

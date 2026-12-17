@@ -1,10 +1,10 @@
-// @vitest-environment node
 import { mkdtemp, readFile, rm, writeFile, mkdir } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import "@/test/node-env"
+import { afterEach, beforeEach, describe, expect, it } from "bun:test"
 import { auditDisk, projectRoot, readProject, writeMarks } from "../disk"
-import { catalogStatus } from "../../src/shared/entities/catalog/index"
+import { catalogStatus } from "../../src/core/entities/catalog/index"
 
 let dir: string
 const image = (id: string, path: string, extra: object = {}) => ({
@@ -57,8 +57,8 @@ describe("disk.ts without a tab", () => {
   })
 
   it("rejects a relative path and a file", async () => {
-    await expect(projectRoot("relative/path")).rejects.toMatchObject({ code: "INVALID" })
-    await expect(projectRoot(join(dir, "one.jpg"))).rejects.toMatchObject({ code: "NOT_FOUND" })
+    await expect(projectRoot("relative/path")).rejects.toHaveProperty("code", "INVALID")
+    await expect(projectRoot(join(dir, "one.jpg"))).rejects.toHaveProperty("code", "NOT_FOUND")
   })
 
   it("a folder RONA never opened is scanned: images only, subfolders, no dot names, marks joined from the catalog", async () => {
@@ -167,11 +167,11 @@ describe("disk.ts without a tab", () => {
     await writeFile(join(dir, ".creative-suite.json"), JSON.stringify({ app: "creative-suite", schemaVersion: 9 }))
     let p = await readProject(dir)
     expect(p.catalog.status).toBe("readonly")
-    await expect(writeMarks(p, [p.photos[0]], marks({ rating: 1 }))).rejects.toMatchObject({ code: "FAILED" })
+    await expect(writeMarks(p, [p.photos[0]], marks({ rating: 1 }))).rejects.toHaveProperty("code", "FAILED")
     await writeFile(join(dir, ".creative-suite.json"), "{ broken")
     p = await readProject(dir)
     expect(p.catalog.status).toBe("corrupt")
-    await expect(writeMarks(p, [p.photos[0]], marks({ rating: 1 }))).rejects.toMatchObject({ code: "FAILED" })
+    await expect(writeMarks(p, [p.photos[0]], marks({ rating: 1 }))).rejects.toHaveProperty("code", "FAILED")
     expect(await readFile(join(dir, ".creative-suite.json"), "utf8")).toBe("{ broken")
   })
 

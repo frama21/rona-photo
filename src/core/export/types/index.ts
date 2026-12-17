@@ -31,3 +31,19 @@ export type {
   ZoomTileRequest,
   ZoomViewport
 } from "./zoom-tiles.types"
+export type {
+  ExportJobContext,
+  ExportRun,
+  ExportRunHooks,
+  ExportRunResult,
+  ExportTraceSink,
+  PhotoSources
+} from "./export-run.types"
+export type {
+  ExportDestination,
+  ExportDestinationKind,
+  ExportPlace,
+  ExportSite,
+  ResolvedTarget
+} from "./export-target.types"
+export type { Pending, PhotoCallbacks } from "./export-worker-client.types"

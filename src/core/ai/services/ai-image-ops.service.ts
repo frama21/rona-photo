@@ -8,17 +8,17 @@
 
 import { aiSessions } from "./ai-session.service"
 import { clamp01 } from "@/core/helpers"
-import { MODELS_BASE } from "@/core/ai/constants/ai-image-ops.constants"
+import { isModelAvailable } from "./model-store.service"
 import type { Tile, TileAccumulation, TiledModelOptions } from "@/core/ai/types"
 
-/** Thrown when the requested .onnx file is not deployed under /models/. */
+/** Thrown when a model is neither on the device nor on the server. */
 export class ModelMissingError extends Error {
   readonly modelName: string
 
   constructor(modelName: string) {
     super(
       `AI model "${modelName}" is not installed. Place ${modelName}.onnx into ` +
-        `public/models/ to enable this feature (see public/models/README.md).`
+        `src/core/ai/models/ to enable this feature (see the README there).`
     )
     this.name = "ModelMissingError"
     this.modelName = modelName
@@ -111,22 +111,6 @@ function get2d(canvas: OffscreenCanvas, willReadFrequently = false): OffscreenCa
 }
 
 /**
- * Throws ModelMissingError unless /models/<name>.onnx answers a HEAD probe.
- * @param modelName - The model's file name without `.onnx`.
- */
-async function assertModelAvailable(modelName: string): Promise<void> {
-  const url = `${MODELS_BASE}${modelName}.onnx`
-  try {
-    const response = await fetch(url, { method: "HEAD" })
-    if (!response.ok) throw new ModelMissingError(modelName)
-  } catch (err) {
-    if (err instanceof ModelMissingError) throw err
-    // Network-level failure (offline, blocked) — treat as unavailable.
-    throw new ModelMissingError(modelName)
-  }
-}
-
-/**
  * Adds one model output tile into the weighted accumulation buffers (linear seam weights).
  * @param t - The tile output, its source position and the destination buffers.
  */
@@ -170,7 +154,7 @@ async function runTiledImageModel(
   const { tileSize = 224, overlap = 16, scale = 1, signal, onProgress } = opts
 
   // Fail fast with actionable UX before any expensive work.
-  await assertModelAvailable(modelName)
+  if (!(await isModelAvailable(modelName))) throw new ModelMissingError(modelName)
 
   const { width, height } = source
   const outW = Math.round(width * scale)

@@ -1,4 +1,4 @@
-import type { ResolvedBackend } from "@/core/render/types"
+import type { ResolvedBackend } from "@/core/render"
 
 export interface PipelineState {
   /** Attach to the <canvas> that displays the image. */

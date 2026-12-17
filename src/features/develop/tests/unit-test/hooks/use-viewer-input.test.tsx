@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
 import { act, renderHook } from "@testing-library/react"
 import { useEditorStore } from "../../../stores"
 import { useViewerInput } from "../../../components/viewer/hooks/useViewerInput"

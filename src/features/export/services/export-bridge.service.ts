@@ -2,14 +2,14 @@
  * Export for the MCP bridge: the same pipeline as the Export dialog, aimed at the project folder with no picker.
  * `next_to_original` lands beside each photo (named `<original>-edit`), `folder` in a folder inside the project.
  */
-import { getFileFromPath } from "@/core/storage/helpers"
 import { getProjectDirHandle } from "@/shared/services/catalog"
 import { useAppStore } from "@/app/stores"
 import { mergeSettings } from "@/features/export/helpers"
-import type { ExportSettings } from "@/shared/entities/preset"
-import type { ImageRecord } from "@/shared/entities/image-record"
-import type { McpExportParams } from "@/shared/entities/mcp-bridge"
+import type { ExportSettings } from "@/core/entities/preset"
+import type { ImageRecord } from "@/core/entities/image-record"
+import type { McpExportParams } from "@/core/entities/mcp-bridge"
 import type { BridgeExportPlan, BridgeExportSummary, ExportDestination } from "@/features/export/types"
+import { openExportSite, parentOf, placeExport } from "@/core/export"
 import { buildFileName, exportImages } from "./export.service"
 
 /** A call's problem the bridge reports to the caller as `INVALID` or `FAILED`. */
@@ -58,7 +58,8 @@ function settingsFor(p: McpExportParams): ExportSettings {
 }
 
 /**
- * Where each photo's file would land, and whether something is there already.
+ * Where each photo's file would land, and whether an older export is there already (originals are never replaced: the
+ * file then gets a number).
  * @param images - The photos.
  * @param p - The call's params.
  * @returns The plan.
@@ -66,15 +67,18 @@ function settingsFor(p: McpExportParams): ExportSettings {
 export async function planBridgeExport(images: ImageRecord[], p: McpExportParams): Promise<BridgeExportPlan> {
   const root = projectRoot()
   const settings = settingsFor(p)
-  const files = await Promise.all(
-    images.map(async (img, i) => {
-      const name = buildFileName(settings.namingTemplate, img, i + 1, settings.format)
-      const parent = img.relativePath.split("/").slice(0, -1).join("/")
-      const dir = p.target === "folder" ? (p.folder ?? "") : parent
-      const path = dir ? `${dir}/${name}` : name
-      return { imageId: img.id, path, exists: (await getFileFromPath(root, path)) !== null }
-    })
-  )
+  // Planned from the project folder down: the target folder may not exist yet, and a plan creates nothing.
+  const site = await openExportSite({ kind: "source" }, root, useAppStore.getState().catalog.images)
+  const files: BridgeExportPlan["files"] = []
+  for (const [i, img] of images.entries()) {
+    const name = buildFileName(settings.namingTemplate, img, i + 1, settings.format)
+    const place = await placeExport(
+      site,
+      name,
+      p.target === "folder" ? (p.folder ?? "") : parentOf(img.relativePath)
+    )
+    files.push({ imageId: img.id, path: place.path, exists: place.exists })
+  }
   return { files, folder: p.target === "folder" ? (p.folder ?? "") : "" }
 }
 
@@ -104,12 +108,11 @@ export async function runBridgeExport(images: ImageRecord[], p: McpExportParams)
       ? { kind: "folder", directory: await openFolder(root, p.folder ?? "") }
       : { kind: "source" }
   const result = await exportImages(images, settingsFor(p), destination)
-  const failedIds = new Set(result.failed.map(f => f.imageId))
   const pathOf = new Map(plan.files.map(f => [f.imageId, f.path]))
   return {
     exported: result.exported,
     failed: result.failed.map(f => ({ path: pathOf.get(f.imageId) ?? f.fileName, reason: f.reason })),
     cancelled: result.cancelled,
-    files: result.cancelled ? [] : plan.files.filter(f => !failedIds.has(f.imageId)).map(f => f.path)
+    files: result.written.map(w => w.inProject ?? w.path)
   }
 }

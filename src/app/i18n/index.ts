@@ -2,7 +2,7 @@
 import type { Catalogue, I18nSetup, Locale } from "@/shared/i18n"
 import { i18nConfig } from "@/app/config"
 
-export const catalogues: Record<Locale, () => Promise<Catalogue>> = {
+const catalogues: Record<Locale, () => Promise<Catalogue>> = {
   en: () => import("./catalogues/en").then(m => m.en),
   id: () => import("./catalogues/id").then(m => m.id)
 }

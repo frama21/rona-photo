@@ -14,7 +14,7 @@ export async function openProjectWithNewFiles(projectId: string): Promise<boolea
   const files = takeNewFiles(projectId)
   const handle = getProjectDirHandle(projectId)
   if (files.length > 0 && handle) {
-    await importFiles(files)
+    await importFiles(files, { projectId })
     await adoptCatalogAfterImport(handle)
   }
   return true

@@ -1,7 +1,6 @@
 import { useCallback, useRef } from "react"
 import { NumberField, Slider } from "@/shared/components/ui"
-import { clamp } from "@/core/helpers"
-import { cn } from "@/shared/helpers"
+import { cn, clamp } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 import { useInteractionScrub } from "../../../hooks"
 import {

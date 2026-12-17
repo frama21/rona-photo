@@ -166,6 +166,7 @@
         "allow": ["error", "warn"]
       }
     ],
+    "rona/core-door": "error",
     "rona/element-types": "error",
     "rona/entry-point": "error",
     "rona/no-export-all": "error",
@@ -250,8 +251,9 @@
       }
     },
     {
-      "files": ["src/core/**/*.{ts,tsx}", "src/shared/entities/**/*.{ts,tsx}"],
+      "files": ["src/core/**/*.{ts,tsx}"],
       "rules": {
+        "rona/no-bundler-syntax": "error",
         "no-restricted-imports": [
           "error",
           {
@@ -267,9 +269,7 @@
                   "@/app",
                   "@/app/**",
                   "@/features",
-                  "@/features/**",
-                  "!@/shared/entities",
-                  "!@/shared/entities/**"
+                  "@/features/**"
                 ],
                 "message": "src/core must not import React, UI or app layers (ADR-0002)."
               }
@@ -300,32 +300,6 @@
     {
       "files": ["src/core/storage/**/*.{ts,tsx}"],
       "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": [
-                  "react",
-                  "react-dom",
-                  "react/**",
-                  "react-dom/**",
-                  "@/shared",
-                  "@/shared/**",
-                  "@/app",
-                  "@/app/**",
-                  "@/features",
-                  "@/features/**",
-                  "!@/shared/entities",
-                  "!@/shared/entities/**",
-                  "!@/shared/i18n",
-                  "!@/shared/i18n/**"
-                ],
-                "message": "core/storage may use @/shared/i18n only (ADR-0020)."
-              }
-            ]
-          }
-        ],
         "no-restricted-globals": "off"
       }
     },

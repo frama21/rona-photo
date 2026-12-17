@@ -1,14 +1,15 @@
 /** A Library tile keeps its picture while its generation is swapped, and never shows another photo's (ADR-0027). */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { renderHook, act, waitFor } from "@testing-library/react"
 
 const resolvers = new Map<string, (url: string | null) => void>()
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     assetUrl: (_p: string, _k: string, name: string) => new Promise(res => resolvers.set(name, res))
   }
 }))
-vi.mock("@/shared/services/processing", () => ({
+await mockModule("@/shared/services/processing", () => ({
   requestThumbnail: vi.fn(),
   releaseThumbnail: vi.fn(),
   isThumbnailCurrent: () => true

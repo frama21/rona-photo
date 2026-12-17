@@ -1,25 +1,29 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
+import { resetModules } from "@/test/modules"
+import { waitUntil } from "@/test/wait"
 import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helpers"
 import { importProgressLabel } from "@/shared/services/catalog/helpers/import-progress.helpers"
 
 /** Overrides the navigator/matchMedia hints for a device. */
 function device(over: { memory?: number; cores?: number; coarse?: boolean; ua?: string }) {
-  vi.stubGlobal("navigator", {
+  stubGlobal("navigator", {
     deviceMemory: over.memory,
     hardwareConcurrency: over.cores,
     userAgent: over.ua ?? "Mozilla/5.0 (X11; Linux x86_64)",
     platform: "Linux x86_64",
     maxTouchPoints: 0
   })
-  vi.stubGlobal("matchMedia", () => ({ matches: over.coarse === true }))
+  stubGlobal("matchMedia", () => ({ matches: over.coarse === true }))
 }
 
-const warm = vi.hoisted(() => vi.fn(async (..._a: unknown[]) => true))
-vi.mock("@/shared/services/processing/services/preview-loader.service", () => ({
+const warm = vi.fn(async (..._a: unknown[]) => true)
+await mockModule("@/shared/services/processing/services/preview-loader.service", () => ({
   warmEditSource: (...a: unknown[]) => warm(...a)
 }))
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("importProfile (device classes of ADR-0026)", () => {
   it("a desktop with 8 GB and 4+ cores overlaps two photos", () => {
@@ -57,7 +61,7 @@ describe("importProgressLabel", () => {
 describe("warmLinearCaches", () => {
   beforeEach(() => {
     warm.mockClear()
-    vi.stubGlobal("requestIdleCallback", (cb: () => void) => setTimeout(cb, 0))
+    stubGlobal("requestIdleCallback", (cb: () => void) => setTimeout(cb, 0))
   })
 
   async function setup(images: Array<Record<string, unknown>>) {
@@ -98,7 +102,7 @@ describe("warmLinearCaches", () => {
       img("b")
     ])
     warmLinearCaches(["a", "jpg", "enh", "bad", "gone", "b", "unknown"])
-    await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(2))
+    await waitUntil(() => expect(warm).toHaveBeenCalledTimes(2))
     expect(warm.mock.calls.map(c => (c[0] as { id: string }).id)).toEqual(["a", "b"])
   })
 
@@ -117,16 +121,16 @@ describe("warmLinearCaches", () => {
     await new Promise(r => setTimeout(r, 40))
     expect(warm).not.toHaveBeenCalled()
     store.getState().status.completeOperation("export-1")
-    await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(1), { timeout: 3000 })
+    await waitUntil(() => expect(warm).toHaveBeenCalledTimes(1), { timeout: 3000 })
   })
 })
 
 describe("warmLinearCaches (interrupted decodes)", () => {
   it("tries a photo once more at the end when its decode was stopped for a photo the user opened", async () => {
-    vi.resetModules()
+    resetModules()
     warm.mockReset()
     warm.mockResolvedValueOnce(false).mockResolvedValue(true)
-    vi.stubGlobal("requestIdleCallback", (cb: () => void) => setTimeout(cb, 0))
+    stubGlobal("requestIdleCallback", (cb: () => void) => setTimeout(cb, 0))
     const { useAppStore } = await import("@/app/stores")
     useAppStore.setState(useAppStore.getInitialState(), true)
     const raw = (id: string) => ({ id, isRaw: true, editSettings: {}, unsupported: false, missing: false })
@@ -144,17 +148,17 @@ describe("warmLinearCaches (interrupted decodes)", () => {
     } as never)
     const { warmLinearCaches } = await import("@/shared/services/processing/services/warmup.service")
     warmLinearCaches(["a", "b"])
-    await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(3))
+    await waitUntil(() => expect(warm).toHaveBeenCalledTimes(3))
     expect(warm.mock.calls.map(c => (c[0] as { id: string }).id)).toEqual(["a", "b", "a"])
   })
 })
 
 describe("warmLinearCaches reporting to an operation", () => {
   async function run(images: Array<Record<string, unknown>>, ids: string[], opId: string | undefined) {
-    vi.resetModules()
+    resetModules()
     warm.mockReset()
     warm.mockResolvedValue(true)
-    vi.stubGlobal("requestIdleCallback", (cb: () => void) => setTimeout(cb, 0))
+    stubGlobal("requestIdleCallback", (cb: () => void) => setTimeout(cb, 0))
     const { useAppStore } = await import("@/app/stores")
     useAppStore.setState(useAppStore.getInitialState(), true)
     useAppStore.getState().catalog.setProject({
@@ -194,7 +198,7 @@ describe("warmLinearCaches reporting to an operation", () => {
     const op = () => useAppStore.getState().status.operations.find(o => o.id === "import-9")!
     expect(op()).toMatchObject({ background: true, cancellable: true })
     expect(op().label).toMatch(/0 of 2/)
-    await vi.waitFor(() => expect(op().state).toBe("done"))
+    await waitUntil(() => expect(op().state).toBe("done"))
     expect(seen).toContain(50)
     expect(seen.at(-1)).toBe(100)
   })
@@ -204,10 +208,10 @@ describe("warmLinearCaches reporting to an operation", () => {
     useAppStore.getState().status.startOperation("export-1", "Exporting")
     go()
     const op = () => useAppStore.getState().status.operations.find(o => o.id === "prepare-1")!
-    await vi.waitFor(() => expect(op().detail).toMatch(/Paused/))
+    await waitUntil(() => expect(op().detail).toMatch(/Paused/))
     expect(warm).not.toHaveBeenCalled()
     useAppStore.getState().status.completeOperation("export-1")
-    await vi.waitFor(() => expect(op().state).toBe("done"), { timeout: 4000 })
+    await waitUntil(() => expect(op().state).toBe("done"), { timeout: 4000 })
     expect(warm).toHaveBeenCalledTimes(1)
   })
 
@@ -217,7 +221,7 @@ describe("warmLinearCaches reporting to an operation", () => {
     warm.mockReset()
     warm.mockReturnValue(cancelSlow)
     go()
-    await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(1))
+    await waitUntil(() => expect(warm).toHaveBeenCalledTimes(1))
     const { requestOperationCancel } = await import("@/shared/services/operation-cancel.service")
     requestOperationCancel("import-3")
     // A newer generation ends the loop; the job is completed once the pending photo settles or the run is superseded.

@@ -1,5 +1,5 @@
 /** Virtualisation core (SRS-LIB-001, LIB-002): example and randomized property tests, no DOM. */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { computeGridLayout, computeRange, scrollOffsetFor } from "@/shared/helpers"
 
 /** Deterministic PRNG so failures reproduce. */

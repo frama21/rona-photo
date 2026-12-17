@@ -1,6 +1,7 @@
 // One kind per file (owner rule, ADR-0021): the classifier shared by check-separation.ts and split.ts.
 // A file's role comes from its name; each top-level declaration gets a kind; a file may only hold its role's kinds.
-import ts from "@typescript/typescript6"
+import * as ts from "typescript/unstable/ast"
+import { parse } from "./ts-parse.ts"
 
 /** File roles and the declaration kinds each may hold. `view` is composition only (no hooks, no functions). */
 export const ROLES: Record<string, string[]> = {
@@ -16,7 +17,7 @@ export const ROLES: Record<string, string[]> = {
 }
 
 /** Files outside the rule: entries, registries, catalogues, config, workers, declarations, tests and stories. */
-export const EXEMPT = [
+const EXEMPT = [
   /(^|\/)index\.tsx?$/,
   /(^|\/)routes\.ts$/,
   /\/i18n\/catalogues\/(?:en|id)\.ts$/,
@@ -206,33 +207,18 @@ function isLiteralish(node: ts.Node): boolean {
 }
 
 /**
- * Parses a file's source.
- * @param file - Path (for the TSX flag).
- * @param source - The text.
- * @returns The source file node.
- */
-export function parse(file: string, source: string): ts.SourceFile {
-  return ts.createSourceFile(
-    file,
-    source,
-    ts.ScriptTarget.Latest,
-    true,
-    file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
-  )
-}
-
-/**
  * Rule violations in one file.
  * @param file - Repo-relative path.
  * @param source - The text.
+ * @param tree - Its syntax tree, when the caller parsed it already (many files at once).
  * @returns One message per violation (empty when clean or exempt).
  */
-export function violations(file: string, source: string): string[] {
+export async function violations(file: string, source: string, tree?: ts.SourceFile): Promise<string[]> {
   const role = roleOf(file)
   if (role === null) return []
   if (role === "unclassified")
     return [`${file}: no kind suffix (.constants/.types/.helpers/.service/.store.ts, hooks/useX.ts)`]
-  const sf = parse(file, source)
+  const sf = tree ?? (await parse(file, source))
   const allowed = ROLES[role]
   const out: string[] = []
   for (const stmt of sf.statements)
@@ -248,7 +234,7 @@ export function violations(file: string, source: string): string[] {
     const visit = (n: ts.Node): void => {
       if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && isHook(n.expression.text))
         calls.push(n.expression.text)
-      ts.forEachChild(n, visit)
+      n.forEachChild(visit)
     }
     visit(sf)
     for (const c of new Set(calls))

@@ -26,7 +26,7 @@ function walk(dir: string, out: string[] = []): string[] {
  * @param locale - `en` or `id`.
  * @returns Their paths.
  */
-export function catalogueFiles(locale: string): string[] {
+function catalogueFiles(locale: string): string[] {
   return walk("src")
     .filter(f => CATALOGUE_FILE.test(f) && f.endsWith(`/${locale}.ts`))
     .sort((a, b) => (a < b ? -1 : Number(a > b)))

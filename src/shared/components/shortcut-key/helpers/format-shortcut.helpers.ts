@@ -1,5 +1,5 @@
 import type { ShortcutDef } from "@/app/config"
-import { IS_MAC } from "../constants"
+import { IS_MAC, MODIFIER_LABELS } from "../constants"
 
 /**
  * The text for one key: arrows as symbols, Space spelled out, a single character upper-cased.
@@ -22,9 +22,9 @@ function keyName(key: string): string {
  */
 export function formatShortcut(def: ShortcutDef): string {
   const parts = [
-    def.ctrlOrCmd ? (IS_MAC ? "⌘" : "Ctrl") : null,
-    def.alt ? (IS_MAC ? "⌥" : "Alt") : null,
-    def.shift ? (IS_MAC ? "⇧" : "Shift") : null,
+    def.ctrlOrCmd ? MODIFIER_LABELS.ctrlOrCmd : null,
+    def.alt ? MODIFIER_LABELS.alt : null,
+    def.shift ? MODIFIER_LABELS.shift : null,
     keyName(def.code?.replace(/^Digit/, "") ?? def.key)
   ].filter((p): p is string => p !== null)
   return parts.join(IS_MAC ? "" : "+")

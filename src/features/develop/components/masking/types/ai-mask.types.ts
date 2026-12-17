@@ -1,11 +1,4 @@
-import type { AIMask } from "@/shared/entities/masks"
-
-export interface Detection {
-  x1: number
-  y1: number
-  x2: number
-  y2: number
-}
+import type { AIMask } from "@/core/entities/masks"
 
 export interface GeneratedMask {
   mask: AIMask

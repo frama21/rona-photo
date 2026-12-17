@@ -1,5 +1,5 @@
 import { Flag as FlagIconSvg, Star, X } from "lucide-react"
-import type { Flag, ColorLabel, Rating } from "@/shared/entities/image-record"
+import type { Flag, ColorLabel, Rating } from "@/core/entities/image-record"
 import { useT } from "@/shared/i18n"
 import { CHIP } from "../constants"
 

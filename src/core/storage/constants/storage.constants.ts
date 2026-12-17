@@ -19,3 +19,6 @@ export const SHARD_THRESHOLD = 1000
 export const SHARD_SIZE = 500
 
 export const IMAGES_SHARDED_MARKER = "__rona_sharded__"
+
+/** Prefix of the key-value entry that changes with every write of a project database kept in IndexedDB. */
+export const DB_VERSION_KEY = "db-version:"

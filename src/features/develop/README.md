@@ -10,8 +10,8 @@ There is no feature-level `index.ts` and no `modal` export. The app reaches Deve
 - `routes` in `routes.ts`: one `RouteEntry` for `PATTERNS.develop` (`/p/:projectId/develop/:imageId`), `view: "develop"`.
   `page` is the lazy `pages/DevelopPage`, `navbarActions` the lazy `components/navbar-actions`, and `preload` loads both.
 
-Two folders are imported from outside the feature by deep path: `components/presets`, where `parsePresetFile` and
-`serializePresets` are used by `src/test/compat` and `src/test/fuzz`.
+Only tests import from inside the feature: `components/presets` (`parsePresetFile` and `serializePresets`, used by
+`src/test/compat` and `src/test/fuzz`), plus `stores` and `hooks/useEditorEvents` (`src/test/fuzz`).
 
 ## Structure
 
@@ -23,7 +23,7 @@ hooks/        useEditingImage, useRenderPipeline, useDevelopShortcuts, useHistog
 locales/      en.ts, id.ts (more under the component folders)
 pages/        DevelopPage (composes only)
 services/     histogram-signal, zoom-tiles-client
-stores/       editor.store, develop-ui.store
+stores/       editor.store (with editor-view and editor-mask), develop-ui.store, guide-upright.store
 tests/        unit-test/, integration-test/, e2e-test/
 types/
 ```
@@ -41,9 +41,9 @@ Main subfolders of `components/`:
 
 Imports, counted over the feature's files:
 
-- `@/shared/entities` (image and edit records), `@/shared/i18n`, `@/shared/components` (UI kit), `@/shared/helpers`,
+- `@/core/entities` (image and edit records), `@/shared/i18n`, `@/shared/components` (UI kit), `@/shared/helpers`,
   `@/shared/services`, `@/shared/hooks`, `@/shared/events`, `@/shared/constants`.
-- `@/core/render` (WebGL/WebGPU rendering), `@/core/helpers`, `@/core/ai`, `@/core/export`, `@/core/storage`,
+- `@/core/render` (WebGL/WebGPU rendering), `@/core/edit` (edit rules), `@/core/ai`, `@/core/export`, `@/core/storage`,
   `@/core/color`.
 - `@/app/stores` (catalog, UI, settings), `@/app/config` (shortcuts and others) and `@/app/router` (`PATTERNS`).
 
@@ -59,13 +59,13 @@ Target layout is `tests/unit-test/<kind>` (components, helpers, hooks, services,
 and `tests/e2e-test`.
 
 ```
-pnpm test:unit
-pnpm test:integration
-pnpm exec vitest run src/features/develop
-pnpm exec playwright test --project=flows src/features/develop/tests/e2e-test
+bun run test:unit
+bun run test:integration
+bun test --parallel src/features/develop
+bunx playwright test --project=flows src/features/develop/tests/e2e-test
 ```
 
-Vitest includes `src/**/tests/{unit-test,integration-test}/**/*.test.{ts,tsx}`. The `flows` project also matches
+`bun test` picks up `src/**/tests/{unit-test,integration-test}/**/*.test.{ts,tsx}`. The `flows` project also matches
 `src/**/tests/e2e-test/**/*.spec.ts`.
 
 ## Removing this feature

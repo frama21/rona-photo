@@ -4,3 +4,9 @@ export interface StageSample {
   stage: string
   ms: number
 }
+
+/** What a dev build does with each timing and mark. */
+export interface StageProbe {
+  sample: (sample: StageSample) => void
+  mark: (name: string) => void
+}

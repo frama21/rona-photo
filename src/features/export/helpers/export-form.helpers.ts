@@ -1,8 +1,8 @@
 /** Static tables and pure helpers of the export form (labels, defaults, merging saved settings). */
 
-import type { ExportSettings } from "@/shared/entities/preset"
+import type { ExportSettings } from "@/core/entities/preset"
 import { EXPORT_DEFAULTS } from "@/app/config"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { DEFAULT_WATERMARK } from "@/features/export/constants"
 
 /**

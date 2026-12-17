@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest"
+import { describe, it, expect, beforeEach } from "bun:test"
 import { act, renderHook } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
 import { useShortcutCapture } from "@/shared/components/ShortcutsPanel/hooks"

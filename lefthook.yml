@@ -1,13 +1,17 @@
 # Git hooks (DEVELOPMENT_GUIDE §1 / TDD §2.7)
-# Activate with: pnpm lefthook install
+# Activate with: bun run lefthook install
 pre-commit:
   parallel: true
   commands:
     lint:
       glob: "*.{ts,tsx,js,jsx,mjs}"
-      run: pnpm oxlint --deny-warnings --report-unused-disable-directives --no-error-on-unmatched-pattern {staged_files}
+      run: bun run oxlint --deny-warnings --report-unused-disable-directives --no-error-on-unmatched-pattern {staged_files}
     format-check:
       glob: "*.{ts,tsx,js,jsx,css,md,json}"
-      run: pnpm prettier --check {staged_files}
+      run: bun fmt --check {staged_files}
+    css-quotes:
+      glob: "*.css"
+      exclude: "^design-system/"
+      run: bun scripts/css-quotes.ts --check {staged_files}
     typecheck:
-      run: pnpm typecheck
+      run: bun run typecheck

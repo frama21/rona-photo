@@ -1,5 +1,5 @@
 import { useAppStore } from "@/app/stores"
-import type { ImageRecord, Rating } from "@/shared/entities/image-record"
+import type { ImageRecord, Rating } from "@/core/entities/image-record"
 
 /**
  * What the Catalog group does for one photo: a change applies to every selected photo when this one is part of the

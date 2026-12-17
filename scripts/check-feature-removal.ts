@@ -1,7 +1,7 @@
 // Feature-removal check: proves a feature folder can be deleted without editing the app.
 // Usage: node scripts/check-feature-removal.ts <feature> [<feature>…]
 // For each feature: copy the repo (tar) to a scratch dir (node_modules symlinked), delete src/{features,modules}/<feature>,
-// then run tsc -b, lint, check:cycles, check:i18n and vitest (pnpm-less, see STEPS) in the copy and report pass/fail per step.
+// then run bun check, lint, check:cycles, check:i18n and the bun tests (binaries only, see STEPS) in the copy and report pass/fail per step.
 // Out of scope: welcome, library and develop. They are the core screens (routes.ts of the store views `welcome`,
 // `library`, `develop`; the router, the store and the shell require them), so removing them is not a supported change.
 // Heavy: run through the machine lock, e.g. `../scripts/fulltest.sh a6 node scripts/check-feature-removal.ts <feature>`.
@@ -9,15 +9,16 @@
 // (runs the same steps on an unmodified copy first) when a failure needs to be attributed.
 import { spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { homedir } from "node:os"
 import { join, resolve } from "node:path"
 
 const CORE = new Set(["welcome", "library", "develop"])
-const SCRATCH = process.env.REMOVAL_SCRATCH ?? "/tmp/claude-1000/s/522640527355/scratchpad"
-// Binaries are called directly (what each package.json script runs): pnpm refuses a symlinked node_modules.
+const SCRATCH = process.env.REMOVAL_SCRATCH ?? join(homedir(), ".cache", "rona-feature-removal")
+// Binaries are called directly (what each package.json script runs): the copy has a symlinked node_modules.
 const STEPS: [string, string[]][] = [
-  ["tsc -b", ["node_modules/.bin/tsc", "-b"]],
+  ["bun check", ["bun", "check", "--no-script", "-b"]],
   ["lint", ["node_modules/.bin/oxlint", "--deny-warnings", "--report-unused-disable-directives"]],
-  ["check:cycles", ["node", "scripts/check-cycles.ts"]],
+  ["check:cycles", ["bun", "scripts/check-cycles.ts"]],
   [
     "check:i18n",
     [
@@ -26,7 +27,7 @@ const STEPS: [string, string[]][] = [
       "node scripts/check-i18n-literals.ts && node scripts/check-i18n-keys.ts && node scripts/check-i18n-glossary.ts"
     ]
   ],
-  ["vitest", ["node_modules/.bin/vitest", "run", "--maxWorkers=2"]]
+  ["bun test", ["bun", "test", "--parallel=2", "src", "mcp"]]
 ]
 const EXCLUDES = ["node_modules", "dist", "coverage", "graphify-out", "test-results", "playwright-report", ".git"]
 
@@ -82,11 +83,12 @@ function dropHandListedMessages(dir: string, feature: string): void {
     const file = join(dir, "src/app/i18n", `${f}.ts`)
     if (!existsSync(file)) continue
     let src = readFileSync(file, "utf8")
-    const m = new RegExp(`^import \\{ \\w+ as (\\w+) \\} from "@/(?:modules|features)/${feature}/.*\\n`, "m").exec(
-      src
-    )
+    const m = new RegExp(
+      String.raw`^import \{ \w+ as (\w+) \} from "@/(?:modules|features)/${feature}/.*\n`,
+      "m"
+    ).exec(src)
     if (!m) continue
-    src = src.replace(m[0], "").replace(new RegExp(`^\\s*\\.\\.\\.${m[1]},?\\n`, "m"), "")
+    src = src.replace(m[0], "").replace(new RegExp(String.raw`^\s*\.\.\.${m[1]},?\n`, "m"), "")
     writeFileSync(file, src)
   }
 }

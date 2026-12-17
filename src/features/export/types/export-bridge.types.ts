@@ -3,7 +3,7 @@ interface BridgeExportFile {
   imageId: string
   /** Path inside the project folder. */
   path: string
-  /** A file is already there: the export would replace it (possibly the original itself). */
+  /** An older export is already there: it would be replaced. Never an original. */
   exists: boolean
 }
 

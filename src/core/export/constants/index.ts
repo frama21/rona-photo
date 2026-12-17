@@ -26,10 +26,10 @@ export { DEFAULT_OPACITY } from "./watermark.constants"
 export {
   PHONE_MAX_MEGAPIXELS,
   PHONE_MIN_DEVICE_MEMORY_GB,
-  ZOOM_DEBOUNCE_MS,
   ZOOM_MAX_TILES,
   ZOOM_TILES_FROM,
   ZOOM_TILE_BUDGET_BYTES,
   ZOOM_TILE_MARGIN,
   ZOOM_TILE_PX
 } from "./zoom-tiles.constants"
+export { FILE_EXTENSIONS } from "./export-file-name.constants"

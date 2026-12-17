@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import type { CurveChannel } from "@/shared/entities/edit-settings"
+import type { CurveChannel } from "@/core/entities/edit-settings"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores"
 import {

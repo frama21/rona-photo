@@ -1,14 +1,16 @@
 /** The MCP tools in the tab (ADR-0047): every tool goes through the store, params are checked again, undo only takes back the agent's batch. */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { resetStore } from "../../../../test/store-test-utils"
 import { useAppStore } from "@/app/stores"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
+import { on } from "@/shared/events"
 import { toolFor } from "../../../services/mcp-bridge"
 import type { McpToolContext } from "../../../services/mcp-bridge/types"
 
 const plan = vi.fn()
 const run = vi.fn()
-vi.mock("@/features/export", () => ({
+await mockModule("@/features/export", () => ({
   planBridgeExport: (...a: unknown[]) => plan(...a),
   runBridgeExport: (...a: unknown[]) => run(...a)
 }))
@@ -40,6 +42,12 @@ describe("reads", () => {
     useAppStore.getState().catalog.closeProject()
     expect((await call("get_status")).data).toMatchObject({ app: "rona-photo", project: null })
     for (const m of ["list_photos", "list_presets"]) expect((await call(m)).error?.code, m).toBe("NO_PROJECT")
+  })
+
+  it("get_status names the open project", async () => {
+    expect((await call("get_status")).data).toMatchObject({
+      project: { id: "p1", name: "Test", photos: 3, mode: "opfs" }
+    })
   })
 
   it("lists, filters and pages", async () => {
@@ -104,6 +112,9 @@ describe("marks", () => {
     useAppStore.getState().status.markCancellable("import-1")
     expect((await call("set_marks", { photos: ["a"], rating: 5 })).error?.code).toBe("BUSY")
     useAppStore.getState().status.completeOperation("import-1")
+    const release = on("adjusting", () => true) // the user is dragging a slider in Develop
+    expect((await call("set_adjustments", { photos: ["a"], settings: { exposure: 1 } })).error?.code).toBe("BUSY")
+    release()
     useAppStore.getState().ui.setSettingsOpen(true) // Settings only shows things
     expect((await call("set_marks", { photos: ["a"], rating: 5 })).error).toBeNull()
   })
@@ -123,6 +134,26 @@ describe("edits", () => {
     expect(img("a").history).toEqual([])
     expect((await call("undo")).error?.code).toBe("NOT_FOUND")
     expect((await call("apply_preset", { photos: ["a"], preset: "nope" })).error?.code).toBe("NOT_FOUND")
+  })
+
+  it("dry runs of apply_preset and set_adjustments say what they would touch and change nothing", async () => {
+    expect(
+      (await call("apply_preset", { photos: ["a", "b"], preset: "Warm Sunset", dry_run: true })).data
+    ).toMatchObject({
+      dry_run: true,
+      preset: "Warm Sunset",
+      photos: 2,
+      paths: ["a.jpg", "b.jpg"]
+    })
+    expect(
+      (await call("set_adjustments", { photos: ["a"], settings: { exposure: 1 }, dry_run: true })).data
+    ).toMatchObject({
+      dry_run: true,
+      photos: 1,
+      keys: ["exposure"],
+      paths: ["a.jpg"]
+    })
+    expect([img("a").editSettings.exposure, img("a").editSettings.contrast, img("a").history]).toEqual([0, 0, []])
   })
 
   it("clamps adjustments, merges nested ones and keeps the rest", async () => {
@@ -161,6 +192,18 @@ describe("edits", () => {
     expect(img("b").editSettings.exposure).toBe(1)
   })
 
+  it("undo leaves a photo the user edited after the AI agent and says so", async () => {
+    await call("set_adjustments", { photos: ["a", "b"], settings: { exposure: 1 } })
+    const a = img("a")
+    useAppStore.getState().catalog.updateImage("a", {
+      editSettings: { ...a.editSettings, contrast: 20 },
+      editedAt: "2099-01-01T00:00:00.000Z"
+    })
+    expect((await call("undo")).data).toMatchObject({ photos: 1, skipped: 1 })
+    expect(img("a").editSettings).toMatchObject({ exposure: 1, contrast: 20 })
+    expect(img("b").editSettings.exposure).toBe(0)
+  })
+
   it("undo only takes back what the AI agent did", async () => {
     await call("set_adjustments", { photos: ["a"], settings: { exposure: 1 } })
     useAppStore.getState().catalog.syncSettings("a", ["b"]) // the user's own batch afterwards
@@ -195,6 +238,15 @@ describe("export", () => {
     const r = await call("export_photos", { photos: ["a"] })
     expect(r.data).toMatchObject({ exported: 0, failed: [{ path: "a-edit.jpg" }] })
     expect(progress).toHaveBeenCalledWith(0.5, "Photo 1 of 1 - 5s left")
+  })
+
+  it("turns a failure while exporting into a tool error", async () => {
+    plan.mockResolvedValue({ files: [{ imageId: "a", path: "a-edit.jpg", exists: false }], folder: "" })
+    run.mockRejectedValue(Object.assign(new Error("disk full"), { code: "FAILED" }))
+    expect((await call("export_photos", { photos: ["a"] })).error).toMatchObject({
+      code: "FAILED",
+      message: "disk full"
+    })
   })
 
   it("passes the export module's own errors on", async () => {

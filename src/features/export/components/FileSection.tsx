@@ -1,4 +1,4 @@
-import type { ExportColorSpace, ExportFormat } from "@/shared/entities/preset"
+import type { ExportColorSpace, ExportFormat } from "@/core/entities/preset"
 import { Label, SegmentedControl, Slider } from "@/shared/components/ui"
 import { BIT_DEPTHS, COLOR_SPACE_LABELS, FORMAT_LABELS } from "@/features/export/constants"
 import { optionsOf } from "@/features/export/helpers"

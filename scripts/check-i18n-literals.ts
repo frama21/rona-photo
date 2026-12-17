@@ -4,7 +4,16 @@
 // extracted (WP-2.8) and reaches zero before R2 ships. `--update` may only lower it.
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import ts from "@typescript/typescript6"
+import * as ts from "typescript/unstable/ast"
+import { parse, parseSources } from "./ts-parse.ts"
+
+/**
+ * Orders two strings by UTF-16 code units, like the default `sort()`: stable across locales and runtimes.
+ * @param a - First string.
+ * @param b - Second string.
+ * @returns Negative, zero or positive.
+ */
+const byCode = (a: string, b: string): number => Number(a > b) - Number(a < b)
 
 /** A user-visible literal candidate: the node holding it and its text. */
 type Copy = [ts.Node, string]
@@ -43,7 +52,7 @@ export const EXCLUDED = [
   /^src\/shared\/i18n\//,
   /\.stories\.tsx$/, // component docs, not shipped
   /^src\/shared\/services\/catalog\/dev\//,
-  /^src\/(core\/(?!storage\/)|shared\/entities\/)/, // data labels are English by design; the UI maps them with labelOf (develop/helpers/labels.helpers.ts)
+  /^src\/core\/(?!storage\/)/, // data labels are English by design; the UI maps them with labelOf (develop/helpers/labels.helpers.ts)
   /^src\/app\/services\/mcp-bridge\//, // error and result text for the MCP caller (the AI agent), English by design; the user sees only the toasts
   /^src\/app\/stores\//, // history entry names are stored project data, English by design
   /^src\/app\/main\.tsx$/,
@@ -184,13 +193,16 @@ const hasLetters = (s: string): boolean => /\p{L}{2,}/u.test(s)
 /**
  * Literals in one source text: [{ line, text }].
  * @param source - The source text.
- * @param fileName - Its name, for the parser.
+ * @param fileName - Its name, for the parser (`.ts` is parsed as TS: in TSX mode a generic arrow reads as JSX text).
+ * @param tree - Its syntax tree, when the caller parsed it already (many files at once).
  * @returns The untranslated literals found.
  */
-export function findLiterals(source: string, fileName = "x.tsx"): { line: number; text: string }[] {
-  // Parse .ts as TS: in TSX mode a generic arrow (`<T>(x: T) => …`) reads as JSX text.
-  const kind = fileName.endsWith(".ts") ? ts.ScriptKind.TS : ts.ScriptKind.TSX
-  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, kind)
+export async function findLiterals(
+  source: string,
+  fileName = "x.tsx",
+  tree?: ts.SourceFile
+): Promise<{ line: number; text: string }[]> {
+  const sf = tree ?? (await parse(fileName, source))
   const out: { line: number; text: string }[] = []
   // A label table split out of its component (ADR-0021: `*.constants.ts`) is rendered through that component's labelOf.
   const usesLabelOf = /\blabelOf\(/.test(source) || fileName.endsWith(".constants.ts")
@@ -213,7 +225,7 @@ export function findLiterals(source: string, fileName = "x.tsx"): { line: number
    */
   const visit = (node: ts.Node): void => {
     for (const [n, text] of copyIn(node)) push(n, text)
-    ts.forEachChild(node, visit)
+    node.forEachChild(visit)
   }
   visit(sf)
   return out
@@ -238,7 +250,8 @@ export function regressions(counts: Record<string, number>, baseline: Record<str
  * @returns The file paths.
  */
 function walk(dir: string, out: string[] = []): string[] {
-  for (const name of readdirSync(dir)) {
+  // Sorted: the baseline file keeps this order, and bun does not return names sorted.
+  for (const name of readdirSync(dir).sort(byCode)) {
     const p = join(dir, name)
     if (statSync(p).isDirectory()) walk(p, out)
     else if (/\.tsx?$/.test(name) && !name.endsWith(".d.ts")) out.push(p)
@@ -248,9 +261,12 @@ function walk(dir: string, out: string[] = []): string[] {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const counts: Record<string, number> = {}
-  for (const file of walk("src")) {
-    if (EXCLUDED.some(re => re.test(file))) continue
-    const n = findLiterals(readFileSync(file, "utf8"), file).length
+  const sources = walk("src")
+    .filter(file => !EXCLUDED.some(re => re.test(file)))
+    .map(file => ({ file, text: readFileSync(file, "utf8") }))
+  const trees = await parseSources(sources)
+  for (const [i, { file, text }] of sources.entries()) {
+    const n = (await findLiterals(text, file, trees[i])).length
     if (n) counts[file] = n
   }
   const total = Object.values(counts).reduce((a, b) => a + b, 0)

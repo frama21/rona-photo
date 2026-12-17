@@ -7,4 +7,10 @@ export {
   PROJECT_DB_FILENAME,
   PROJECT_DB_FOLDER_FILENAME
 } from "./storage-names.constants"
-export { IMAGES_SHARDED_MARKER, MAX_URL_CACHE, SHARD_SIZE, SHARD_THRESHOLD } from "./storage.constants"
+export {
+  DB_VERSION_KEY,
+  IMAGES_SHARDED_MARKER,
+  MAX_URL_CACHE,
+  SHARD_SIZE,
+  SHARD_THRESHOLD
+} from "./storage.constants"

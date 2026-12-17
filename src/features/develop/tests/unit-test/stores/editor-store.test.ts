@@ -1,5 +1,5 @@
 /** Editor store behaviour of v1.3.0 (SRS-BL-005/006/007, SRS-CON-007/008). */
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
+import { describe, it, expect, beforeEach, afterEach, vi } from "bun:test"
 import { resetStore } from "../../../../../test/store-test-utils"
 import { useEditorStore } from "../../../stores"
 import { HISTORY_LIMIT, MAX_MASKS_PER_IMAGE } from "@/app/config"
@@ -186,6 +186,17 @@ describe("masks", () => {
     expect(rec().masks).toEqual([])
   })
 
+  it("selects the mask being edited, and none", () => {
+    ed().addMask("radial")
+    ed().addMask("linear")
+    const [first, second] = ed().masks
+    expect(ed().activeMaskId).toBe(second.id)
+    ed().setActiveMask(first.id)
+    expect(ed().activeMaskId).toBe(first.id)
+    ed().setActiveMask(null)
+    expect(ed().activeMaskId).toBeNull()
+  })
+
   it("addMaskObject respects the limit", () => {
     for (let i = 0; i < MAX_MASKS_PER_IMAGE; i++) ed().addMask("linear")
     ed().addMaskObject({ ...ed().masks[0], id: "extra" })
@@ -216,6 +227,25 @@ describe("view state", () => {
       ed().editingImageId,
       ed().activeTool
     ]).toEqual([120, false, true, null, "none"])
+  })
+})
+
+describe("view state — pan, viewport and the overlay while dragging", () => {
+  it("keeps the pan and the visible viewport it is given", () => {
+    ed().setPan({ x: 40, y: -12 })
+    ed().setViewport({ cx: 0.25, cy: 0.75, w: 0.5, h: 0.5 })
+    expect([ed().pan, ed().viewport]).toEqual([
+      { x: 40, y: -12 },
+      { cx: 0.25, cy: 0.75, w: 0.5, h: 0.5 }
+    ])
+  })
+
+  it("hides the mask overlay on request and shows it again", () => {
+    expect(ed().suppressMaskOverlay).toBe(false)
+    ed().setSuppressMaskOverlay(true)
+    expect(ed().suppressMaskOverlay).toBe(true)
+    ed().setSuppressMaskOverlay(false)
+    expect(ed().suppressMaskOverlay).toBe(false)
   })
 })
 

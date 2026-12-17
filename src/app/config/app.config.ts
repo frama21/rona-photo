@@ -35,20 +35,18 @@ export const PREVIEW_RESOLUTION_CHOICES: ReadonlyArray<{ value: number; labelKey
   { value: 3840, labelKey: "settings.resolution.3840" }
 ]
 
-export const HISTORY_LIMIT = 200 // PRD FR-HIS-001
+export { HISTORY_LIMIT } from "@/core/edit"
 export const AUTOSAVE_DEBOUNCE_MS = 1000 // TDD §4.3
 
 // ponytail: single definition lives in the engine (decoders and core/storage need it); re-exported so import code keeps its import.
 export { IMPORTABLE_EXTENSIONS } from "@/core/codecs/decode/constants"
 
-// ponytail: single definition lives with the storage layer (engine → core/storage in B4); re-exported for callers.
-export { PROJECT_DB_FOLDER_FILENAME } from "@/core/storage/constants"
 export const SIDECAR_EXTENSION = ".rona.json"
 // ponytail: single definition lives with the DB builder in the engine; re-exported for Settings/project-service.
-export { DB_VERSION } from "@/shared/entities/project-db/constants/build.constants"
+export { DB_VERSION } from "@/core/entities/project-db/constants/build.constants"
 
 // ponytail: single definition lives in the engine (hydrateMasks needs it too); re-exported so UI/store code keeps its import.
-export { MAX_MASKS_PER_IMAGE } from "@/shared/entities/masks"
+export { MAX_MASKS_PER_IMAGE } from "@/core/entities/masks"
 export const MAX_ZOOM = 16
 export const MIN_ZOOM = 0.05
 

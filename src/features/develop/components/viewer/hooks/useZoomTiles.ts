@@ -5,14 +5,12 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import { getOriginalBlob } from "@/shared/services/catalog"
+import { getOriginalBlob, grainSeedFor } from "@/shared/services/catalog"
 import { deviceHints } from "@/shared/services/catalog/helpers/import-profile.helpers"
 import { useAppStore } from "@/app/stores"
-import { croppedDimensions } from "@/core/render/helpers"
-import { grainSeedFor } from "@/shared/services/catalog"
-import { ZOOM_DEBOUNCE_MS, ZOOM_TILES_FROM } from "@/core/export/constants"
-import { canZoomFullRes, planZoomTiles, zoomTileKey } from "@/core/export/helpers"
-import { ZoomTileCache } from "@/core/export/services"
+import { croppedDimensions } from "@/core/render"
+import { ZOOM_TILES_FROM, canZoomFullRes, planZoomTiles, zoomTileKey, ZoomTileCache } from "@/core/export"
+import { ZOOM_DEBOUNCE_MS } from "@/features/develop/constants"
 import { useEditorStore } from "../../../stores"
 import { closeZoomSession, openZoomSession, requestZoomTiles } from "../../../services"
 import { loadZoomSetup, zoomSetupKey, zoomSourceFormat } from "../helpers"
@@ -99,7 +97,10 @@ export function useZoomTiles({ image, pipeline, geometry, suppressed }: UseZoomT
       if (!original) return setStatus("failed")
       const { editSettings, masks } = useEditorStore.getState()
       const { setup, transfer } = await loadZoomSetup(editSettings, masks)
-      if (gen !== generation.current) return
+      if (gen !== generation.current) {
+        for (const b of transfer) (b as ImageBitmap).close()
+        return
+      }
       const opened = await openZoomSession(
         {
           imageId: image.id,

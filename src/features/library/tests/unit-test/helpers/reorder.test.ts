@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { coerceRuleValue, moveDirectionForKey, moveIds, reorderedIds } from "../../../helpers"
 import { BOOLEAN_FIELDS } from "@/features/library/constants"
 

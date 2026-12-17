@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { en } from "@/app/i18n/catalogues/en"
 import { id } from "@/app/i18n/catalogues/id"
 
@@ -19,7 +19,7 @@ describe("message catalogue parts", () => {
       ["en", en],
       ["id", id]
     ] as const)
-      expect(Object.keys(catalogue).length).toBe(
+      expect(Object.keys(catalogue)).toHaveLength(
         Object.values(parts[locale]).reduce((n, p) => n + Object.keys(p).length, 0)
       )
   })

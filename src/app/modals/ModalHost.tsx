@@ -4,8 +4,7 @@
  */
 
 import { Suspense, useEffect, useState } from "react"
-import { useAppStore, type ModalEntry } from "@/app/stores"
-import { isModalOpen } from "@/app/stores/ui.store"
+import { useAppStore, type ModalEntry, isModalOpen } from "@/app/stores"
 import { GlobalErrorBoundary } from "../providers"
 import { ModalFallback } from "@/shared/components/ui"
 import { MODALS } from "./constants"

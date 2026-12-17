@@ -20,13 +20,16 @@
     "noFallthroughCasesInSwitch": true,
     "erasableSyntaxOnly": true,
 
-    "types": ["node"]
+    "paths": { "@/*": ["./src/*"] },
+    "types": ["node", "bun"]
   },
   "include": [
     "mcp/**/*.ts",
     "design-system/lib/mcp-bridge.ts",
-    "src/shared/entities/catalog/**/*.ts",
+    "src/core/entities/catalog/**/*.ts",
     "src/core/codecs/decode/constants/formats.constants.ts",
-    "src/shared/entities/mcp-bridge/**/*.ts"
+    "src/core/entities/mcp-bridge/**/*.ts",
+    "src/test/node-env.ts",
+    "src/test/dom.ts"
   ]
 }

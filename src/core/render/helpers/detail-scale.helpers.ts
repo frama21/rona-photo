@@ -1,5 +1,5 @@
 import { DETAIL_REF_PX, DETAIL_SNAP } from "@/core/render/constants"
-import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { EditSettings } from "@/core/entities/edit-settings"
 import type { SharpenTerms } from "@/core/render/types"
 
 /**

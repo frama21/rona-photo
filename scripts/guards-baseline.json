@@ -4,8 +4,6 @@
   "cycles": [],
   "oversizedFiles": {
     "src/core/render/constants/shaders.constants.ts": 473,
-    "src/core/render/constants/webgpu-shaders.constants.ts": 500,
-    "src/core/render/services/webgl-renderer.service.ts": 601,
-    "src/core/render/services/webgpu-renderer.service.ts": 664
+    "src/core/render/constants/webgpu-shaders.constants.ts": 500
   }
 }

@@ -7,6 +7,7 @@ export const en = {
   "catalog.confirm-delete.description":
     "The original file is erased from your drive along with its RONA sidecars. This cannot be undone.",
   "catalog.batch-undo.undone": "Undone, {count, plural, one {# photo} other {# photos}} restored",
+  "catalog.batch-undo.skipped": "{count, plural, one {# photo was} other {# photos were}} edited since and kept",
   "catalog.confirm-delete.delete-failed": "Delete failed",
   "catalog.remove-undo.removed": "Removed {count, plural, one {# photo} other {# photos}} from the catalog",
   "catalog.remove-undo.restored": "Restored {count, plural, one {# photo} other {# photos}}",
@@ -15,6 +16,12 @@ export const en = {
   "catalog.confirm-delete.some-failed":
     "{count, plural, one {# could not be deleted and stayed in the catalog.} other {# could not be deleted and stayed in the catalog.}}",
   "operation.deleting": "Deleting {count, plural, one {# photo} other {# photos}}…",
+  "catalog.leave-import.title": "Stop the import?",
+  "catalog.leave-import.note":
+    "Photos already in “{name}” stay. The rest is not imported; you can import it again later.",
+  "catalog.leave-import.confirm": "Stop import",
+  "import.import-dialog.import-waiting":
+    "{count, plural, one {Import of # photo} other {Import of # photos}} is waiting for the current import",
   "import.import-dialog.importing-progress": "Importing {done} of {total}…",
   "import.import-dialog.importing-progress-seconds": "Importing {done} of {total}, about {seconds} s left",
   "import.import-dialog.importing-progress-minutes": "Importing {done} of {total}, about {minutes} min left",
@@ -32,7 +39,12 @@ export const en = {
   "catalog.recovered-toast": "Catalog restored",
   "catalog.fresh-toast": "New catalog started",
   "catalog.recover-failed-toast": "The catalog could not be restored.",
-  "project.updated-outside-toast": "Project updated outside {app}"
+  "project.updated-outside-toast": "Project updated outside {app}",
+  "project.version-kept-toast": "The version that was not used is kept as {name}",
+  "project.version-not-kept-toast":
+    "The version that would be replaced could not be kept as a file, so nothing was changed.",
+  "project.backup-failed-toast":
+    "Your changes are saved, but the backup of the previous version could not be written."
 } as const
 
 declare module "@/shared/i18n/types/i18n.types" {

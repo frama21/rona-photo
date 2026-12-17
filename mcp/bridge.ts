@@ -11,7 +11,7 @@ import {
   parseTabMessage,
   type McpErrorCode,
   type McpHello
-} from "../src/shared/entities/mcp-bridge/index.ts"
+} from "../src/core/entities/mcp-bridge/index.ts"
 
 /** A failure the tools report to the caller as `{code, message}`. */
 export class BridgeError extends Error {
@@ -103,7 +103,7 @@ export function startBridge(opts: BridgeOptions): Bridge {
     ws.on("message", raw => {
       let msg
       try {
-        msg = parseTabMessage(JSON.parse(String(raw)))
+        msg = parseTabMessage(JSON.parse(String(raw as Buffer)))
       } catch {
         return
       }

@@ -7,10 +7,22 @@
 import { useMemo, useState } from "react"
 import { AlertTriangle, Check, ChevronDown, ChevronUp, Circle, X } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import type { Operation } from "@/app/stores/types/stores.types"
+import type { Operation } from "@/app/stores/types"
 import { Progress, IconTooltip, Spinner } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
+import { stepColor, withoutEllipsis } from "./helpers"
+
+/**
+ * Icon of a step in the checklist: done, current, or still to come.
+ * @param props - `index`: the step; `at`: the current step.
+ * @returns The icon.
+ */
+function StepIcon({ index, at }: Readonly<{ index: number; at: number }>) {
+  if (index < at) return <Check className="size-3.5 shrink-0" aria-hidden="true" />
+  if (index === at) return <Spinner />
+  return <Circle className="size-3.5 shrink-0" aria-hidden="true" />
+}
 
 /**
  * A job that failed: stays until the user dismisses it, so a failure is never silent.
@@ -21,7 +33,7 @@ function FailedCard({ op }: Readonly<{ op: Operation }>) {
   const t = useT()
   const dismissOperation = useAppStore(s => s.status.dismissOperation)
   // "Detecting subject…" describes work in progress; "Detecting subject… failed" reads wrong.
-  const title = t("shell.activity.failed", { operation: op.label.replace(/[….]+$/, "") })
+  const title = t("shell.activity.failed", { operation: withoutEllipsis(op.label) })
   return (
     <section
       role="alert"
@@ -112,18 +124,9 @@ function ActivityCard({ op }: Readonly<{ op: Operation }>) {
                   <li
                     key={step}
                     aria-current={i === at ? "step" : undefined}
-                    className={cn(
-                      "flex items-center gap-1.5",
-                      i < at ? "text-status-success" : i === at ? "text-foreground" : "text-muted-foreground"
-                    )}
+                    className={cn("flex items-center gap-1.5", stepColor(i, at))}
                   >
-                    {i < at ? (
-                      <Check className="size-3.5 shrink-0" aria-hidden="true" />
-                    ) : i === at ? (
-                      <Spinner />
-                    ) : (
-                      <Circle className="size-3.5 shrink-0" aria-hidden="true" />
-                    )}
+                    <StepIcon index={i} at={at} />
                     <span>{step}</span>
                   </li>
                 )
@@ -155,14 +158,13 @@ export function ActivityPanel() {
   )
   if (shown.length === 0) return null
   return (
-    <div
-      role="region"
+    <section
       aria-label={t("shell.activity.title")}
       className="pointer-events-none fixed inset-x-3 bottom-[calc(var(--toast-lift,1rem)+env(safe-area-inset-bottom))] z-(--z-sheet) flex flex-col gap-2 md:inset-x-auto md:right-4 md:bottom-9 md:w-80"
     >
       {shown.map(op =>
         op.state === "error" ? <FailedCard key={op.id} op={op} /> : <ActivityCard key={op.id} op={op} />
       )}
-    </div>
+    </section>
   )
 }

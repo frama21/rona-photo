@@ -18,6 +18,14 @@ test("after the first load: offline import -> edit -> export, no failed requests
   await page.waitForFunction(() => !!navigator.serviceWorker.controller)
   const caches = await page.evaluate(async () => (await window.caches.keys()).sort())
   expect(caches.some(k => k.startsWith("workbox-precache"))).toBe(true)
+  // Installing the app downloads no AI model (ADR-0058).
+  const models = await page.evaluate(async () => {
+    const urls: string[] = []
+    for (const name of await window.caches.keys())
+      for (const request of await (await window.caches.open(name)).keys()) urls.push(request.url)
+    return urls.filter(u => u.includes(".onnx") || u.includes("/rona-model/"))
+  })
+  expect(models).toEqual([])
 
   await context.setOffline(true)
   page.on("requestfailed", r => failed.push(`${r.method()} ${r.url()} ${r.failure()?.errorText}`))
@@ -55,8 +63,7 @@ test("after the first load: offline import -> edit -> export, no failed requests
   await page.getByRole("tab", { name: /library/i }).click()
   await page.getByRole("button", { name: "Export", exact: true }).first().click()
   const dialog = page.getByRole("dialog")
-  await dialog.getByRole("combobox", { name: "Destination" }).click()
-  await page.getByRole("option", { name: /download/i }).click()
+  await dialog.getByRole("button", { name: /download/i }).click()
   const download = page.waitForEvent("download", { timeout: 90_000 })
   await dialog
     .getByRole("button", { name: /^Export/ })

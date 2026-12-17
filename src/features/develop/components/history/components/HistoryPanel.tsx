@@ -4,7 +4,7 @@ import { useShortcutKey } from "@/shared/components/shortcut-key"
 import * as React from "react"
 import { Redo2, Undo2 } from "lucide-react"
 import { renderSettingsPreview } from "@/shared/services/catalog"
-import type { HistoryState } from "@/shared/entities/image-record"
+import type { HistoryState } from "@/core/entities/image-record"
 import { Button, IconTooltip, ListRow, PreviewPane, Separator } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers"
 import { historyLabelText } from "@/features/develop/helpers"
@@ -23,7 +23,10 @@ import { useEditingImage } from "@/features/develop/hooks"
 export function HistoryPanel({
   showSnapshots = true,
   headless = false
-}: { showSnapshots?: boolean; headless?: boolean } = {}): React.JSX.Element {
+}: Readonly<{
+  showSnapshots?: boolean
+  headless?: boolean
+}>): React.JSX.Element {
   const t = useT()
   const undoKey = useShortcutKey("undo")
   const redoKey = useShortcutKey("redo")

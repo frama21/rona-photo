@@ -1,5 +1,5 @@
 import type { LinearImage, RawColor } from "@/core/color/types"
-import type { ExifData } from "@/shared/entities/image-record"
+import type { ExifData } from "@/core/entities/image-record"
 
 export interface DecodeResult {
   bitmap: ImageBitmap

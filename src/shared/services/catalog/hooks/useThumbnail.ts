@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { storage } from "@/core/storage/services"
-import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
+import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@/core/entities/image-record"
 import { requestThumbnail, releaseThumbnail, isThumbnailCurrent } from "../../processing"
 import { useAppStore } from "@/app/stores"
 import type { DisplaySize } from "@/shared/services/catalog/types"

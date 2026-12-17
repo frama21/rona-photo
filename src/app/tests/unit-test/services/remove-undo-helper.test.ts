@@ -1,5 +1,5 @@
 /** removeWithUndo / Ctrl+Z in Library: the toast has an Undo, and the most recent of removal and batch wins. */
-import { describe, it, expect, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, beforeEach, afterEach } from "bun:test"
 import { resetStore } from "../../../../test/store-test-utils"
 import { getSnapshot, dismissToast } from "@/shared/components/ui/services/toast.service"
 import { removeWithUndo, undoLibraryAction } from "@/shared/services/catalog"
@@ -35,5 +35,30 @@ describe("removeWithUndo", () => {
   it("does nothing for no photos", () => {
     removeWithUndo([])
     expect(getSnapshot()).toHaveLength(0)
+  })
+})
+
+describe("undo of a batch edit", () => {
+  /** Syncs a's light settings to b and c, then edits the given photos again. */
+  const syncThenEdit = (again: string[]) => {
+    const { catalog } = store.getState()
+    catalog.syncSettings("a", ["b", "c"], ["light"])
+    for (const id of again) catalog.updateImage(id, { editedAt: "2099-01-01T00:00:00.000Z" })
+  }
+
+  it("says how many photos it left alone because they were edited again", () => {
+    syncThenEdit(["b"])
+    expect(undoLibraryAction()).toBe(true)
+    const toast = getSnapshot().at(-1)!
+    expect(toast.title).toBe("Undone, 1 photo restored")
+    expect(toast.description).toBe("Sync Settings from a.jpg · 1 photo was edited since and kept")
+  })
+
+  it("says so too when every photo was edited again", () => {
+    syncThenEdit(["b", "c"])
+    expect(undoLibraryAction()).toBe(true)
+    const toast = getSnapshot().at(-1)!
+    expect(toast.title).toBe("2 photos were edited since and kept")
+    expect(toast.description).toBe("Sync Settings from a.jpg")
   })
 })

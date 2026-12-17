@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest"
+import { describe, it, expect, beforeEach } from "bun:test"
 import { renderHook } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
 import { makeImageRecord } from "../../../../../test/factories"

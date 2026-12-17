@@ -7,10 +7,10 @@ import {
   parseListPhotos,
   resolvePhotos,
   summarizePhoto
-} from "../../src/shared/entities/mcp-bridge/index.ts"
+} from "../../src/core/entities/mcp-bridge/index.ts"
 import { BridgeError } from "../bridge.ts"
 import { VERSION } from "../version.ts"
-import { placeOf, run, viaTab, type ToolContext, type ToolExtra } from "./shared.ts"
+import { placeOf, run, viaTab, withoutProjectPath, type ToolContext, type ToolExtra } from "./shared.ts"
 
 const projectPath = z
   .string()
@@ -86,8 +86,7 @@ export function registerReadTools(ctx: ToolContext): void {
     async (args, extra) =>
       run("list_photos", args, async () => {
         const place = await placeOf(ctx, args.project_path)
-        const { project_path: _p, ...params } = args
-        void _p
+        const params = withoutProjectPath(args)
         if (place.via === "tab") {
           const data = await viaTab(ctx, "list_photos", params, extra as unknown as ToolExtra)
           return { data, summary: `${(data.photos as unknown[]).length} of ${data.total} photos` }

@@ -2,9 +2,8 @@
  * What the app needs of a project before any catalog code loads: the recent list and the open folder handles.
  * Kept apart from project.service so Welcome and the boot code do not pull the import pipeline.
  */
-import { initStorage, storage } from "@/core/storage/services"
-import type { RecentProject } from "@/shared/entities/project-db"
-import { RECENTS_KEY } from "@/shared/services/catalog/constants"
+import { readRecents } from "@/core/project"
+import type { RecentProject } from "@/core/entities/project-db"
 
 /** Directory handles for open directory-mode projects (module state, not serializable). */
 export const dirHandles = new Map<string, FileSystemDirectoryHandle>()
@@ -15,14 +14,13 @@ export const dirHandles = new Map<string, FileSystemDirectoryHandle>()
  * @returns The handle, or null.
  */
 export function getProjectDirHandle(projectId: string): FileSystemDirectoryHandle | null {
-  return dirHandles.get(projectId) ?? null
+  return dirHandles.get(projectId) ?? null // NOSONAR: dirHandles is filled by project.service, which imports this file
 }
 
 /**
  * The recently opened projects, newest first.
  * @returns The recent projects.
  */
-export async function getRecentProjects(): Promise<RecentProject[]> {
-  await initStorage()
-  return (await storage.kv.get<RecentProject[]>(RECENTS_KEY)) ?? []
+export function getRecentProjects(): Promise<RecentProject[]> {
+  return readRecents()
 }

@@ -1,0 +1,6 @@
+import { PARAM_ORDER } from "@/core/ai/constants"
+
+export type ParamName = (typeof PARAM_ORDER)[number]
+
+export type ParamSpec =
+  { kind: "symmetric"; scale: number } | { kind: "piecewise"; neutral: number; down: number; up: number }

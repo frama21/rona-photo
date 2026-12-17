@@ -1,4 +1,4 @@
-import { errorMessage } from "@/core/helpers"
+import { errorMessage } from "@/shared/helpers"
 import { t } from "@/shared/i18n"
 import { toast } from "@/shared/components/ui"
 import { recordError } from "@/shared/services"
@@ -44,13 +44,17 @@ export function watchRuntimeErrors(): () => void {
    * @param e - The event.
    * @returns Nothing.
    */
-  const onError = (e: ErrorEvent) => void report(e.error ?? e.message)
+  const onError = (e: ErrorEvent) => {
+    report(e.error ?? e.message)
+  }
   /**
    * A promise rejected with nobody listening.
    * @param e - The event.
    * @returns Nothing.
    */
-  const onRejection = (e: PromiseRejectionEvent) => void report(e.reason)
+  const onRejection = (e: PromiseRejectionEvent) => {
+    report(e.reason)
+  }
   window.addEventListener("error", onError)
   window.addEventListener("unhandledrejection", onRejection)
   return () => {

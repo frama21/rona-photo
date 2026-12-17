@@ -2,7 +2,7 @@ import { RotateCcw } from "lucide-react"
 import { Button } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
-import { useCurveReset } from "../../hooks/useCurveReset"
+import { useCurveReset } from "../../hooks"
 import { CURVE_MODE_KEY, CURVE_MODES } from "../../constants/tone-curve.constants"
 import type { CurveMode } from "../../types"
 import { CurveModeIcon } from "./CurveModeIcon"
@@ -35,7 +35,7 @@ export function CurveModeBar(
           {t("common.done")}
         </Button>
       </div>
-      <div
+      <div // NOSONAR: a flex row of mode buttons; <fieldset> brings its own border/padding and min-width
         role="group"
         aria-label={t("develop.curve.button")}
         className="flex h-14 items-center justify-around px-2"

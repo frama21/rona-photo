@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { classifyGridChange } from "@/shared/helpers"
 
 const m = (...ids: string[]) => new Map(ids.map((id, i) => [id, i]))

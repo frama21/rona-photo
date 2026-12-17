@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { render, screen, fireEvent, waitFor } from "@testing-library/react"
 import { ConfirmDialogHost } from "@/shared/components/ui/ConfirmDialog"
 import { confirmDialog, promptDialog } from "@/shared/components/ui"

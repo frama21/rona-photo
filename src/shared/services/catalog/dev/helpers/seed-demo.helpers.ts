@@ -1,20 +1,20 @@
 /**
  * Synthetic catalog seeding for the 10k stress test (PRD Phase 4).
- * Dev-only utility (never in a production build — SRS-ARC-010, `pnpm check:dist`): generates ImageRecords with realistic randomized
+ * Dev-only utility (never in a production build — SRS-ARC-010, `bun run check:dist`): generates ImageRecords with realistic randomized
  * metadata plus a handful of shared tiny thumbnails so the grid renders.
  */
 
 import { useAppStore } from "@/app/stores"
 import { storage } from "@/core/storage/services"
 import { uuid } from "@/shared/helpers"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 import {
   COLOR_LABELS,
   type ExifData,
   type Flag,
   type ImageRecord,
   type Rating
-} from "@/shared/entities/image-record"
+} from "@/core/entities/image-record"
 import {
   APERTURE_POOL,
   BATCH_SIZE,
@@ -227,7 +227,7 @@ export async function seedDemoCatalog(count: number, onProgress?: (done: number)
       batch.push(record)
     }
 
-    useAppStore.getState().catalog.addImages(batch)
+    useAppStore.getState().catalog.addImages(batch, projectId)
     done += batchSize
     onProgress?.(done)
 

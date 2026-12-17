@@ -30,7 +30,7 @@ test -f dist/libraw.wasm
 
 mkdir -p "$OUT"
 cp dist/index.js dist/worker.js dist/libraw.js dist/libraw.wasm "$OUT/"
-# The .map files are not vendored; a dangling sourceMappingURL makes `pnpm dev` log a "Failed to load source map" error.
+# The .map files are not vendored; a dangling sourceMappingURL makes `bun run dev` log a "Failed to load source map" error.
 sed -i '/^\/\/# sourceMappingURL=/d' "$OUT/index.js" "$OUT/worker.js" "$OUT/libraw.js"
 cp LibRawSource/LICENSE.LGPL "$OUT/LICENSE.LibRaw-LGPL"
 cp LibRawSource/COPYRIGHT "$OUT/COPYRIGHT.LibRaw"

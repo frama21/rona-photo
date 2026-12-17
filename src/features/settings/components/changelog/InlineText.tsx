@@ -1,35 +1,36 @@
+import { nodeKey } from "../../helpers"
 import type { Inline } from "../../types"
 
 /** One line of changelog text: bold, italic, code and https links as elements (never HTML). */
-export function InlineText({ nodes }: { nodes: Inline[] }) {
+export function InlineText({ nodes }: Readonly<{ nodes: Inline[] }>) {
   return (
     <>
-      {nodes.map((n, i) => {
+      {nodes.map(n => {
         switch (n.kind) {
           case "text":
             return n.text
           case "code":
             return (
-              <code key={i} className="rounded bg-surface-raised px-1 py-0.5 font-mono text-[0.85em]">
+              <code key={nodeKey(n)} className="rounded bg-surface-raised px-1 py-0.5 font-mono text-[0.85em]">
                 {n.text}
               </code>
             )
           case "bold":
             return (
-              <strong key={i} className="font-semibold text-foreground">
+              <strong key={nodeKey(n)} className="font-semibold text-foreground">
                 <InlineText nodes={n.children} />
               </strong>
             )
           case "italic":
             return (
-              <em key={i}>
+              <em key={nodeKey(n)}>
                 <InlineText nodes={n.children} />
               </em>
             )
           case "link":
             return n.href ? (
               <a
-                key={i}
+                key={nodeKey(n)}
                 href={n.href}
                 target="_blank"
                 rel="noreferrer noopener"
@@ -38,7 +39,7 @@ export function InlineText({ nodes }: { nodes: Inline[] }) {
                 <InlineText nodes={n.children} />
               </a>
             ) : (
-              <InlineText key={i} nodes={n.children} />
+              <InlineText key={nodeKey(n)} nodes={n.children} />
             )
         }
       })}

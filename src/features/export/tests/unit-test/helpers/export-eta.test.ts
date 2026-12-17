@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { etaLabel, exportDeviceLimits, formatDuration, readMainThreadHints } from "@/features/export/helpers"
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("export ETA", () => {
   it("formats durations", () => {
@@ -22,15 +23,15 @@ describe("export ETA", () => {
 
 describe("export device limits", () => {
   it("phones share one by one, 8-bit, no PNG", () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: true }))
-    vi.stubGlobal("navigator", { ...navigator, share: () => undefined, maxTouchPoints: 5 })
+    stubGlobal("matchMedia", () => ({ matches: true }))
+    stubGlobal("navigator", { ...navigator, share: () => undefined, maxTouchPoints: 5 })
     expect(readMainThreadHints().coarsePointer).toBe(true)
     expect(exportDeviceLimits()).toEqual({ allowPng: false, maxBitDepth: 8, shareFirst: true })
   })
 
   it("desktops keep PNG and 16-bit and their destinations", () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: false }))
-    vi.stubGlobal("navigator", {
+    stubGlobal("matchMedia", () => ({ matches: false }))
+    stubGlobal("navigator", {
       ...navigator,
       userAgent: "Mozilla/5.0 (Macintosh)",
       maxTouchPoints: 0,

@@ -1,4 +1,4 @@
-import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { EditSettings } from "@/core/entities/edit-settings"
 
 /** What a gallery tile shows: the photo rendered with `settings` laid over its current edit (a preset or a LUT). */
 export interface Look {

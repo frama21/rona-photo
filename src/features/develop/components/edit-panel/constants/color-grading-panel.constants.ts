@@ -1,4 +1,4 @@
-import type { ParamMeta } from "@/shared/entities/edit-settings"
+import type { ParamMeta } from "@/core/entities/edit-settings"
 
 export const BLENDING_META: ParamMeta = {
   label: "Blending",

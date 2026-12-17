@@ -1,4 +1,4 @@
-import type { ExportSettings } from "@/shared/entities/preset"
+import type { ExportSettings } from "@/core/entities/preset"
 
 /**
  * Output size for the chosen resize mode (long edge, short edge, width, height or megapixels), never upscaling.

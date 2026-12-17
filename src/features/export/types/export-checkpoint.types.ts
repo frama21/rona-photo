@@ -1,5 +1,5 @@
-import type { ExportSettings } from "@/shared/entities/preset"
-import type { ExportDestinationKind } from "./export.types"
+import type { ExportSettings } from "@/core/entities/preset"
+import type { ExportDestinationKind } from "@/core/export"
 
 /** What a running batch leaves in sessionStorage so a reload (or a killed tab) can resume it. */
 export interface ExportCheckpoint {
@@ -9,4 +9,6 @@ export interface ExportCheckpoint {
   total: number
   settings: ExportSettings
   destinationKind: ExportDestinationKind
+  /** Files written so far: the rest of the batch does not write over them. */
+  written?: string[]
 }

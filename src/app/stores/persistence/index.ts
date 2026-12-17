@@ -1,9 +1,15 @@
 export {
   startPersistence,
   flushProjectSave,
+  hasUnsavedChanges,
+  loadWithoutSaving,
+  persistedProjectChanged,
   scheduleProjectSave,
   registerDirHandleResolver,
   registerCatalogSync,
   holdAutosave,
-  registerDbStamp
+  registerDbWatch,
+  whenSaved
 } from "./services"
+export { applyReplay, isEmpty, planReplay } from "@/core/project"
+export type { EditChange, Replay } from "@/core/project"

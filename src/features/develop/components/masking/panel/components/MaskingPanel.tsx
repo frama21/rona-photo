@@ -19,8 +19,10 @@ import {
 } from "@/shared/components/ui"
 import { MaskCard } from "./MaskCard"
 import { useT } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers"
+import { errorMessage } from "@/shared/helpers"
+import { holdBitmap } from "@/core/render"
 import { useEditorStore } from "../../../../stores"
+import { runForPhoto } from "../../../../helpers"
 
 /** Masking panel widget (no props). */
 export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
@@ -48,22 +50,29 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
       if (!record) return
       setAiBusy(true)
       try {
-        const [{ loadEditBitmap }, ai] = await Promise.all([
-          import("@/shared/services/catalog"),
-          import("../../services/ai-mask.service")
-        ])
-        const bitmap = await loadEditBitmap(record)
-        if (!bitmap) throw new Error("Could not load image preview")
-        const count = useEditorStore.getState().masks.length
-        const generated = await ai.generateSubjectMask(bitmap, count, kind === "background")
-        useEditorStore.getState().addMaskObject(generated.mask)
-        toast({
-          type: "success",
-          title: t("masking.masking-panel.mask-created", {
-            name: generated.mask.name.split(": ")[1] ?? "AI mask"
-          }),
-          description: t("masking.masking-panel.adjust-its-sliders-to")
-        })
+        await runForPhoto(
+          record.id,
+          async () => {
+            const [{ loadEditBitmap }, ai] = await Promise.all([
+              import("@/shared/services/catalog"),
+              import("../../services/ai-mask.service")
+            ])
+            const bitmap = await loadEditBitmap(record)
+            if (!bitmap) throw new Error("Could not load image preview")
+            const release = holdBitmap(bitmap) // the preview cache may drop it while the model reads it
+            return ai.generateSubjectMask(bitmap, record.masks.length, kind === "background").finally(release)
+          },
+          generated => {
+            useEditorStore.getState().addMaskObject(generated.mask)
+            toast({
+              type: "success",
+              title: t("masking.masking-panel.mask-created", {
+                name: generated.mask.name.split(": ")[1] ?? "AI mask"
+              }),
+              description: t("masking.masking-panel.adjust-its-sliders-to")
+            })
+          }
+        )
       } catch (err) {
         toast({
           type: "error",

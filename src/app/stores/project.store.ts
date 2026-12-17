@@ -26,6 +26,7 @@ export const createProjectPart: CatalogPart<
   | "addLut"
   | "removeLut"
   | "readOnly"
+  | "photosMissing"
   | "catalogStatus"
   | "setCatalogStatus"
   | "thumbSigs"
@@ -65,6 +66,8 @@ export const createProjectPart: CatalogPart<
 
   readOnly: false,
 
+  photosMissing: 0,
+
   catalogStatus: "none",
 
   setCatalogStatus: status =>
@@ -93,6 +96,7 @@ export const createProjectPart: CatalogPart<
         ...new Set(db.images.map(img => img.editSettings.lut?.fileName).filter((f): f is string => !!f))
       ]
       s.catalog.readOnly = db.readOnly ?? false
+      s.catalog.photosMissing = db.photosMissing ?? 0
       s.catalog.catalogStatus = db.catalogStatus ?? "none"
       s.catalog.selectedImageIds = []
       s.catalog.activeImageId = db.images[0]?.id ?? null
@@ -125,6 +129,7 @@ export const createProjectPart: CatalogPart<
       s.catalog.keywordSets = []
       s.catalog.luts = []
       s.catalog.readOnly = false
+      s.catalog.photosMissing = 0
       s.catalog.catalogStatus = "none"
       s.catalog.selectedImageIds = []
       s.catalog.activeImageId = null
@@ -134,13 +139,15 @@ export const createProjectPart: CatalogPart<
     emit("images-removed", { ids: [], all: true })
   },
 
-  addImages: records => {
+  addImages: (records, projectId) => {
+    if (get().catalog.projectId !== projectId) return false
     set(s => {
       s.catalog.images.push(...records)
       if (!s.catalog.activeImageId && records.length > 0) {
         s.catalog.activeImageId = records[0].id
       }
     })
+    return true
   },
 
   lastRemoval: null,

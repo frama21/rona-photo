@@ -6,6 +6,7 @@
  */
 
 import { useAppStore } from "@/app/stores"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { t } from "@/shared/i18n"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import { warmEditSource } from "./preview-loader.service"
@@ -42,6 +43,27 @@ function foregroundBusy(): boolean {
     s.ui.view === "develop" ||
     document.visibilityState === "hidden"
   )
+}
+
+/**
+ * Waits while the foreground is busy, saying so once at the start; ends early when the run is superseded.
+ * @param mine - The generation of the run that waits.
+ * @param onWait - Called once when the wait begins.
+ */
+async function waitForForeground(mine: number, onWait: () => void): Promise<void> {
+  if (mine === generation && foregroundBusy()) onWait()
+  while (mine === generation && foregroundBusy()) await new Promise(r => setTimeout(r, WARMUP_BUSY_RETRY_MS))
+}
+
+/**
+ * Builds one photo's linear cache; only a RAW still waiting for it is decoded.
+ * @param image - The photo, if it is still in the catalog.
+ * @param signal - Stops the decode when the run is superseded.
+ * @returns False when the decode was stopped or failed; true when done or nothing was to do.
+ */
+async function warmPhoto(image: ImageRecord | undefined, signal: AbortSignal): Promise<boolean> {
+  if (!image?.isRaw || image.enhanced || image.unsupported || image.missing) return true
+  return warmEditSource(image, signal).catch(() => false)
 }
 
 /**
@@ -94,19 +116,17 @@ export function warmLinearCaches(ids: readonly string[], opId?: string): void {
     const retried = new Set<string>()
     let finished = 0
     try {
-      for (let i = 0; i < todo.length; i++) {
-        const id = todo[i]
+      // `todo` grows while it is walked: a photo retried at the end is appended.
+      for (const id of todo) {
         await whenIdle()
-        if (mine === generation && foregroundBusy()) report(finished, true)
-        while (mine === generation && foregroundBusy()) await new Promise(r => setTimeout(r, WARMUP_BUSY_RETRY_MS))
+        await waitForForeground(mine, () => report(finished, true))
         const catalog = useAppStore.getState().catalog
         if (mine !== generation || catalog.projectId !== projectId) return
         report(finished, false)
-        const image = catalog.images.find(x => x.id === id)
-        let done = true
-        if (image && image.isRaw && !image.enhanced && !image.unsupported && !image.missing) {
-          done = await warmEditSource(image, controller.signal).catch(() => false)
-        }
+        const done = await warmPhoto(
+          catalog.images.find(x => x.id === id),
+          controller.signal
+        )
         // A decode stopped for a photo the user opened is tried once more at the end; a failing photo is not retried.
         if (!done && mine === generation && !retried.has(id)) {
           retried.add(id)

@@ -75,7 +75,7 @@ export async function renderTiled(job: TiledRenderJob, first: TileRenderer): Pro
       job.cache.width,
       job.cache.height,
       job.settings,
-      renderer.backend === "webgl2"
+      renderer.backend !== "webgpu" // the CPU warps with the WebGL2 convention
     )
     if (
       (region.width > job.maxTextureSize || region.height > job.maxTextureSize) &&

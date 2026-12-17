@@ -5,11 +5,12 @@
 #
 #   Development (profile `development`)
 #     docker compose --profile development up app-dev         Vite dev server, http://localhost:5173 (hot reload)
-#     docker compose --profile development run --rm tools pnpm run ci      lint, typecheck, tests, guards, build
+#     docker compose --profile development run --rm tools                 lint, typecheck, tests, guards, build
 #     docker compose --profile development run --rm wasm-jpeg              rebuild libjpeg-turbo WASM (vendor/)
 #     docker compose --profile development run --rm wasm-libraw            rebuild LibRaw WASM (vendor/)
+#     bun run sonar:setup                                                  SonarQube + its MCP server, admin password and token (once; sonarqube/README.md)
+#     bun run sonar                                                        tests with coverage, then the scan
 #     docker compose --profile development up -d sonarqube                 SonarQube on http://localhost:9000
-#     docker compose --profile development run --rm sonar-scanner          analyse (needs SONAR_TOKEN in .env)
 #
 # Playwright suites (golden, flows, e2e) still run on the host: they need real browsers with GPU/SwiftShader flags.
 
@@ -27,8 +28,6 @@ services:
         git: ./.git
       args:
         APP_COMMIT: ${APP_COMMIT:-}
-        # V8 heap cap for `pnpm build` in MB (the build peaks at ~1.4 GB resident; give Docker >= 3 GB).
-        NODE_MAX_OLD_SPACE: ${NODE_MAX_OLD_SPACE:-2048}
     image: rona:latest
     ports:
       - "${APP_PORT:-8080}:8080"
@@ -42,7 +41,7 @@ services:
       context: .
       target: development
     image: rona:development
-    command: ["pnpm", "dev", "--host", "0.0.0.0", "--port", "5173"]
+    command: ["bun", "run", "--bun", "dev", "--host", "0.0.0.0", "--port", "5173"]
     ports:
       - "${DEV_PORT:-5173}:5173"
     volumes:
@@ -50,7 +49,7 @@ services:
       # Linux node_modules stay in the container (the host's are built for macOS/Windows).
       - node_modules:/app/node_modules
 
-  # One-off project commands in the same environment, e.g. `run --rm tools pnpm test`.
+  # One-off project commands in the same environment, e.g. `run --rm tools bun run --bun test`.
   tools:
     container_name: rona-tools
     profiles: [development]
@@ -60,7 +59,7 @@ services:
       target: development
     working_dir: /app
     entrypoint: []
-    command: ["pnpm", "run", "ci"]
+    command: ["bun", "run", "--bun", "ci"]
     volumes:
       - .:/app
       - node_modules:/app/node_modules
@@ -86,13 +85,13 @@ services:
     volumes:
       - .:/work
 
-  # Code smells, duplication and coverage (lcov from `pnpm test:coverage`).
+  # Code smells, duplication and coverage (lcov from `bun run test:coverage`).
   sonarqube:
     container_name: rona-sonarqube
     profiles: [development]
     image: sonarqube:26.9.0.129388-community
     ports:
-      - "9000:9000"
+      - "127.0.0.1:${SONARQUBE_PORT:-9000}:9000"
     environment:
       SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
     volumes:
@@ -119,9 +118,32 @@ services:
     environment:
       SONAR_HOST_URL: http://sonarqube:9000
       SONAR_TOKEN: ${SONAR_TOKEN:-}
+    # Runs as you (scan.sh sets SONAR_USER), so .scannerwork is not left root-owned in the repo.
+    user: "${SONAR_USER:-1000:1000}"
+    command: ["-Dproject.settings=sonarqube/sonar-project.properties"]
     working_dir: /usr/src
     volumes:
       - .:/usr/src
+
+  # SonarQube MCP server (dev only): Streamable HTTP at http://127.0.0.1:${SONARQUBE_MCP_PORT:-8081}/mcp. SONAR_TOKEN
+  # comes from the root .env, written by `bun run sonar:setup`. It adds about 1 GiB while a client is connected.
+  sonarqube-mcp:
+    container_name: rona-sonarqube-mcp
+    profiles: [development]
+    image: sonarsource/sonarqube-mcp:latest
+    restart: unless-stopped
+    depends_on:
+      sonarqube:
+        condition: service_healthy
+    environment:
+      SONARQUBE_URL: http://sonarqube:9000
+      SONARQUBE_TOKEN: ${SONAR_TOKEN:-}
+      SONARQUBE_TRANSPORT: http
+      SONARQUBE_HTTP_HOST: 0.0.0.0
+      SONARQUBE_HTTP_PORT: "8080"
+      SONARQUBE_MCP_IN_CONTAINER: "true"
+    ports:
+      - "127.0.0.1:${SONARQUBE_MCP_PORT:-8081}:8080"
 
 volumes:
   node_modules:

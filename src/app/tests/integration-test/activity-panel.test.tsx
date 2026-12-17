@@ -1,5 +1,5 @@
 /** The activity card (import → prepare): stages, progress, why it waits, cancel — on every screen size. */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
 import { render, screen, cleanup, fireEvent } from "@testing-library/react"
 import { act } from "react"
 import { useAppStore } from "@/app/stores"

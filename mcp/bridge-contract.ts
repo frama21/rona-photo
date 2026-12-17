@@ -1,3 +1,3 @@
-// The server's view of the contract: the same parsers the tab uses (one source, src/shared/entities/mcp-bridge), so the
+// The server's view of the contract: the same parsers the tab uses (one source, src/core/entities/mcp-bridge), so the
 // two sides cannot disagree about what a message is.
-export { parseServerMessage, parseTabMessage } from "../src/shared/entities/mcp-bridge/index.ts"
+export { parseServerMessage, parseTabMessage } from "../src/core/entities/mcp-bridge/index.ts"

@@ -4,7 +4,8 @@ Layar pertama tiap app: logo, satu kalimat tujuan, bingkai logo tempat "Buka fol
 
 ## Posisi di layar (sama di tiga app)
 - Launcher berada **di tengah layar, vertikal dan horizontal**, di dalam area di bawah bilah atas. Bukan di atas, bukan dekat footer: tinggi layar dibagi rata di atas dan di bawah blok Launcher.
-- Footer (kalimat privasi, Tentang, versi) satu baris rata tengah, **menempel di dasar layar**, terpisah dari blok Launcher (bukan tepat di bawah bingkai). Di layar pendek footer ikut turun, tidak menimpa Launcher.
+- Footer (kalimat privasi, Tentang, versi) rata tengah dengan pemisah titik `·`, **menempel di dasar layar**, terpisah dari blok Launcher (bukan tepat di bawah bingkai). Di layar lebar satu baris; di bawah 560px kalimat privasi sebaris sendiri dan `Tentang · versi` di baris bawahnya. Di layar pendek footer ikut turun, tidak menimpa Launcher.
+- Indikator kerja di atas footer ("Membuka proyek…", progres impor) juga rata tengah.
 - Blok Launcher selebar maksimal 1000px dengan margin samping minimal 16px. Bingkai kanan selalu selebar setengah blok dikurangi jarak (sama di tiga app), bukan lebar tetap yang berbeda per app.
 - Prop `fullscreen` (tinggi `100dvh`, bisa diubah lewat `--screen-h`) dan `footer` menyediakan posisi ini; app tidak menyusun tengahnya sendiri.
 - Warna sama: latar halaman `bg` (#1c1c1c gelap, sama di tiga app, bukan kanvas yang lebih gelap), bingkai `surface-1`, ubin `surface-3` netral (bukan berwarna aksen), tombol utama `flat` `accent`. Satu-satunya warna aksen di layar: tombol utama dan potongan logo.
@@ -50,7 +51,7 @@ Layar pertama tiap app: logo, satu kalimat tujuan, bingkai logo tempat "Buka fol
 - Hover (pointer halus): latar `surface-2` dan garis sedikit lebih terang. Tanpa glow radial atau gradient.
 
 ## Kartu "Terakhir dibuka"
-- Kartu `surface-1` bergaris tipis, sudut 12px. Judul 13px di dalam kartu. Tiap project satu baris penuh yang bisa ditekan (tinggi minimal 56px): ubin folder 32px, nama (14px, tebal sedang, terpotong dengan elipsis), keterangan 12px di bawahnya (tanpa kata "Dibuka": "2 jam lalu, 1.284 file", agar tidak terpotong di HP), di kanan tombol menu ⋮ (Button `text` `small`, ikon `more`) berisi "Hapus dari daftar" (RONA: **Ganti nama proyek** (ikon pensil, dialog satu kolom isian seperti Ganti nama di menu project; nama ditulis ke database project dan daftar terbaru, akses folder diminta bila perlu) lalu **Hapus proyek** (danger, terakhir), keputusan user 2026-12-14); tanpa panah. Mengetuk baris membuka project. Tidak ada tombol "Buka" terpisah.
+- Kartu `surface-1` bergaris tipis, sudut 12px. Judul 13px di dalam kartu. Tiap project satu baris penuh yang bisa ditekan (tinggi minimal 56px): ubin folder 32px, nama (14px, tebal sedang, terpotong dengan elipsis), keterangan 12px di bawahnya (tanpa kata "Dibuka": "2 jam lalu, 1.284 file", agar tidak terpotong di HP), di kanan tombol menu ⋮ (Button `text` `small`, ikon `more`) berisi "Hapus dari daftar" (NATA, keputusan user 2026-12-14: **Ganti nama proyek** (ikon pensil, dialog satu kolom isian) di atasnya; nama itu nama tampilan di daftar terbaru dan TopBar, folder di disk tidak diganti namanya dan nama tetap dipakai saat project dibuka lagi; RONA: **Ganti nama proyek** (ikon pensil, dialog satu kolom isian seperti Ganti nama di menu project; nama ditulis ke database project dan daftar terbaru, akses folder diminta bila perlu) lalu **Hapus proyek** (danger, terakhir), keputusan user 2026-12-14); tanpa panah. Mengetuk baris membuka project. Tidak ada tombol "Buka" terpisah.
 - Hover: latar baris `surface-2`. Fokus keyboard: cincin dua lapis di dalam baris.
 - Tanpa project terakhir, kartu dan judulnya tidak ditampilkan sama sekali.
 

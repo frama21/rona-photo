@@ -1,5 +1,5 @@
-import type { ExportSettings } from "@/shared/entities/preset"
-import type { ExportProfile } from "@/core/export/types"
+import type { ExportSettings } from "@/core/entities/preset"
+import type { ExportProfile } from "@/core/export"
 
 /**
  * The settings a device actually exports with. On phones/tablets and ≤ 4 GB devices PNG is not offered and output is

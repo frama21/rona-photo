@@ -1,14 +1,14 @@
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react"
 import { answerAmbiguity, decideLater, getAmbiguities, subscribeAmbiguities } from "@/shared/services/catalog"
-import { Button } from "@/shared/components/ui/Button"
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle
-} from "@/shared/components/ui/Dialog"
+} from "@/shared/components/ui"
 import { formatBytes, formatDate } from "@/shared/helpers"
 import { useLocale, useT } from "@/shared/i18n"
 import { middle } from "../helpers"
@@ -27,7 +27,7 @@ export function CatalogAmbiguityDialog(): React.JSX.Element | null {
   const current = list[0]
   // The chosen candidate of the entry being asked about; reset when the next entry comes up.
   const [chosen, setChosen] = useState<{ id: string; path: string } | null>(null)
-  const picked = chosen && chosen.id === current?.id ? chosen.path : null
+  const picked = current && chosen?.id === current.id ? chosen.path : null
   if (!current) return null
 
   /**
@@ -54,7 +54,13 @@ export function CatalogAmbiguityDialog(): React.JSX.Element | null {
           </DialogDescription>
         </DialogHeader>
         {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- the focusable radios inside own focus */}
-        <div ref={rows} role="radiogroup" aria-label={title} onKeyDown={onKeyDown} className="flex flex-col">
+        <div // NOSONAR: roving tabindex, the checked radio inside is the one tab stop; the group itself stays out of the tab order
+          ref={rows}
+          role="radiogroup"
+          aria-label={title}
+          onKeyDown={onKeyDown}
+          className="flex flex-col"
+        >
           {current.candidates.map(c => (
             <button
               key={c.path}

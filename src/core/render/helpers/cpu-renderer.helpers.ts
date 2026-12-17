@@ -3,9 +3,9 @@
  * Implements the core Light & Color adjustments on ImageData. Masks, detail
  * and effects are skipped — graceful degradation, slower but functional.
  */
-import { whiteBalanceGains, srgbToLinear, linearToSrgb } from "@/core/color/helpers/conversions.helpers"
+import { whiteBalanceGains, srgbToLinear, linearToSrgb } from "@/core/color/helpers"
 import { clamp } from "@/core/helpers"
-import { sampleToneCurve, toneCurveTable, type EditSettings } from "@/shared/entities/edit-settings"
+import { sampleToneCurve, toneCurveTable, type EditSettings } from "@/core/entities/edit-settings"
 
 /**
  * CPU fallback for the core adjustments (white balance, exposure, tone, vibrance, saturation), in place.

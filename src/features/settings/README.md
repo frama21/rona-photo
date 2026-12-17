@@ -22,7 +22,7 @@ hooks/        useFinePointer.ts
 types/        changelog.types.ts
 locales/      en.ts, id.ts
 pages/        SettingsPage.tsx
-tests/        unit-test/ (helpers), integration-test/ (mcp-section, reduce-motion-switch), e2e-test/ (settings.spec.ts)
+tests/        unit-test/ (helpers), integration-test/ (about-section, mcp-section, reduce-motion-switch), e2e-test/ (settings.spec.ts)
 ```
 
 ## Dependencies
@@ -30,25 +30,25 @@ tests/        unit-test/ (helpers), integration-test/ (mcp-section, reduce-motio
 Imports only from `@/app/`, `@/shared/` and `@/core/`; features never import other features (oxlint `rona/element-types`).
 
 - `@/app/stores` (most imports), `@/app/config`
-- `@/shared/components`, `i18n`, `helpers`, `services`, `hooks`, `entities`
-- `@/core/storage`, `@/core/render`
+- `@/shared/components`, `i18n`, `helpers`, `services`, `hooks`
+- `@/core/entities`, `@/core/storage`, `@/core/render`
 
 Used by:
 
 - `src/app/modals` glob, `ModalId`, `MODAL_FLAG` (`settingsOpen`), and `SettingsSection` / `ui.settingsSection` in `src/app/stores` (`ui.store.ts` sets the section).
-- Openers with no `hasModal` guard: `TopNavbar.tsx`, `src/features/welcome/components/WelcomeTopBar.tsx` and `WelcomeFooter.tsx`. `TopNavbar` also has `data-preload="settings"`.
+- Openers with no `hasModal` guard: `TopNavbar.tsx`, `src/features/welcome/components/WelcomeTopBar.tsx` and `WelcomeFooter.tsx`. `TopNavbar` and `WelcomeTopBar` also have `data-preload="settings"`.
 
 ## Tests
 
 Target layout is `tests/{unit-test,integration-test,e2e-test}`.
 
-- `pnpm test:unit` / `pnpm test:integration`
-- `pnpm exec vitest run src/features/settings`
-- `pnpm exec playwright test --project=flows src/features/settings/tests/e2e-test`
+- `bun run test:unit` / `bun run test:integration`
+- `bun test --parallel src/features/settings`
+- `bunx playwright test --project=flows src/features/settings/tests/e2e-test`
 
 ## Removing this feature
 
-Delete `src/features/settings/`; the modal and messages are discovered. Check with `node scripts/check-feature-removal.ts settings`. It is not a clean removal, because the Settings buttons are always shown:
+Delete `src/features/settings/`; the modal and messages are discovered. Check with `bun scripts/check-feature-removal.ts settings`. It is not a clean removal, because the Settings buttons are always shown:
 
 - `"settings"` in `ModalId` and `MODAL_FLAG`; `SettingsSection` type and `settingsSection` state in the UI slice.
 - Unguarded `openModal("settings")` in the navbar and the Welcome top bar and footer.

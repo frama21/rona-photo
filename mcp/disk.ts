@@ -11,14 +11,14 @@ import {
   mergeCatalog,
   type Catalog,
   type CatalogFile
-} from "../src/shared/entities/catalog/index.ts"
+} from "../src/core/entities/catalog/index.ts"
 import {
   MCP_LOG_FILENAME,
   MCP_LOG_MAX_LINES,
   compactParams,
   type McpPhotoLike,
   type McpSetMarksParams
-} from "../src/shared/entities/mcp-bridge/index.ts"
+} from "../src/core/entities/mcp-bridge/index.ts"
 import { IMPORTABLE_EXTENSIONS } from "../src/core/codecs/decode/constants/formats.constants.ts"
 import { BridgeError } from "./bridge.ts"
 import { VERSION } from "./version.ts"
@@ -207,6 +207,84 @@ async function atomicWrite(file: string, text: string): Promise<void> {
 let chain: Promise<unknown> = Promise.resolve()
 
 /**
+ * An empty catalog, the base for a project that has none yet.
+ * @returns A valid catalog without files.
+ */
+function emptyCatalog(): Catalog {
+  return {
+    app: "creative-suite",
+    schemaVersion: CATALOG_SCHEMA_VERSION,
+    revision: 0,
+    updatedAt: new Date(0).toISOString(),
+    writer: { app: "rona-photo", version: VERSION },
+    files: {},
+    collections: [],
+    ext: {}
+  }
+}
+
+/**
+ * Refuses to write when the catalog on disk is read-only or corrupt.
+ * @param status - The catalog status as read.
+ * @param verb - `is` for the first read, `became` for the re-read just before the write.
+ * @throws BridgeError `FAILED` when the catalog cannot take a write.
+ */
+function assertWritable(status: string, verb: "is" | "became"): void {
+  if (status === "readonly" || status === "corrupt")
+    throw new BridgeError("FAILED", `The shared catalog ${verb} ${status}: marks are not written to it`)
+}
+
+/**
+ * Finds the catalog entry of a photo, or creates it when the file exists.
+ * @param mine - The working copy of the catalog (an entry is added to it).
+ * @param root - The project folder.
+ * @param relativePath - The photo's path in the project.
+ * @returns The entry, or `null` when the photo has no entry and its file is missing.
+ */
+async function entryFor(mine: Catalog, root: string, relativePath: string): Promise<CatalogFile | null> {
+  const found = Object.values(mine.files).find(f => f.path === relativePath)
+  if (found) return found
+  const info = await fileInfo(root, relativePath)
+  if (!info) return null
+  const entry: CatalogFile = { path: relativePath, ...info, rating: 0, colorLabel: null, flag: null, keywords: [] }
+  mine.files[randomUUID()] = entry
+  return entry
+}
+
+/**
+ * Applies the marks of a call to one catalog entry.
+ * @param entry - The entry to change.
+ * @param p - The marks (rating, label, flag, keywords).
+ */
+function applyMarks(entry: CatalogFile, p: McpSetMarksParams): void {
+  if (p.rating !== undefined) entry.rating = p.rating
+  if (p.label !== undefined) entry.colorLabel = p.label === "none" ? null : p.label
+  if (p.flag !== undefined) entry.flag = p.flag === "none" ? null : p.flag
+  for (const k of p.addKeywords) if (!entry.keywords.includes(k)) entry.keywords.push(k)
+  entry.keywords = entry.keywords.filter(k => !p.removeKeywords.includes(k))
+}
+
+/**
+ * Merges the working copy with what is on disk now and writes the catalog (after a backup of the old text).
+ * @param root - The project folder.
+ * @param base - The catalog as first read.
+ * @param mine - The working copy with the new marks.
+ */
+async function commitCatalog(root: string, base: Catalog, mine: Catalog): Promise<void> {
+  const again = await readCatalog(root)
+  assertWritable(again.status, "became")
+  const merged = mergeCatalog(base, mine, again.data ?? base)
+  merged.updatedAt = new Date().toISOString()
+  merged.writer = { app: "rona-photo", version: VERSION }
+  const text = JSON.stringify(merged, null, 2) + "\n"
+  // Every entry is checked before the file is touched: a bad one never reaches the disk.
+  if (catalogStatus(text) !== "valid")
+    throw new BridgeError("FAILED", "The new catalog did not pass validation; nothing was written")
+  if (again.text !== null) await atomicWrite(join(root, CATALOG_BAK), again.text)
+  await atomicWrite(join(root, CATALOG_FILE), text)
+}
+
+/**
  * Sets marks on photos of a folder in the shared catalog (no tab needed).
  * @param project - The project as read.
  * @param photos - The photos to change.
@@ -220,55 +298,21 @@ export function writeMarks(
 ): Promise<{ changed: number; skipped: string[] }> {
   const run = async () => {
     const { root } = project
-    if (project.catalog.status === "readonly" || project.catalog.status === "corrupt")
-      throw new BridgeError(
-        "FAILED",
-        `The shared catalog is ${project.catalog.status}: marks are not written to it`
-      )
-    const base: Catalog = project.catalog.data ?? {
-      app: "creative-suite",
-      schemaVersion: CATALOG_SCHEMA_VERSION,
-      revision: 0,
-      updatedAt: new Date(0).toISOString(),
-      writer: { app: "rona-photo", version: VERSION },
-      files: {},
-      collections: [],
-      ext: {}
-    }
+    assertWritable(project.catalog.status, "is")
+    const base: Catalog = project.catalog.data ?? emptyCatalog()
     const mine = structuredClone(base)
     const skipped: string[] = []
     let changed = 0
     for (const photo of photos) {
-      let entry = Object.values(mine.files).find(f => f.path === photo.relativePath)
+      const entry = await entryFor(mine, root, photo.relativePath)
       if (!entry) {
-        const info = await fileInfo(root, photo.relativePath)
-        if (!info) {
-          skipped.push(photo.relativePath)
-          continue
-        }
-        entry = { path: photo.relativePath, ...info, rating: 0, colorLabel: null, flag: null, keywords: [] }
-        mine.files[randomUUID()] = entry
+        skipped.push(photo.relativePath)
+        continue
       }
-      if (p.rating !== undefined) entry.rating = p.rating
-      if (p.label !== undefined) entry.colorLabel = p.label === "none" ? null : p.label
-      if (p.flag !== undefined) entry.flag = p.flag === "none" ? null : p.flag
-      for (const k of p.addKeywords) if (!entry.keywords.includes(k)) entry.keywords.push(k)
-      entry.keywords = entry.keywords.filter(k => !p.removeKeywords.includes(k))
+      applyMarks(entry, p)
       changed++
     }
-    if (changed === 0) return { changed, skipped }
-    const again = await readCatalog(root)
-    if (again.status === "readonly" || again.status === "corrupt")
-      throw new BridgeError("FAILED", `The shared catalog became ${again.status}: marks are not written to it`)
-    const merged = mergeCatalog(base, mine, again.data ?? base)
-    merged.updatedAt = new Date().toISOString()
-    merged.writer = { app: "rona-photo", version: VERSION }
-    const text = JSON.stringify(merged, null, 2) + "\n"
-    // Every entry is checked before the file is touched: a bad one never reaches the disk.
-    if (catalogStatus(text) !== "valid")
-      throw new BridgeError("FAILED", "The new catalog did not pass validation; nothing was written")
-    if (again.text !== null) await atomicWrite(join(root, CATALOG_BAK), again.text)
-    await atomicWrite(join(root, CATALOG_FILE), text)
+    if (changed > 0) await commitCatalog(root, base, mine)
     return { changed, skipped }
   }
   const result = chain.then(run, run)

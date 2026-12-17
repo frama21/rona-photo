@@ -1,5 +1,5 @@
 /** Develop's editor follows the catalog through the active photo and the app events (ADR-0021). */
-import { describe, it, expect, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, beforeEach, afterEach } from "bun:test"
 import { cleanup, renderHook } from "@testing-library/react"
 import { act } from "react"
 import { resetStore } from "../../../../test/store-test-utils"
@@ -53,6 +53,27 @@ describe("useEditorEvents", () => {
     expect(ed().renderVersion).toBe(v + 1)
   })
 
+  it("reloads the masks too, so the next edit cannot bring back masks an MCP reset removed", () => {
+    renderHook(() => useEditorEvents())
+    ed().openInEditor("b")
+    ed().addMask("radial")
+    const { catalog } = store.getState()
+    catalog.editBatch(["b"], "Reset All (AI agent)", img => ({ settings: img.editSettings, masks: [] }))
+    expect(ed().masks).toEqual([])
+    expect(ed().activeMaskId).toBeNull()
+    ed().setAdjustment("exposure", 1)
+    expect(store.getState().catalog.images[1].masks).toEqual([])
+  })
+
+  it("keeps the selected mask when the change left it in place", () => {
+    renderHook(() => useEditorEvents())
+    ed().openInEditor("b")
+    ed().addMask("radial")
+    const active = ed().activeMaskId
+    store.getState().catalog.editBatch(["b"], "Adjusted (AI agent)", img => ({ settings: img.editSettings }))
+    expect(ed().activeMaskId).toBe(active)
+  })
+
   it("real catalog sync reaches the open editor", () => {
     renderHook(() => useEditorEvents())
     ed().openInEditor("b")
@@ -61,6 +82,18 @@ describe("useEditorEvents", () => {
     })
     store.getState().catalog.syncSettings("a", ["b"], ["light"])
     expect(ed().editSettings.exposure).toBe(0.7)
+  })
+
+  it("answers that the user is adjusting a photo for as long as a drag is held", () => {
+    renderHook(() => useEditorEvents())
+    ed().openInEditor("a")
+    expect(request("adjusting", undefined)).toBe(false)
+    ed().beginInteraction()
+    expect(request("adjusting", undefined)).toBe(true)
+    ed().openInEditor("b") // the finger is still down
+    expect(request("adjusting", undefined)).toBe(true)
+    ed().endInteraction()
+    expect(request("adjusting", undefined)).toBe(false)
   })
 
   it("closes the editor when its photo or the project goes away", () => {

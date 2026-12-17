@@ -3,7 +3,8 @@
  * v1.3.0 (unversioned) and from v2 rehydrates to the same state, and what is written back is the same string. The
  * snapshots were recorded before the store moved to app/stores; they must never change in a structural refactor.
  */
-import { describe, it, expect, beforeEach, vi } from "vitest"
+import { describe, it, expect, beforeEach } from "bun:test"
+import { resetModules } from "@/test/modules"
 
 const KEY = "rona-store"
 
@@ -60,7 +61,7 @@ const V2_BLOB = {
 async function roundTrip(blob: unknown) {
   localStorage.clear()
   if (blob) localStorage.setItem(KEY, JSON.stringify(blob))
-  vi.resetModules()
+  resetModules()
   const { useAppStore } = await import("@/app/stores")
   await useAppStore.persist.rehydrate()
   const s = useAppStore.getState()

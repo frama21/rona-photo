@@ -26,10 +26,10 @@ tests/        unit-test/ (stores), integration-test/ (page), e2e-test/ (preset-s
 
 ## Dependencies
 
-Imports only from `@/app/` and `@/shared/` (no `@/core/`); features never import other features (oxlint `rona/element-types`).
+Imports only from `@/app/`, `@/shared/` and `@/core/`; features never import other features (oxlint `rona/element-types`).
 
 - `@/app/stores`
-- `@/shared/components`, `@/shared/i18n`, `@/shared/entities`, `@/shared/services`
+- `@/shared/components`, `@/shared/i18n`, `@/core/entities`, `@/shared/services`
 
 Used by:
 
@@ -41,13 +41,13 @@ Used by:
 
 Target layout is `tests/{unit-test,integration-test,e2e-test}`.
 
-- `pnpm test:unit` / `pnpm test:integration`
-- `pnpm exec vitest run src/features/preset-sync`
-- `pnpm exec playwright test --project=flows src/features/preset-sync/tests/e2e-test`
+- `bun run test:unit` / `bun run test:integration`
+- `bun test --parallel src/features/preset-sync`
+- `bunx playwright test --project=flows src/features/preset-sync/tests/e2e-test`
 
 ## Removing this feature
 
-Delete `src/features/preset-sync/`; the modal and messages are discovered by glob. Check with `node scripts/check-feature-removal.ts preset-sync`. App code still compiles but keeps these leftovers:
+Delete `src/features/preset-sync/`; the modal and messages are discovered by glob. Check with `bun scripts/check-feature-removal.ts preset-sync`. App code still compiles but keeps these leftovers:
 
 - `"preset-sync"` in `ModalId`, `MODAL_FLAG` and `BLOCKING_MODALS`.
 - The two Develop buttons above stay and would do nothing (no `hasModal` guard).

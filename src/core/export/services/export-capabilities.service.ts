@@ -1,4 +1,4 @@
-import type { ExportCapabilities } from "@/core/export/types"
+import type { ExportBackend, ExportCapabilities, ExportProfile, PhotoExportJob } from "@/core/export/types"
 import { webgpuRequiredLimits } from "@/core/render/helpers"
 
 /**
@@ -42,4 +42,14 @@ export async function detectExportCapabilities(
     // No WebGL2 in this context.
   }
   return caps
+}
+
+/**
+ * The backends to try, honouring the user's GPU preference (a forced WebGL2 skips WebGPU).
+ * @param profile - The device profile.
+ * @param pref - Settings ▸ Performance GPU backend.
+ * @returns Backends, best first.
+ */
+export function backendsFor(profile: ExportProfile, pref: PhotoExportJob["gpuBackend"]): ExportBackend[] {
+  return pref === "webgl2" ? profile.backends.filter(b => b !== "webgpu") : profile.backends
 }

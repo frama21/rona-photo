@@ -40,7 +40,7 @@ async function state(page: Page) {
     const load = (p: string) =>
       import(/* @vite-ignore */ performance.getEntriesByType("resource").find(r => r.name.includes(p))?.name ?? p)
     const { useAppStore } = await load("/src/app/stores/index.ts")
-    const { renderSignature } = await load("/src/shared/entities/image-record/index.ts")
+    const { renderSignature } = await load("/src/core/entities/image-record/index.ts")
     const { storage } = await load("/src/core/storage/services/storage.service.ts")
     const { catalog } = useAppStore.getState()
     const img = catalog.images[0]
@@ -75,7 +75,7 @@ test("an import decodes no RAW; opening one fits the camera look, and the Librar
   await expect(page.getByText(/Importing/)).toHaveCount(0, { timeout: 120_000 })
 
   // Library: the camera JPEG, and nothing decoded behind it.
-  await page.waitForTimeout(4000)
+  await page.waitForTimeout(4000) // NOSONAR: a negative check, nothing may decode in the background meanwhile
   expect(await state(page)).toEqual({ tried: false, thumbCurrent: false, linearCached: false })
 
   // Develop decodes this photo, fits its match, and caches its linear source.

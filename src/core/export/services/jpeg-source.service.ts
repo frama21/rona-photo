@@ -1,7 +1,6 @@
 import { SOURCE_TILE } from "@/core/export/constants"
 import { loadJpegModule } from "@/core/codecs/encode/services"
 import { isSrgbProfile, jpegIccProfile, orientedSize, orientStrip } from "@/core/export/helpers"
-import type { RonaJpegModule } from "@/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.mjs"
 import type { SourceTileCache } from "./source-tile-cache.service"
 
 /**
@@ -19,7 +18,7 @@ export async function streamJpegIntoCache(
   blob: Blob,
   orientation: number,
   open: (width: number, height: number) => Promise<SourceTileCache>,
-  load: () => Promise<RonaJpegModule> = loadJpegModule
+  load: typeof loadJpegModule = loadJpegModule
 ): Promise<SourceTileCache | null> {
   const m = await load()
   const bytes = new Uint8Array(await blob.arrayBuffer())

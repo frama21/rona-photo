@@ -1,4 +1,4 @@
-import type { ParamMeta } from "@/shared/entities/edit-settings"
+import type { ParamMeta } from "@/core/entities/edit-settings"
 
 export const SHARPENING: Array<{ path: string; meta: ParamMeta }> = [
   {

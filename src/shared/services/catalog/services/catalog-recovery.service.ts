@@ -18,10 +18,11 @@ export async function recoverFromBanner(mode: "backup" | "fresh"): Promise<boole
   if (!root) return false
   try {
     await recoverCatalog(root, mode)
+    if (catalogRoot() !== root) return true // another project was opened meanwhile; this one reads it when it opens
     const { catalog } = useAppStore.getState()
     catalog.setCatalogStatus((await readCatalog(root)).status === "none" ? "none" : "valid")
     // The catalog is opened again: it is adopted, and a fresh one is written from the project.
-    await syncCatalog(root, catalog.images, catalog.collections)
+    await syncCatalog(root, catalog.images, catalog.collections, catalog.projectId ?? undefined)
     toast({ type: "success", title: t(mode === "backup" ? "catalog.recovered-toast" : "catalog.fresh-toast") })
     return true
   } catch (err) {

@@ -1,13 +1,14 @@
 /** Hovering (or focusing) a snapshot previews it from its own settings and masks, once (ADR-0030). */
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
+import { describe, it, expect, beforeEach, afterEach, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react"
 import { act } from "react"
 import { resetStore } from "../../../../test/store-test-utils"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 
 const renderSettingsPreview = vi.fn(async (..._a: unknown[]) => "data:image/jpeg;base64,AAAA" as string | null)
-vi.mock("@/shared/services/catalog", async importOriginal => ({
-  ...(await importOriginal<object>()),
+await mockModule("@/shared/services/catalog", async importOriginal => ({
+  ...importOriginal,
   renderSettingsPreview: (...a: unknown[]) => renderSettingsPreview(...a)
 }))
 

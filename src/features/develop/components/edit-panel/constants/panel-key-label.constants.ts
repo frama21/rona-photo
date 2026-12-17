@@ -1,4 +1,4 @@
-import type { PanelKey } from "@/shared/entities/edit-settings"
+import type { PanelKey } from "@/core/entities/edit-settings"
 import type { MessageKey } from "@/shared/i18n"
 
 /** Message key of each edit panel's name (kept apart from the panel registry so it can be imported anywhere). */

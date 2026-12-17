@@ -3,14 +3,14 @@
  * pathological text must never hang or blow memory — each parser either rejects cleanly
  * (an Error) or returns something well-formed, always within a tight time bound.
  *
- * Complements the dedicated corpora that already exist: `src/shared/tests/unit-test/helpers/xmp-corpus.test.ts`
+ * Complements the dedicated corpora that already exist: `src/core/entities/tests/integration-test/xmp-corpus.test.ts`
  * (camera-raw fixtures + a hostile fixture + a 200-case round-trip property test),
  * `render/__tests__/lut.test.ts` (cap tests), `decode/__tests__/tiff-chain.test.ts` (IFD cycles/
  * bombs), `masks/model/__tests__/hydrate.test.ts` (count/size caps). This file is the ReDoS/
  * timing sweep across all of them with generated, not hand-picked, garbage.
  */
-import { describe, it, expect } from "vitest"
-import { parseXmpString, parseLrtemplate } from "@/shared/entities/xmp"
+import { describe, it, expect } from "bun:test"
+import { parseXmpString, parseLrtemplate } from "@/core/entities/xmp"
 import { parse3dlLUT, parseCubeLUT } from "@/core/render/helpers"
 import { parsePresetFile } from "@/features/develop/components/presets"
 

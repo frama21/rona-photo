@@ -1,6 +1,6 @@
 import { useAppStore } from "@/app/stores"
 import { useT } from "@/shared/i18n"
-import type { Rating } from "@/shared/entities/image-record"
+import type { Rating } from "@/core/entities/image-record"
 import {
   ContextMenuItem,
   ContextMenuSub,

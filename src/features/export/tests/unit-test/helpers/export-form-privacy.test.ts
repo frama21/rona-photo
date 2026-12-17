@@ -1,6 +1,6 @@
 /** Whether the export dialog must warn about location before including it (SRS-NFR-017). */
-import { describe, it, expect } from "vitest"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import { describe, it, expect } from "bun:test"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { anyRecordHasLocation, recordHasLocation } from "../../../helpers"
 
 const record = (over: Partial<Pick<ImageRecord, "metadata" | "exif">> = {}) =>

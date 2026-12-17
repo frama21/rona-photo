@@ -1,4 +1,4 @@
-import type { CurveChannel } from "@/shared/entities/edit-settings"
+import type { CurveChannel } from "@/core/entities/edit-settings"
 
 /** Ring and selected-dot colour of each channel's mode button, inline and in the phone Curve bar (DS GraphEditor `cs-tone-ch`). */
 export const CURVE_RING_CLASS: Record<CurveChannel, string> = {

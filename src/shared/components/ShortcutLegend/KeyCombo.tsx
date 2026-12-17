@@ -1,6 +1,6 @@
 import { Fragment } from "react"
 import { Kbd } from "../ui"
-import { IS_MAC } from "./constants"
+import { MOD_LABEL } from "./constants"
 
 /**
  * One key combination: keys joined by a dim plus.
@@ -17,7 +17,7 @@ export function KeyCombo({ keys }: Readonly<{ keys: readonly string[] }>) {
               +
             </span>
           )}
-          <Kbd>{k === "Mod" ? (IS_MAC ? "⌘" : "Ctrl") : k}</Kbd>
+          <Kbd>{k === "Mod" ? MOD_LABEL : k}</Kbd>
         </Fragment>
       ))}
     </span>

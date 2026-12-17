@@ -1,5 +1,6 @@
 /** Settings > MCP (design-system: SettingsDialog). */
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
 import { Toaster } from "@/shared/components/ui/Toast"
@@ -9,7 +10,7 @@ import { SettingsNav } from "../../components"
 
 /** Makes `matchMedia("(pointer: fine)")` answer. */
 function pointer(fine: boolean) {
-  vi.stubGlobal("matchMedia", (q: string) => ({
+  stubGlobal("matchMedia", (q: string) => ({
     matches: q.includes("fine") ? fine : false,
     addEventListener() {},
     removeEventListener() {}
@@ -18,7 +19,7 @@ function pointer(fine: boolean) {
 
 afterEach(() => {
   cleanup()
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
   useAppStore.setState(useAppStore.getInitialState(), true)
 })
 
@@ -66,7 +67,7 @@ describe("Settings > MCP", () => {
   it("copies the config and confirms with a toast", async () => {
     pointer(true)
     const writeText = vi.fn().mockResolvedValue(undefined)
-    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } })
+    stubGlobal("navigator", { ...navigator, clipboard: { writeText } })
     render(
       <>
         <McpSection />
@@ -78,6 +79,40 @@ describe("Settings > MCP", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Copy config for Claude Code/ }))
     await screen.findByText("Config copied")
     expect(writeText).toHaveBeenCalledWith(screen.getAllByText(/"args"/)[0]?.textContent)
+  })
+
+  it("keeps a typed port in range on blur or Enter and ignores anything else", () => {
+    pointer(true)
+    render(<McpSection />)
+    const field = () => screen.getByRole<HTMLInputElement>("spinbutton", { name: "Port" })
+    fireEvent.change(field(), { target: { value: "42000" } })
+    fireEvent.blur(field())
+    expect(useAppStore.getState().mcp.port).toBe(42000)
+    fireEvent.change(field(), { target: { value: "43000" } })
+    fireEvent.keyDown(field(), { key: "Enter" })
+    expect(useAppStore.getState().mcp.port).toBe(43000)
+    fireEvent.change(field(), { target: { value: "44000" } })
+    fireEvent.keyDown(field(), { key: "a" }) // another key does not commit
+    expect(useAppStore.getState().mcp.port).toBe(43000)
+    for (const bad of ["80", "70000", "4100.5", "abc"]) {
+      fireEvent.change(field(), { target: { value: bad } })
+      fireEvent.blur(field())
+      expect(useAppStore.getState().mcp.port).toBe(43000)
+    }
+  })
+
+  it("tells the person to copy by hand when the clipboard refuses", async () => {
+    pointer(true)
+    const writeText = vi.fn().mockRejectedValue(new Error("denied"))
+    stubGlobal("navigator", { ...navigator, clipboard: { writeText } })
+    render(
+      <>
+        <McpSection />
+        <Toaster />
+      </>
+    )
+    fireEvent.click(screen.getByRole("button", { name: /^Copy config for Claude Code/ }))
+    expect(await screen.findByText("Could not copy. Select the text and copy it manually.")).toBeTruthy()
   })
 
   it("always builds npx from the app's own /mcp, in dev too (no repo path)", () => {
@@ -97,7 +132,7 @@ describe("Settings > MCP", () => {
   it("groups agents by config format, the first open; a section shows each agent's how and its own copyable config", async () => {
     pointer(true)
     const writeText = vi.fn().mockResolvedValue(undefined)
-    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } })
+    stubGlobal("navigator", { ...navigator, clipboard: { writeText } })
     render(
       <>
         <McpSection />

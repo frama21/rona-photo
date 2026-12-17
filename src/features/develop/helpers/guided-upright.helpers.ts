@@ -14,7 +14,7 @@
  * and `p.y /= 1 + kh·1.2·p.x`.
  */
 
-import { clamp } from "@/core/helpers"
+import { clamp } from "@/shared/helpers"
 import type { GuidedUprightResult, GuideLine, Pt } from "@/features/develop/types"
 
 /**

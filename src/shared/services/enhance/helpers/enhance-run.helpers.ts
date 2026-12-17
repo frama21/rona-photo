@@ -1,11 +1,12 @@
 /** Shared by the Enhancement dialog and the mobile Detail ▸ AI tab: run an enhancement in the background, probe models. */
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { useAppStore } from "@/app/stores"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import { toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers"
-import { enhanceImages } from "./enhance-image.helpers"
+import { errorMessage } from "@/shared/helpers"
+import { isModelAvailable } from "@/core/ai"
+import { enhanceImages } from "../services"
 import type { EnhanceMode, EnhanceOption } from "@/shared/services/enhance/types"
 
 /**
@@ -70,10 +71,8 @@ export async function executeEnhancement(
 
     status.completeOperation(opId)
     const done = result.succeeded.length
-    if (done > 0) {
-      const catalog = useAppStore.getState().catalog
-      catalog.selectImage(result.succeeded[0])
-    }
+    const { catalog } = useAppStore.getState()
+    if (catalog.images.some(i => i.id === result.succeeded[0])) catalog.selectImage(result.succeeded[0])
     toastOutcome(result.cancelled, done, result.failed)
   } catch (err) {
     status.failOperation(opId, errorMessage(err))
@@ -88,15 +87,8 @@ export async function executeEnhancement(
 }
 
 /**
- * Whether a model file is served.
+ * Whether a model can be used: on this device already, or on the server.
  * @param name - The model name.
- * @returns True when it is.
+ * @returns True when it can.
  */
-export async function probeModel(name: string): Promise<boolean> {
-  try {
-    const res = await fetch(`/models/${name}.onnx`, { method: "HEAD" })
-    return res.ok
-  } catch {
-    return false
-  }
-}
+export const probeModel = (name: string): Promise<boolean> => isModelAvailable(name)

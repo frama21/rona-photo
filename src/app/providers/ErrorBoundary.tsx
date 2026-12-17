@@ -1,10 +1,9 @@
 /** Global error boundary (TDD §14.2). */
 
 import { Component, type ErrorInfo } from "react"
-import { toast } from "@/shared/components/ui/services/toast.service"
+import { Button, toast } from "@/shared/components/ui"
 import { recordError } from "@/shared/services"
 import { useAppStore } from "@/app/stores"
-import { Button } from "@/shared/components/ui/Button"
 import { t } from "@/shared/i18n"
 import type { Props, State } from "./types"
 import { CHUNK_LOAD_ERROR } from "./constants"

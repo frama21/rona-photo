@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest"
+import { describe, it, expect, afterEach } from "bun:test"
 import { request } from "@/shared/events"
 import { renderHook } from "@testing-library/react"
 import { useDevelopUiStore } from "../../../stores"

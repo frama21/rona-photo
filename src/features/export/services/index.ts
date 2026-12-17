@@ -19,7 +19,6 @@ export {
 export { disposeExportWorker, exportPhotoInWorker } from "./export-worker-client.service"
 export {
   buildFileName,
-  canCopyOriginalExif,
   canPickExportFolder,
   exportImages,
   getLastExportFolder,
