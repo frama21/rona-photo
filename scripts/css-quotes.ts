@@ -22,7 +22,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const given = args.filter(a => a !== "--check")
   const files = given.length
     ? given
-    : execFileSync("git", ["ls-files", "*.css", ":!design-system"], { encoding: "utf8" })
+    : execFileSync("git", ["ls-files", "*.css", ":!design-system"], { encoding: "utf8" }) // NOSONAR: dev/CI script, git resolved from PATH
         .split("\n")
         .filter(Boolean)
   const wrong = files.filter(f => {

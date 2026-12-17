@@ -6,6 +6,14 @@ import { dirname, join, relative } from "node:path"
 import { parseSync } from "vite"
 
 /**
+ * Orders two strings by UTF-16 code units, like the default `sort()`: stable across locales and runtimes.
+ * @param a - First string.
+ * @param b - Second string.
+ * @returns Negative, zero or positive.
+ */
+const byCode = (a: string, b: string): number => Number(a > b) - Number(a < b)
+
+/**
  * Cycles (as "a > b" strings) that are not in the baseline.
  * @param cycles - Import cycles found in the sources.
  * @param baseline - Known cycles, as strings.
@@ -56,7 +64,7 @@ export function findCycles(graph: Record<string, string[]>): string[][] {
     const at = path.indexOf(node)
     if (at >= 0) {
       const cycle = path.slice(at)
-      const first = cycle.indexOf([...cycle].sort()[0])
+      const first = cycle.indexOf(cycle.toSorted(byCode)[0])
       const ordered = [...cycle.slice(first), ...cycle.slice(0, first)]
       found.set(ordered.join(" > "), ordered)
       return
@@ -67,7 +75,7 @@ export function findCycles(graph: Record<string, string[]>): string[][] {
     path.pop()
     done.add(node)
   }
-  for (const node of Object.keys(graph).sort()) visit(node)
+  for (const node of Object.keys(graph).sort(byCode)) visit(node)
   return [...found.values()]
 }
 

@@ -79,7 +79,7 @@ export function checkModelBytes(
  * @returns The URL, or null when the build did not emit the model.
  */
 export function modelAssetUrl(root: string, name: string, assets: string[]): string | null {
-  const file = assets.find(f => new RegExp(`^${name}-[\\w-]{8}\\.onnx$`).test(f))
+  const file = assets.find(f => new RegExp(String.raw`^${name}-[\w-]{8}\.onnx$`).test(f))
   return file ? `${root}/assets/${file}` : null
 }
 

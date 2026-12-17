@@ -30,7 +30,7 @@ export const EXCLUDED = [
  * @returns The number of literals.
  */
 export function countLiterals(text: string): number {
-  return (text.match(LITERAL) ?? []).length
+  return [...text.matchAll(LITERAL)].length
 }
 
 /**

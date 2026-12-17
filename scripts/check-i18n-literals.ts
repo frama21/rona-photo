@@ -7,6 +7,14 @@ import { join } from "node:path"
 import * as ts from "typescript/unstable/ast"
 import { parse, parseSources } from "./ts-parse.ts"
 
+/**
+ * Orders two strings by UTF-16 code units, like the default `sort()`: stable across locales and runtimes.
+ * @param a - First string.
+ * @param b - Second string.
+ * @returns Negative, zero or positive.
+ */
+const byCode = (a: string, b: string): number => Number(a > b) - Number(a < b)
+
 /** A user-visible literal candidate: the node holding it and its text. */
 type Copy = [ts.Node, string]
 
@@ -243,7 +251,7 @@ export function regressions(counts: Record<string, number>, baseline: Record<str
  */
 function walk(dir: string, out: string[] = []): string[] {
   // Sorted: the baseline file keeps this order, and bun does not return names sorted.
-  for (const name of readdirSync(dir).sort()) {
+  for (const name of readdirSync(dir).sort(byCode)) {
     const p = join(dir, name)
     if (statSync(p).isDirectory()) walk(p, out)
     else if (/\.tsx?$/.test(name) && !name.endsWith(".d.ts")) out.push(p)

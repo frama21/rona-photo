@@ -28,7 +28,7 @@ const AS_CHILD = new RegExp(String.raw`<[A-Za-z][\w.]*(?:${JSX_ATTR})*\s+asChild
  * @returns How many JSX elements use `asChild`.
  */
 export function asChildUses(source: string): number {
-  return (source.match(AS_CHILD) ?? []).length
+  return [...source.matchAll(AS_CHILD)].length
 }
 
 /**

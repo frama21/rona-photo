@@ -249,22 +249,22 @@ function overviewHtml(svgs: Record<string, string>): string {
       `<div><div style="width:120px;height:52px;border-radius:10px;background:${hex};border:1px solid #8884"></div>` +
       label(`${name}<br>${hex}`) +
       "</div>"
+    const mark = img(`rona-mark${s}.svg`, "width:150px")
+    const horizontal = img(`rona-logo-horizontal${s}.svg`, "height:84px")
+    const stacked = img(`rona-logo-stacked${s}.svg`, "height:150px")
+    const favicons = [64, 32, 16].map(px => img("rona-favicon.svg", `width:${px}px`)).join("")
+    const swatches = swatch(INK, "Ink") + swatch(EMBER, "Ember") + swatch(PAPER, "Paper")
     return (
       `<section style="flex:1;padding:36px 40px;background:${dark ? "#1c1c1c" : "#f3f3f3"};color:${fg}">` +
       `<div style="font-weight:600;font-size:15px">${title}</div>` +
       `<div style="display:flex;gap:40px;align-items:center;margin-top:36px">` +
-      `<div>${img(`rona-mark${s}.svg`, "width:150px")}${label("Mark")}</div>` +
-      `<div>${img(`rona-logo-horizontal${s}.svg`, "height:84px")}${label("Horizontal lockup")}</div></div>` +
+      `<div>${mark}${label("Mark")}</div>` +
+      `<div>${horizontal}${label("Horizontal lockup")}</div></div>` +
       `<div style="display:flex;gap:40px;align-items:flex-end;margin-top:36px">` +
-      `<div>${img(`rona-logo-stacked${s}.svg`, "height:150px")}${label("Stacked lockup")}</div>` +
+      `<div>${stacked}${label("Stacked lockup")}</div>` +
       `<div>${img("rona-app-icon.svg", "width:150px")}${label("App icon")}</div>` +
-      `<div style="display:flex;gap:14px;align-items:flex-end">${[64, 32, 16]
-        .map(px => img("rona-favicon.svg", `width:${px}px`))
-        .join("")}</div></div>` +
-      `<div style="display:flex;gap:16px;margin-top:40px">${swatch(INK, "Ink")}${swatch(EMBER, "Ember")}${swatch(
-        PAPER,
-        "Paper"
-      )}</div></section>`
+      `<div style="display:flex;gap:14px;align-items:flex-end">${favicons}</div></div>` +
+      `<div style="display:flex;gap:16px;margin-top:40px">${swatches}</div></section>`
     )
   }
   return (

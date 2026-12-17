@@ -9,10 +9,11 @@
 // (runs the same steps on an unmodified copy first) when a failure needs to be attributed.
 import { spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { homedir } from "node:os"
 import { join, resolve } from "node:path"
 
 const CORE = new Set(["welcome", "library", "develop"])
-const SCRATCH = process.env.REMOVAL_SCRATCH ?? "/tmp/claude-1000/s/522640527355/scratchpad"
+const SCRATCH = process.env.REMOVAL_SCRATCH ?? join(homedir(), ".cache", "rona-feature-removal")
 // Binaries are called directly (what each package.json script runs): the copy has a symlinked node_modules.
 const STEPS: [string, string[]][] = [
   ["bun check", ["bun", "check", "--no-script", "-b"]],
@@ -82,11 +83,12 @@ function dropHandListedMessages(dir: string, feature: string): void {
     const file = join(dir, "src/app/i18n", `${f}.ts`)
     if (!existsSync(file)) continue
     let src = readFileSync(file, "utf8")
-    const m = new RegExp(`^import \\{ \\w+ as (\\w+) \\} from "@/(?:modules|features)/${feature}/.*\\n`, "m").exec(
-      src
-    )
+    const m = new RegExp(
+      String.raw`^import \{ \w+ as (\w+) \} from "@/(?:modules|features)/${feature}/.*\n`,
+      "m"
+    ).exec(src)
     if (!m) continue
-    src = src.replace(m[0], "").replace(new RegExp(`^\\s*\\.\\.\\.${m[1]},?\\n`, "m"), "")
+    src = src.replace(m[0], "").replace(new RegExp(String.raw`^\s*\.\.\.${m[1]},?\n`, "m"), "")
     writeFileSync(file, src)
   }
 }

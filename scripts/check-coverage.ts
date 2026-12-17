@@ -76,7 +76,8 @@ export function parseLcov(text: string, root = process.cwd()): Record<string, Fi
   for (const line of text.split("\n")) {
     if (line.startsWith("SF:")) {
       const rel = relative(line.slice(3).trim(), root)
-      cur = isCounted(rel) ? (files[rel] = { total: 0, covered: 0 }) : undefined
+      cur = isCounted(rel) ? { total: 0, covered: 0 } : undefined
+      if (cur) files[rel] = cur
     } else if (cur && line.startsWith("DA:")) {
       cur.total++
       if (Number(line.slice(3).split(",")[1]) > 0) cur.covered++

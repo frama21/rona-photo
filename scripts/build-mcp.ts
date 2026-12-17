@@ -48,6 +48,6 @@ writeFileSync(
 )
 copyFileSync(`${root}/design-system/lib/mcp-launcher.mjs`, `${stage}/package/launcher.mjs`)
 rmSync(`${root}/dist/mcp`, { recursive: true, force: true })
-execFileSync("tar", ["-czf", `${root}/dist/mcp`, "-C", stage, "package"])
+execFileSync("tar", ["-czf", `${root}/dist/mcp`, "-C", stage, "package"]) // NOSONAR: dev/CI script, tar resolved from PATH
 rmSync(stage, { recursive: true, force: true })
 console.log(`dist/mcp (rona-mcp ${version})`)

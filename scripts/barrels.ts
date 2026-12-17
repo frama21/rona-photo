@@ -15,7 +15,7 @@
 // stores/components/ui; layer roots and feature roots (`modules` or `features`) are never areas. Exempt from barrels
 // and from rewriting: tests, stories, `.d.ts`, vendor, workers, pages, routes, i18n/locales parts.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs"
-import { join, posix, relative, resolve, sep } from "node:path"
+import { join, posix, resolve } from "node:path"
 import { execFileSync } from "node:child_process"
 import * as ts from "typescript/unstable/ast"
 import { hasModifier, isTypeOnlyClause, parseSources } from "./ts-parse.ts"
@@ -54,18 +54,18 @@ const dirOf = (p: string): string => posix.dirname(p)
 const baseOf = (p: string): string => posix.basename(p)
 const within = (p: string, d: string): boolean => p.startsWith(`${d}/`)
 const depth = (d: string): number => d.split("/").length
+/** Orders strings by UTF-16 code units, like the default `sort()`: the same on every locale and runtime. */
+const byCode = (a: string, b: string): number => Number(a > b) - Number(a < b)
 
 const walk = (dir: string, out: string[]): void => {
   if (!existsSync(absOf(dir))) return
-  for (const name of readdirSync(absOf(dir)).sort()) {
+  for (const name of readdirSync(absOf(dir)).sort(byCode)) {
     if (name === "node_modules") continue
     const rel = `${dir}/${name}`
     if (statSync(absOf(rel)).isDirectory()) walk(rel, out)
     else if (/\.tsx?$/.test(name)) out.push(rel)
   }
 }
-void relative
-void sep
 
 const allPaths: string[] = []
 for (const d of SCAN_DIRS) walk(d, allPaths)
@@ -75,11 +75,11 @@ const allSet = new Set(allPaths) // files on disk (fileSet also gets the barrels
 
 const isTestLike = (p: string): boolean =>
   /\.(test|spec|stories|story|bench)\.tsx?$/.test(baseOf(p)) || p.split("/").some(s => EXEMPT_DIRS.has(s))
-const isWorker = (p: string): boolean => /\.worker\.ts$/.test(baseOf(p))
+const isWorker = (p: string): boolean => baseOf(p).endsWith(".worker.ts")
 /** Test-like, vendored, worker, page, route, i18n part, declaration or entry file: no barrel member, never a rewrite target. */
 const isExemptFile = (p: string): boolean => {
   const b = baseOf(p)
-  if (/\.d\.ts$/.test(b) || isTestLike(p) || isWorker(p)) return true
+  if (b.endsWith(".d.ts") || isTestLike(p) || isWorker(p)) return true
   if (/^index\.tsx?$/.test(b)) return true
   if (/^(page|routes|main|theme-init)\.tsx?$/.test(b)) return true
   return I18N_DIRS.has(baseOf(dirOf(p)))
@@ -140,6 +140,205 @@ const resolveSpec = (from: string, spec: string): string | undefined => {
   return undefined
 }
 
+/** Records a package specifier: anything that is not a relative or `@/` import. */
+const notePkg = (out: Parsed, spec: string): void => {
+  if (!spec.startsWith(".") && !spec.startsWith("@/")) out.pkgs.add(spec)
+}
+
+/** Reads `import ... from "x"`: the ref, plus the local bindings the import creates. */
+const readImport = (
+  out: Parsed,
+  sf: ts.SourceFile,
+  p: string,
+  st: ts.ImportDeclaration,
+  lit: ts.StringLiteral
+): void => {
+  const spec = lit.text
+  notePkg(out, spec)
+  const c = st.importClause
+  const nb = c?.namedBindings
+  const clauseType = isTypeOnlyClause(c)
+  const ref: Ref = {
+    file: p,
+    kind: "import",
+    spec,
+    litStart: lit.getStart(sf),
+    litEnd: lit.getEnd(),
+    stmtStart: st.getStart(sf),
+    stmtEnd: st.getEnd(),
+    typeOnly: clauseType,
+    opaque: !c || !!c.name || (!!nb && ts.isNamespaceImport(nb)),
+    star: false,
+    lazyPage: false
+  }
+  if (nb && ts.isNamedImports(nb)) {
+    ref.elements = nb.elements.map(e => ({
+      imported: (e.propertyName ?? e.name).text,
+      local: e.name.text,
+      type: clauseType || e.isTypeOnly
+    }))
+    for (const e of ref.elements) out.bindings.set(e.local, { spec, imported: e.imported, type: e.type })
+  }
+  if (c?.name) out.bindings.set(c.name.text, { spec, imported: "default", type: clauseType })
+  if (nb && ts.isNamespaceImport(nb)) out.bindings.set(nb.name.text, { spec, imported: "*", type: clauseType })
+  out.refs.push(ref)
+}
+
+/** Reads `export ... from "x"`: one ref, with the names when the clause lists them. */
+const readReexport = (
+  out: Parsed,
+  sf: ts.SourceFile,
+  p: string,
+  st: ts.ExportDeclaration,
+  lit: ts.StringLiteral
+): void => {
+  const spec = lit.text
+  notePkg(out, spec)
+  const ref: Ref = {
+    file: p,
+    kind: "reexport",
+    spec,
+    litStart: lit.getStart(sf),
+    litEnd: lit.getEnd(),
+    stmtStart: st.getStart(sf),
+    stmtEnd: st.getEnd(),
+    typeOnly: st.isTypeOnly,
+    opaque: false,
+    star: !st.exportClause || ts.isNamespaceExport(st.exportClause),
+    lazyPage: false
+  }
+  if (st.exportClause && ts.isNamedExports(st.exportClause)) {
+    const typeStmt = st.isTypeOnly
+    ref.elements = st.exportClause.elements.map(e => ({
+      imported: (e.propertyName ?? e.name).text,
+      local: e.name.text,
+      type: typeStmt || e.isTypeOnly
+    }))
+  }
+  out.refs.push(ref)
+}
+
+/** Reads `export { a as b }` without a source: the names stay local to the file. */
+const readLocalExports = (out: Parsed, st: ts.ExportDeclaration): void => {
+  if (!st.exportClause || !ts.isNamedExports(st.exportClause)) return
+  const typeStmt = st.isTypeOnly
+  for (const e of st.exportClause.elements)
+    out.localExports.push({
+      exported: e.name.text,
+      local: (e.propertyName ?? e.name).text,
+      type: typeStmt || e.isTypeOnly
+    })
+}
+
+/** The names a binding pattern declares; an array hole (`[, b]`) is a binding element without a name. */
+const bindingNames = (b: ts.BindingName): string[] => {
+  if (ts.isIdentifier(b)) return [b.text]
+  const names: string[] = []
+  for (const el of b.elements) if (ts.isBindingElement(el) && el.name) names.push(...bindingNames(el.name))
+  return names
+}
+
+/** The names a top-level statement declares, each with `true` when it only exists as a type. */
+const declaredNames = (st: ts.Statement): [string | undefined, boolean][] => {
+  if (ts.isFunctionDeclaration(st) || ts.isClassDeclaration(st)) return [[st.name?.text, false]]
+  if (ts.isInterfaceDeclaration(st) || ts.isTypeAliasDeclaration(st)) return [[st.name.text, true]]
+  if (ts.isEnumDeclaration(st)) return [[st.name.text, false]]
+  if (ts.isModuleDeclaration(st) && ts.isIdentifier(st.name)) return [[st.name.text, false]]
+  if (ts.isVariableStatement(st))
+    return st.declarationList.declarations.flatMap(d =>
+      bindingNames(d.name).map((n): [string, boolean] => [n, false])
+    )
+  return []
+}
+
+/** Reads a declaration statement: what the file declares, exports, and whether it has a default export. */
+const readDeclaration = (out: Parsed, st: ts.Statement): void => {
+  const exported = hasModifier(st, ts.SyntaxKind.ExportKeyword)
+  const isDefault = hasModifier(st, ts.SyntaxKind.DefaultKeyword)
+  for (const [name, type] of declaredNames(st)) {
+    if (!name) continue
+    out.decls.set(name, type)
+    if (exported && !isDefault) out.ownExports.set(name, type)
+  }
+  if (exported && isDefault) out.hasDefault = true
+}
+
+/** Reads one top-level statement into `out`. */
+const readStatement = (out: Parsed, sf: ts.SourceFile, p: string, st: ts.Statement): void => {
+  if (ts.isImportDeclaration(st) && ts.isStringLiteral(st.moduleSpecifier))
+    readImport(out, sf, p, st, st.moduleSpecifier)
+  else if (ts.isExportDeclaration(st)) {
+    if (st.moduleSpecifier && ts.isStringLiteral(st.moduleSpecifier))
+      readReexport(out, sf, p, st, st.moduleSpecifier)
+    else readLocalExports(out, st)
+  } else if (ts.isExportAssignment(st)) out.hasDefault = true
+  else readDeclaration(out, st)
+}
+
+/** True when `n` sits inside a `lazy(...)` call: such an import loads a page and stays direct. */
+const insideLazy = (n: ts.Node): boolean => {
+  for (let q: ts.Node | undefined = n.parent; q && !ts.isStatement(q); q = q.parent)
+    if (ts.isCallExpression(q) && ts.isIdentifier(q.expression) && q.expression.text === "lazy") return true
+  return false
+}
+
+/** The ref of a dynamic `import("x")` call, when `n` is one. */
+const dynamicImportRef = (sf: ts.SourceFile, p: string, n: ts.Node): Ref | undefined => {
+  if (!ts.isCallExpression(n) || n.expression.kind !== ts.SyntaxKind.ImportKeyword || n.arguments.length !== 1)
+    return undefined
+  const a = n.arguments[0]
+  if (!ts.isStringLiteral(a) && !ts.isNoSubstitutionTemplateLiteral(a)) return undefined
+  return {
+    file: p,
+    kind: "dynamic",
+    spec: a.text,
+    litStart: a.getStart(sf),
+    litEnd: a.getEnd(),
+    stmtStart: n.getStart(sf),
+    stmtEnd: n.getEnd(),
+    typeOnly: false,
+    opaque: false,
+    star: false,
+    lazyPage: insideLazy(n)
+  }
+}
+
+/** The ref of an `import("x").Name` type, when `n` is one. */
+const importTypeRef = (sf: ts.SourceFile, p: string, n: ts.Node): Ref | undefined => {
+  if (!ts.isImportTypeNode(n) || !ts.isLiteralTypeNode(n.argument) || !ts.isStringLiteral(n.argument.literal))
+    return undefined
+  const lit = n.argument.literal
+  let q: ts.EntityName | undefined = n.qualifier
+  while (q && ts.isQualifiedName(q)) q = q.left
+  return {
+    file: p,
+    kind: "importType",
+    spec: lit.text,
+    litStart: lit.getStart(sf),
+    litEnd: lit.getEnd(),
+    stmtStart: n.getStart(sf),
+    stmtEnd: n.getEnd(),
+    typeOnly: true,
+    opaque: !q,
+    star: false,
+    lazyPage: false,
+    qualifier: q && ts.isIdentifier(q) ? { name: q.text, start: q.getStart(sf), end: q.getEnd() } : undefined
+  }
+}
+
+/** Dynamic imports and import types anywhere in the file. */
+const collectImportRefs = (out: Parsed, sf: ts.SourceFile, p: string): void => {
+  const visit = (n: ts.Node): void => {
+    const ref = dynamicImportRef(sf, p, n) ?? importTypeRef(sf, p, n)
+    if (ref) {
+      notePkg(out, ref.spec)
+      out.refs.push(ref)
+    }
+    n.forEachChild(visit)
+  }
+  visit(sf)
+}
+
 const parseFile = (p: string): Parsed => {
   const sf = trees.get(p) as ts.SourceFile
   const out: Parsed = {
@@ -153,155 +352,11 @@ const parseFile = (p: string): Parsed => {
     hasCode: false,
     pkgs: new Set()
   }
-  const note = (spec: string): void => {
-    if (!spec.startsWith(".") && !spec.startsWith("@/")) out.pkgs.add(spec)
-  }
-
   for (const st of sf.statements) {
     if (!ts.isExportDeclaration(st)) out.hasCode = true
-    if (ts.isImportDeclaration(st) && ts.isStringLiteral(st.moduleSpecifier)) {
-      const spec = st.moduleSpecifier.text
-      note(spec)
-      const c = st.importClause
-      const ref: Ref = {
-        file: p,
-        kind: "import",
-        spec,
-        litStart: st.moduleSpecifier.getStart(sf),
-        litEnd: st.moduleSpecifier.getEnd(),
-        stmtStart: st.getStart(sf),
-        stmtEnd: st.getEnd(),
-        typeOnly: isTypeOnlyClause(c),
-        opaque: !c || !!c.name || (!!c.namedBindings && ts.isNamespaceImport(c.namedBindings)),
-        star: false,
-        lazyPage: false
-      }
-      if (c?.namedBindings && ts.isNamedImports(c.namedBindings)) {
-        const clause = c
-        ref.elements = c.namedBindings.elements.map(e => ({
-          imported: (e.propertyName ?? e.name).text,
-          local: e.name.text,
-          type: isTypeOnlyClause(clause) || e.isTypeOnly
-        }))
-        for (const e of ref.elements) out.bindings.set(e.local, { spec, imported: e.imported, type: e.type })
-      }
-      if (c?.name) out.bindings.set(c.name.text, { spec, imported: "default", type: isTypeOnlyClause(c) })
-      if (c?.namedBindings && ts.isNamespaceImport(c.namedBindings))
-        out.bindings.set(c.namedBindings.name.text, { spec, imported: "*", type: isTypeOnlyClause(c) })
-      out.refs.push(ref)
-    } else if (ts.isExportDeclaration(st)) {
-      if (st.moduleSpecifier && ts.isStringLiteral(st.moduleSpecifier)) {
-        const spec = st.moduleSpecifier.text
-        note(spec)
-        const ref: Ref = {
-          file: p,
-          kind: "reexport",
-          spec,
-          litStart: st.moduleSpecifier.getStart(sf),
-          litEnd: st.moduleSpecifier.getEnd(),
-          stmtStart: st.getStart(sf),
-          stmtEnd: st.getEnd(),
-          typeOnly: st.isTypeOnly,
-          opaque: false,
-          star: !st.exportClause || ts.isNamespaceExport(st.exportClause),
-          lazyPage: false
-        }
-        if (st.exportClause && ts.isNamedExports(st.exportClause)) {
-          const typeStmt = st.isTypeOnly
-          ref.elements = st.exportClause.elements.map(e => ({
-            imported: (e.propertyName ?? e.name).text,
-            local: e.name.text,
-            type: typeStmt || e.isTypeOnly
-          }))
-        }
-        out.refs.push(ref)
-      } else if (st.exportClause && ts.isNamedExports(st.exportClause)) {
-        const typeStmt = st.isTypeOnly
-        for (const e of st.exportClause.elements)
-          out.localExports.push({
-            exported: e.name.text,
-            local: (e.propertyName ?? e.name).text,
-            type: typeStmt || e.isTypeOnly
-          })
-      }
-    } else if (ts.isExportAssignment(st)) {
-      out.hasDefault = true
-    } else {
-      const exported = hasModifier(st, ts.SyntaxKind.ExportKeyword)
-      const isDefault = hasModifier(st, ts.SyntaxKind.DefaultKeyword)
-      const add = (name: string | undefined, type: boolean): void => {
-        if (!name) return
-        out.decls.set(name, type)
-        if (exported && !isDefault) out.ownExports.set(name, type)
-      }
-      if (ts.isFunctionDeclaration(st) || ts.isClassDeclaration(st)) add(st.name?.text, false)
-      else if (ts.isInterfaceDeclaration(st) || ts.isTypeAliasDeclaration(st)) add(st.name.text, true)
-      else if (ts.isEnumDeclaration(st)) add(st.name.text, false)
-      else if (ts.isModuleDeclaration(st) && ts.isIdentifier(st.name)) add(st.name.text, false)
-      else if (ts.isVariableStatement(st)) {
-        const bind = (b: ts.BindingName): void => {
-          if (ts.isIdentifier(b)) add(b.text, false)
-          // An array hole (`[, b]`) is a binding element without a name.
-          else for (const el of b.elements) if (ts.isBindingElement(el) && el.name) bind(el.name)
-        }
-        for (const d of st.declarationList.declarations) bind(d.name)
-      }
-      if (exported && isDefault) out.hasDefault = true
-    }
+    readStatement(out, sf, p, st)
   }
-
-  // Dynamic imports and import types anywhere in the file.
-  const visit = (n: ts.Node): void => {
-    if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword && n.arguments.length === 1) {
-      const a = n.arguments[0]
-      if (ts.isStringLiteral(a) || ts.isNoSubstitutionTemplateLiteral(a)) {
-        note(a.text)
-        // `lazy(() => import(...))` loads a page: it stays direct.
-        let lazyPage = false
-        for (let q: ts.Node | undefined = n.parent; q && !ts.isStatement(q); q = q.parent)
-          if (ts.isCallExpression(q) && ts.isIdentifier(q.expression) && q.expression.text === "lazy")
-            lazyPage = true
-        out.refs.push({
-          file: p,
-          kind: "dynamic",
-          spec: a.text,
-          litStart: a.getStart(sf),
-          litEnd: a.getEnd(),
-          stmtStart: n.getStart(sf),
-          stmtEnd: n.getEnd(),
-          typeOnly: false,
-          opaque: false,
-          star: false,
-          lazyPage
-        })
-      }
-    } else if (
-      ts.isImportTypeNode(n) &&
-      ts.isLiteralTypeNode(n.argument) &&
-      ts.isStringLiteral(n.argument.literal)
-    ) {
-      const lit = n.argument.literal
-      note(lit.text)
-      let q: ts.EntityName | undefined = n.qualifier
-      while (q && ts.isQualifiedName(q)) q = q.left
-      out.refs.push({
-        file: p,
-        kind: "importType",
-        spec: lit.text,
-        litStart: lit.getStart(sf),
-        litEnd: lit.getEnd(),
-        stmtStart: n.getStart(sf),
-        stmtEnd: n.getEnd(),
-        typeOnly: true,
-        opaque: !q,
-        star: false,
-        lazyPage: false,
-        qualifier: q && ts.isIdentifier(q) ? { name: q.text, start: q.getStart(sf), end: q.getEnd() } : undefined
-      })
-    }
-    n.forEachChild(visit)
-  }
-  visit(sf)
+  collectImportRefs(out, sf, p)
   for (const r of out.refs) r.target = resolveSpec(p, r.spec)
   return out
 }
@@ -327,6 +382,32 @@ const virtualExp = new Map<string, ExpMap>() // generated barrels, before they e
 const expCache = new Map<string, ExpMap>()
 const inProgress = new Set<string>()
 
+/** The export a local `export { a as b }` stands for: the binding it was imported from, or a declaration of the file. */
+const localExport = (p: string, f: Parsed, le: Parsed["localExports"][number]): Exp => {
+  const b = f.bindings.get(le.local)
+  if (!b) return { type: le.type || (f.decls.get(le.local) ?? false), def: `${p}#${le.local}` }
+  const t = resolveSpec(p, b.spec)
+  const e = t ? exp(t).get(b.imported) : undefined
+  return e
+    ? { type: le.type || b.type || e.type, def: e.def }
+    : { type: le.type || b.type, def: `${b.spec}#${b.imported}` }
+}
+
+/** `export * from "x"`: every name of the target that the map does not have yet. */
+const addStarReexport = (m: ExpMap, r: Ref): void => {
+  if (!r.target) return
+  for (const [n, e] of exp(r.target))
+    if (n !== "default" && !m.has(n)) m.set(n, { type: e.type || r.typeOnly, def: e.def })
+}
+
+/** `export { a as b } from "x"`: the listed names, resolved through the target when it is known. */
+const addNamedReexport = (m: ExpMap, r: Ref): void => {
+  for (const e of r.elements ?? []) {
+    const o = r.target ? exp(r.target).get(e.imported) : undefined
+    m.set(e.local, o ? { type: e.type || o.type, def: o.def } : { type: e.type, def: `${r.spec}#${e.imported}` })
+  }
+}
+
 const exp = (p: string): ExpMap => {
   const v = virtualExp.get(p)
   if (v) return v
@@ -337,35 +418,11 @@ const exp = (p: string): ExpMap => {
   inProgress.add(p)
   const f = P(p)
   for (const [n, type] of f.ownExports) m.set(n, { type, def: `${p}#${n}` })
-  for (const le of f.localExports) {
-    const b = f.bindings.get(le.local)
-    if (b) {
-      const t = resolveSpec(p, b.spec)
-      const e = t ? exp(t).get(b.imported) : undefined
-      m.set(
-        le.exported,
-        e
-          ? { type: le.type || b.type || e.type, def: e.def }
-          : { type: le.type || b.type, def: `${b.spec}#${b.imported}` }
-      )
-    } else m.set(le.exported, { type: le.type || (f.decls.get(le.local) ?? false), def: `${p}#${le.local}` })
-  }
+  for (const le of f.localExports) m.set(le.exported, localExport(p, f, le))
   for (const r of f.refs) {
     if (r.kind !== "reexport") continue
-    const t = r.target
-    if (r.star && !r.elements) {
-      if (t)
-        for (const [n, e] of exp(t))
-          if (n !== "default" && !m.has(n)) m.set(n, { type: e.type || r.typeOnly, def: e.def })
-    } else if (r.elements) {
-      for (const e of r.elements) {
-        const o = t ? exp(t).get(e.imported) : undefined
-        m.set(
-          e.local,
-          o ? { type: e.type || o.type, def: o.def } : { type: e.type, def: `${r.spec}#${e.imported}` }
-        )
-      }
-    }
+    if (r.star && !r.elements) addStarReexport(m, r)
+    else if (r.elements) addNamedReexport(m, r)
   }
   inProgress.delete(p)
   expCache.set(p, m)
@@ -405,13 +462,15 @@ for (const p of starFiles) {
     const values = [...e].filter(([n, x]) => n !== "default" && !own.has(n) && !x.type).map(([n]) => n)
     const types = [...e].filter(([n, x]) => n !== "default" && !own.has(n) && x.type).map(([n]) => n)
     const lines: string[] = []
-    if (values.length) lines.push(`export { ${values.sort().join(", ")} } from ${JSON.stringify(r.spec)}`)
-    if (types.length) lines.push(`export type { ${types.sort().join(", ")} } from ${JSON.stringify(r.spec)}`)
+    if (values.length)
+      lines.push(`export { ${values.toSorted(byCode).join(", ")} } from ${JSON.stringify(r.spec)}`)
+    if (types.length)
+      lines.push(`export type { ${types.toSorted(byCode).join(", ")} } from ${JSON.stringify(r.spec)}`)
     edits.push({ s: r.stmtStart, e: r.stmtEnd, t: lines.join("\n") })
     starReplaced++
   }
   let text = src.get(p) ?? ""
-  for (const ed of edits.sort((a, b) => b.s - a.s)) text = text.slice(0, ed.s) + ed.t + text.slice(ed.e)
+  for (const ed of edits.toSorted((a, b) => b.s - a.s)) text = text.slice(0, ed.s) + ed.t + text.slice(ed.e)
   src.set(p, text)
 }
 // Everything below works on the expanded sources.
@@ -465,7 +524,7 @@ const memberFiles = (d: string): string[] =>
         !hasVirtual(p) &&
         P(p).ownExports.size + P(p).localExports.length + P(p).refs.filter(r => r.kind === "reexport").length > 0
     )
-    .sort()
+    .sort(byCode)
 const indexOf = (d: string): string | undefined => [`${d}/index.ts`, `${d}/index.tsx`].find(f => allSet.has(f))
 
 /** Existing `index.ts` this script owns: pure re-exports of the folder's own files, in a kind folder or marked. */
@@ -496,12 +555,17 @@ for (const p of allPaths) {
   }
 }
 
-const buildBarrel = (d: string, areaChildren: string[]): Barrel | undefined => {
-  const exports: ExpMap = new Map()
-  const owner = new Map<string, string>()
-  const clashed = new Set<string>()
+/** One file (or child barrel) a barrel re-exports from, with the names it offers. */
+interface BarrelSource {
+  from: string
+  map: ExpMap
+  origin: string
+}
+
+/** The files of folder `d` and its child barrels that a barrel re-exports from. */
+const barrelSources = (d: string, areaChildren: string[]): { sources: BarrelSource[]; members: string[] } => {
   const members: string[] = []
-  const sources: { from: string; map: ExpMap; origin: string }[] = []
+  const sources: BarrelSource[] = []
   for (const f of memberFiles(d)) {
     const map: ExpMap = new Map([...exp(f)].filter(([n]) => n !== "default"))
     if (map.size) sources.push({ from: `./${baseOf(f).replace(/\.tsx?$/, "")}`, map, origin: baseOf(f) })
@@ -514,6 +578,14 @@ const buildBarrel = (d: string, areaChildren: string[]): Barrel | undefined => {
     sources.push({ from: `./${baseOf(c)}`, map: b.exports, origin: `${baseOf(c)}/` })
     members.push(b.index)
   }
+  return { sources, members }
+}
+
+/** The names the barrel exports: a name that two sources define differently is reported and left out. */
+const mergeExports = (d: string, sources: BarrelSource[]): ExpMap => {
+  const exports: ExpMap = new Map()
+  const owner = new Map<string, string>()
+  const clashed = new Set<string>()
   for (const s of sources)
     for (const [n, e] of s.map) {
       const prev = exports.get(n)
@@ -527,11 +599,18 @@ const buildBarrel = (d: string, areaChildren: string[]): Barrel | undefined => {
         clashed.add(n)
       }
     }
+  return exports
+}
+
+const buildBarrel = (d: string, areaChildren: string[]): Barrel | undefined => {
+  const { sources, members } = barrelSources(d, areaChildren)
+  const exports = mergeExports(d, sources)
   const entries: Barrel["entries"] = []
   for (const s of sources) {
     const values = [...s.map].filter(([n, e]) => !e.type && exports.get(n) === e).map(([n]) => n)
     const types = [...s.map].filter(([n, e]) => e.type && exports.get(n) === e).map(([n]) => n)
-    if (values.length || types.length) entries.push({ from: s.from, values: values.sort(), types: types.sort() })
+    if (values.length || types.length)
+      entries.push({ from: s.from, values: values.toSorted(byCode), types: types.toSorted(byCode) })
   }
   if (!entries.length) return undefined
   return { dir: d, index: `${d}/index.ts`, entries, exports, members, kind: "generated" }
@@ -553,7 +632,7 @@ for (const d of wantGenerated) {
       ? [...touched].filter(c => dirOf(c) === d && isKind(c) && barrels.has(c))
       : []
   if (!memberFiles(d).length && !areaKids.length) continue
-  const b = buildBarrel(d, areaKids.sort())
+  const b = buildBarrel(d, areaKids.toSorted(byCode))
   if (b) barrels.set(d, b)
 }
 // Existing regenerable barrels that nobody imports from outside are refreshed too.
@@ -722,6 +801,72 @@ const defIndex = (b: Barrel): Map<string, string> => {
   return m
 }
 
+/** True for the `index.ts` of a barrel this script generates: it is not a rewrite source and has no imports of its own. */
+const isGeneratedIndex = (p: string): boolean =>
+  baseOf(p) === "index.ts" && barrels.get(dirOf(p))?.kind === "generated"
+
+/** Why an import has to keep its deep path, or `undefined` when nothing forbids rewriting it. */
+const deepReason = (r: Ref, T: string): string | undefined => {
+  if (r.kind === "import" && (r.opaque || !r.elements?.length)) return "default, namespace or side-effect import"
+  if (r.kind === "importType" && (r.opaque || !r.qualifier)) return "import type without a member name"
+  if (r.kind === "dynamic" && (!DYNAMIC_REWRITE || P(T).hasDefault))
+    return DYNAMIC_REWRITE ? "dynamic import of a default export" : "dynamic import (--dynamic=keep)"
+  return undefined
+}
+
+/** The names the import needs from the target, or `undefined` when there are none or the target lacks one. */
+const neededNames = (r: Ref, tExp: ExpMap): string[] | undefined => {
+  let needed: string[]
+  if (r.kind === "dynamic") needed = [...tExp.keys()].filter(n => n !== "default")
+  else if (r.kind === "importType") needed = [r.qualifier?.name ?? ""]
+  else needed = (r.elements ?? []).map(e => e.imported)
+  return needed.length > 0 && needed.every(n => tExp.has(n)) ? needed : undefined
+}
+
+/** Name in the target file -> name the barrel exports it under, or `undefined` when the barrel lacks one of them. */
+const renameVia = (b: Barrel, tExp: ExpMap, needed: string[]): Map<string, string> | undefined => {
+  const idx = defIndex(b)
+  const rename = new Map<string, string>()
+  for (const n of needed) {
+    const e = idx.get((tExp.get(n) as Exp).def)
+    if (e === undefined) return undefined
+    rename.set(n, e)
+  }
+  return rename
+}
+
+/** True when importing through the barrel keeps worker bundles and lazy chunks as they are; a refusal is reported. */
+const barrelAllowed = (file: string, spec: string, b: Barrel): boolean => {
+  if (!workerSafe(file, b)) {
+    report.workerReverts.push({ file, spec, barrel: b.dir })
+    return false
+  }
+  if (!splitSafe(file, b)) {
+    report.splitReverts.push({ file, spec, barrel: b.dir })
+    return false
+  }
+  return true
+}
+
+/** The barrels above the target that could stand in for the import, nearest first; `undefined` when a unit entry refuses it. */
+const candidatesFor = (r: Ref, T: string, tExp: ExpMap, needed: string[]): Cand[] | undefined => {
+  const F = r.file
+  const cands: Cand[] = []
+  for (let d = dirOf(T); depth(d) > 1; d = dirOf(d)) {
+    if (within(F, d)) break
+    const b = barrels.get(d)
+    if (!b) continue
+    const rename = renameVia(b, tExp, needed)
+    if (b.kind === "entry") {
+      // A unit that does not offer these names is not reachable from outside; one that does is the only way in.
+      if (!rename) return keepDeep(F, r.spec, "not exported by the unit entry")
+      cands.length = 0
+    }
+    if (rename && barrelAllowed(F, r.spec, b)) cands.push({ dir: d, rename })
+  }
+  return cands
+}
+
 const planOne = (r: Ref): Plan | undefined => {
   const F = r.file
   const T = r.target
@@ -737,54 +882,15 @@ const planOne = (r: Ref): Plan | undefined => {
     stats.sameFolder++
     return undefined
   }
-  if (r.kind === "import" && (r.opaque || !r.elements?.length))
-    return keepDeep(F, r.spec, "default, namespace or side-effect import")
   if (r.kind === "reexport" && (r.star || !r.elements)) return undefined
-  if (r.kind === "importType" && (r.opaque || !r.qualifier))
-    return keepDeep(F, r.spec, "import type without a member name")
-  if (r.kind === "dynamic" && (!DYNAMIC_REWRITE || P(T).hasDefault))
-    return keepDeep(
-      F,
-      r.spec,
-      DYNAMIC_REWRITE ? "dynamic import of a default export" : "dynamic import (--dynamic=keep)"
-    )
+  const reason = deepReason(r, T)
+  if (reason) return keepDeep(F, r.spec, reason)
 
   const tExp = exp(T)
-  let needed: string[]
-  if (r.kind === "dynamic") needed = [...tExp.keys()].filter(n => n !== "default")
-  else if (r.kind === "importType") needed = [r.qualifier?.name ?? ""]
-  else needed = (r.elements ?? []).map(e => e.imported)
-  if (!needed.length || needed.some(n => !tExp.has(n))) return keepDeep(F, r.spec, "name not exported by the file")
-
-  const cands: Cand[] = []
-  for (let d = dirOf(T); depth(d) > 1; d = dirOf(d)) {
-    if (within(F, d)) break
-    const b = barrels.get(d)
-    if (!b) continue
-    const idx = defIndex(b)
-    const rename = new Map<string, string>()
-    let ok = true
-    for (const n of needed) {
-      const e = idx.get((tExp.get(n) as Exp).def)
-      if (e === undefined) ok = false
-      else rename.set(n, e)
-    }
-    if (b.kind === "entry") {
-      // A unit that does not offer these names is not reachable from outside; one that does is the only way in.
-      if (!ok) return keepDeep(F, r.spec, "not exported by the unit entry")
-      cands.length = 0
-    }
-    if (!ok) continue
-    if (!workerSafe(F, b)) {
-      report.workerReverts.push({ file: F, spec: r.spec, barrel: b.dir })
-      continue
-    }
-    if (!splitSafe(F, b)) {
-      report.splitReverts.push({ file: F, spec: r.spec, barrel: b.dir })
-      continue
-    }
-    cands.push({ dir: d, rename })
-  }
+  const needed = neededNames(r, tExp)
+  if (!needed) return keepDeep(F, r.spec, "name not exported by the file")
+  const cands = candidatesFor(r, T, tExp, needed)
+  if (!cands) return undefined
   if (!cands.length)
     return keepDeep(F, r.spec, "no barrel exports it (name clash, or it would grow a worker or lazy chunk)")
   return { ref: r, cands, level: r.kind === "dynamic" ? 0 : cands.length - 1 }
@@ -792,7 +898,7 @@ const planOne = (r: Ref): Plan | undefined => {
 
 for (const p of allPaths) {
   if (isWorker(p)) continue
-  if (baseOf(p) === "index.ts" && barrels.get(dirOf(p))?.kind === "generated") continue
+  if (isGeneratedIndex(p)) continue
   for (const r of P(p).refs) {
     const pl = planOne(r)
     if (pl) plans.push(pl)
@@ -808,30 +914,42 @@ const targetOf = (pl: Plan): string =>
     : (pl.ref.target as string)
 const planByRef = new Map<Ref, Plan>(plans.map(pl => [pl.ref, pl]))
 
-const buildGraph = (): Map<string, Set<string>> => {
-  const g = new Map<string, Set<string>>()
-  const node = (a: string): Set<string> => g.get(a) ?? g.set(a, new Set()).get(a) ?? new Set()
-  const edge = (a: string, b: string): void => {
-    if (a !== b) node(a).add(b)
-    node(b)
-  }
+type EdgeAdder = (a: string, b: string) => void
+
+/** Edges of the value graph: every import that is not type-only, pointing at the barrel when it is rewritten. */
+const addImportEdges = (edge: EdgeAdder): void => {
   for (const p of allPaths) {
-    if (isTestLike(p)) continue
-    if (baseOf(p) === "index.ts" && barrels.get(dirOf(p))?.kind === "generated") continue
+    if (isTestLike(p) || isGeneratedIndex(p)) continue
     for (const r of P(p).refs) {
       if (!r.target || isTypeOnlyRef(r)) continue
       const pl = planByRef.get(r)
       edge(p, pl ? targetOf(pl) : r.target)
     }
   }
+}
+
+/** Edges from each generated barrel to the files whose values it re-exports. */
+const addBarrelEdges = (edge: EdgeAdder): void => {
   for (const b of barrels.values())
     if (b.kind === "generated")
       for (const e of b.entries) {
         const f = e.values.length ? resolveSpec(b.index, e.from) : undefined
         if (f) edge(b.index, f)
       }
+}
+
+const buildGraph = (): Map<string, Set<string>> => {
+  const g = new Map<string, Set<string>>()
+  const node = (a: string): Set<string> => g.get(a) ?? g.set(a, new Set()).get(a) ?? new Set()
+  const edge: EdgeAdder = (a, b) => {
+    if (a !== b) node(a).add(b)
+    node(b)
+  }
+  addImportEdges(edge)
+  addBarrelEdges(edge)
   return g
 }
+
 const sccs = (g: Map<string, Set<string>>): string[][] => {
   let counter = 0
   const index = new Map<string, number>()
@@ -892,7 +1010,7 @@ for (;;) {
         to: best.level >= 0 ? best.cands[best.level].dir : "direct"
       })
       changed = true
-    } else remainingCycles.push(comp.sort())
+    } else remainingCycles.push(comp.toSorted(byCode))
   }
   iterations++
   if (!changed) break
@@ -927,8 +1045,10 @@ interface Stmt {
   elems: string[]
 }
 const stmtsByFile = new Map<string, Stmt[]>()
-const elemText = (r: Ref, x: Element, name: string): string =>
-  `${r.typeOnly || !x.type ? "" : "type "}${name === x.local ? name : `${name} as ${x.local}`}`
+const elemText = (r: Ref, x: Element, name: string): string => {
+  const spelled = name === x.local ? name : `${name} as ${x.local}`
+  return `${r.typeOnly || !x.type ? "" : "type "}${spelled}`
+}
 
 for (const pl of plans) {
   const r = pl.ref
@@ -1078,7 +1198,7 @@ if (APPLY) {
     }
   }
   for (let i = 0; i < changed.length; i += 200)
-    execFileSync("bun", ["fmt", ...changed.slice(i, i + 200)], { cwd: ROOT, stdio: "inherit" })
+    execFileSync("bun", ["fmt", ...changed.slice(i, i + 200)], { cwd: ROOT, stdio: "inherit" }) // NOSONAR: dev script, bun resolved from PATH
   console.log(`wrote ${changed.length} files`)
 } else if (flag("list")) {
   for (const b of newBarrels) console.log(`${onDisk(b.index) ? "refresh" : "create "} ${b.index}`)

@@ -30,6 +30,14 @@ const SUFFIX: Record<string, string> = {
   service: "service",
   store: "store"
 }
+/**
+ * Orders two strings by UTF-16 code units, like the default `sort()`: stable across locales and runtimes.
+ * @param a - First string.
+ * @param b - Second string.
+ * @returns Negative, zero or positive.
+ */
+const byCode = (a: string, b: string): number => Number(a > b) - Number(a < b)
+
 /** One name an extracted piece of code needs imported. */
 interface Need {
   spec: string
@@ -66,7 +74,7 @@ function allFiles(): string[] {
    */
   const visit = (dir: string): void => {
     // Sorted: node returns names in order, bun does not.
-    for (const name of readdirSync(join(ROOT, dir)).sort()) {
+    for (const name of readdirSync(join(ROOT, dir)).sort(byCode)) {
       if (name === "node_modules") continue
       const rel = `${dir}/${name}`
       if (statSync(join(ROOT, rel)).isDirectory()) visit(rel)
