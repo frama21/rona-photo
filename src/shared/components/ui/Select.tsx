@@ -121,18 +121,6 @@ const SelectContent = React.forwardRef<
 ))
 SelectContent.displayName = "SelectContent"
 
-const SelectLabel = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.GroupLabel>
->(({ className, ...props }, ref) => (
-  <SelectPrimitive.GroupLabel
-    ref={ref}
-    className={cn("px-2 py-1.5 text-xs font-medium text-muted-foreground", className)}
-    {...props}
-  />
-))
-SelectLabel.displayName = "SelectLabel"
-
 const SelectItem = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>>(
   ({ className, children, ...props }, ref) => (
     <SelectPrimitive.Item
@@ -153,14 +141,6 @@ const SelectItem = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutR
   )
 )
 SelectItem.displayName = "SelectItem"
-
-const SelectSeparator = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Separator>
->(({ className, ...props }, ref) => (
-  <SelectPrimitive.Separator ref={ref} className={cn("-mx-1 my-1 h-px bg-border", className)} {...props} />
-))
-SelectSeparator.displayName = "SelectSeparator"
 
 export { SelectValue } from "./constants"
 export { Select, SelectTrigger, SelectContent, SelectItem }

@@ -7,7 +7,6 @@ export const en = {
   "shell.top-navbar.close-project": "Close project",
   "shell.top-navbar.collapse-sidebar": "Collapse sidebar",
   "shell.top-navbar.expand-sidebar": "Expand sidebar",
-  "shell.top-navbar.available-for-folder-bound": "Available for folder-bound projects",
   "shell.top-navbar.project-menu": "Project menu",
   "shell.top-navbar.rename-project": "Rename project…",
   "shell.top-navbar.rename-project-title": "Rename project",
@@ -15,7 +14,6 @@ export const en = {
   "shell.top-navbar.rename": "Rename",
   "shell.top-navbar.switch-project": "Switch project",
   "shell.top-navbar.no-other-projects": "No other projects",
-  "shell.top-navbar.sidecars-unavailable": "Sidecars unavailable",
   "shell.top-navbar.import-photos": "Import photos…"
 } as const
 

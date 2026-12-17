@@ -77,14 +77,6 @@ export function ProjectMenu() {
 
   /** Writes sidecars for the selected (or active) photos; folder-bound projects only. */
   const handleWriteSidecars = async () => {
-    if (projectMode !== "directory") {
-      toast({
-        type: "error",
-        title: t("shell.top-navbar.sidecars-unavailable"),
-        description: t("shell.top-navbar.available-for-folder-bound")
-      })
-      return
-    }
     const catalog = useAppStore.getState().catalog
     const activeIds = catalog.activeImageId ? [catalog.activeImageId] : []
     const ids = catalog.selectedImageIds.length > 0 ? catalog.selectedImageIds : activeIds
