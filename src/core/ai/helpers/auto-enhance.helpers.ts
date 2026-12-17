@@ -49,7 +49,8 @@ function computeStats(imageData: ImageData): Stats {
   const percentile = (p: number): number => {
     const target = sampled * p
     let acc = 0
-    for (let i = 0; i < 256; i++) {
+    // The last bucket is the answer when no earlier one reaches the target (the buckets add up to `sampled`).
+    for (let i = 0; i < 255; i++) {
       acc += hist[i]
       if (acc >= target) return i
     }

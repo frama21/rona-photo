@@ -50,6 +50,13 @@ describe("computeAutoEnhance", () => {
     expect(result.exposure ?? 0).toBeLessThan(0)
   })
 
+  it("reads a fully white image from the last luminance bucket", () => {
+    const result = computeAutoEnhance(fakeImage(() => [255, 255, 255]))
+    expect(result.exposure).toBe(-0.69) // median 1.0: log2(0.45) * 0.6
+    expect(result.whites).toBe(-2) // p99 1.0: (0.97 - 1) * 60
+    expect(result.highlights ?? 0).toBeLessThanOrEqual(-15)
+  })
+
   it("keeps adjustments within slider ranges", () => {
     const noisy = fakeImage(i => [i % 255, (i * 7) % 255, (i * 13) % 255])
     const r = computeAutoEnhance(noisy)
