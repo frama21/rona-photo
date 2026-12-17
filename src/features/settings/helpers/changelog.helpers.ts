@@ -117,7 +117,7 @@ export function parseChangelog(raw: string): Release[] {
 }
 
 /**
- * A release date for display, e.g. "30 Sep 2026" (the changelog is English).
+ * A release date for display, e.g. "Sep 30, 2026" (the changelog is English).
  * @param iso - `YYYY-MM-DD`.
  * @returns The formatted date.
  */
