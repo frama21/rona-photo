@@ -41,7 +41,9 @@ const EXCLUDED = [
   /^src\/.*\/tests\//,
   /^src\/test\//,
   /\.d\.ts$/,
-  /\/index\.ts$/
+  /\/index\.ts$/,
+  // Type-only modules compile to nothing: bun lists none of their lines, and the never-loaded heuristic would count them.
+  /\.types?\.ts$/
 ]
 
 /**

@@ -460,7 +460,7 @@ test("coverage: lcov is parsed per file with repo-relative paths, excluded and n
   })
 })
 
-test("coverage: the exclusions equal the old vitest config", () => {
+test("coverage: the exclusions equal the old vitest config, plus type-only modules (no runtime code)", () => {
   for (const p of [
     "src/app/services/init.service.ts",
     "src/app/main.tsx",
@@ -469,7 +469,8 @@ test("coverage: the exclusions equal the old vitest config", () => {
     "src/a/tests/unit-test/b.ts",
     "src/test/setup.ts",
     "src/a/types.d.ts",
-    "src/a/index.ts"
+    "src/a/index.ts",
+    "src/core/render/types/tile.types.ts"
   ])
     assert.equal(isCounted(p), false, p)
   for (const p of ["src/a/b.ts", "src/a/b.tsx", "src/a/index.tsx", "src/app/services/other.service.ts"])
