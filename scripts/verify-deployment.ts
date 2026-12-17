@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 /**
  * Post-deploy verification (SRS-NFR-019, TC-158): after a deploy, confirm the live site actually
  * serves what CI built — production security headers, cross-origin isolation, and every AI model's

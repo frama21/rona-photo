@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // ADR/doc ownership guard (SRS-ARC-018, TC-015): a change touching a structural path should carry
 // an ADR or a doc update in the same diff — inspection tooling, not a hard CI gate (the SRS type is
 // "I", not "T"): a reviewer or contributor runs `bun run check:adr [baseRef]` before opening/merging a

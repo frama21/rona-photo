@@ -12,6 +12,6 @@ pre-commit:
     css-quotes:
       glob: "*.css"
       exclude: "^design-system/"
-      run: node scripts/css-quotes.ts --check {staged_files}
+      run: bun scripts/css-quotes.ts --check {staged_files}
     typecheck:
       run: bun run typecheck

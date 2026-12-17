@@ -11,7 +11,7 @@ ARG BUN_VERSION=1.4.5
 FROM scratch AS git
 
 # ---- dependencies ---------------------------------------------------------------------------------------------------
-# No Node anywhere: bun installs the packages and `--bun` runs every script and tool (`node …`, tsc, vite) on bun.
+# No Node anywhere: bun installs the packages and `--bun` runs every script and tool (`node …`, vite) on bun.
 FROM oven/bun:${BUN_VERSION}-slim AS deps
 WORKDIR /app
 # git lets vite stamp the commit when the checkout is mounted (dev).
@@ -36,7 +36,7 @@ COPY . .
 # a layer). APP_COMMIT overrides it when set, e.g. in CI without a checkout.
 ARG APP_COMMIT=
 ENV APP_COMMIT=${APP_COMMIT}
-# `build` (tsc -b + vite/rollup + workbox) peaks at about 1.5 GB resident: give Docker at least 3 GB of memory.
+# `build` (bun check + vite/rollup + workbox) peaks at about 1.5 GB resident: give Docker at least 3 GB of memory.
 RUN --mount=type=bind,from=git,target=/app/.git \
   bun run --bun build && bun scripts/check-dist.ts
 

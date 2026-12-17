@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Traceability check for the RONA documentation suite.
 //  - Every SRS-* requirement defined in SRS.md must be cited by at least one TC-* row in Test-Plan-and-QA.md.
 //  - Every SRS-* cited by a TC must exist.
