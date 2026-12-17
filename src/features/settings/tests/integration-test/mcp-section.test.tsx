@@ -81,6 +81,40 @@ describe("Settings > MCP", () => {
     expect(writeText).toHaveBeenCalledWith(screen.getAllByText(/"args"/)[0]?.textContent)
   })
 
+  it("keeps a typed port in range on blur or Enter and ignores anything else", () => {
+    pointer(true)
+    render(<McpSection />)
+    const field = () => screen.getByRole<HTMLInputElement>("spinbutton", { name: "Port" })
+    fireEvent.change(field(), { target: { value: "42000" } })
+    fireEvent.blur(field())
+    expect(useAppStore.getState().mcp.port).toBe(42000)
+    fireEvent.change(field(), { target: { value: "43000" } })
+    fireEvent.keyDown(field(), { key: "Enter" })
+    expect(useAppStore.getState().mcp.port).toBe(43000)
+    fireEvent.change(field(), { target: { value: "44000" } })
+    fireEvent.keyDown(field(), { key: "a" }) // another key does not commit
+    expect(useAppStore.getState().mcp.port).toBe(43000)
+    for (const bad of ["80", "70000", "4100.5", "abc"]) {
+      fireEvent.change(field(), { target: { value: bad } })
+      fireEvent.blur(field())
+      expect(useAppStore.getState().mcp.port).toBe(43000)
+    }
+  })
+
+  it("tells the person to copy by hand when the clipboard refuses", async () => {
+    pointer(true)
+    const writeText = vi.fn().mockRejectedValue(new Error("denied"))
+    stubGlobal("navigator", { ...navigator, clipboard: { writeText } })
+    render(
+      <>
+        <McpSection />
+        <Toaster />
+      </>
+    )
+    fireEvent.click(screen.getByRole("button", { name: /^Copy config for Claude Code/ }))
+    await screen.findByText("Could not copy. Select the text and copy it manually.")
+  })
+
   it("always builds npx from the app's own /mcp, in dev too (no repo path)", () => {
     const prod = JSON.parse(mcpConfigSnippet({ origin: "https://rona.example" }, 41173, 41173))
     expect(prod.mcpServers.rona).toEqual({
