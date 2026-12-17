@@ -56,7 +56,7 @@ Target layout is `tests/{unit-test,integration-test,e2e-test}`. There is no `int
 
 ```
 bun run test:unit
-bunx vitest run src/features/export
+bun test --parallel src/features/export
 bunx playwright test --project=flows src/features/export/tests/e2e-test
 ```
 
@@ -65,7 +65,7 @@ E2E specs: `export-dialog`, `export-parity`, `export-privacy`, `export-source`, 
 ## Removing this feature
 
 Delete `src/features/export`. The modal and `locales/` are found by glob. Check with
-`node scripts/check-feature-removal.ts export`. Removal is not clean for the app, because app code imports the
+`bun scripts/check-feature-removal.ts export`. Removal is not clean for the app, because app code imports the
 feature's named exports, not only the glob:
 
 - `src/app/services/init.service.ts` imports `pendingExportJobId` and `watchExportResume` from `@/features/export`.

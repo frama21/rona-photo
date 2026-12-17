@@ -215,7 +215,7 @@ Without WebGPU or WebGL2, the app falls back to a CPU preview of the core adjust
 | Decoding  | Native `createImageBitmap`, vendored LibRaw WASM (RAW), libheif-js (HEIC), UTIF (TIFF), exifreader (EXIF) |
 | AI        | ONNX Runtime Web; five bundled models, each SHA-256 verified before use                                   |
 | Storage   | OPFS, IndexedDB (`idb-keyval`), File System Access API                                                    |
-| Tests     | Vitest, Testing Library, Playwright                                                                       |
+| Tests     | `bun test`, Testing Library, happy-dom, Playwright                                                        |
 | Tooling   | bun (package manager; runtime in Docker), oxlint, `bun fmt`, lefthook pre-commit                          |
 
 **Deliberately forbidden dependencies:** Radix (and its forks), TanStack (Router, Query, Form, Table, Store,
@@ -251,7 +251,7 @@ rona/
 │   ├── features/   one folder per feature (route or modal)
 │   ├── core/       headless engine: no React, no app code
 │   ├── shared/     code used by two or more features
-│   └── test/       Vitest setup, factories, store test utils, compat oracle (frozen v1.3.0), fixtures, fuzz
+│   └── test/       bun test setup (preload, DOM, mock helpers), factories, store test utils, compat oracle (frozen v1.3.0), fixtures, fuzz
 ├── mcp/            the MCP server for any AI agent (Node, stdio, outside src and the bundle) and its tests
 ├── e2e/            cross-cutting Playwright suites (a feature's own specs: `src/features/<x>/tests/e2e-test/`): flows, headless, pwa, golden, perf, soak, visual, xbrowser, deploy
 ├── scripts/        guard scripts, barrel and split tools, generators (TypeScript run by Node or bun, tested with `bun test`)
@@ -393,7 +393,7 @@ TypeScript compiler API:
 **Files that keep their own role:** `index.ts`, `routes.ts`, `locales/{en,id}.ts`, `*.config.ts`, `*.worker.ts`,
 `*.d.ts`, `app/router/paths.ts` (a boundaries element) and tests.
 
-The baseline is **zero violations**, so any new mixed file fails the build. `node scripts/split.ts <file>` moves
+The baseline is **zero violations**, so any new mixed file fails the build. `bun scripts/split.ts <file>` moves
 misplaced declarations into their kind files and rewrites every importer.
 
 ### 4.3 Composition-only pages
@@ -708,12 +708,12 @@ guard that silently finds nothing passes everything.
 
 | Suite                  | Tool                         | What                                                                                                                                                      |
 | ---------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit                   | Vitest + Testing Library     | Pure helpers first, then stores, hooks and components; in each unit's `tests/unit-test/<kind>/`                                                           |
-| Integration            | Vitest + Testing Library     | Several units together; in each unit's `tests/integration-test/` (`bun run test:integration`)                                                             |
-| Compat                 | Vitest                       | Frozen v1.3.0 oracle in `src/test/compat/`: hydrate, snapshots, upgrade rehearsal                                                                         |
-| Persisted-store oracle | Vitest                       | The exact `rona-store` shape and strings for v1.3.0, v2 and first visit                                                                                   |
-| Fuzz                   | Vitest                       | TIFF, XMP, LUT, presets and masks parsers                                                                                                                 |
-| Guards                 | `bun test` (`node:test` API) | Every guard script fires on bad input                                                                                                                     |
+| Unit                   | `bun test` + Testing Library | Pure helpers first, then stores, hooks and components; in each unit's `tests/unit-test/<kind>/`                                                           |
+| Integration            | `bun test` + Testing Library | Several units together; in each unit's `tests/integration-test/` (`bun run test:integration`)                                                             |
+| Compat                 | `bun test`                   | Frozen v1.3.0 oracle in `src/test/compat/`: hydrate, snapshots, upgrade rehearsal                                                                         |
+| Persisted-store oracle | `bun test`                   | The exact `rona-store` shape and strings for v1.3.0, v2 and first visit                                                                                   |
+| Fuzz                   | `bun test`                   | TIFF, XMP, LUT, presets and masks parsers                                                                                                                 |
+| Guards                 | `bun test`                   | Every guard script fires on bad input                                                                                                                     |
 | E2E flows              | Playwright                   | User journeys on the dev server (`bun run test:flows`, `bun run test:e2e`); a feature's own specs in `tests/e2e-test/`, cross-cutting ones in `e2e/flows` |
 | PWA                    | Playwright                   | Offline journey, zero egress, Trusted Types, on the production build                                                                                      |
 | Headless               | Playwright                   | The engine in a page without React: open a photo, apply a preset, undo, export (`e2e/headless/`)                                                          |

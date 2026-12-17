@@ -41,12 +41,12 @@ Used by:
 Target layout is `tests/{unit-test,integration-test,e2e-test}`.
 
 - `bun run test:unit` / `bun run test:integration`
-- `bunx vitest run src/features/diagnostics`
+- `bun test --parallel src/features/diagnostics`
 - `bunx playwright test --project=flows src/features/diagnostics/tests/e2e-test`
 
 ## Removing this feature
 
-Delete `src/features/diagnostics/`. The modal (glob of `index.ts`) and the messages (glob of `locales/`) are discovered, so no app code needs editing. Check with `node scripts/check-feature-removal.ts diagnostics` (heavy: tsc, lint, cycles, i18n checks, vitest on a scratch copy).
+Delete `src/features/diagnostics/`. The modal (glob of `index.ts`) and the messages (glob of `locales/`) are discovered, so no app code needs editing. Check with `bun scripts/check-feature-removal.ts diagnostics` (heavy: bun check, lint, cycles, i18n checks, bun tests on a scratch copy).
 
 Leftovers after deletion:
 

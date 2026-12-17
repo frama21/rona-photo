@@ -56,12 +56,12 @@ WASM toolchains and SonarQube are services of the same profile (README §Docker)
 | Script                                     | What it does                                                                                                                                                                    |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bun run dev`                              | Vite dev server                                                                                                                                                                 |
-| `bun run build`                            | Type-check (`tsc -b`) + production build + PWA assets + the MCP launcher (`dist/mcp`)                                                                                           |
+| `bun run build`                            | Type-check (`bun check`) + production build + PWA assets + the MCP launcher (`dist/mcp`)                                                                                        |
 | `bun run preview`                          | Serve the production build locally (needed for anything behind `bun run test:pwa`)                                                                                              |
-| `bun run test`                             | Vitest unit and integration tests                                                                                                                                               |
-| `bun run test:watch`                       | Vitest in watch mode                                                                                                                                                            |
+| `bun run test`                             | `bun test` unit and integration tests                                                                                                                                           |
+| `bun run test:watch`                       | `bun test --watch`                                                                                                                                                              |
 | `bun run lint` / `lint:fix`                | oxlint (`.oxlintrc.json`, local rules in `oxlint/`), incl. the layer and module boundary rules ([§2](#2-project-structure))                                                     |
-| `bun run typecheck`                        | `tsc -b` (app, core, node and MCP projects)                                                                                                                                     |
+| `bun run typecheck`                        | `bun check --no-script -b` (app, core, node and MCP projects)                                                                                                                   |
 | `bun run format`                           | `bun fmt` (`[fmt]` in `bunfig.toml`) + CSS custom property quotes                                                                                                               |
 | `bun run check`                            | All the guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard and lint-rule self-tests |
 | `bun run ci`                               | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` — the whole local quality gate                                             |
@@ -152,8 +152,8 @@ Every kind folder and every component folder has an `index.ts` that names its ex
 (`rona/no-deep-import`: any folder with an `index.ts` is an entry; an `index.ts` may name files in its own subtree).
 Imports stay direct where a barrel would hurt: files in the same folder, anything a worker reaches, lazy pages and
 dynamic `import()`, and a name clash between two barrels. 189 older deep imports are listed in
-`oxlint/deep-import-baseline.json`; `node scripts/deep-import-baseline.ts` rewrites it and refuses new entries.
-`node scripts/barrels.ts --no-areas` regenerates the kind-folder barrels and rewrites deep imports to the nearest one.
+`oxlint/deep-import-baseline.json`; `bun scripts/deep-import-baseline.ts` rewrites it and refuses new entries.
+`bun scripts/barrels.ts --no-areas` regenerates the kind-folder barrels and rewrites deep imports to the nearest one.
 Where two folders would import each other through barrels, break the cycle with a port (`preview-loader` reaches
 thumbnails through a thumbnail port); `bun run check:cycles` stays at 0.
 
@@ -172,7 +172,7 @@ core area, a shared area) keeps its declarations in kind folders:
 | stores    | `stores/x.store.ts`        | `zustand/vanilla` stores, bound to React with `bindStore`                    |
 
 `index.ts`, `routes.ts`, `locales/{en,id}.ts`, `*.config.ts`, `*.worker.ts`, `*.d.ts`, `app/router/paths.ts` and tests
-keep their own role. `rona/filename-convention` checks the names: PascalCase for component files and for component folders that have a same-named entry, `kebab-case` plus the kind suffix elsewhere. `rona/max-lines` caps a file at 300 lines (a page at 120; `PENDING` in `oxlint/structure.config.ts`, the list of files still to split, is empty). `node scripts/split.ts <file>` moves misplaced declarations and rewrites their importers.
+keep their own role. `rona/filename-convention` checks the names: PascalCase for component files and for component folders that have a same-named entry, `kebab-case` plus the kind suffix elsewhere. `rona/max-lines` caps a file at 300 lines (a page at 120; `PENDING` in `oxlint/structure.config.ts`, the list of files still to split, is empty). `bun scripts/split.ts <file>` moves misplaced declarations and rewrites their importers.
 
 **Store ownership.** `app/stores` holds app-wide state only (project, catalog, status, ui, and the persisted
 preferences in `rona-store`). State only one feature reads lives in that feature's `stores/` and is never persisted —
@@ -248,7 +248,7 @@ feature or concern touched. No attribution footers.
    `/src/features/*/index.ts` that exports `modal` (`src/app/modals/constants/modal-host.constants.ts`) and registers the
    ids (`registerModals` / `hasModal` in `app/stores`), so a menu item that opens a modal is hidden when its feature is
    removed. Each route renders inside `RouteErrorBoundary` (DS `EmptyState`, "Try again", or "Reload" after a failed
-   chunk load). `node scripts/check-feature-removal.ts <feature>` copies the repo, deletes the feature and runs
+   chunk load). `bun scripts/check-feature-removal.ts <feature>` copies the repo, deletes the feature and runs
    typecheck, lint, cycles, i18n and tests (heavy: run it alone).
 5. **Add its messages** in `locales/en.ts` + `locales/id.ts` (keys only this feature uses). Nothing to register:
    `src/app/i18n/catalogues/{en,id}.ts` find every `locales/` part by glob.
@@ -374,7 +374,7 @@ Full procedure: [`src/core/ai/models/README.md`](src/core/ai/models/README.md#up
 
 ## 8. Testing
 
-- **Unit tests** (Vitest) live in `<unit>/tests/unit-test/<kind>/` of their feature or layer, mirroring the kind folders
+- **Unit tests** (`bun test`) live in `<unit>/tests/unit-test/<kind>/` of their feature or layer, mirroring the kind folders
   (`src/features/develop/tests/unit-test/stores/editor-store.test.ts`). Each module of `core` is a unit of its own:
   `src/core/<module>/tests/{unit-test/<kind>,integration-test,e2e-test}/` (`check:layout` rejects a test anywhere else
   under `src/core`). Prove behaviour at the smallest level that can: unit first, integration for units working together,
@@ -382,7 +382,7 @@ Full procedure: [`src/core/ai/models/README.md`](src/core/ai/models/README.md#up
   with a relative path to the file, not through the barrel — that would test the public API surface, not the unit.
   Shared helpers live in `src/test/`: `factories.ts`, `store-test-utils.ts` (`resetStore`), `setup.ts`, `compat/`,
   `fixtures/`, `fuzz/`.
-- **Integration tests** (Vitest, several units wired together, e.g. a page with its stores) live in
+- **Integration tests** (`bun test`, several units wired together, e.g. a page with its stores) live in
   `<unit>/tests/integration-test/`.
 - **Commands:** `bun run test:unit` (unit tests and `src/test`), `bun run test:integration`, `bun run test` (both, plus
   `mcp/tests`), and `bun run test:all` (`test` + Playwright `test:e2e` + `test:flows`).
@@ -392,8 +392,20 @@ Full procedure: [`src/core/ai/models/README.md`](src/core/ai/models/README.md#up
 - **Component tests** use `@testing-library/react`: render, query by role, fire events, assert on
   the rendered output — not implementation details. Fake timers for anything driven by
   `requestAnimationFrame` (drag/gesture handling).
-- **Scripts and guards** (`scripts/*.ts`) are tested with Node's built-in test runner, not Vitest —
+- **Scripts and guards** (`scripts/*.ts`) are tested with `bun test` too —
   see `scripts/guards.test.ts`, run via `bun run check`'s `test:guards` step.
+- **How the tests run on bun.** `bunfig.toml` `[test]` preloads `src/test/vite-syntax.ts` (the three Vite spellings bun 1.4.5
+  lacks: `import.meta.glob`, `import.meta.env.DEV/PROD/MODE`, `?url`), `src/test/dom-setup.ts` (a happy-dom browser in every
+  file) and `src/test/setup.ts` (English catalogue). Always run with `--parallel` (it implies `--isolate`): module mocks and
+  globals are per file only then. A test that must run without a browser starts with `import "@/test/node-env"`
+  (what `// @vitest-environment node` was). Helpers in `src/test`: `mockModule(path, replace)` (replaces some exports and
+  keeps the rest; call it before the code under test runs), `mocked(fn)`, `resetModules()` (the next `await import()`
+  evaluates the app afresh), `stubGlobal` / `stubGetter` / `unstubAllGlobals()`, `waitUntil()`, `advanceTimers(ms)` (async
+  clock advance, because bun's `vi.advanceTimersByTime` fires everything due without letting promise chains run) and
+  `expectFile()` (a text equals a committed file). Things bun does differently from Vitest: fake timers also fake
+  `Bun.sleep` (wait with `setImmediate`); `vi.spyOn` cannot spy accessors; `await` a `.rejects` / `.resolves` matcher on
+  the spot; `vi.resetAllMocks()` also wipes the implementation of a `vi.fn(impl)` made at module level. A newer bun
+  has some of this built in (`[test] environment`, a fuller `vi`): when `bun --version` has it, the helpers can go.
 - **e2e** (Playwright): a feature's own specs live in `src/features/<x>/tests/e2e-test/`; cross-cutting ones stay in `e2e/`
   (`flows`, `golden`, `pwa`, …). `bun run test:flows` is the one you'll run most; it also picks up every `e2e-test/`
   folder under `src/`, `core` included. `pwa`, `perf` and `soak` need a production build first (`bun run build`). The
@@ -513,7 +525,7 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
   its session closes. Playwright's Desktop Chrome profile already sets them. The desktop layout also needs the
   viewport to be at least the `MOBILE_MAX` width.
 - **The MCP server (`mcp/`) is plain Node, outside the bundle.** Run it with `node mcp/server.ts` (Node type stripping: no
-  enums, no parameter properties; `tsconfig.mcp.json` is in `tsc -b`). It reuses pure helpers from
+  enums, no parameter properties; `tsconfig.mcp.json` is in `bun check -b`). It reuses pure helpers from
   `src/core/entities/{catalog,mcp-bridge}`, whose relative imports have no extension: `mcp/resolve-hook.ts` adds it, so
   those two folders must stay free of `@/` aliases, React and DOM. `ws`, `zod` and `@modelcontextprotocol/sdk` are imported
   from `mcp/` only. The tab's side is `src/app/services/mcp-bridge/` (lazy: nothing loads or connects while Settings >

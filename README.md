@@ -135,12 +135,12 @@ bun run dev           # http://localhost:5173 + LAN URL printed as "Network"
 | `bun run dev`                              | Vite dev server (COOP/COEP headers pre-configured for WASM)                                                                                                                                         |
 | `bun run build`                            | Type-check + production build + PWA assets + the MCP server package (`dist/mcp`)                                                                                                                    |
 | `bun run preview`                          | Serve the production build locally (this is where the CSP is validated)                                                                                                                             |
-| `bun run test`                             | Vitest, every `*.test.ts(x)` (unit and integration)                                                                                                                                                 |
-| `bun run test:unit` / `test:integration`   | Vitest on `tests/unit-test/` (and `src/test`) only / on `tests/integration-test/` only                                                                                                              |
+| `bun run test`                             | `bun test --parallel`, every `*.test.ts(x)` (unit and integration)                                                                                                                                  |
+| `bun run test:unit` / `test:integration`   | `bun test` on `tests/unit-test/` (and `src/test`) only / on `tests/integration-test/` only                                                                                                          |
 | `bun run test:all`                         | `test` + `test:e2e` + `test:flows`                                                                                                                                                                  |
 | `bun run test:e2e`                         | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                                       |
 | `bun run lint` / `lint:fix`                | oxlint (`.oxlintrc.json`) incl. the layer and module boundary rules as custom rules in `oxlint/` (ADR-0020); `bun run test:lint` tests them                                                         |
-| `bun run typecheck`                        | `tsc -b`: the app, `src/core` on its own (no JSX, Vite or React types), the Node configs and the MCP server                                                                                         |
+| `bun run typecheck`                        | `bun check --no-script -b`: the app, `src/core` on its own (no JSX, Vite or React types), the Node configs and the MCP server                                                                       |
 | `bun run format`                           | `bun fmt` (`[fmt]` in `bunfig.toml`)                                                                                                                                                                |
 | `bun run check`                            | All guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard and lint-rule self-tests                         |
 | `bun run ci`                               | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` (`bun ci` alone is bun's frozen install, so keep `run`): the whole local quality gate          |
@@ -179,7 +179,7 @@ src/
 │               # Access), workers
 ├── shared/     # components (UI kit on Base UI + complex shared components), services (catalog, processing,
 │               # enhance), events (typed bus), constants, types, helpers, hooks, i18n runtime
-└── test/       # Vitest setup, factories, compat oracle, fixtures, fuzz
+└── test/       # bun test setup (preload, DOM, mock helpers), factories, compat oracle, fixtures, fuzz
 
 training/       # standalone PyTorch project that trains the Auto-Enhance CNN
                 # (outside the Vite build; only the exported .onnx ships)
@@ -215,7 +215,7 @@ The large WASM decoders load only when a file needs them.
 
 **i18n.** Messages live in `<unit>/locales/{en,id}.ts` parts, placed at the deepest unit that uses the keys (42 parts). `src/app/i18n/catalogues/{en,id}.ts` merge every part with `import.meta.glob` into one lazy chunk per locale (a duplicate key throws in dev and tests); `src/app/config/i18n.config.ts` holds the locales and the fallback. Only `src/app/i18n` may import a `locales/` folder.
 
-**Tests.** A unit's tests sit beside it: `<unit>/tests/unit-test/<kind>/` (Vitest, mirroring the kind folders), `<unit>/tests/integration-test/` (Vitest, several units together) and `src/features/<x>/tests/e2e-test/` (that feature's Playwright specs). `bun run test:unit`, `bun run test:integration` and `bun run test:all` run them; cross-cutting Playwright specs stay in `e2e/`, shared setup and fixtures in `src/test/`.
+**Tests.** A unit's tests sit beside it: `<unit>/tests/unit-test/<kind>/` (`bun test`, mirroring the kind folders), `<unit>/tests/integration-test/` (`bun test`, several units together) and `src/features/<x>/tests/e2e-test/` (that feature's Playwright specs). `bun run test:unit`, `bun run test:integration` and `bun run test:all` run them; cross-cutting Playwright specs stay in `e2e/`, shared setup and fixtures in `src/test/`.
 
 Architecture decisions are recorded as ADRs (ADR-0001 to ADR-0058) in the project's decision log, which is kept outside this repository.
 

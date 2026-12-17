@@ -342,7 +342,7 @@ show before anything ships.
   auto-bright on). The shipped ONNX model was run on both with onnxruntime.
 - The app's current shader (`src/core/render/constants/shaders.constants.ts`) and colour code
   (`src/core/color/helpers/conversions.helpers.ts`) were re-diffed against `rona_render.py`.
-- The app's heuristic (`computeAutoEnhance`) was run through vitest on the same pixel data as
+- The app's heuristic (`computeAutoEnhance`) was run through the unit tests on the same pixel data as
   the new Python port (`heuristic.py`).
 
 ## R3.2 Findings

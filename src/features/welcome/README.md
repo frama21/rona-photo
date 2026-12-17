@@ -37,7 +37,7 @@ Used by: the route glob; `src/app/App.tsx` (`routeForView("welcome")`); `AppView
 Target layout is `tests/{unit-test,integration-test,e2e-test}`.
 
 - `bun run test:unit`
-- `bunx vitest run src/features/welcome`
+- `bun test --parallel src/features/welcome`
 
 No e2e specs live here; the screen is covered by `e2e/smoke.spec.ts`, `e2e/flows/navigation.spec.ts`, `wcag.spec.ts` and `e2e/visual/screens.spec.ts`.
 

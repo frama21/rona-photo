@@ -43,12 +43,12 @@ Used by:
 Target layout is `tests/{unit-test,integration-test,e2e-test}`.
 
 - `bun run test:unit` / `bun run test:integration`
-- `bunx vitest run src/features/settings`
+- `bun test --parallel src/features/settings`
 - `bunx playwright test --project=flows src/features/settings/tests/e2e-test`
 
 ## Removing this feature
 
-Delete `src/features/settings/`; the modal and messages are discovered. Check with `node scripts/check-feature-removal.ts settings`. It is not a clean removal, because the Settings buttons are always shown:
+Delete `src/features/settings/`; the modal and messages are discovered. Check with `bun scripts/check-feature-removal.ts settings`. It is not a clean removal, because the Settings buttons are always shown:
 
 - `"settings"` in `ModalId` and `MODAL_FLAG`; `SettingsSection` type and `settingsSection` state in the UI slice.
 - Unguarded `openModal("settings")` in the navbar and the Welcome top bar and footer.

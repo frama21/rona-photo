@@ -42,12 +42,12 @@ Used by:
 Target layout is `tests/{unit-test,integration-test,e2e-test}`.
 
 - `bun run test:unit` / `bun run test:integration`
-- `bunx vitest run src/features/preset-sync`
+- `bun test --parallel src/features/preset-sync`
 - `bunx playwright test --project=flows src/features/preset-sync/tests/e2e-test`
 
 ## Removing this feature
 
-Delete `src/features/preset-sync/`; the modal and messages are discovered by glob. Check with `node scripts/check-feature-removal.ts preset-sync`. App code still compiles but keeps these leftovers:
+Delete `src/features/preset-sync/`; the modal and messages are discovered by glob. Check with `bun scripts/check-feature-removal.ts preset-sync`. App code still compiles but keeps these leftovers:
 
 - `"preset-sync"` in `ModalId`, `MODAL_FLAG` and `BLOCKING_MODALS`.
 - The two Develop buttons above stay and would do nothing (no `hasModal` guard).

@@ -45,7 +45,7 @@ Target layout is `tests/{unit-test,integration-test,e2e-test}`. Today only `test
 
 ```
 bun run test:unit
-bunx vitest run src/features/enhance
+bun test --parallel src/features/enhance
 ```
 
 There are no integration or e2e tests here yet. If `tests/e2e-test` is added, run it with
@@ -54,7 +54,7 @@ There are no integration or e2e tests here yet. If `tests/e2e-test` is added, ru
 ## Removing this feature
 
 Delete `src/features/enhance`. The modal is found by glob, and the messages in `locales/` are merged by glob in
-`src/app/i18n/catalogues`. Check with `node scripts/check-feature-removal.ts enhance` (heavy, see the script header).
+`src/app/i18n/catalogues`. Check with `bun scripts/check-feature-removal.ts enhance` (heavy, see the script header).
 
 Concrete references that remain and would not break the build, but would leave a dead id:
 

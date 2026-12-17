@@ -39,13 +39,13 @@ Used by:
 Target layout is `tests/{unit-test,integration-test,e2e-test}`; only `integration-test` is used.
 
 - `bun run test:integration`
-- `bunx vitest run src/features/suite-workflow`
+- `bun test --parallel src/features/suite-workflow`
 
 There is no e2e spec in the feature; `e2e/xbrowser/smoke.spec.ts` opens the dialog from Settings > About.
 
 ## Removing this feature
 
-Delete `src/features/suite-workflow/`. Modal and messages are discovered and the About button is hidden by `hasModal`. Verified removable with `node scripts/check-feature-removal.ts suite-workflow`.
+Delete `src/features/suite-workflow/`. Modal and messages are discovered and the About button is hidden by `hasModal`. Verified removable with `bun scripts/check-feature-removal.ts suite-workflow`.
 
 Leftovers (harmless):
 

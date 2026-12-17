@@ -27,14 +27,14 @@ The revamp is delivered **incrementally** on the live product. Existing user dat
 
 ### 2.1 Where we are
 
-| Area         | v1.3.0 fact                                                                                                              |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| Stack        | React 19, TypeScript strict, Tailwind 4, Zustand 5, Radix primitives (16 packages), Vite 8, Vite PWA, Vitest, Playwright |
-| Architecture | Feature-Sliced Design, 7 layers, oxlint boundary rules (custom rules); no import cycles                                  |
-| Engine       | WebGL2 and WebGPU renderers behind one `Renderer` interface; Canvas 2D fallback; LibRaw WASM; ONNX Runtime Web; workers  |
-| Quality      | ≈ 200 unit tests in 28 files; one Playwright smoke test; **no visual-regression suite**                                  |
-| Measured     | LCP 807 ms · CLS 0.00 · entry chunk 105 KB (32 KB gzip) · 10k-catalog open 337 ms · 26 MP ARW full demosaic ≈ 3.7 s      |
-| Privacy      | Zero image-data egress; `connect-src 'self'`; cross-origin isolated; document-scoped CSP                                 |
+| Area         | v1.3.0 fact                                                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Stack        | React 19, TypeScript strict, Tailwind 4, Zustand 5, Radix primitives (16 packages), Vite 8, Vite PWA, `bun test`, Playwright |
+| Architecture | Feature-Sliced Design, 7 layers, oxlint boundary rules (custom rules); no import cycles                                      |
+| Engine       | WebGL2 and WebGPU renderers behind one `Renderer` interface; Canvas 2D fallback; LibRaw WASM; ONNX Runtime Web; workers      |
+| Quality      | ≈ 200 unit tests in 28 files; one Playwright smoke test; **no visual-regression suite**                                      |
+| Measured     | LCP 807 ms · CLS 0.00 · entry chunk 105 KB (32 KB gzip) · 10k-catalog open 337 ms · 26 MP ARW full demosaic ≈ 3.7 s          |
+| Privacy      | Zero image-data egress; `connect-src 'self'`; cross-origin isolated; document-scoped CSP                                     |
 
 ### 2.2 Problems this revamp solves
 
@@ -97,7 +97,7 @@ Performance thresholds were fixed after the P0 measurement (owner accepted 2026-
 | Import cycles                                         | **2** (P0 audit)                                          | 0 (ratchet in `scripts/guards-baseline.json`)                                                      | CI                                          |
 | Forbidden dependencies (Radix, TanStack)              | 17 packages                                               | 0                                                                                                  | CI dependency guard                         |
 | Render parity vs. v1.3.0 (golden images)              | no suite                                                  | Within agreed tolerance on the golden set, both GPU backends                                       | Golden-image tests                          |
-| Coverage floors                                       | guideline only                                            | engine/shared-lib ≥ 90%, stores ≥ 80%, hooks ≥ 70%, UI ≥ 60%                                       | Vitest coverage                             |
+| Coverage floors                                       | guideline only                                            | engine/shared-lib ≥ 90%, stores ≥ 80%, hooks ≥ 70%, UI ≥ 60%                                       | `bun test` coverage                         |
 | Locale coverage                                       | English only                                              | 100% of message keys present in English and Indonesian                                             | CI completeness check                       |
 | Crash-free session rate                               | target > 99%                                              | See Q-06 — measurement conflicts with zero-egress                                                  | Opt-in diagnostics (Q-06)                   |
 | Time to first merged PR for a new engineer            | not measured                                              | ≤ 1 working day                                                                                    | Handover drill                              |
@@ -392,7 +392,7 @@ The plan is sequenced for **one developer**, driven by **performance first, then
 | A-05 | Browser targets are unchanged (confirmed, C-06).                                                                                                                                                                                                  |
 | A-06 | The UI ships in **English and Indonesian** (confirmed); English is the fallback locale.                                                                                                                                                           |
 | A-07 | **No enterprise or regulatory client** (confirmed). Security target: ASVS 5.0 Level 1 for applicable items and Level 2 for file/input, configuration, dependency and privacy controls.                                                            |
-| A-08 | bun (pnpm until 2026-12-16), Vitest, Playwright retained; additional tooling may be added (confirmed): Storybook, screenshot-based visual regression, axe-core, size-limit, Lighthouse CI.                                                        |
+| A-08 | bun (pnpm until 2026-12-16; `bun test` replaced Vitest on 2026-12-17), Playwright retained; additional tooling may be added (confirmed): Storybook, screenshot-based visual regression, axe-core, size-limit, Lighthouse CI.                      |
 | A-09 | Deliverables: eight documents plus this index, delivered in batches (confirmed).                                                                                                                                                                  |
 | A-10 | `training/auto-enhance-cnn/` is out of scope; only the model delivery contract is in scope.                                                                                                                                                       |
 | A-11 | No in-app telemetry of any kind (privacy pillar).                                                                                                                                                                                                 |

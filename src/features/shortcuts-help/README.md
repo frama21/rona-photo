@@ -38,12 +38,12 @@ Used by:
 Target layout is `tests/{unit-test,integration-test,e2e-test}`.
 
 - `bun run test:unit` / `bun run test:integration`
-- `bunx vitest run src/features/shortcuts-help`
+- `bun test --parallel src/features/shortcuts-help`
 - `bunx playwright test --project=flows src/features/shortcuts-help/tests/e2e-test`
 
 ## Removing this feature
 
-Delete `src/features/shortcuts-help/`. Modal and messages are discovered. This feature was verified removable with `node scripts/check-feature-removal.ts shortcuts-help`.
+Delete `src/features/shortcuts-help/`. Modal and messages are discovered. This feature was verified removable with `bun scripts/check-feature-removal.ts shortcuts-help`.
 
 Leftovers (harmless):
 

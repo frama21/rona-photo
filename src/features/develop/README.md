@@ -61,11 +61,11 @@ and `tests/e2e-test`.
 ```
 bun run test:unit
 bun run test:integration
-bunx vitest run src/features/develop
+bun test --parallel src/features/develop
 bunx playwright test --project=flows src/features/develop/tests/e2e-test
 ```
 
-Vitest includes `src/**/tests/{unit-test,integration-test}/**/*.test.{ts,tsx}`. The `flows` project also matches
+`bun test` picks up `src/**/tests/{unit-test,integration-test}/**/*.test.{ts,tsx}`. The `flows` project also matches
 `src/**/tests/e2e-test/**/*.spec.ts`.
 
 ## Removing this feature

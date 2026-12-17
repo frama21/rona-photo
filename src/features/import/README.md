@@ -43,12 +43,12 @@ Used by:
 Target layout is `tests/{unit-test,integration-test,e2e-test}`.
 
 - `bun run test:unit` / `bun run test:integration`
-- `bunx vitest run src/features/import`
+- `bun test --parallel src/features/import`
 - `bunx playwright test --project=flows src/features/import/tests/e2e-test`
 
 ## Removing this feature
 
-Deleting `src/features/import/` removes the modal and its messages without editing the app (both discovered by glob), but the app is left with dead entry points. It is not a clean removal. Check with `node scripts/check-feature-removal.ts import`.
+Deleting `src/features/import/` removes the modal and its messages without editing the app (both discovered by glob), but the app is left with dead entry points. It is not a clean removal. Check with `bun scripts/check-feature-removal.ts import`.
 
 Leftovers:
 
