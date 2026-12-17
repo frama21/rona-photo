@@ -47,6 +47,15 @@ describe("detectHorizonAngle", () => {
     expect(confidence).toBeGreaterThan(0.2)
   })
 
+  it.each([3, -7])("detects a %s degree horizon with a dark sky above a bright ground too", deg => {
+    const image = tiltedHorizon(deg)
+    for (let i = 0; i < image.data.length; i += 4)
+      image.data[i] = image.data[i + 1] = image.data[i + 2] = 250 - image.data[i]!
+    const { angle, confidence } = detectHorizonAngle(image)
+    expect(Math.abs(angle - deg)).toBeLessThanOrEqual(0.8)
+    expect(confidence).toBeGreaterThan(0.2)
+  })
+
   it("returns zero confidence for a flat image", () => {
     const { angle, confidence } = detectHorizonAngle(flatImage())
     expect(angle).toBe(0)

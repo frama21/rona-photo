@@ -133,6 +133,18 @@ describe("runEnhanceBatch", () => {
     expect(result).toMatchObject({ succeeded: ["a"], cancelled: true })
   })
 
+  it("skips a photo whose turn comes after the run was cancelled", async () => {
+    const controller = new AbortController()
+    const one = vi.fn(async (id: string) => ({ ok: true, imageId: id }))
+    // Cancelling from the progress callback lands between the loop's check and the photo's turn.
+    const result = await runEnhanceBatch(photos, one, {
+      signal: controller.signal,
+      onProgress: () => controller.abort()
+    })
+    expect(one).not.toHaveBeenCalled()
+    expect(result).toMatchObject({ succeeded: [], failed: 0, cancelled: true, modelMissing: false })
+  })
+
   it("turns each photo's progress into one fraction over the batch", async () => {
     const seen: Array<[number, string]> = []
     await runEnhanceBatch(

@@ -11,6 +11,7 @@ import { buildProjectDB } from "../../../../entities/project-db/helpers/build.he
 import { CURRENT_SCHEMA } from "../../../../entities/project-db/constants/migrate.constants"
 import { FakeDir } from "../../../../../test/fake-dir"
 import { makeImageRecord } from "../../../../../test/factories"
+import type { ImageRecord } from "../../../../entities/image-record"
 
 const kv = new Map<string, unknown>()
 const writeProjectDB = vi.fn(async (..._a: unknown[]) => ({ backedUp: true }))
@@ -127,6 +128,22 @@ describe("folder rules", () => {
     expect(await writeSidecarFiles(handle(dir), image, ".rona.json")).toBe(true)
     expect(JSON.parse((await dir.text("a.rona.json"))!)).toMatchObject({ app: "RONA", rating: 4 })
     expect(await dir.text("a.xmp")).toContain("xmpmeta")
+  })
+})
+
+describe("sidecars when the XMP cannot be made", () => {
+  it("still writes the RONA sidecar and reports it written", async () => {
+    const dir = new FakeDir("shoot")
+    // Settings without their groups: the XMP serializer throws, the RONA sidecar is plain JSON.
+    const image = {
+      ...makeImageRecord("a"),
+      fileName: "a.jpg",
+      relativePath: "a.jpg",
+      editSettings: {} as ImageRecord["editSettings"]
+    }
+    expect(await writeSidecarFiles(handle(dir), image, ".rona.json")).toBe(true)
+    expect(await dir.text("a.rona.json")).toContain('"app": "RONA"')
+    expect(await dir.text("a.xmp")).toBeNull()
   })
 })
 

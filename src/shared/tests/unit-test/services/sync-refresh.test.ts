@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "bun:test"
 import { mockModule } from "@/test/mock-module"
-import { waitUntil } from "@/test/wait"
+import { advanceTimers, waitUntil } from "@/test/wait"
 
 const images = [
   { id: "warm", isRaw: true },
@@ -62,5 +62,25 @@ describe("sync-refresh (Library thumbnails follow a batch sync, SRS-LIB sync)", 
     await waitUntil(() => expect(status.completeOperation).toHaveBeenCalled())
     expect(renderThumbnailNow).toHaveBeenCalledTimes(1)
     expect(useSyncRefreshStore.getState().status).toEqual({})
+  })
+
+  it("takes the done badge off after a while, unless the photo's status moved on", async () => {
+    const { useSyncRefreshStore } = await import("@/shared/services/processing/stores/sync-refresh.store")
+    const { emit } = await import("@/shared/events")
+    const { SYNC_DONE_BADGE_MS } = await import("@/shared/services/processing/constants")
+    catalog.projectId = "p"
+    useSyncRefreshStore.setState({ status: {} })
+    status.completeOperation.mockClear()
+    vi.useFakeTimers()
+    try {
+      emit("images-changed", { ids: ["warm", "cold"] })
+      for (let i = 0; i < 20 && status.completeOperation.mock.calls.length === 0; i++) await advanceTimers(1)
+      expect(useSyncRefreshStore.getState().status).toEqual({ warm: "done", cold: "done" })
+      useSyncRefreshStore.getState().set(["cold"], "pending") // synced again meanwhile
+      await advanceTimers(SYNC_DONE_BADGE_MS)
+      expect(useSyncRefreshStore.getState().status).toEqual({ cold: "pending" })
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

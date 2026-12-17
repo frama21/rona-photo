@@ -1,6 +1,7 @@
 /** A project opened from a moved folder has photos and edits but no thumbnails here (ADR-0027): they are rebuilt. */
 import { describe, it, expect, vi, beforeEach } from "bun:test"
 import { mockModule } from "@/test/mock-module"
+import { t } from "@/shared/i18n"
 import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 
 const files = new Map<string, Blob>()
@@ -165,5 +166,25 @@ describe("rebuildMissingAssets", () => {
     expect(await rebuildMissingAssets()).toBe(0)
     expect(warm).not.toHaveBeenCalled()
     expect(trim).toHaveBeenCalledWith("p")
+  })
+
+  it("prepares an edited RAW whose thumbnail is behind as a job of its own when nothing needs rebuilding", async () => {
+    open([img("a", { processed: true })])
+    files.set(key("thumbnails", "md", "a.jpg"), new Blob(["x"]))
+    expect(await rebuildMissingAssets()).toBe(0)
+    const job = useAppStore.getState().status.operations.find(o => o.id.startsWith("prepare-"))
+    expect(job).toMatchObject({ state: "running", stepIndex: 0 })
+    expect<unknown>(job?.steps).toEqual([t("import.import-dialog.step-prepare")])
+    expect(warm).toHaveBeenCalledWith(["a"], job!.id)
+    expect(useAppStore.getState().status.operations.some(o => o.id.startsWith("rebuild-"))).toBe(false)
+  })
+
+  it("ends the job and passes the error on when something unexpected stops the rebuild", async () => {
+    open([img("a"), img("b")])
+    getOriginalBlob.mockRejectedValue(new Error("storage went away"))
+    await expect(rebuildMissingAssets()).rejects.toThrow("storage went away")
+    const job = useAppStore.getState().status.operations.find(o => o.id.startsWith("rebuild-"))
+    expect(job).toMatchObject({ state: "done" })
+    expect(warm).not.toHaveBeenCalled()
   })
 })

@@ -67,4 +67,18 @@ describe("buildDiagnostics / formatDiagnostics (TC-134)", () => {
     expect(formatDiagnostics(bundle)).toContain("Non-default preferences: none")
     expect(formatDiagnostics(bundle)).not.toContain("Recent errors:")
   })
+
+  it("lists the export traces and the import timings of the session when there are some", async () => {
+    const bundle = await buildDiagnostics()
+    const text = formatDiagnostics({
+      ...bundle,
+      exportTraces: ["  - job 1a2b3c4d #0 jpeg 24.0 MP: ok"],
+      importTimings: ["scan 120 ms", "thumbs 800 ms"]
+    })
+    expect(text).toContain("Export traces:\n  - job 1a2b3c4d #0 jpeg 24.0 MP: ok")
+    expect(text).toContain("Import timings (this session):\n  scan 120 ms\n  thumbs 800 ms")
+    const quiet = formatDiagnostics({ ...bundle, exportTraces: [], importTimings: [] })
+    expect(quiet).not.toContain("Export traces:")
+    expect(quiet).not.toContain("Import timings")
+  })
 })

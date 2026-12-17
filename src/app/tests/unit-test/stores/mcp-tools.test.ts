@@ -44,6 +44,12 @@ describe("reads", () => {
     for (const m of ["list_photos", "list_presets"]) expect((await call(m)).error?.code, m).toBe("NO_PROJECT")
   })
 
+  it("get_status names the open project", async () => {
+    expect((await call("get_status")).data).toMatchObject({
+      project: { id: "p1", name: "Test", photos: 3, mode: "opfs" }
+    })
+  })
+
   it("lists, filters and pages", async () => {
     useAppStore.getState().catalog.setRating(["a", "b"], 4)
     useAppStore.getState().catalog.setFlag(["a"], "pick")
@@ -130,6 +136,26 @@ describe("edits", () => {
     expect((await call("apply_preset", { photos: ["a"], preset: "nope" })).error?.code).toBe("NOT_FOUND")
   })
 
+  it("dry runs of apply_preset and set_adjustments say what they would touch and change nothing", async () => {
+    expect(
+      (await call("apply_preset", { photos: ["a", "b"], preset: "Warm Sunset", dry_run: true })).data
+    ).toMatchObject({
+      dry_run: true,
+      preset: "Warm Sunset",
+      photos: 2,
+      paths: ["a.jpg", "b.jpg"]
+    })
+    expect(
+      (await call("set_adjustments", { photos: ["a"], settings: { exposure: 1 }, dry_run: true })).data
+    ).toMatchObject({
+      dry_run: true,
+      photos: 1,
+      keys: ["exposure"],
+      paths: ["a.jpg"]
+    })
+    expect([img("a").editSettings.exposure, img("a").editSettings.contrast, img("a").history]).toEqual([0, 0, []])
+  })
+
   it("clamps adjustments, merges nested ones and keeps the rest", async () => {
     await call("set_adjustments", { photos: ["a"], settings: { exposure: 99, vignette: { amount: -20 } } })
     const s = img("a").editSettings
@@ -212,6 +238,15 @@ describe("export", () => {
     const r = await call("export_photos", { photos: ["a"] })
     expect(r.data).toMatchObject({ exported: 0, failed: [{ path: "a-edit.jpg" }] })
     expect(progress).toHaveBeenCalledWith(0.5, "Photo 1 of 1 - 5s left")
+  })
+
+  it("turns a failure while exporting into a tool error", async () => {
+    plan.mockResolvedValue({ files: [{ imageId: "a", path: "a-edit.jpg", exists: false }], folder: "" })
+    run.mockRejectedValue(Object.assign(new Error("disk full"), { code: "FAILED" }))
+    expect((await call("export_photos", { photos: ["a"] })).error).toMatchObject({
+      code: "FAILED",
+      message: "disk full"
+    })
   })
 
   it("passes the export module's own errors on", async () => {

@@ -174,6 +174,15 @@ describe("what a record brings along", () => {
     expect(record.history).toHaveLength(1)
   })
 
+  it("leaves the record alone when an XMP sidecar cannot be read", async () => {
+    const record = makeImageRecord("a")
+    const unreadable = Object.assign(new File(["x"], "a.xmp"), {
+      text: () => Promise.reject(new Error("read failed"))
+    })
+    await applySidecarFiles(record, { xmp: unreadable }, rules)
+    expect([record.processed, record.history]).toEqual([makeImageRecord("a").processed, []])
+  })
+
   it("erases the browser's copy of an original, and both places of an enhanced DNG", async () => {
     deleteOriginal.mockClear()
     const image = { ...makeImageRecord("a"), relativePath: "day/a.cr3" }

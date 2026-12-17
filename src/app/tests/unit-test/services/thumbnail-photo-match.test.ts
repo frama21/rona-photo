@@ -25,9 +25,8 @@ await mockModule("@/core/storage/services/storage.service", () => ({
   }
 }))
 const linear = { value: null as unknown }
-await mockModule("@/shared/services/processing/services/linear-cache.service", () => ({
-  loadCachedLinear: async () => linear.value
-}))
+const loadCachedLinear = vi.fn(async () => linear.value)
+await mockModule("@/shared/services/processing/services/linear-cache.service", () => ({ loadCachedLinear }))
 const warmEditSource = vi.fn(async () => true)
 await mockModule("@/shared/services/processing/services/preview-loader.service", () => ({ warmEditSource }))
 await mockModule("@/shared/services/catalog/helpers/import-profile.helpers", () => ({
@@ -224,5 +223,64 @@ describe("a project switch while a thumbnail is rendered", () => {
     expect(await waiting).toBe(false)
     expect(rendered).toHaveLength(1)
     await waitUntil(() => expect(disposeRenderer).toHaveBeenCalledTimes(1))
+  })
+})
+
+describe("thumbnails wanted by cells that come and go", () => {
+  /**
+   * An edited RAW (its match tried, a linear source cached) whose thumbnail is behind the record.
+   * @param id - The photo id.
+   * @returns The record.
+   */
+  async function behind(id: string) {
+    const image: Record<string, unknown> = { ...(await raw()), id, photoMatchVersion: 1, processed: true }
+    ;(image.editSettings as { exposure: number }).exposure = 0.7
+    return image
+  }
+
+  it("a photo left on its camera JPEG is looked at again only after invalidateThumbnail", async () => {
+    vi.useFakeTimers()
+    try {
+      // An unedited, unmatched RAW with no linear source: left on its camera JPEG
+      const image = await raw()
+      ;(image.editSettings as { exposure: number }).exposure = 0.7
+      linear.value = null
+      state.catalog.images = [image]
+      const { requestThumbnail, invalidateThumbnail } = await load()
+      requestThumbnail(image as never)
+      await advanceTimers(1000)
+      const first = loadCachedLinear.mock.calls.length
+      expect(first).toBeGreaterThan(0)
+      requestThumbnail(image as never)
+      await advanceTimers(1000)
+      expect(loadCachedLinear).toHaveBeenCalledTimes(first)
+      invalidateThumbnail(image as never)
+      await advanceTimers(1000)
+      expect(loadCachedLinear.mock.calls.length).toBeGreaterThan(first)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("a cell that scrolled away before its turn is skipped, the ones still on screen are rendered", async () => {
+    vi.useFakeTimers()
+    try {
+      let finish!: () => void
+      rendering = new Promise(res => (finish = res))
+      state.catalog.images = [await behind("a"), await behind("b"), await behind("c")]
+      const { requestThumbnail, releaseThumbnail } = await load()
+      requestThumbnail(state.catalog.images[0] as never)
+      await advanceTimers(200)
+      expect(rendered).toHaveLength(1) // a is being rendered
+      requestThumbnail(state.catalog.images[1] as never)
+      requestThumbnail(state.catalog.images[2] as never)
+      releaseThumbnail("b")
+      releaseThumbnail("unknown") // never requested: nothing to balance
+      finish()
+      await advanceTimers(2000)
+      expect(rendered.map(r => (r as { id: string }).id)).toEqual(["a", "c"])
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

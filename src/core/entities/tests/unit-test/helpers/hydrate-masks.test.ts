@@ -67,4 +67,22 @@ describe("hydrateMasks", () => {
       ["ai-subject", null]
     ])
   })
+
+  it("gives a brush stroke without a point list no points", () => {
+    const out = hydrateMasks([{ kind: "brush", strokes: [{ points: "not a list", size: 0.2 }] }], makeId)
+    expect((out[0] as { strokes: Array<{ points: unknown[]; size: number }> }).strokes).toMatchObject([
+      { points: [], size: 0.2 }
+    ])
+  })
+
+  it("keeps a known combine mode and falls back to new for an unknown one", () => {
+    const out = hydrateMasks(
+      [
+        { kind: "linear", combineMode: "subtract" },
+        { kind: "linear", combineMode: "xor" }
+      ],
+      makeId
+    )
+    expect(out.map(m => m.combineMode)).toEqual(["subtract", "new"])
+  })
 })

@@ -13,15 +13,17 @@ const catalog = {
   rebuildMissingAssets: vi.fn(async () => 0),
   getRecentProjects: vi.fn(async () => [] as unknown[]),
   attachSidecars: vi.fn((f: unknown[]) => f),
-  leaveProject: vi.fn(async () => "free" as "free" | "stopped" | "stay")
+  leaveProject: vi.fn(async () => "free" as "free" | "stopped" | "stay"),
+  isImporting: vi.fn(() => false)
 }
+const scanDirectory = vi.fn(async () => ["a.jpg"] as unknown[])
 const toast = vi.fn()
 await mockModule("@/shared/services/catalog", () => catalog)
 await mockModule("@/shared/services/catalog/services/project-registry.service", () => ({
   getRecentProjects: catalog.getRecentProjects
 }))
 await mockModule("@/core/storage/helpers/filesystem-api.helpers", () => ({
-  scanDirectory: vi.fn(async () => ["a.jpg"]),
+  scanDirectory,
   fileExtension: (n: string) => n.split(".").pop()?.toLowerCase() ?? "",
   sidecarInfo: () => null
 }))
@@ -195,5 +197,160 @@ describe("Welcome project actions", () => {
     await dropPhotosAsProject([file], [Promise.resolve(null)])
     expect(catalog.openProjectFromDirectory).not.toHaveBeenCalled()
     expect(catalog.createOpfsProject).toHaveBeenCalledWith("My Photos")
+  })
+
+  it("Open folder with no photos in it says so and imports nothing", async () => {
+    catalog.openProjectFromDirectory.mockResolvedValueOnce({ kind: "new", projectId: "p1", handle: {} })
+    scanDirectory.mockResolvedValueOnce([])
+    await openFolderProject()
+    expect(catalog.importFiles).not.toHaveBeenCalled()
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "info", title: "No photos found in this folder" })
+    )
+  })
+
+  it("Open folder reports how many files failed, and a failing import as an error", async () => {
+    useAppStore.setState(s => void (s.catalog.projectId = "p1"))
+    catalog.openProjectFromDirectory.mockResolvedValue({ kind: "new", projectId: "p1", handle: {} })
+    catalog.importFiles.mockResolvedValueOnce({ imported: 1, errors: [{}, {}] })
+    await openFolderProject()
+    expect(toast).toHaveBeenLastCalledWith(
+      expect.objectContaining({ type: "success", description: expect.stringContaining("2") })
+    )
+    catalog.importFiles.mockRejectedValueOnce(new Error("disk full"))
+    await openFolderProject()
+    expect(toast).toHaveBeenLastCalledWith(expect.objectContaining({ type: "error", description: "disk full" }))
+    expect(useWelcomeStore.getState().busy).toBe(false)
+    catalog.openProjectFromDirectory.mockReset()
+    catalog.openProjectFromDirectory.mockResolvedValue(null)
+  })
+
+  it("Open folder stops quietly when the project was closed during the import", async () => {
+    useAppStore.setState(s => void (s.catalog.projectId = "other"))
+    catalog.openProjectFromDirectory.mockResolvedValueOnce({ kind: "new", projectId: "p1", handle: {} })
+    await openFolderProject()
+    expect(catalog.importFiles).toHaveBeenCalledTimes(1)
+    expect(catalog.adoptCatalogAfterImport).not.toHaveBeenCalled()
+    expect(toast).not.toHaveBeenCalled()
+  })
+
+  it("a restored folder with nothing new imports nothing, and reports failed files when some fail", async () => {
+    useAppStore.setState(s => void (s.catalog.projectId = "p1"))
+    const reconcile = { toImport: [] as string[], restored: 3, edited: 0, relinked: 0, missing: 0 }
+    catalog.openProjectFromDirectory.mockResolvedValueOnce({
+      kind: "restored",
+      projectId: "p1",
+      readOnly: false,
+      reconcile
+    })
+    await openFolderProject()
+    expect(catalog.importFiles).not.toHaveBeenCalled()
+    expect(catalog.adoptCatalogAfterImport).not.toHaveBeenCalled()
+    expect(catalog.rebuildMissingAssets).toHaveBeenCalled()
+    expect(toast).toHaveBeenLastCalledWith(expect.objectContaining({ type: "success", description: undefined }))
+    catalog.openProjectFromDirectory.mockResolvedValueOnce({
+      kind: "restored",
+      projectId: "p1",
+      readOnly: false,
+      reconcile: { ...reconcile, toImport: ["x.jpg"] }
+    })
+    catalog.importFiles.mockResolvedValueOnce({ imported: 0, errors: [{}] })
+    await openFolderProject()
+    expect(toast).toHaveBeenLastCalledWith(
+      expect.objectContaining({ type: "success", description: expect.stringContaining("1") })
+    )
+  })
+
+  it("a restored folder closed during the import is left alone", async () => {
+    useAppStore.setState(s => void (s.catalog.projectId = "other"))
+    const reconcile = { toImport: ["x.jpg"], restored: 3, edited: 0, relinked: 0, missing: 0 }
+    catalog.openProjectFromDirectory.mockResolvedValueOnce({
+      kind: "restored",
+      projectId: "p1",
+      readOnly: false,
+      reconcile
+    })
+    await openFolderProject()
+    expect(catalog.adoptCatalogAfterImport).not.toHaveBeenCalled()
+    expect(catalog.rebuildMissingAssets).not.toHaveBeenCalled()
+  })
+
+  it("New project that cannot be created says why", async () => {
+    catalog.createOpfsProject.mockRejectedValueOnce(new Error("quota"))
+    await createBrowserProject("Trip")
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type: "error", description: "quota" }))
+    expect(useAppStore.getState().ui.importDialogOpen).toBe(false)
+    expect(useWelcomeStore.getState().busy).toBe(false)
+  })
+
+  it("going back to the project that is still importing returns to the Library without reopening it", async () => {
+    useAppStore.setState(s => void (s.catalog.projectId = "p1"))
+    catalog.isImporting.mockReturnValueOnce(true)
+    await openRecentProject("p1")
+    expect(useAppStore.getState().ui.view).toBe("library")
+    expect(catalog.openProject).not.toHaveBeenCalled()
+  })
+
+  it("a recent project that throws while opening reports the error", async () => {
+    catalog.openProject.mockRejectedValueOnce(new Error("locked"))
+    await openRecentProject("p2")
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type: "error", description: "locked" }))
+    expect(catalog.rebuildMissingAssets).not.toHaveBeenCalled()
+  })
+
+  it("a recent project that opens rebuilds the assets the browser may have lost", async () => {
+    await openRecentProject("p2")
+    expect(catalog.rebuildMissingAssets).toHaveBeenCalled()
+  })
+
+  it("delete confirms success with a toast, and a failing delete reports the error; both refresh the list", async () => {
+    const project = { id: "p1", name: "Trip", imageCount: 1, lastOpenedAt: "" } as never
+    await deleteRecentProject(project)
+    expect(toast).toHaveBeenLastCalledWith(expect.objectContaining({ type: "success" }))
+    catalog.deleteProjectById.mockRejectedValueOnce(new Error("busy"))
+    catalog.getRecentProjects.mockClear()
+    await deleteRecentProject(project)
+    expect(toast).toHaveBeenLastCalledWith(expect.objectContaining({ type: "error", description: "busy" }))
+    expect(catalog.getRecentProjects).toHaveBeenCalled()
+  })
+
+  it("Rename project that throws reports the error", async () => {
+    const project = { id: "p1", name: "Bookparty", mode: "directory" as const, imageCount: 3, lastOpenedAt: "" }
+    catalog.renameProjectById.mockRejectedValueOnce(new Error("denied"))
+    await renameRecentProject(project)
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type: "error", description: "denied" }))
+  })
+
+  it("a drop with no importable photo says so and creates no project", async () => {
+    const file = new File(["x"], "notes.txt", { type: "text/plain" })
+    await dropPhotosAsProject([file], [])
+    expect(catalog.createOpfsProject).not.toHaveBeenCalled()
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "info", title: "No photos found in what you dropped" })
+    )
+  })
+
+  it("loose dropped photos are imported into a new browser project and the outcome is reported", async () => {
+    const file = new File(["x"], "a.jpg", { type: "image/jpeg" })
+    useAppStore.setState(s => void (s.catalog.projectId = "p9"))
+    catalog.createOpfsProject.mockResolvedValue("p9" as never)
+    catalog.importFiles.mockResolvedValueOnce({ imported: 1, errors: [{}] })
+    await dropPhotosAsProject([file])
+    expect(catalog.importFiles).toHaveBeenCalledWith([expect.objectContaining({ file })], { projectId: "p9" })
+    expect(toast).toHaveBeenLastCalledWith(
+      expect.objectContaining({ type: "success", description: expect.stringContaining("1") })
+    )
+    await dropPhotosAsProject([file])
+    expect(toast).toHaveBeenLastCalledWith(expect.objectContaining({ type: "success", description: undefined }))
+    // closed during the import: no toast
+    toast.mockClear()
+    useAppStore.setState(s => void (s.catalog.projectId = "other"))
+    await dropPhotosAsProject([file])
+    expect(toast).not.toHaveBeenCalled()
+    // a project that cannot be created
+    catalog.createOpfsProject.mockRejectedValueOnce(new Error("quota"))
+    await dropPhotosAsProject([file])
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type: "error", description: "quota" }))
+    catalog.createOpfsProject.mockResolvedValue(undefined as never)
   })
 })

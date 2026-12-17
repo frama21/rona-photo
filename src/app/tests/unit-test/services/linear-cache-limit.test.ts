@@ -9,8 +9,18 @@ const state = {
 }
 await mockModule("@/app/stores", () => ({ useAppStore: { getState: () => state } }))
 const deleted: string[] = []
+/** The cached linear file the storage holds, and what decoding it gives. */
+const cached = { blob: null as Blob | null, reads: [] as string[] }
+const decoded = { value: null as unknown }
+await mockModule("@/core/codecs/decode/services", () => ({
+  decodeLinearCacheOffThread: async () => decoded.value
+}))
 await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
+    readAsset: async (_p: string, kind: string, name: string) => {
+      cached.reads.push(`${kind}/${name}`)
+      return cached.blob
+    },
     deleteAsset: async (_p: string, _k: string, name: string) => {
       deleted.push(name)
     }
@@ -24,6 +34,7 @@ beforeEach(() => {
   unstubAllGlobals() // first: a test may have replaced `localStorage`
   resetModules()
   deleted.length = 0
+  cached.reads.length = 0
   localStorage.clear()
   state.catalog.images = []
   state.catalog.projectId = "p"
@@ -134,5 +145,24 @@ describe("trimLinearCache — several uses at the same time", () => {
     const { trimLinearCache } = await load()
     await trimLinearCache("p", "a")
     expect(localStorage.getItem(KEY)).toBeNull()
+  })
+})
+
+describe("loadCachedLinear", () => {
+  it("gives the decoded linear source of a RAW and counts the read as a use for the limit", async () => {
+    cached.blob = new Blob(["lin"])
+    decoded.value = { kind: "linear", width: 4, height: 2 }
+    localStorage.setItem(KEY, JSON.stringify(["old"]))
+    const { loadCachedLinear, trimLinearCache } = await load()
+    expect(await loadCachedLinear("p", { id: "r7" } as never)).toBe(decoded.value as never)
+    expect(cached.reads).toEqual(["previews/r7-pv2.lin"])
+    await trimLinearCache("p") // runs after the trim the read started
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual(["old", "r7"])
+  })
+
+  it("gives null for a photo without a cached file", async () => {
+    cached.blob = null
+    const { loadCachedLinear } = await load()
+    expect(await loadCachedLinear("p", { id: "r8" } as never)).toBeNull()
   })
 })

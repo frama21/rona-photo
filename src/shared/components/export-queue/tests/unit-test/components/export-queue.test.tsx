@@ -55,7 +55,8 @@ describe("ExportQueueSheet", () => {
     expect(share).toHaveBeenCalledWith({ files: [expect.objectContaining({ name: "a.jpg" })] })
     expect(screen.getByText("Saved")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Share b.jpg" }))
-    await waitFor(() => expect(screen.queryByRole("button", { name: /Share next/ })).toBeNull())
+    // Compare the text, not the element: a failed `toBeNull()` makes bun print the whole DOM node with its React fibers (about 3 s).
+    await waitFor(() => expect(screen.queryByRole("button", { name: /Share next/ })?.textContent).toBeUndefined())
     expect(screen.getAllByText("Saved")).toHaveLength(2)
   })
 

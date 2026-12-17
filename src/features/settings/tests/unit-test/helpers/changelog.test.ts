@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test"
-import { parseChangelog, parseInline } from "../../../helpers"
+import { formatReleaseDate, parseChangelog, parseInline } from "../../../helpers"
 import { CHANGELOG_RAW } from "../../../constants"
 
 const DOC = `# Changelog
@@ -53,5 +53,12 @@ describe("parseInline", () => {
   })
   it("never treats markup as html", () => {
     expect(parseInline("<b>x</b>")).toEqual([{ kind: "text", text: "<b>x</b>" }])
+  })
+})
+
+describe("formatReleaseDate", () => {
+  it("writes a release date as short month, day and year, whatever the local time zone", () => {
+    expect(formatReleaseDate("2026-09-30")).toBe("Sep 30, 2026")
+    expect(formatReleaseDate("2026-01-01")).toBe("Jan 1, 2026")
   })
 })

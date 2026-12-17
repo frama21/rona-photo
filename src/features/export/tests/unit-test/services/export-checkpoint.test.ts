@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it } from "bun:test"
-import { advanceCheckpoint, readExportCheckpoint, writeExportCheckpoint } from "@/features/export/services"
+import { stubGetter, unstubAllGlobals } from "@/test/globals"
+import {
+  advanceCheckpoint,
+  pendingExportJobId,
+  readExportCheckpoint,
+  writeExportCheckpoint
+} from "@/features/export/services"
 import { effectiveExportSettings } from "@/features/export/helpers"
 import type { ExportCheckpoint } from "@/features/export/types"
 import type { ExportSettings } from "@/core/entities/preset"
@@ -13,7 +19,10 @@ const cp: ExportCheckpoint = {
   destinationKind: "share"
 }
 
-afterEach(() => writeExportCheckpoint(null))
+afterEach(() => {
+  unstubAllGlobals()
+  writeExportCheckpoint(null)
+})
 
 describe("export checkpoint", () => {
   it("resumes from the first unfinished photo, in batch order", () => {
@@ -37,6 +46,23 @@ describe("export checkpoint", () => {
     expect(readExportCheckpoint()).toBeNull()
     writeExportCheckpoint({ ...cp, remaining: [] })
     expect(readExportCheckpoint()).toBeNull()
+  })
+})
+
+describe("export checkpoint — storage and the pending job", () => {
+  it("names the batch a reload interrupted, and none when nothing is pending", () => {
+    expect(pendingExportJobId()).toBeNull()
+    writeExportCheckpoint(cp)
+    expect(pendingExportJobId()).toBe("j")
+  })
+
+  it("tolerates blocked storage: nothing is saved and nothing throws", () => {
+    stubGetter(globalThis, "sessionStorage", () => {
+      throw new DOMException("blocked", "SecurityError")
+    })
+    expect(() => writeExportCheckpoint(cp)).not.toThrow()
+    expect(readExportCheckpoint()).toBeNull()
+    expect(pendingExportJobId()).toBeNull()
   })
 })
 

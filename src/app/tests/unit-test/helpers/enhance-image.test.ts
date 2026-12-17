@@ -44,8 +44,9 @@ await mockModule("@/core/codecs/decode/helpers", () => ({
   generateThumbnails: async () => ["sm", "md", "lg", "preview"].map(name => ({ name, blob: new Blob([name]) }))
 }))
 const bitmap = { close: vi.fn() } as unknown as ImageBitmap
+const loadEditBitmap = vi.fn<(image: unknown) => Promise<ImageBitmap | null>>(async () => bitmap)
 await mockModule("@/shared/services/catalog", () => ({
-  loadEditBitmap: async () => bitmap,
+  loadEditBitmap: (image: unknown) => loadEditBitmap(image),
   evictEditBitmap: vi.fn()
 }))
 
@@ -77,10 +78,26 @@ function open(id: string, photoId = "a") {
 beforeEach(() => {
   runs.length = 0
   assets.clear()
+  loadEditBitmap.mockReset().mockResolvedValue(bitmap)
   mocked(bitmap.close).mockClear()
   stubGlobal("createImageBitmap", async () => ({ close: vi.fn() }))
   useAppStore.setState(useAppStore.getInitialState(), true)
   open("p1")
+})
+
+describe("a photo that cannot be enhanced", () => {
+  it("counts a source that fails to load as failed and leaves the catalog as it was", async () => {
+    loadEditBitmap.mockRejectedValue(new Error("decode crashed"))
+    expect(await enhanceImages([photo()], denoise, "duplicate")).toEqual({
+      succeeded: [],
+      failed: 1,
+      modelMissing: false,
+      cancelled: false
+    })
+    expect(runs).toHaveLength(0) // the model never ran
+    expect(cat().images.map(i => i.id)).toEqual(["a"])
+    expect([...assets.keys()]).toEqual([])
+  })
 })
 
 describe("7: what happens while AI Enhance runs", () => {

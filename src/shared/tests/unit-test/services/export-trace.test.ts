@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import {
   clearExportRunning,
   clearExportTraces,
@@ -13,6 +14,7 @@ import {
 import { MAX_EXPORT_TRACES } from "@/shared/constants"
 
 afterEach(() => {
+  unstubAllGlobals()
   clearExportTraces()
   clearExportRunning()
 })
@@ -50,5 +52,26 @@ describe("export trace recorder", () => {
       "  - job abcdef12 #1 jpeg 48.8 MP: failed",
       "      render-band 3/48 +10ms 5ms 150 MB webgl2 tile 512"
     ])
+  })
+})
+
+describe("blocked session storage", () => {
+  const blocked = {
+    getItem: () => {
+      throw new DOMException("denied", "SecurityError")
+    },
+    setItem: () => {
+      throw new DOMException("denied", "SecurityError")
+    },
+    removeItem: () => {
+      throw new DOMException("denied", "SecurityError")
+    }
+  }
+
+  it("loses only the after-crash notice: marking and clearing do not throw, and nothing is reported as unfinished", () => {
+    stubGlobal("sessionStorage", blocked)
+    expect(() => markExportRunning("job-1", 3)).not.toThrow()
+    expect(() => clearExportRunning()).not.toThrow()
+    expect(readUnfinishedExport()).toBeNull()
   })
 })
