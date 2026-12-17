@@ -2,12 +2,37 @@
 
 import { useEffect } from "react"
 import { Check, TriangleAlert, X } from "lucide-react"
-import { useAppStore } from "@/app/stores"
+import { useAppStore, type DbSaveStatus } from "@/app/stores"
 import { visibleImages } from "@/shared/services/catalog"
 import { storageBackend } from "@/core/storage/services"
 import { Badge, IconTooltip, Spinner, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { SAVE_LABEL } from "./constants"
+
+/**
+ * The save state while no job runs: a spinner and "Saving…", else an icon (failed or saved) and the label.
+ * @param props - `status`: the database save status.
+ * @returns The state, inside the status line.
+ */
+function SaveState({ status }: Readonly<{ status: DbSaveStatus }>) {
+  const t = useT()
+  if (status === "saving")
+    return (
+      <>
+        <Spinner />
+        <span>{t("shell.save-status.saving")}</span>
+      </>
+    )
+  let icon = null
+  if (status === "error") icon = <TriangleAlert className="size-3.5 text-status-error" aria-hidden="true" />
+  else if (status === "saved") icon = <Check className="size-3.5 text-status-success" aria-hidden="true" />
+  return (
+    <>
+      {icon}
+      <span className={status === "error" ? "text-status-error" : undefined}>{t(SAVE_LABEL[status])}</span>
+    </>
+  )
+}
 
 /**
  * Activity at the left (the only place for the save state and running work on a desktop: a check and "Saved" when
@@ -64,22 +89,8 @@ export function StatusBar() {
               </IconTooltip>
             )}
           </>
-        ) : dbSaveStatus === "saving" ? (
-          <>
-            <Spinner />
-            <span>{t("shell.save-status.saving")}</span>
-          </>
         ) : (
-          <>
-            {dbSaveStatus === "error" ? (
-              <TriangleAlert className="size-3.5 text-status-error" aria-hidden="true" />
-            ) : dbSaveStatus === "saved" ? (
-              <Check className="size-3.5 text-status-success" aria-hidden="true" />
-            ) : null}
-            <span className={dbSaveStatus === "error" ? "text-status-error" : undefined}>
-              {t(SAVE_LABEL[dbSaveStatus])}
-            </span>
-          </>
+          <SaveState status={dbSaveStatus} />
         )}
       </span>
       <span className="ml-auto flex items-center gap-4 tabular-nums">

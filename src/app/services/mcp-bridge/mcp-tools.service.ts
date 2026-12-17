@@ -331,9 +331,10 @@ const exportPhotos: McpToolHandler = async (params, ctx) => {
   const stop = followExport(ctx)
   try {
     const r = await runBridgeExport(found, p)
+    const failedNote = r.failed.length ? `, ${r.failed.length} failed` : ""
     const out: McpToolOutcome = {
       data: { exported: r.exported, failed: r.failed, cancelled: r.cancelled, files: r.files.slice(0, 50) },
-      summary: `exported ${r.exported}${r.failed.length ? `, ${r.failed.length} failed` : ""}`
+      summary: `exported ${r.exported}${failedNote}`
     }
     return out
   } catch (err) {

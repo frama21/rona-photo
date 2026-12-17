@@ -15,7 +15,8 @@ export function configureCore(): void {
     timing.dev = {
       sample: s => {
         const g = globalThis as unknown as { __ronaImportPerf?: (typeof s)[] }
-        ;(g.__ronaImportPerf ??= []).push(s)
+        g.__ronaImportPerf ??= []
+        g.__ronaImportPerf.push(s)
       },
       mark: name => performance.mark(`import:${name}`)
     }

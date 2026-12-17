@@ -1,6 +1,7 @@
 import type { GpuPreference } from "@/core/render"
 import type { CropGuide, EditSettings, PanelKey } from "@/core/entities/edit-settings"
 import type { ShortcutAction, ShortcutBinding, ShortcutOverrides } from "@/app/config"
+import type { CatalogStatus } from "@/core/entities/catalog"
 import type { ColorLabel, Flag, ImageRecord, Rating } from "@/core/entities/image-record"
 import type { ExportPreset, Preset } from "@/core/entities/preset"
 import type {
@@ -16,6 +17,9 @@ import type {
 // ---------------------------------------------------------------------------
 
 export type CatalogView = "grid" | "loupe" | "compare" | "survey"
+/** The shared catalog as read: `none` when the project has no `.creative-suite.json`. */
+export type SharedCatalogStatus = "none" | CatalogStatus
+
 export type SortField = "captureDate" | "importDate" | "fileName" | "rating" | "editTime" | "custom"
 export type SortDirection = "asc" | "desc"
 export type ThumbSizeSetting = "small" | "medium" | "large"
@@ -66,7 +70,7 @@ export interface CatalogSlice {
   /** Photos no copy of which could be read from a damaged database (it then opens read-only). */
   photosMissing: number
   /** The shared catalog `.creative-suite.json`: `readonly`/`corrupt` is shown but never written (ADR-0045). */
-  catalogStatus: "none" | "valid" | "readonly" | "corrupt"
+  catalogStatus: SharedCatalogStatus
 
   selectedImageIds: string[]
   activeImageId: string | null

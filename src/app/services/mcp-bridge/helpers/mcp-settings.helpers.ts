@@ -2,6 +2,33 @@ import { createDefaultEditSettings, type EditSettings } from "@/core/entities/ed
 import { isObj, type McpParsed } from "@/core/entities/mcp-bridge"
 
 /**
+ * A failed check.
+ * @param message - What is wrong.
+ * @returns The failure.
+ */
+const wrong = (message: string): McpParsed<unknown> => ({ ok: false, message })
+
+/**
+ * Checks one value of a patch against the kind of the value it replaces: an object merges, a list or a number or any
+ * other scalar is replaced when it has the same kind.
+ * @param current - The current value (from the template).
+ * @param value - The untrusted new value.
+ * @param where - The dotted path, for messages.
+ * @returns The value to keep, or what is wrong.
+ */
+function foldValue(current: unknown, value: unknown, where: string): McpParsed<unknown> {
+  if (isObj(current)) return isObj(value) ? fold(current, value, where) : wrong(`"${where}" must be an object`)
+  if (Array.isArray(current))
+    return Array.isArray(value) ? { ok: true, value } : wrong(`"${where}" must be a list`)
+  if (current === null || current === undefined) return wrong(`"${where}" cannot be set here (use the app)`)
+  if (typeof current === "number")
+    return typeof value === "number" && Number.isFinite(value)
+      ? { ok: true, value }
+      : wrong(`"${where}" must be a number`)
+  return typeof value === typeof current ? { ok: true, value } : wrong(`"${where}" must be a ${typeof current}`)
+}
+
+/**
  * Folds a patch into a template of the same shape, key by key: nested objects merge, everything else is replaced when it
  * has the same kind of value. Unknown keys and values of the wrong kind are rejected.
  * @param base - The current values (not changed).
@@ -14,24 +41,9 @@ function fold(base: unknown, patch: Record<string, unknown>, path: string): McpP
   for (const [key, value] of Object.entries(patch)) {
     const where = path ? `${path}.${key}` : key
     if (!Object.hasOwn(out, key)) return { ok: false, message: `unknown setting "${where}"` }
-    const current = out[key]
-    if (isObj(current)) {
-      if (!isObj(value)) return { ok: false, message: `"${where}" must be an object` }
-      const inner = fold(current, value, where)
-      if (!inner.ok) return inner
-      out[key] = inner.value
-    } else if (Array.isArray(current)) {
-      if (!Array.isArray(value)) return { ok: false, message: `"${where}" must be a list` }
-      out[key] = value
-    } else if (current === null || current === undefined) {
-      return { ok: false, message: `"${where}" cannot be set here (use the app)` }
-    } else if (typeof current === "number") {
-      if (typeof value !== "number" || !Number.isFinite(value))
-        return { ok: false, message: `"${where}" must be a number` }
-      out[key] = value
-    } else if (typeof value !== typeof current) {
-      return { ok: false, message: `"${where}" must be a ${typeof current}` }
-    } else out[key] = value
+    const checked = foldValue(out[key], value, where)
+    if (!checked.ok) return checked
+    out[key] = checked.value
   }
   return { ok: true, value: out }
 }

@@ -103,7 +103,7 @@ export function startBridge(opts: BridgeOptions): Bridge {
     ws.on("message", raw => {
       let msg
       try {
-        msg = parseTabMessage(JSON.parse(String(raw)))
+        msg = parseTabMessage(JSON.parse(String(raw as Buffer)))
       } catch {
         return
       }

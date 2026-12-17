@@ -15,7 +15,7 @@ try {
     accentColor?: string
     density?: string
     reduceMotion?: boolean
-  } | null = stored ? (JSON.parse(stored).state || {}).ui : null
+  } | null = stored ? JSON.parse(stored).state?.ui : null
   const root = document.documentElement
   // <html lang> before first paint (SRS-I18-004): the stored language, else the browser's first supported one.
   let lang: string | null = ui && (ui.locale === "id" || ui.locale === "en") ? ui.locale : null

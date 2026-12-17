@@ -44,13 +44,17 @@ export function watchRuntimeErrors(): () => void {
    * @param e - The event.
    * @returns Nothing.
    */
-  const onError = (e: ErrorEvent) => void report(e.error ?? e.message)
+  const onError = (e: ErrorEvent) => {
+    report(e.error ?? e.message)
+  }
   /**
    * A promise rejected with nobody listening.
    * @param e - The event.
    * @returns Nothing.
    */
-  const onRejection = (e: PromiseRejectionEvent) => void report(e.reason)
+  const onRejection = (e: PromiseRejectionEvent) => {
+    report(e.reason)
+  }
   window.addEventListener("error", onError)
   window.addEventListener("unhandledrejection", onRejection)
   return () => {

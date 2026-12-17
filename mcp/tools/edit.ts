@@ -51,7 +51,7 @@ export function registerEditTools(ctx: ToolContext): void {
     async (args, extra) =>
       run("apply_preset", args, async () => {
         const data = await tab("apply_preset", args, extra)
-        return { data, summary: String(data.preset ?? "preset") }
+        return { data, summary: (data.preset as string | undefined) ?? "preset" }
       })
   )
 
@@ -98,7 +98,7 @@ export function registerEditTools(ctx: ToolContext): void {
     async (_args, extra) =>
       run("undo", {}, async () => {
         const data = await tab("undo", {}, extra)
-        return { data, summary: String(data.undone ?? "undo") }
+        return { data, summary: (data.undone as string | undefined) ?? "undo" }
       })
   )
 }

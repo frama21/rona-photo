@@ -73,7 +73,6 @@ export function initApp(): Promise<void> {
   window.addEventListener("beforeunload", e => {
     if (hasUnsavedWork(useAppStore.getState())) {
       e.preventDefault()
-      e.returnValue = ""
     }
   })
 

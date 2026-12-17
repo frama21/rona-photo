@@ -4,7 +4,7 @@ import { z } from "zod"
 import { readProject, writeMarks } from "../disk.ts"
 import { parseSetMarks, resolvePhotos } from "../../src/core/entities/mcp-bridge/index.ts"
 import { BridgeError } from "../bridge.ts"
-import { placeOf, run, viaTab, type ToolContext, type ToolExtra } from "./shared.ts"
+import { placeOf, run, viaTab, withoutProjectPath, type ToolContext, type ToolExtra } from "./shared.ts"
 
 /**
  * Registers `set_marks`.
@@ -30,8 +30,7 @@ export function registerMarksTool(ctx: ToolContext): void {
     async (args, extra) =>
       run("set_marks", args, async () => {
         const place = await placeOf(ctx, args.project_path)
-        const { project_path: _p, ...params } = args
-        void _p
+        const params = withoutProjectPath(args)
         if (place.via === "tab") {
           const data = await viaTab(ctx, "set_marks", params, extra as unknown as ToolExtra)
           return { data, summary: `marks on ${data.changed ?? data.photos} photos` }

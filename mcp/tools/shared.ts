@@ -41,6 +41,17 @@ function fail(err: unknown) {
 }
 
 /**
+ * The tool arguments without `project_path` (the tab and the disk parsers do not take it).
+ * @param args - The tool arguments.
+ * @returns The same arguments minus `project_path`.
+ */
+export function withoutProjectPath<T extends { project_path?: string }>(args: T): Omit<T, "project_path"> {
+  const params: Omit<T, "project_path"> & { project_path?: string } = { ...args }
+  delete params.project_path
+  return params
+}
+
+/**
  * Where a call runs: the connected tab with a project open, else the project folder on disk.
  * @param ctx - The tool context.
  * @param projectPath - The `project_path` parameter, if any.
