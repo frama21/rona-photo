@@ -101,12 +101,9 @@ export function ParametricCurve(
    */
   const onKeyDown = (e: React.KeyboardEvent, region: ParametricRegion): void => {
     const step = e.shiftKey ? 10 : 1
-    const delta =
-      e.key === "ArrowUp" || e.key === "ArrowRight"
-        ? step
-        : e.key === "ArrowDown" || e.key === "ArrowLeft"
-          ? -step
-          : 0
+    let delta = 0
+    if (e.key === "ArrowUp" || e.key === "ArrowRight") delta = step
+    else if (e.key === "ArrowDown" || e.key === "ArrowLeft") delta = -step
     if (!delta) return
     e.preventDefault()
     keyStart.current ??= { region, start: curve[region] }
@@ -120,6 +117,9 @@ export function ParametricCurve(
   }
 
   const edges = [0, curve.shadowSplit, curve.midtoneSplit, curve.highlightSplit, 100]
+  const activeFill = onPhoto ? "fill-white/10" : "fill-foreground/5"
+  // The three region edges, each keyed by the region it closes.
+  const dividers = PARAMETRIC_REGION_ORDER.slice(0, 3).map((region, i) => ({ region, at: edges[i + 1] }))
 
   return (
     <div className="grid justify-items-center gap-2">
@@ -158,17 +158,17 @@ export function ParametricCurve(
             onBlur={() => setFocused(null)}
             className={cn(
               "outline-none focus-visible:stroke-focus-outer",
-              shown === region ? (onPhoto ? "fill-white/10" : "fill-foreground/5") : "fill-transparent"
+              shown === region ? activeFill : "fill-transparent"
             )}
             strokeWidth={2}
             vectorEffect="non-scaling-stroke"
           />
         ))}
-        {edges.slice(1, 4).map((s, i) => (
+        {dividers.map(d => (
           <line
-            key={i}
-            x1={(s / 100) * GRAPH_SIZE}
-            x2={(s / 100) * GRAPH_SIZE}
+            key={d.region}
+            x1={(d.at / 100) * GRAPH_SIZE}
+            x2={(d.at / 100) * GRAPH_SIZE}
             y1={0}
             y2={GRAPH_SIZE}
             className={cn("pointer-events-none", onPhoto ? "stroke-white/60" : "stroke-border-strong")}

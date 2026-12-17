@@ -1,13 +1,12 @@
 /** Auto in the open editor: the engine's values (core/ai), glided onto the sliders. */
 
-import { uuid } from "@/shared/helpers"
+import { prefersReducedMotion, uuid } from "@/shared/helpers"
 import { useAppStore } from "@/app/stores"
 import { applyEdit } from "@/core/edit"
 import { applyPartialSettings, type EditSettings } from "@/core/entities/edit-settings"
 import { useEditorStore } from "../../../stores"
 import type { EditorState } from "../../../types"
 import { TWEEN_MS } from "@/features/develop/components/ai-enhance/constants"
-import { prefersReducedMotion } from "@/shared/helpers"
 
 export { blendAutoEnhance } from "@/core/ai"
 export { computeAutoEnhanceCNN } from "@/core/ai"

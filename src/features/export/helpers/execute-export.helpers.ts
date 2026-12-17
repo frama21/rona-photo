@@ -35,11 +35,12 @@ export async function executeExport(
     const written = [...taken, ...(result.written ?? []).map(w => w.path)]
     // The sheet's "Retry failed" (mobile) and the toast's both run the same retry; cleared when nothing failed.
     const retryable = result.failed.filter(f => f.code !== "missing-original")
-    setExportRetry(
-      retryable.length > 0 && !result.cancelled
-        ? () => void retryFailed(retryable, settings, destination, written)
-        : null
-    )
+    /**
+     * Exports the failures again as a new batch.
+     * @returns Nothing.
+     */
+    const retry = () => void retryFailed(retryable, settings, destination, written)
+    setExportRetry(retryable.length > 0 && !result.cancelled ? retry : null)
     if (result.paused) {
       toast({
         type: "warning",
@@ -53,46 +54,8 @@ export async function executeExport(
       })
       return
     }
-    if (result.cancelled) {
-      toast({
-        type: "info",
-        title: t("export.execute-export.export-cancelled"),
-        description:
-          result.exported > 0
-            ? t("export.execute-export.exported-before-cancel", { count: result.exported })
-            : undefined
-      })
-    } else if (result.failed.length > 0) {
-      toast({
-        type: "warning",
-        title: t("export.execute-export.exported-with-failures", {
-          exported: result.exported,
-          failed: result.failed.length
-        }),
-        description: result.failed[0]?.reason,
-        // Stays until dismissed: it is the way to finish the batch. Missing originals cannot be retried.
-        ...(retryable.length > 0 && {
-          duration: 0,
-          action: {
-            label: t("export.retry.action", { count: retryable.length }),
-            onClick: () => void retryFailed(retryable, settings, destination, written)
-          }
-        })
-      })
-    } else {
-      toast({
-        type: "success",
-        title: t("export.execute-export.exported", { count: result.exported })
-      })
-    }
-    // Photos that differ from what Develop shows are never exported silently.
-    const notices = [
-      ["embedded-preview", result.embeddedPreview],
-      ["cpu-fallback", result.cpuFallback],
-      ["match-missing", result.matchMissing]
-    ] as const
-    for (const [key, count] of notices)
-      if (count) toast({ type: "warning", title: t(`export.execute-export.${key}`, { count }) })
+    notifyOutcome(result, retryable, retry)
+    notifyDifferences(result)
   } catch (err) {
     toast({
       type: "error",
@@ -100,6 +63,58 @@ export async function executeExport(
       description: errorMessage(err)
     })
   }
+}
+
+/**
+ * Tells the user how the batch ended: cancelled, finished with failures (with a retry when some can be retried) or done.
+ * @param result - The batch result.
+ * @param retryable - The failures a retry can fix (missing originals cannot be retried).
+ * @param retry - Runs the retry of those failures.
+ */
+function notifyOutcome(result: ExportResult, retryable: ExportResult["failed"], retry: () => void): void {
+  if (result.cancelled) {
+    toast({
+      type: "info",
+      title: t("export.execute-export.export-cancelled"),
+      description:
+        result.exported > 0
+          ? t("export.execute-export.exported-before-cancel", { count: result.exported })
+          : undefined
+    })
+  } else if (result.failed.length > 0) {
+    toast({
+      type: "warning",
+      title: t("export.execute-export.exported-with-failures", {
+        exported: result.exported,
+        failed: result.failed.length
+      }),
+      description: result.failed[0]?.reason,
+      // Stays until dismissed: it is the way to finish the batch. Missing originals cannot be retried.
+      ...(retryable.length > 0 && {
+        duration: 0,
+        action: { label: t("export.retry.action", { count: retryable.length }), onClick: retry }
+      })
+    })
+  } else {
+    toast({
+      type: "success",
+      title: t("export.execute-export.exported", { count: result.exported })
+    })
+  }
+}
+
+/**
+ * Warns about photos that differ from what Develop shows: they are never exported silently.
+ * @param result - The batch result.
+ */
+function notifyDifferences(result: ExportResult): void {
+  const notices = [
+    ["embedded-preview", result.embeddedPreview],
+    ["cpu-fallback", result.cpuFallback],
+    ["match-missing", result.matchMissing]
+  ] as const
+  for (const [key, count] of notices)
+    if (count) toast({ type: "warning", title: t(`export.execute-export.${key}`, { count }) })
 }
 
 /**

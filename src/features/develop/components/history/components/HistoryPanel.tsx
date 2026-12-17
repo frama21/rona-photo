@@ -23,10 +23,10 @@ import { useEditingImage } from "@/features/develop/hooks"
 export function HistoryPanel({
   showSnapshots = true,
   headless = false
-}: {
+}: Readonly<{
   showSnapshots?: boolean
   headless?: boolean
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const t = useT()
   const undoKey = useShortcutKey("undo")
   const redoKey = useShortcutKey("redo")

@@ -35,7 +35,7 @@ export function CurveModeBar(
           {t("common.done")}
         </Button>
       </div>
-      <div
+      <div // NOSONAR: a flex row of mode buttons; <fieldset> brings its own border/padding and min-width
         role="group"
         aria-label={t("develop.curve.button")}
         className="flex h-14 items-center justify-around px-2"

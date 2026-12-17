@@ -85,6 +85,10 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
     )
   }
 
+  let wbNote: string | null = null
+  if (rawPreview) wbNote = t("develop.color-panel.wb-preview")
+  else if (asShot) wbNote = t("develop.color-panel.as-shot", { kelvin: asShot.kelvin, tint: asShot.tint })
+
   return (
     <div key="base" className={props.compact ? "animate-sub-in" : undefined}>
       {props.compact ? (
@@ -147,13 +151,7 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
           </Button>
         </PanelActions>
       )}
-      {rawPreview ? (
-        <p className="text-xs text-muted-foreground">{t("develop.color-panel.wb-preview")}</p>
-      ) : asShot ? (
-        <p className="text-xs text-muted-foreground">
-          {t("develop.color-panel.as-shot", { kelvin: asShot.kelvin, tint: asShot.tint })}
-        </p>
-      ) : null}
+      {wbNote && <p className="text-xs text-muted-foreground">{wbNote}</p>}
       <AdjustmentSlider
         label={t("common.temp")}
         path="temp"

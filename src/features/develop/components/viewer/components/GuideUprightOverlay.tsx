@@ -9,12 +9,11 @@
 
 import { useEffect, useRef, useReducer } from "react"
 import { solveGuidedUpright } from "../../../helpers"
-import { type GuideLine } from "../../../types"
 import { Button, toast } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 import { useEditorStore, useGuideUprightStore } from "../../../stores"
-import type { Segment } from "../../../types"
+import type { GuideLine, Segment } from "../../../types"
 import type { GuideUprightOverlayProps } from "@/features/develop/components/viewer/types"
 import { MAX_LINES, MIN_LEN } from "@/features/develop/components/viewer/constants"
 import { axisOf } from "@/features/develop/components/viewer/helpers"

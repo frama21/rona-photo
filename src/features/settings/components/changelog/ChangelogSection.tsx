@@ -11,7 +11,7 @@ import { ReleaseCard } from "./ReleaseCard"
 export default function ChangelogSection() {
   const t = useT()
   const releases = useMemo(() => parseChangelog(CHANGELOG_RAW), [])
-  const scrollRef = useRef<HTMLDivElement>(null)
+  const scrollRef = useRef<HTMLElement>(null)
   const [scrolled, setScrolled] = useState(false)
   const { items, totalSize, measureRef } = useVariableRange({
     scrollRef,
@@ -23,12 +23,11 @@ export default function ChangelogSection() {
 
   return (
     <div className="relative min-h-0 flex-1" lang="en">
-      <div
+      <section
         ref={scrollRef}
-        role="region"
         // A scroll area must be reachable by keyboard (WCAG 2.1.1).
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        tabIndex={0}
+        tabIndex={0} // NOSONAR: a scrollable region has to take focus so the keyboard can scroll it
         aria-label={t("settings.changelog.region")}
         onScroll={e => setScrolled(e.currentTarget.scrollTop > 240)}
         className="focus-inset h-full overflow-y-auto overscroll-contain rounded-md p-1 pr-3"
@@ -45,7 +44,7 @@ export default function ChangelogSection() {
             </div>
           ))}
         </div>
-      </div>
+      </section>
       {scrolled && (
         <Button
           variant="outlined"

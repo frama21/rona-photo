@@ -7,7 +7,7 @@ import { BulletList } from "./BulletList"
 import { InlineText } from "./InlineText"
 
 /** One release on the timeline: a dot on the rail, "version, date", its intro and its groups. */
-export function ReleaseCard({ release, latest }: { release: Release; latest: boolean }) {
+export function ReleaseCard({ release, latest }: Readonly<{ release: Release; latest: boolean }>) {
   const t = useT()
   const unreleased = release.date === null
   return (

@@ -23,3 +23,6 @@ export const GROUP_LABEL_KEY: Record<string, MessageKey> = {
 
 /** A first guess at a release card's height (px) until it is measured. */
 export const RELEASE_ESTIMATE = 220
+
+/** The React keys handed out to parsed changelog nodes (by node identity), and the last one given. */
+export const NODE_KEYS = { ids: new WeakMap<object, number>(), last: 0 }

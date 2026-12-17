@@ -141,7 +141,7 @@ function CompareCell({ image }: Readonly<{ image: ImageRecord }>) {
   return (
     // A pointer shortcut that only moves the active photo (the metadata panel follows it); the buttons inside stay the keyboard path.
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-    <div
+    <div // NOSONAR: a pointer shortcut inside a card whose buttons are real buttons; a role or key handler here would nest controls
       onClick={() => useAppStore.getState().catalog.focusImage(image.id)}
       className={cn(
         "relative flex min-h-0 flex-col overflow-hidden rounded-md border bg-image-bg",

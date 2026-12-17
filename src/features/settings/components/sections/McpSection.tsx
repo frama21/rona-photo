@@ -48,7 +48,10 @@ export function McpSection() {
   const withCode = (text: string) =>
     text.split("`").map((part, i) =>
       i % 2 ? (
-        <code key={i} className="font-mono text-xs">
+        <code
+          key={i} // NOSONAR: the parts come from splitting a fixed message and are never reordered, so the position is their identity
+          className="font-mono text-xs"
+        >
           {part}
         </code>
       ) : (

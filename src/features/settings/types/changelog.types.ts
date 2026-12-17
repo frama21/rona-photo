@@ -24,3 +24,18 @@ export interface Release {
   intro: Inline[]
   groups: ChangeGroup[]
 }
+
+/** The reader's position while a changelog is parsed line by line. */
+export interface ChangelogParse {
+  releases: Release[]
+  release: Release | null
+  group: ChangeGroup | null
+  bullet: Bullet | null
+  /** The last top-level bullet: an indented bullet nests under it. */
+  parent: Bullet | null
+  introText: string
+  /** Where a wrapped continuation line goes. */
+  last: "intro" | "bullet" | null
+  /** The raw text of each bullet, so a continuation line can be joined and re-parsed. */
+  sources: WeakMap<Bullet, string>
+}

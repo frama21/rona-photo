@@ -183,7 +183,7 @@ export function ImageGrid() {
         {visible.length === 0 ? (
           <EmptyState
             hasImages={images.length > 0}
-            collectionEmpty={!!collections.find(c => c.id === filter.collectionId && c.imageIds.length === 0)}
+            collectionEmpty={collections.some(c => c.id === filter.collectionId && c.imageIds.length === 0)}
           />
         ) : (
           <div

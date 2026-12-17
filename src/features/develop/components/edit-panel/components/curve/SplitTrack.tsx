@@ -128,16 +128,11 @@ export function SplitTrack(
   const onKeyDown = (e: React.KeyboardEvent, i: number): void => {
     const step = e.shiftKey ? 10 : 1
     const [lo, hi] = bounds(i, values)
-    const next =
-      e.key === "ArrowRight" || e.key === "ArrowUp"
-        ? values[i] + step
-        : e.key === "ArrowLeft" || e.key === "ArrowDown"
-          ? values[i] - step
-          : e.key === "Home"
-            ? lo
-            : e.key === "End"
-              ? hi
-              : null
+    let next: number | null = null
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") next = values[i] + step
+    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") next = values[i] - step
+    else if (e.key === "Home") next = lo
+    else if (e.key === "End") next = hi
     if (next === null) return
     e.preventDefault()
     keyStart.current ??= values[i]
@@ -153,7 +148,7 @@ export function SplitTrack(
   }
 
   return (
-    <div
+    <div // NOSONAR: a positioned slider track; <fieldset> brings its own border/padding and breaks absolute children
       ref={trackRef}
       role="group"
       aria-label={t("develop.curve.splits")}

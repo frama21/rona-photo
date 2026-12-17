@@ -46,9 +46,15 @@ export const GridItem = memo(function GridItem({
       // when its row mounts (scrolling back) shows at once: no flicker.
       decoding="async"
       draggable={false}
-      ref={el => void (el?.complete && el.setAttribute("data-loaded", ""))}
-      onLoad={e => e.currentTarget.setAttribute("data-loaded", "")}
-      onError={e => e.currentTarget.setAttribute("data-loaded", "")}
+      ref={el => {
+        if (el?.complete) el.dataset.loaded = ""
+      }}
+      onLoad={e => {
+        e.currentTarget.dataset.loaded = ""
+      }}
+      onError={e => {
+        e.currentTarget.dataset.loaded = ""
+      }}
       className={cn(
         "h-full w-full object-contain opacity-0 transition-opacity duration-(--dur-base)",
         // The original was moved or deleted outside RONA: the cached thumbnail stays, dimmed (design-system MediaThumbnail).
@@ -170,11 +176,7 @@ export const GridItem = memo(function GridItem({
             </div>
             {/* 28px meta strip — mobile keeps just the filename + a RAW badge (UID §8.1); rating/label/flag/enhanced stay desktop-only. */}
             <div className="flex h-7 shrink-0 items-center gap-1 bg-panel px-1.5 transition-colors duration-(--dur-fast) group-hover:bg-surface-hover">
-              {isDesktop && (
-                <>
-                  <EnhancedBadge enhanced={image.enhanced} />
-                </>
-              )}
+              {isDesktop && <EnhancedBadge enhanced={image.enhanced} />}
               {!isDesktop && image.isRaw && (
                 <span className="rounded bg-surface-hover px-1 py-0.5 text-xs font-semibold text-muted-foreground">
                   {t("common.raw")}
