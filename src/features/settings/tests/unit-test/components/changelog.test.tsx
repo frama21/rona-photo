@@ -116,7 +116,9 @@ describe("ChangelogSection", () => {
     const cards = region.querySelectorAll("article")
     expect(cards.length).toBeGreaterThan(0)
     expect(cards.length).toBeLessThan(CHANGELOG_RAW.split("\n## [").length - 1) // virtualised: not every release
-    expect(cards[0]!.querySelector("h3")?.textContent).toBe("Unreleased")
+    // The first card is whatever heads CHANGELOG.md: "Unreleased" between releases, the new version right after one.
+    const newest = /^## \[([^\]]+)\]/m.exec(CHANGELOG_RAW)![1]
+    expect(cards[0]!.querySelector("h3")?.textContent).toContain(newest)
     expect(region.textContent).toContain("Latest") // the newest published release is flagged
     expect(screen.queryByRole("button", { name: "Back to top" })).toBeNull()
   })

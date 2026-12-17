@@ -4,10 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.14.0] - 2026-12-17
 
-Nothing you did is lost or ends up on the wrong photo when two things happen at once. The engine now stands on its own
-(headless core, ADR-0058); the app looks the same.
+Nothing you did is lost or ends up on the wrong photo when two things happen at once: edits survive a tab that dies,
+imports and exports wait their turn, and a batch of fixes closes the places where one project could write into another.
+The engine now stands on its own (headless core, ADR-0058), the app looks the same, and the project's tooling moved
+to bun.
 
 ### Added
 
@@ -21,17 +23,20 @@ Nothing you did is lost or ends up on the wrong photo when two things happen at 
 
 ### Changed
 
-- **`bun test` replaces Vitest, `happy-dom` replaces jsdom, `bun check` replaces `tsc`.** The unit and integration tests
-  run on `bun test --parallel` in about a minute instead of two; the type check takes under a second. Coverage now comes
-  from bun's `lcov`: every line of the app (the engine, stores, hooks, shared helpers, each feature's logic and
-  all the screens) is covered by a test, which took about 1,800 new tests (4,228 in all). Every package script runs on bun
-  (`[run] bun = true`), not on a Node found by shebang.
-- **SonarQube setup in one folder.** `sonarqube/` holds the scan config, `bun run sonar:setup` (server, admin password,
-  token, MCP server), `bun run sonar` and `bun run sonar:export` (the open issues as Markdown).
-- **`bun fmt` replaces Prettier.** Its options and ignore list moved from `.prettierrc` and `.prettierignore` into `bunfig.toml`; the
-  formatting is the same.
-- **bun replaces pnpm** (`bun install`, `bun run <script>`); dependency versions are unchanged. The production image
-  and the tooling image run on bun alone, and the production one serves with `nginx-unprivileged` as a non-root user.
+- **bun runs everything.** bun replaces pnpm (`bun install`, `bun run <script>`; dependency versions are unchanged),
+  `bun test` replaces Vitest and jsdom gives way to happy-dom, `bun check` replaces `tsc`, and `bun fmt` replaces
+  Prettier (its options and ignore list moved from `.prettierrc` and `.prettierignore` into `bunfig.toml`). Every
+  package script runs on bun, not on a Node found by shebang. The production image and the tooling image run on bun
+  alone, and the production one serves with `nginx-unprivileged` as a non-root user.
+- **The tests run in about a minute instead of two, and cover every line of the app.** The engine, stores, hooks,
+  shared helpers, each feature's logic and all the screens are covered by a test, which took about 1,800 new ones
+  (4,235 in all). Coverage comes from bun's `lcov`, and the coverage gate sits at 100% for every area.
+- **SonarQube is at zero issues.** `sonarqube/` holds the scan config, `bun run sonar:setup` (server, admin password,
+  token, MCP server), `bun run sonar` and `bun run sonar:export` (the open issues as Markdown). The 325 findings of the
+  first scan were fixed: long functions split, nested ternaries removed, stable React keys, and tests that name the
+  exact value they expect.
+- **Leaving the page** with unsaved work still asks first, now with `preventDefault` alone (the old `returnValue`
+  is deprecated).
 - **Welcome screen on a phone.** The privacy line, About and the version are centred and separated by dots, and
   "Opening project…" and the import progress sit in the middle.
 - The app downloads less before the first screen, and a project with thousands of photos opens faster.
