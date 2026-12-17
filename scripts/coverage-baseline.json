@@ -1,7 +1,7 @@
 {
+  "ui": 100,
   "shared-lib": 100,
   "other": 100,
-  "ui": 42.7,
   "hooks": 100,
   "stores": 100,
   "engine": 100,
