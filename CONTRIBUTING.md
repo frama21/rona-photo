@@ -44,7 +44,7 @@ bun run dev           # Vite dev server + LAN URL (Network) — COOP/COEP header
 
 `cp .env.example .env.local` if you need to override a `VITE_*` variable (`VITE_MODELS_BASE_URL`,
 `VITE_MAX_CATALOG_SIZE`) — the checked-in defaults work for normal development. Docker Compose reads `.env` (ports,
-`APP_COMMIT`, and `SONAR_TOKEN` for `bun run sonar`); keep secrets there, never in a committed file.
+`APP_COMMIT`, and the SonarQube ports); `sonarqube/.env` holds `SONAR_TOKEN` (`bun run sonar:setup` creates it); keep secrets there, never in a committed file.
 
 Prefer containers? `docker compose --profile development up app-dev` runs the dev server, and
 `docker compose --profile development run --rm tools <command>` runs a command (for example `bun run test`) in the same
@@ -71,7 +71,7 @@ WASM toolchains and SonarQube are services of the same profile (README §Docker)
 | `bun run test:pwa`                         | Offline + zero-egress + Trusted Types trial, on the production build                                                                                                            |
 | `bun audit` / `bun run sbom`               | Dependency vulnerability check / generate a CycloneDX SBOM                                                                                                                      |
 | `bun run models:manifest` / `check:models` | Recompute an AI model's size/hash/version / verify the manifest matches                                                                                                         |
-| `bun run sonar`                            | Start SonarQube (Docker), run `test:coverage`, then scan; results on http://localhost:9000 (needs `SONAR_TOKEN` in `.env`)                                                      |
+| `bun run sonar`                            | Run `test:coverage`, start SonarQube (Docker) and scan; results on http://localhost:9000 (first run `bun run sonar:setup`; see `sonarqube/README.md`)                           |
 
 Run `bun run ci` before you consider anything done — it's the whole quality gate, and it only
 runs locally (there is no CI service configured for this repo; see `docs/PRD.md` A-15).

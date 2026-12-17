@@ -26,6 +26,8 @@ Nothing you did is lost or ends up on the wrong photo when two things happen at 
   from bun's `lcov`: every line of the app (the engine, stores, hooks, shared helpers, each feature's logic and
   all the screens) is covered by a test, which took about 1,800 new tests (4,228 in all). Every package script runs on bun
   (`[run] bun = true`), not on a Node found by shebang.
+- **SonarQube setup in one folder.** `sonarqube/` holds the scan config, `bun run sonar:setup` (server, admin password,
+  token, MCP server), `bun run sonar` and `bun run sonar:export` (the open issues as Markdown).
 - **`bun fmt` replaces Prettier.** Its options and ignore list moved from `.prettierrc` and `.prettierignore` into `bunfig.toml`; the
   formatting is the same.
 - **bun replaces pnpm** (`bun install`, `bun run <script>`); dependency versions are unchanged. The production image

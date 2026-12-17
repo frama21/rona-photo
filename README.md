@@ -154,7 +154,7 @@ bun run dev           # http://localhost:5173 + LAN URL printed as "Network"
 | `bun run models:manifest` / `check:models` | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (see `src/core/ai/models/README.md`)                                                                       |
 | `bun audit` / `bun run sbom`               | Dependency vulnerability check (kept clean via `overrides` in `package.json`) / generate a CycloneDX SBOM to `sbom.json`                                                                            |
 | `bun run verify:deploy <url>`              | Post-deploy check: production headers, cross-origin isolation, AI model hashes against a live URL                                                                                                   |
-| `bun run sonar`                            | Start SonarQube (Docker), run `test:coverage`, then scan (`SONAR_TOKEN` in `.env`); kept at 0 issues                                                                                                |
+| `bun run sonar`                            | Run `test:coverage`, start SonarQube (Docker) and scan; kept at 0 issues (setup: `bun run sonar:setup`, [`sonarqube/README.md`](sonarqube/README.md))                                               |
 | `bun run check:adr [baseRef]`              | Reviewer aid: flags a structural-path change with no `docs/`/README touch in the same diff against `baseRef` (default `main`); not a CI gate, see `CONTRIBUTING.md`                                 |
 
 Commits run format, lint and typecheck through a `lefthook` pre-commit hook.
@@ -369,15 +369,15 @@ Deploying elsewhere? Mirror `securityHeaders` and `documentHeaders` from `src/ap
 `nginxinc/nginx-unprivileged`, as a non-root user, with the same headers as `firebase.json` (the nginx config is inline
 in the Dockerfile, no extra config file). [`docker-compose.yml`](docker-compose.yml) wraps it:
 
-| Command                                                     | What it does                                                                                                                 |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `docker compose up -d --build`                              | Production build on nginx, http://localhost:8080 (`APP_PORT` to change)                                                      |
-| `docker compose --profile development up app-dev`           | Vite dev server with hot reload, http://localhost:5173 (`DEV_PORT`)                                                          |
-| `docker compose --profile development run --rm tools`       | Any project command in the Linux dev image (lint, tests, guards, build)                                                      |
-| `docker compose --profile development run --rm wasm-jpeg`   | Rebuild the libjpeg-turbo WASM (emsdk 3.1.74) into `vendor/`                                                                 |
-| `docker compose --profile development run --rm wasm-libraw` | Rebuild RONA's LibRaw WASM (emsdk 5.0.7) into `vendor/`                                                                      |
-| `docker compose --profile development up -d sonarqube`      | SonarQube on http://localhost:9000                                                                                           |
-| `bun run sonar`                                             | Starts SonarQube, runs `bun run test:coverage`, then the scanner (`SONAR_TOKEN` in `.env`); results on http://localhost:9000 |
+| Command                                                     | What it does                                                                                                                          |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `docker compose up -d --build`                              | Production build on nginx, http://localhost:8080 (`APP_PORT` to change)                                                               |
+| `docker compose --profile development up app-dev`           | Vite dev server with hot reload, http://localhost:5173 (`DEV_PORT`)                                                                   |
+| `docker compose --profile development run --rm tools`       | Any project command in the Linux dev image (lint, tests, guards, build)                                                               |
+| `docker compose --profile development run --rm wasm-jpeg`   | Rebuild the libjpeg-turbo WASM (emsdk 3.1.74) into `vendor/`                                                                          |
+| `docker compose --profile development run --rm wasm-libraw` | Rebuild RONA's LibRaw WASM (emsdk 5.0.7) into `vendor/`                                                                               |
+| `docker compose --profile development up -d sonarqube`      | SonarQube on http://localhost:9000                                                                                                    |
+| `bun run sonar`                                             | Runs `bun run test:coverage`, starts SonarQube, then the scanner (token from `bun run sonar:setup`); results on http://localhost:9000 |
 
 - **Memory.** `bun run build` peaks at about 1.5 GB resident: give Docker at least 3 GB for builds.
 - **Commit shown in Copy diagnostics** is filled in automatically: Compose passes `.git` as a separate build context

@@ -746,22 +746,22 @@ guard that silently finds nothing passes everything.
 
 ### 11.2 Everyday scripts
 
-| Script                                     | Purpose                                                              |
-| ------------------------------------------ | -------------------------------------------------------------------- |
-| `bun run dev` / `build` / `preview`        | Dev server / production build / serve the build (CSP validated here) |
-| `bun run test` / `test:watch`              | Unit tests                                                           |
-| `bun run lint` / `lint:fix` / `format`     | oxlint / `bun fmt`                                                   |
-| `bun run typecheck`                        | TypeScript (`src/core` also on its own)                              |
-| `bun run check`                            | All guards                                                           |
-| `bun run ci`                               | The whole gate (`bun ci` alone is a frozen install)                  |
-| `bun run test:flows` / `test:e2e`          | Playwright journeys                                                  |
-| `bun run test:headless`                    | The engine without the app or React                                  |
-| `bun run test:golden` / `test:visual`      | Golden renders and screenshots, on the dev server                    |
-| `bun run test:perf` / `test:pwa`           | Performance and offline suites, on the production build              |
-| `bun run models:manifest` / `check:models` | Recompute / verify the AI model manifest                             |
-| `bun audit` / `sbom`                       | Vulnerabilities / CycloneDX SBOM                                     |
-| `bun run check:adr`                        | Reviewer aid: a structural change with no documentation change       |
-| `bun run sonar`                            | SonarQube in Docker: coverage, then scan (kept at 0 issues)          |
+| Script                                     | Purpose                                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `bun run dev` / `build` / `preview`        | Dev server / production build / serve the build (CSP validated here)                       |
+| `bun run test` / `test:watch`              | Unit tests                                                                                 |
+| `bun run lint` / `lint:fix` / `format`     | oxlint / `bun fmt`                                                                         |
+| `bun run typecheck`                        | TypeScript (`src/core` also on its own)                                                    |
+| `bun run check`                            | All guards                                                                                 |
+| `bun run ci`                               | The whole gate (`bun ci` alone is a frozen install)                                        |
+| `bun run test:flows` / `test:e2e`          | Playwright journeys                                                                        |
+| `bun run test:headless`                    | The engine without the app or React                                                        |
+| `bun run test:golden` / `test:visual`      | Golden renders and screenshots, on the dev server                                          |
+| `bun run test:perf` / `test:pwa`           | Performance and offline suites, on the production build                                    |
+| `bun run models:manifest` / `check:models` | Recompute / verify the AI model manifest                                                   |
+| `bun audit` / `sbom`                       | Vulnerabilities / CycloneDX SBOM                                                           |
+| `bun run check:adr`                        | Reviewer aid: a structural change with no documentation change                             |
+| `bun run sonar`                            | SonarQube in Docker: coverage, then scan (kept at 0 issues); `sonar:setup`, `sonar:export` |     |
 
 ### 11.3 Commits and branches
 
