@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest"
+import { describe, it, expect, afterEach } from "bun:test"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
 import { ProjectBanners } from "../../router/layouts/banners/ProjectBanners"

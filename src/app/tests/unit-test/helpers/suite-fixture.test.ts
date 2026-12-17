@@ -1,4 +1,3 @@
-// @vitest-environment node
 /**
  * E5-1 contract: the shared project folder made by the three apps (design-system/lib/suite-fixture) is opened through
  * RONA's catalog path (match on open, catalog first, import of unknown files, one catalog write) and must match
@@ -7,7 +6,8 @@
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import "@/test/node-env"
+import { afterAll, beforeAll, describe, expect, it } from "bun:test"
 import type { Catalog } from "@/core/entities/catalog"
 import type { ImageRecord } from "@/core/entities/image-record"
 import type { Collection } from "@/core/entities/project-db"
@@ -118,7 +118,12 @@ describe("suite fixture (E5-1)", () => {
         expect(expected.missing).toContain(path) // the only mark without a photo is the missing entry
         continue
       }
-      expect({ rating: img.rating, colorLabel: img.colorLabel, flag: img.flag, keywords: img.keywords }).toEqual({
+      expect<unknown>({
+        rating: img.rating,
+        colorLabel: img.colorLabel,
+        flag: img.flag,
+        keywords: img.keywords
+      }).toEqual({
         ...m,
         colorLabel: m.colorLabel ?? "none",
         flag: m.flag ?? "none"

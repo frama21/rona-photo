@@ -1,8 +1,9 @@
 /** LUT files are per project: the same name in two projects can hold different looks. */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 
 const cube = (v: number) => `LUT_3D_SIZE 2\n${Array.from({ length: 8 }, () => `${v} ${v} ${v}`).join("\n")}\n`
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: { readAsset: async (project: string) => new Blob([cube(project === "p1" ? 0.25 : 0.75)]) }
 }))
 import { useAppStore } from "@/app/stores"

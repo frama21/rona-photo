@@ -1,5 +1,5 @@
 /** Size/depth caps enforced before parsing preset import files (SRS-NFR-018). */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { parsePresetFile, parsePresetImport } from "../../../components/presets/services/preset-io.service"
 
 describe("preset import size/depth caps", () => {

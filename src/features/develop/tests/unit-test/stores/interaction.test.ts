@@ -1,5 +1,5 @@
 /** Ref-counted drag flag: draft rendering lasts exactly as long as one drag runs. */
-import { describe, it, expect, beforeEach } from "vitest"
+import { describe, it, expect, beforeEach } from "bun:test"
 import { resetStore } from "../../../../../test/store-test-utils"
 import { useAppStore } from "@/app/stores"
 import { useEditorStore } from "../../../stores"

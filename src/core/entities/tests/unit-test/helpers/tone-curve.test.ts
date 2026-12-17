@@ -1,5 +1,5 @@
 /** Tone curve (ADR-0052): untrusted points are cleaned, the curves pass their points, and identity changes nothing. */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import {
   applyPartialSettings,
   isPanelModified,

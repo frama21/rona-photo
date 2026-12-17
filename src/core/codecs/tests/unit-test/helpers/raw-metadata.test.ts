@@ -1,5 +1,5 @@
 /** LibRaw's metadata as RONA's EXIF. */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { isJpeg, mapMetadata } from "../../../decode/helpers/raw-metadata.helpers"
 
 const gps = (latref: string | null, longref: string | null, gpsparsed = true) => ({

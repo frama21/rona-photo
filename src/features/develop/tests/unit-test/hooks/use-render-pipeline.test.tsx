@@ -1,10 +1,11 @@
 /** The viewer owns a cold RAW's camera preview: it is freed once nothing shows it, also when the open is abandoned. */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { act, renderHook } from "@testing-library/react"
 
-const openEditSource = vi.hoisted(() => vi.fn())
-vi.mock("@/shared/services/catalog", async original => ({
-  ...(await original<object>()),
+const openEditSource = vi.fn()
+await mockModule("@/shared/services/catalog", async original => ({
+  ...original,
   openEditSource,
   shouldMatch: () => false
 }))
@@ -42,21 +43,21 @@ describe("useRenderPipeline — the camera preview of a cold RAW", () => {
     await open()
     const final = bitmap()
     await finish({ bitmap: final })
-    expect(preview.close).toHaveBeenCalledOnce()
+    expect(preview.close).toHaveBeenCalledTimes(1)
     expect(final.close).not.toHaveBeenCalled()
   })
 
   it("is closed when another photo is opened before the decode ended", async () => {
     const { rerender } = await open()
     await act(async () => rerender({ id: "b" }))
-    expect(preview.close).toHaveBeenCalledOnce()
+    expect(preview.close).toHaveBeenCalledTimes(1)
     await finish({ bitmap: bitmap() })
-    expect(preview.close).toHaveBeenCalledOnce()
+    expect(preview.close).toHaveBeenCalledTimes(1)
   })
 
   it("is closed when Develop is left", async () => {
     const { unmount } = await open()
     unmount()
-    expect(preview.close).toHaveBeenCalledOnce()
+    expect(preview.close).toHaveBeenCalledTimes(1)
   })
 })

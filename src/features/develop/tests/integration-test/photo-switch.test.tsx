@@ -2,7 +2,9 @@
  * Auto and AI buttons read the open photo, work for a while, then write. When another photo is opened meanwhile, the
  * result must not land on it. Every slow step is a gate the test opens by hand, so the order is fixed.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { resetStore } from "../../../../test/store-test-utils"
 import type { Mask } from "@/core/entities/masks"
@@ -19,32 +21,32 @@ import { MaskingPanel } from "../../components/masking/panel/components/MaskingP
 import { animateAutoEnhance } from "../../components/ai-enhance"
 
 /** The slow step of the button under test; `open` lets it finish. */
-const gate = vi.hoisted(() => ({ wait: Promise.resolve() as Promise<void>, open: () => {} }))
+const gate = { wait: Promise.resolve() as Promise<void>, open: () => {} }
 
 /** A small warm, unevenly lit photo, so every estimate finds something to correct. */
-const pixels = vi.hoisted(() => () => {
+const pixels = () => {
   const data = new Uint8ClampedArray(64 * 64 * 4)
   for (let i = 0; i < data.length; i += 4) data.set([120 + (i % 64), 80, 40, 255], i)
   return { data, width: 64, height: 64, colorSpace: "srgb" } as ImageData
-})
-const aiMask = vi.hoisted(() => ({ current: null as unknown }))
+}
+const aiMask = { current: null as unknown }
 
-vi.mock("../../components/edit-panel/helpers/sample-image-data.helpers", () => ({
+await mockModule("@/features/develop/components/edit-panel/helpers/sample-image-data.helpers", () => ({
   sampleActiveImageData: () => gate.wait.then(pixels)
 }))
-vi.mock("../../components/edit-panel/helpers/geometry-panel.helpers", async original => ({
-  ...(await original<object>()),
+await mockModule("@/features/develop/components/edit-panel/helpers/geometry-panel.helpers", async original => ({
+  ...original,
   sampleForUpright: () => gate.wait.then(pixels)
 }))
-vi.mock("@/shared/services/catalog", async original => ({
-  ...(await original<object>()),
+await mockModule("@/shared/services/catalog", async original => ({
+  ...original,
   importLutFile: () => gate.wait.then(() => "film.cube"),
   loadEditBitmap: async () => ({ width: 64, height: 64 })
 }))
-vi.mock("../../components/masking/services/ai-mask.service", () => ({
+await mockModule("@/features/develop/components/masking/services/ai-mask.service", () => ({
   generateSubjectMask: () => gate.wait.then(() => ({ mask: aiMask.current, bitmap: null }))
 }))
-vi.mock("@/features/develop/components/presets/hooks", () => ({ usePresetPreviews: () => ({}) }))
+await mockModule("@/features/develop/components/presets/hooks", () => ({ usePresetPreviews: () => ({}) }))
 
 let store: ReturnType<typeof resetStore>
 const ed = () => useEditorStore.getState()
@@ -59,7 +61,7 @@ beforeEach(() => {
   ed().openInEditor("a")
   gate.wait = new Promise(resolve => (gate.open = resolve))
   aiMask.current = { ...createMask("radial", [] as Mask[], "ai-1"), name: "Mask 1: Subject (AI)" }
-  vi.stubGlobal("matchMedia", (query: string) => ({
+  stubGlobal("matchMedia", (query: string) => ({
     matches: query.includes("reduced-motion"), // Auto applies at once
     media: query,
     addEventListener: () => {},
@@ -69,7 +71,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   getSnapshot().forEach(t => dismissToast(t.id))
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
 })
 
 /** Picks a LUT file in the panel's hidden input. */
@@ -146,13 +148,13 @@ describe("a slow Auto or AI action", () => {
 
 describe("animateAutoEnhance", () => {
   it("finishes on its own photo when another one opens during the animation", async () => {
-    vi.stubGlobal("matchMedia", () => ({
+    stubGlobal("matchMedia", () => ({
       matches: false,
       addEventListener: () => {},
       removeEventListener: () => {}
     }))
     const frames: FrameRequestCallback[] = []
-    vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => frames.push(f))
+    stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => frames.push(f))
     const start = performance.now()
     const done = animateAutoEnhance({ exposure: 1 })
     frames.shift()!(start + 200)

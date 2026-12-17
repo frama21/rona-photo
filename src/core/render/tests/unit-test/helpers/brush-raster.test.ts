@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, afterEach } from "vitest"
+import { describe, it, expect, afterEach } from "bun:test"
+import { unstubAllGlobals } from "@/test/globals"
 import type { BrushStroke } from "../../../../entities/masks/types/masks.types"
 import { compositeStrokePatch, rasterizeStrokeCoverage } from "../../../helpers/brush-raster.helpers"
 import { rasterizeBrushMask } from "../../../helpers/brush-raster.helpers"
@@ -130,7 +131,7 @@ describe("compositeStrokePatch", () => {
 })
 
 describe("rasterizeBrushMask", () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => unstubAllGlobals())
 
   it("bakes the strokes into opaque grey coverage, erase strokes included", () => {
     stubCanvas()

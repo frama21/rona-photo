@@ -3,7 +3,7 @@
  * clamped and finite, unknown keys are preserved, and RONA → XMP → RONA returns the same values. The two camera-raw
  * fixtures are written to the documented `crs:` schema (synthetic — no real customer photo or catalogue is in the repo).
  */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { readFileSync } from "node:fs"
 import { createDefaultEditSettings } from "../../edit-settings/helpers/defaults.helpers"
 import type { EditSettings } from "../../edit-settings/types"

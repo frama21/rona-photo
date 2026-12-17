@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { createDefaultEditSettings } from "../../../../entities/edit-settings/helpers/defaults.helpers"
 import { applyAdjustmentsCPU } from "../../../helpers/cpu-renderer.helpers"
 

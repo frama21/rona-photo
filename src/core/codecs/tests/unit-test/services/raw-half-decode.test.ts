@@ -1,10 +1,13 @@
 /** The interim half-size linear decode: half-size LibRaw settings, no display render, errors reject. */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal } from "@/test/globals"
+import { resetModules } from "@/test/modules"
 
 const opened: Record<string, unknown>[] = []
 let failOpen = false
 
-vi.mock("@/core/codecs/decode/vendor/libraw/index.js", () => ({
+await mockModule("@/core/codecs/decode/vendor/libraw/index.js", () => ({
   default: class {
     async open(_buf: Uint8Array, settings: Record<string, unknown>) {
       if (failOpen) throw new Error("bad raw")
@@ -20,14 +23,14 @@ vi.mock("@/core/codecs/decode/vendor/libraw/index.js", () => ({
   }
 }))
 const render = vi.fn()
-vi.mock("@/core/render/services/display-render.service", () => ({ renderDisplayBitmap: render }))
+await mockModule("@/core/render/services/display-render.service", () => ({ renderDisplayBitmap: render }))
 
 beforeEach(() => {
-  vi.resetModules()
+  resetModules()
   opened.length = 0
   failOpen = false
   render.mockClear()
-  vi.stubGlobal("Worker", class {})
+  stubGlobal("Worker", class {})
 })
 
 const file = () => new File([new Uint8Array(8)], "a.cr2")

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { estimateExportMemory, preflightExport } from "../../../helpers/preflight.helpers"
 import { resolveExportProfile } from "../../../helpers/export-profile.helpers"
 import { CONSTRAINED_BUDGET, MIN_BAND, MIN_TILE } from "../../../constants/export-profile.constants"

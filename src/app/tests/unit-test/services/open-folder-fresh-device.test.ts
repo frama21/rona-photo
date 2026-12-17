@@ -2,14 +2,16 @@
  * Moving a folder project to another device (ADR-0027): "Open folder" must load the `.rona-db.json` it finds — edits,
  * history, presets, collections — and never overwrite it, whatever this device's storage looks like.
  */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { resetModules } from "@/test/modules"
 import { makeDb } from "../../../../test/compat/corpus"
 
 const writeProjectDB = vi.fn(async () => undefined)
 const backupProjectDB = vi.fn(async () => undefined)
 // The recent list reads its key-value store directly, not through the storage facade.
-vi.mock("idb-keyval", () => import("../../../../test/fake-idb"))
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("idb-keyval", () => import("../../../../test/fake-idb"))
+await mockModule("@/core/storage/services/storage.service", () => ({
   initStorage: async () => undefined,
   storage: {
     projectDBVersion: async () => "1:1",
@@ -40,12 +42,12 @@ const dir = {
   }
 } as unknown as FileSystemDirectoryHandle
 
-vi.mock("@/shared/helpers/file-dialogs.helpers", async importOriginal => ({
-  ...(await importOriginal<object>()),
+await mockModule("@/shared/helpers/file-dialogs.helpers", async importOriginal => ({
+  ...importOriginal,
   pickDirectory: async () => dir
 }))
-vi.mock("@/core/storage/helpers/filesystem-api.helpers", async importOriginal => ({
-  ...(await importOriginal<typeof import("@/core/storage/helpers/filesystem-api.helpers")>()),
+await mockModule("@/core/storage/helpers/filesystem-api.helpers", async importOriginal => ({
+  ...importOriginal,
   scanDirectory: async () => scanned,
   persistDirectoryHandle: async () => undefined,
   loadDirectoryHandle: async () => null // a device that has never seen this project
@@ -62,7 +64,7 @@ function seed(db: Record<string, unknown>) {
 }
 
 async function openFolder() {
-  vi.resetModules()
+  resetModules()
   const { openProjectFromDirectory } = await import("@/shared/services/catalog/services/project.service")
   const { useAppStore } = await import("@/app/stores")
   return { outcome: await openProjectFromDirectory(), catalog: () => useAppStore.getState().catalog }
@@ -82,7 +84,7 @@ describe("Open folder on a fresh device", () => {
 
     expect(outcome).toMatchObject({ kind: "restored", readOnly: false })
     const c = catalog()
-    expect(c.projectId).toBe(db.id)
+    expect<unknown>(c.projectId).toBe(db.id)
     expect(c.images).toHaveLength(20)
     expect(c.images.filter(i => i.processed)).toHaveLength(2)
     expect(c.images[0].history).toHaveLength(1)

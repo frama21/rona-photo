@@ -1,5 +1,6 @@
 /** Settings > MCP (design-system: SettingsDialog). */
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
 import { Toaster } from "@/shared/components/ui/Toast"
@@ -9,7 +10,7 @@ import { SettingsNav } from "../../components"
 
 /** Makes `matchMedia("(pointer: fine)")` answer. */
 function pointer(fine: boolean) {
-  vi.stubGlobal("matchMedia", (q: string) => ({
+  stubGlobal("matchMedia", (q: string) => ({
     matches: q.includes("fine") ? fine : false,
     addEventListener() {},
     removeEventListener() {}
@@ -18,7 +19,7 @@ function pointer(fine: boolean) {
 
 afterEach(() => {
   cleanup()
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
   useAppStore.setState(useAppStore.getInitialState(), true)
 })
 
@@ -66,7 +67,7 @@ describe("Settings > MCP", () => {
   it("copies the config and confirms with a toast", async () => {
     pointer(true)
     const writeText = vi.fn().mockResolvedValue(undefined)
-    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } })
+    stubGlobal("navigator", { ...navigator, clipboard: { writeText } })
     render(
       <>
         <McpSection />
@@ -97,7 +98,7 @@ describe("Settings > MCP", () => {
   it("groups agents by config format, the first open; a section shows each agent's how and its own copyable config", async () => {
     pointer(true)
     const writeText = vi.fn().mockResolvedValue(undefined)
-    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } })
+    stubGlobal("navigator", { ...navigator, clipboard: { writeText } })
     render(
       <>
         <McpSection />

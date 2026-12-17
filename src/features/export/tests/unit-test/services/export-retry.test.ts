@@ -1,13 +1,15 @@
 /** Retry for failed exports: the toast offers it, it re-runs only the failed photos with their old {Sequence}. */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { waitUntil } from "@/test/wait"
 import { resetStore } from "../../../../../test/store-test-utils"
 import { getSnapshot, dismissToast } from "@/shared/components/ui/services/toast.service"
 import type { ExportSettings } from "@/core/entities/preset"
 
-const svc = vi.hoisted(() => ({ exportImages: vi.fn(), getLastExportFolder: vi.fn() }))
-vi.mock("../../../services/export.service", () => svc)
-const access = vi.hoisted(() => ({ ensureDestinationAccess: vi.fn() }))
-vi.mock("../../../services/export-access.service", () => access)
+const svc = { exportImages: vi.fn(), getLastExportFolder: vi.fn() }
+await mockModule("@/features/export/services/export.service", () => svc)
+const access = { ensureDestinationAccess: vi.fn() }
+await mockModule("@/features/export/services/export-access.service", () => access)
 
 import { executeExport } from "../../../helpers"
 
@@ -46,7 +48,7 @@ describe("retry of failed exports", () => {
     access.ensureDestinationAccess.mockResolvedValueOnce(null)
     svc.exportImages.mockResolvedValueOnce({ exported: 2, failed: [], cancelled: false })
     toast.action!.onClick()
-    await vi.waitFor(() => expect(svc.exportImages).toHaveBeenCalledTimes(2))
+    await waitUntil(() => expect(svc.exportImages).toHaveBeenCalledTimes(2))
 
     const [retried, , dest, resumeJobId, sequenceOf] = svc.exportImages.mock.calls[1]
     expect(retried.map((r: { id: string }) => r.id)).toEqual(["b", "c"])

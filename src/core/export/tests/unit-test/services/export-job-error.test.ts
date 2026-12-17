@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { asJobError, ExportJobError } from "../../../services/export-job-error.service"
 import { TileRenderError } from "../../../services/tiled-render.service"
 
@@ -13,7 +13,7 @@ describe("asJobError", () => {
   ])("maps %s to %s and keeps the cause", (err, code) => {
     const out = asJobError(err, "decode")
     expect(out).toBeInstanceOf(ExportJobError)
-    expect(out.code).toBe(code)
+    expect<string>(out.code).toBe(code)
     expect(out.message).toBe(`export-${code}`)
     expect(out.cause).toBe(err)
   })

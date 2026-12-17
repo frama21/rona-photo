@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { parse3dlLUT, parseCubeLUT, parseLUT } from "../../../helpers/lut.helpers"
 
 function identityCube(size: number): string {

@@ -1,9 +1,10 @@
 /** Thumbnail sizes, the progressive downscale chain and both JPEG encoders, on fake canvases. */
-import { describe, it, expect, vi, afterEach } from "vitest"
+import { describe, it, expect, vi, afterEach } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { generateThumbnails } from "../../../decode/helpers/thumbnail-generator.helpers"
 
 afterEach(() => {
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
   vi.restoreAllMocks()
 })
 const source = { width: 4000, height: 2000 } as ImageBitmap
@@ -17,7 +18,7 @@ describe("generateThumbnails", () => {
   it("renders largest first, never upscales, and downscales each from the previous one", async () => {
     const drawn: unknown[][] = []
     const encoded: unknown[] = []
-    vi.stubGlobal(
+    stubGlobal(
       "OffscreenCanvas",
       class {
         constructor(
@@ -48,7 +49,7 @@ describe("generateThumbnails", () => {
   })
 
   it("keeps at least one pixel on the short side", async () => {
-    vi.stubGlobal(
+    stubGlobal(
       "OffscreenCanvas",
       class {
         getContext() {
@@ -62,7 +63,7 @@ describe("generateThumbnails", () => {
   })
 
   it("encodes through toBlob where OffscreenCanvas is missing, and fails when it yields nothing", async () => {
-    vi.stubGlobal("OffscreenCanvas", undefined)
+    stubGlobal("OffscreenCanvas", undefined)
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage: () => undefined } as never)
     const blob = new Blob(["jpg"])
     const toBlob = vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(cb => cb(blob))

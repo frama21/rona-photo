@@ -1,14 +1,16 @@
 /** core/project's saver on its own: a host holds the project, the engine decides when and whether it is written. */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { advanceTimers, waitUntil } from "@/test/wait"
 import { createProjectSaver } from "../../../services/project-saver.service"
 import type { ProjectState } from "../../../types/edit-change.types"
 import { journalSize } from "@/core/storage/services/edit-journal.service"
 import { wipeIdb } from "../../../../../test/fake-idb"
 import { makeImageRecord } from "../../../../../test/factories"
 
-vi.mock("idb-keyval", () => import("../../../../../test/fake-idb"))
+await mockModule("idb-keyval", () => import("../../../../../test/fake-idb"))
 const writeProjectDB = vi.fn(async (..._a: unknown[]) => ({ backedUp: true }))
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   initStorage: async () => undefined,
   storage: { opfsProjectDir: async () => null, writeProjectDB: (...a: unknown[]) => writeProjectDB(...a) }
 }))
@@ -61,7 +63,7 @@ describe("createProjectSaver", () => {
     edit(s, { projectName: "A" })
     edit(s, { projectName: "B" })
     expect([s.hasUnsavedChanges(), writeProjectDB.mock.calls.length]).toEqual([true, 0])
-    await vi.advanceTimersByTimeAsync(100)
+    await advanceTimers(100)
     await s.whenSaved()
     expect(writeProjectDB.mock.calls.map(c => (c[1] as { name: string }).name)).toEqual(["B"])
     expect(status.at(-1)).toBe("saved")
@@ -80,7 +82,7 @@ describe("createProjectSaver", () => {
     s.start(now)
     s.hold(true)
     edit(s, { projectName: "Mine" })
-    await vi.advanceTimersByTimeAsync(100)
+    await advanceTimers(100)
     expect(writeProjectDB).not.toHaveBeenCalled()
     edit(s, { projectId: null, images: [] })
     expect(external).toEqual([false])
@@ -92,10 +94,10 @@ describe("createProjectSaver", () => {
     now = { ...now, readOnly: true }
     s.start(now)
     edit(s, { projectName: "A" })
-    await vi.advanceTimersByTimeAsync(100)
+    await advanceTimers(100)
     now = { ...now, readOnly: false }
     s.loadWithoutSaving(() => edit(s, { images: [] }))
-    await vi.advanceTimersByTimeAsync(100)
+    await advanceTimers(100)
     expect(writeProjectDB).not.toHaveBeenCalled()
   })
 })
@@ -120,7 +122,7 @@ describe("createProjectSaver when a project is already left", () => {
     expect(keepCopy).toHaveBeenCalledWith(expect.objectContaining({ name: "Mine" }), null)
     expect(writeProjectDB).not.toHaveBeenCalled()
     expect(external).toEqual([])
-    await vi.waitFor(async () => expect(await journalSize()).toBe(entries), { interval: 1 })
+    await waitUntil(async () => expect(await journalSize()).toBe(entries), { interval: 1 })
   })
 
   it("a write that blows up before it starts does not stop the later ones", async () => {
@@ -137,7 +139,7 @@ describe("createProjectSaver when a project is already left", () => {
     expect(status).not.toContain("saved")
     resolve.mockReturnValue({} as FileSystemDirectoryHandle)
     edit(s, { projectName: "A" })
-    await vi.advanceTimersByTimeAsync(100)
+    await advanceTimers(100)
     await s.whenSaved()
     expect(writeProjectDB).toHaveBeenCalledTimes(1)
     expect(status.at(-1)).toBe("saved")

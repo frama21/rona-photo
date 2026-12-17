@@ -1,5 +1,6 @@
 /** Path routing (SRS-ARC-011, ADR-0020): typed paths, store ⇄ URL sync, Back closes an overlay first, boot restore. */
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
+import { describe, it, expect, beforeEach, afterEach, vi } from "bun:test"
+import { mockModule, mocked } from "@/test/mock-module"
 import { resetStore } from "../../../../test/store-test-utils"
 import { on } from "@/shared/events"
 import { parseLocation, pathOf, paths } from "@/app/router/paths"
@@ -10,12 +11,12 @@ import {
   startRouteSync
 } from "@/app/router/services/route-sync.service"
 
-vi.mock("@/core/storage/helpers/filesystem-api.helpers", async importOriginal => ({
-  ...(await importOriginal<object>()),
+await mockModule("@/core/storage/helpers/filesystem-api.helpers", async importOriginal => ({
+  ...importOriginal,
   loadDirectoryHandle: vi.fn()
 }))
-vi.mock("@/shared/services/catalog", async importOriginal => ({
-  ...(await importOriginal<object>()),
+await mockModule("@/shared/services/catalog", async importOriginal => ({
+  ...importOriginal,
   openProject: vi.fn()
 }))
 
@@ -176,17 +177,17 @@ describe("restoreProject (guards)", () => {
     const { openProject } = await import("@/shared/services/catalog")
     const { restoreProject } = await import("@/app/router/helpers/guards.helpers")
 
-    vi.mocked(loadDirectoryHandle).mockResolvedValue(null)
-    vi.mocked(openProject).mockResolvedValueOnce(true).mockResolvedValueOnce(false)
+    mocked(loadDirectoryHandle).mockResolvedValue(null)
+    mocked(openProject).mockResolvedValueOnce(true).mockResolvedValueOnce(false)
     expect(await restoreProject("opfs")).toBe("ok")
     expect(await restoreProject("gone")).toBe("not-found")
 
     const requestPermission = vi.fn()
-    vi.mocked(loadDirectoryHandle).mockResolvedValue({
+    mocked(loadDirectoryHandle).mockResolvedValue({
       queryPermission: vi.fn().mockResolvedValue("prompt"),
       requestPermission
     } as unknown as FileSystemDirectoryHandle)
-    vi.mocked(openProject).mockClear()
+    mocked(openProject).mockClear()
     expect(await restoreProject("folder")).toBe("needs-permission")
     expect(requestPermission).not.toHaveBeenCalled()
     expect(openProject).not.toHaveBeenCalled()

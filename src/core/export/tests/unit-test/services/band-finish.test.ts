@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it } from "bun:test"
+import { unstubAllGlobals } from "@/test/globals"
 import { BandFinisher } from "../../../services/band-finish.service"
 import { convert8BitRGBAInPlace } from "../../../helpers/color-convert.helpers"
 import type { ExportSettings } from "../../../../entities/preset/types/preset.types"
@@ -18,7 +19,7 @@ function black(Type: Uint8ArrayConstructor | Uint16ArrayConstructor, rows: numbe
 }
 
 beforeEach(installFakeCanvas)
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("BandFinisher", () => {
   // Font 12 px, so the pad is 10: the block covers x 10..22, y 10..22 of the whole 100 × 40 image.

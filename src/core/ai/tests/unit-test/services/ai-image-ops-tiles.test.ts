@@ -1,6 +1,8 @@
-// @vitest-environment node
 /** Tiled inference: what the model is fed, how the tiles are stitched, and how a run ends early. */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import "@/test/node-env"
+import { beforeEach, describe, expect, it } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal } from "@/test/globals"
 import {
   applyAINoiseReduction,
   applyAISuperResolution,
@@ -10,16 +12,18 @@ import {
 import { PixelCanvas } from "../../../../../test/fake-ai-canvas"
 
 type Tensor = { data: Float32Array; dims: number[] }
-const model = vi.hoisted(() => ({
+const model = {
   available: true,
   /** The tensors the model was given. */
   inputs: [] as Array<{ name: string; dims: number[] }>,
   answer: (input: { data: Float32Array; dims: number[] }, _call: number): Record<string, unknown> => ({
     out: input
   })
+}
+await mockModule("@/core/ai/services/model-store.service", () => ({
+  isModelAvailable: async () => model.available
 }))
-vi.mock("@/core/ai/services/model-store.service", () => ({ isModelAvailable: async () => model.available }))
-vi.mock("@/core/ai/services/ai-session.service", () => ({
+await mockModule("@/core/ai/services/ai-session.service", () => ({
   aiSessions: {
     createTensor: async (data: Float32Array, dims: number[]) => ({ data, dims }),
     run: async (name: string, input: Tensor) => {
@@ -43,7 +47,7 @@ beforeEach(() => {
   model.available = true
   model.inputs.length = 0
   model.answer = input => ({ out: input })
-  vi.stubGlobal("OffscreenCanvas", PixelCanvas)
+  stubGlobal("OffscreenCanvas", PixelCanvas)
 })
 
 describe("applyAINoiseReduction", () => {
@@ -112,7 +116,7 @@ describe("applyAINoiseReduction", () => {
   })
 
   it("fails when the browser gives no 2D context", async () => {
-    vi.stubGlobal(
+    stubGlobal(
       "OffscreenCanvas",
       class {
         getContext() {

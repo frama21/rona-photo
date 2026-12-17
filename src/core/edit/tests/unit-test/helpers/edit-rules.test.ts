@@ -1,5 +1,5 @@
 /** The edit rules of the engine (ADR-0058): a record goes in, only the changed fields come out. */
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { makeImageRecord } from "../../../../../test/factories"
 import { HISTORY_LIMIT } from "../../../constants/history.constants"
 import { addMask, patchMask, removeMask, setMaskValue } from "../../../helpers/masks.helpers"

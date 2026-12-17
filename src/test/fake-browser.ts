@@ -2,7 +2,10 @@
  * One browser profile with real RONA tabs in it: shared OPFS, IndexedDB and Web Locks, and a separate module graph per
  * tab. A test file using it must mock `idb-keyval` with `./fake-idb`.
  */
-import { vi } from "vitest"
+import { vi } from "bun:test"
+import { advanceTimers } from "@/test/wait"
+import { stubGlobal } from "@/test/globals"
+import { resetModules } from "@/test/modules"
 import { FakeDir } from "./fake-dir"
 import { wipeIdb } from "./fake-idb"
 
@@ -33,18 +36,17 @@ export interface Browser {
 
 /** The tabs opened in the current profile. */
 let tabs: { persistence: { whenSaved: () => Promise<void> } }[] = []
-const realTimeout = globalThis.setTimeout
 
-/** Lets everything that does not wait for a timer finish: promise chains, and Blob reads, which run in real time. */
+/** Lets everything that does not wait for a timer finish: promise chains, and Blob reads, which finish on later turns of the event loop (bun's fake timers also fake `Bun.sleep`, so only `setImmediate` turns are left to wait with). */
 export async function settle(): Promise<void> {
-  await vi.advanceTimersByTimeAsync(20)
-  await new Promise(r => realTimeout(r, 15))
-  await vi.advanceTimersByTimeAsync(0)
+  await advanceTimers(20)
+  for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r))
+  await advanceTimers(0)
 }
 
 /** Runs out the save debounce, then waits until every tab's writes have ended. */
 export async function saved(): Promise<void> {
-  await vi.advanceTimersByTimeAsync(5000)
+  await advanceTimers(5000)
   for (const tab of tabs) await tab.persistence.whenSaved()
   await settle()
 }
@@ -54,7 +56,7 @@ export function newBrowser(): Browser {
   wipeIdb()
   tabs = []
   const browser = { opfs: new FakeDir(), locks: new FakeLocks() }
-  vi.stubGlobal("navigator", {
+  stubGlobal("navigator", {
     storage: { getDirectory: async () => browser.opfs, estimate: async () => ({}) },
     locks: browser.locks,
     userAgent: "test",
@@ -67,7 +69,7 @@ export function newBrowser(): Browser {
 
 /** Opens a tab: its own copy of the app's modules, wired as `init.service` does. */
 export async function openTab() {
-  vi.resetModules()
+  resetModules()
   const { useAppStore } = await import("@/app/stores")
   const persistence = await import("@/app/stores/persistence")
   const catalog = await import("@/shared/services/catalog/services")

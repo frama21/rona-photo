@@ -1,17 +1,21 @@
 /** The single preview render contract (ADR-0030): a preview starts from Develop's own source and can be dropped. */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal } from "@/test/globals"
+import { resetModules } from "@/test/modules"
+import { waitUntil } from "@/test/wait"
 
 const renderRecordToCanvas = vi.fn(async (..._a: unknown[]) => undefined)
-vi.mock("@/core/render/services/record-render.service", () => ({
+await mockModule("@/core/render/services/record-render.service", () => ({
   renderRecordToCanvas: (...a: unknown[]) => renderRecordToCanvas(...a)
 }))
 const loadEditSource = vi.fn()
-vi.mock("@/shared/services/processing/services/preview-loader.service", () => ({
+await mockModule("@/shared/services/processing/services/preview-loader.service", () => ({
   loadEditSource: (...a: unknown[]) => loadEditSource(...a)
 }))
 const disposeRenderer = vi.fn()
 const snapshot = vi.fn(async () => ({ width: 2, height: 2, close: vi.fn() }))
-vi.mock("@/core/render/services/renderer-lease.service", () => ({
+await mockModule("@/core/render/services/renderer-lease.service", () => ({
   createRendererLease: () => ({
     canvas: {},
     acquire: async () => ({ isAvailable: true, snapshot }),
@@ -19,10 +23,10 @@ vi.mock("@/core/render/services/renderer-lease.service", () => ({
   })
 }))
 const readAsset = vi.fn(async () => new Blob(["x"]))
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: { readAsset: (...a: unknown[]) => readAsset(...(a as [])) }
 }))
-vi.mock("@/app/stores", () => ({
+await mockModule("@/app/stores", () => ({
   useAppStore: { getState: () => ({ catalog: { projectId: "p" }, ui: { gpuBackend: "auto" } }) }
 }))
 
@@ -31,10 +35,10 @@ const image = (over: Record<string, unknown> = {}) =>
   ({ id: "a", isRaw: false, editSettings: {}, masks: [], ...over }) as never
 
 beforeEach(() => {
-  vi.resetModules()
+  resetModules()
   vi.clearAllMocks()
-  vi.stubGlobal("createImageBitmap", async () => ({ width: 4, height: 4, close: vi.fn() }))
-  vi.stubGlobal(
+  stubGlobal("createImageBitmap", async () => ({ width: 4, height: 4, close: vi.fn() }))
+  stubGlobal(
     "OffscreenCanvas",
     class {
       getContext() {
@@ -43,7 +47,7 @@ beforeEach(() => {
       convertToBlob = async () => new Blob(["jpeg"])
     }
   )
-  vi.stubGlobal(
+  stubGlobal(
     "FileReader",
     class {
       onload: (() => void) | null = null
@@ -131,7 +135,7 @@ describe("renderSettingsPreview", () => {
     const controller = new AbortController()
     const second = renderSettingsPreview(image({ id: "2", isRaw: true }), settings, [], 160, controller.signal)
     controller.abort() // the pointer moved on while the first render was still running
-    await vi.waitFor(() => expect(loadEditSource).toHaveBeenCalledTimes(1))
+    await waitUntil(() => expect(loadEditSource).toHaveBeenCalledTimes(1))
     release()
     expect(await first).toMatch(/^data:/)
     expect(await second).toBeNull()
@@ -147,12 +151,12 @@ describe("renderSettingsPreview", () => {
     const { renderSettingsPreview } = await load()
     const { closeBitmap } = await import("@/core/render/services")
     const url = renderSettingsPreview(image({ isRaw: true }), settings, [], 160)
-    await vi.waitFor(() => expect(renderRecordToCanvas).toHaveBeenCalled())
+    await waitUntil(() => expect(renderRecordToCanvas).toHaveBeenCalled())
     closeBitmap(bitmap as never)
     expect(bitmap.close).not.toHaveBeenCalled()
     finish()
     expect(await url).toMatch(/^data:/)
-    expect(bitmap.close).toHaveBeenCalledOnce()
+    expect(bitmap.close).toHaveBeenCalledTimes(1)
   })
 
   it("a project switch frees the renderer only after the preview being rendered", async () => {
@@ -161,11 +165,11 @@ describe("renderSettingsPreview", () => {
     renderRecordToCanvas.mockImplementationOnce(() => new Promise(res => (finish = () => res(undefined))))
     const { renderSettingsPreview, disposePreviewRenderer } = await load()
     const url = renderSettingsPreview(image({ isRaw: true }), settings, [], 160)
-    await vi.waitFor(() => expect(renderRecordToCanvas).toHaveBeenCalled())
+    await waitUntil(() => expect(renderRecordToCanvas).toHaveBeenCalled())
     disposePreviewRenderer()
     expect(disposeRenderer).not.toHaveBeenCalled()
     finish()
     await url
-    await vi.waitFor(() => expect(disposeRenderer).toHaveBeenCalledOnce())
+    await waitUntil(() => expect(disposeRenderer).toHaveBeenCalledTimes(1))
   })
 })

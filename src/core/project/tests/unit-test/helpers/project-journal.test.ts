@@ -1,5 +1,5 @@
 /** The journal rules of core/project: what one edit changed, and how a journal goes back onto a database (ADR-0058). */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { makeImageRecord } from "../../../../../test/factories"
 import { applyReplay, planReplay } from "../../../helpers/replay-edits.helpers"
 import { diffEdits } from "../../../helpers/edit-change.helpers"

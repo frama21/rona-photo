@@ -4,12 +4,15 @@
  * last version. A failure names its seed; `ORDER_SEED=<n>` runs that one alone.
  */
 import { renderHook } from "@testing-library/react"
-import { afterEach, beforeEach, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, expect, it, vi, setSystemTime } from "bun:test"
+import { advanceTimers } from "@/test/wait"
+import { mockModule } from "@/test/mock-module"
+import { unstubAllGlobals } from "@/test/globals"
 import type { ImageRecord } from "@/core/entities/image-record"
 import { makeImageRecord } from "../factories"
 import { killTabs, newBrowser, openTab, saved, settle, type Browser } from "../fake-browser"
 
-vi.mock("idb-keyval", () => import("../fake-idb"))
+await mockModule("idb-keyval", () => import("../fake-idb"))
 
 const IDS = ["a", "b", "c"]
 const STEPS = 30
@@ -55,12 +58,13 @@ async function openApp() {
 
 let browser: Browser
 beforeEach(() => {
-  vi.useFakeTimers({ now: new Date("2026-12-15T10:00:00Z") })
+  vi.useFakeTimers()
+  setSystemTime(new Date("2026-12-15T10:00:00Z"))
   browser = newBrowser()
 })
 afterEach(() => {
   vi.useRealTimers()
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
 })
 
 /** One random order. */
@@ -157,7 +161,7 @@ async function play(seed: number): Promise<void> {
       for (const id of batch?.untouched ?? []) model[id] = { ...batch!.before[id], rating: model[id].rating }
       batch = null
     },
-    wait: async () => void (await vi.advanceTimersByTimeAsync(Math.floor(random() * 1500))),
+    wait: async () => void (await advanceTimers(Math.floor(random() * 1500))),
     save: () => saved(),
     die: async () => {
       await settle()
@@ -183,7 +187,7 @@ async function play(seed: number): Promise<void> {
     const name = pick(deck)
     log.push(name)
     await steps[name]()
-    await vi.advanceTimersByTimeAsync(1) // no two steps in the same millisecond
+    await advanceTimers(1) // no two steps in the same millisecond
     expect(byId(app.tab.cat().images), `seed ${seed}: ${log.join(" ")}`).toEqual(model)
   }
   await saved()

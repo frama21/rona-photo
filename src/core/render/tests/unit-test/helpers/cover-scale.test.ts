@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { createDefaultEditSettings } from "../../../../entities/edit-settings/helpers/defaults.helpers"
 import { outputToSourceUV } from "../../../../export/helpers/tile-geometry.helpers"
 import { coverScale, withCoverScale } from "../../../helpers/cover-scale.helpers"

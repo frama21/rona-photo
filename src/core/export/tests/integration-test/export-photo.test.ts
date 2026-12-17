@@ -1,8 +1,10 @@
-// @vitest-environment node
 /** The whole per-photo pipeline with real planning, tiling, finishing and encoders; decoder and GPU are replaced. */
 import { readFileSync } from "node:fs"
 import { inflateSync } from "node:zlib"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import "@/test/node-env"
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import createRonaJpeg from "../../../codecs/encode/vendor/jpeg-turbo/rona-jpeg.mjs"
 import { exportPhoto, ExportJobError } from "../../services/export-photo.service"
 import { memoryTileBacking, SourceTileCache } from "../../services/source-tile-cache.service"
@@ -12,19 +14,22 @@ import type { PhotoExportHooks, PhotoExportJob } from "../../types/export-job.ty
 import type { ExportPhaseEvent } from "../../types/export-trace.types"
 import type { TileRect } from "../../../render/types/tile.types"
 
-const m = vi.hoisted(() => ({ decode: vi.fn(), create: vi.fn(), extractExif: vi.fn() }))
-vi.mock("../../services/source-decode.service", () => ({ decodeIntoCache: m.decode }))
-vi.mock("../../services/tile-renderer.service", () => ({ createTileRenderer: m.create }))
-vi.mock("@/core/codecs/exif/helpers/extract-exif.helpers", () => ({ extractExif: m.extractExif }))
-vi.mock("@/core/codecs/encode/services/streaming-jpeg.service", async orig => {
-  const real = await orig<typeof import("../../../codecs/encode/services/streaming-jpeg.service")>()
-  const wasmBinary = readFileSync("src/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.wasm")
-  return {
-    ...real,
-    createJpegEncoder: (sink: Parameters<typeof real.createJpegEncoder>[0]) =>
-      real.createJpegEncoder(sink, () => createRonaJpeg({ wasmBinary }))
+const m = { decode: vi.fn(), create: vi.fn(), extractExif: vi.fn() }
+await mockModule("@/core/export/services/source-decode.service", () => ({ decodeIntoCache: m.decode }))
+await mockModule("@/core/export/services/tile-renderer.service", () => ({ createTileRenderer: m.create }))
+await mockModule("@/core/codecs/exif/helpers/extract-exif.helpers", () => ({ extractExif: m.extractExif }))
+await mockModule<typeof import("@/core/codecs/encode/services/streaming-jpeg.service")>(
+  "@/core/codecs/encode/services/streaming-jpeg.service",
+  async orig => {
+    // Taken now: `orig` is a live namespace, so after the mock is installed `orig.createJpegEncoder` is this wrapper.
+    const realCreate = orig.createJpegEncoder
+    const wasmBinary = readFileSync("src/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.wasm")
+    return {
+      createJpegEncoder: (sink: Parameters<typeof realCreate>[0]) =>
+        realCreate(sink, () => createRonaJpeg({ wasmBinary }))
+    }
   }
-})
+)
 
 const W = 40
 const H = 300 // more than one band (128 rows)
@@ -122,7 +127,7 @@ function chunks(png: Buffer): Array<{ type: string; data: Buffer }> {
 
 /** A desktop with 16 GB and these GPU backends. */
 function desktop(gpu: { webgpu?: boolean; deviceMemory?: number; quota?: number } = {}) {
-  vi.stubGlobal("navigator", {
+  stubGlobal("navigator", {
     deviceMemory: gpu.deviceMemory ?? 16,
     storage: { estimate: async () => (gpu.quota === undefined ? {} : { quota: gpu.quota, usage: 0 }) },
     gpu: gpu.webgpu === false ? undefined : { requestAdapter: async () => ({ limits: {} }) }
@@ -138,7 +143,7 @@ beforeEach(() => {
   decodes()
   m.create.mockImplementation(async backend => renderer(backend))
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("exportPhoto", () => {
   it("writes a PNG of the planned size, reports each phase and band, and releases everything", async () => {
@@ -252,7 +257,7 @@ describe("exportPhoto", () => {
     m.create.mockImplementation(async backend => (backend === "cpu" ? renderer("cpu") : null))
     expect((await exportPhoto(job(), hooks())).backend).toBe("cpu")
     m.create.mockResolvedValue(null)
-    await expect(exportPhoto(job(), hooks())).rejects.toMatchObject({ code: "unavailable" })
+    await expect(exportPhoto(job(), hooks())).rejects.toHaveProperty("code", "unavailable")
   })
 
   it("after a lost context tries the same backend once, then the next one", async () => {
@@ -276,7 +281,7 @@ describe("exportPhoto", () => {
     })
     const abort = new AbortController()
     const run = exportPhoto(job(), hooks({ signal: abort.signal, onProgress: () => abort.abort() }))
-    await expect(run).rejects.toMatchObject({ code: "cancelled" })
+    await expect(run).rejects.toHaveProperty("code", "cancelled")
     expect(made.map(r => r.dispose.mock.calls.length)).toEqual([1, 1])
   })
 
@@ -284,9 +289,10 @@ describe("exportPhoto", () => {
     m.create.mockImplementation(async backend => renderer(backend, { readTile: async () => null }))
     const writable = { write: vi.fn(), close: vi.fn(), abort: vi.fn(async () => undefined) }
     const handle = { createWritable: async () => writable } as unknown as FileSystemFileHandle
-    await expect(exportPhoto(job({ target: { kind: "handle", handle } }), hooks())).rejects.toMatchObject({
-      code: "render"
-    })
+    await expect(exportPhoto(job({ target: { kind: "handle", handle } }), hooks())).rejects.toHaveProperty(
+      "code",
+      "render"
+    )
     expect(writable.abort).toHaveBeenCalled()
     expect(writable.close).not.toHaveBeenCalled()
     expect(phases.at(-1)).toMatchObject({ phase: "render-band", error: "render" })
@@ -296,15 +302,15 @@ describe("exportPhoto", () => {
   it("stops as cancelled when the signal is aborted", async () => {
     const abort = new AbortController()
     abort.abort()
-    await expect(exportPhoto(job(), hooks({ signal: abort.signal }))).rejects.toMatchObject({ code: "cancelled" })
+    await expect(exportPhoto(job(), hooks({ signal: abort.signal }))).rejects.toHaveProperty("code", "cancelled")
     expect(cacheDisposed).toHaveBeenCalled()
   })
 
   it("reports a decode failure as decode, or storage when the disk is the problem", async () => {
     m.decode.mockRejectedValueOnce(new Error("bad file"))
-    await expect(exportPhoto(job(), hooks())).rejects.toMatchObject({ code: "decode" })
+    await expect(exportPhoto(job(), hooks())).rejects.toHaveProperty("code", "decode")
     m.decode.mockRejectedValueOnce(new DOMException("full", "QuotaExceededError"))
-    await expect(exportPhoto(job(), hooks())).rejects.toMatchObject({ code: "storage" })
+    await expect(exportPhoto(job(), hooks())).rejects.toHaveProperty("code", "storage")
   })
 
   it("refuses before decoding when storage is short", async () => {

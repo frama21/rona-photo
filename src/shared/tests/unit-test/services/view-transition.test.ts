@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, afterEach } from "vitest"
+import { describe, it, expect, vi, afterEach } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { canViewTransition, nameSharedElement, runViewTransition } from "@/shared/services"
 
 type Doc = { startViewTransition?: unknown }
@@ -8,7 +9,7 @@ afterEach(() => {
   delete doc.startViewTransition
   delete document.documentElement.dataset.reduceMotion
   delete document.documentElement.dataset.vt
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
 })
 
 /**
@@ -29,7 +30,7 @@ function stubTransitions() {
 
 describe("canViewTransition", () => {
   it("needs the browser API and the in-app Reduce animations switch off", () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: false }))
+    stubGlobal("matchMedia", () => ({ matches: false }))
     expect(canViewTransition()).toBe(false)
     stubTransitions()
     expect(canViewTransition()).toBe(true)
@@ -52,7 +53,7 @@ describe("runViewTransition", () => {
   })
 
   it("sets the direction, and clears it with the shared-element names when the transition ends", async () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: false }))
+    stubGlobal("matchMedia", () => ({ matches: false }))
     const ends = stubTransitions()
     document.body.innerHTML = `<img id="t">`
     const img = document.getElementById("t")!

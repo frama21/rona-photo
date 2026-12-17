@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from "vitest"
+import { describe, it, expect, vi, afterEach } from "bun:test"
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import { setLocale } from "@/shared/i18n"
 import { NumberField } from "@/shared/components/ui"

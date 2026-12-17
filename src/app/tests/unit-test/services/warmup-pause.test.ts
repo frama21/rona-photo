@@ -1,8 +1,11 @@
 /** The warm-up waits while the tab is hidden: nobody is looking at the result and a background tab only burns battery. */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { advanceTimers } from "@/test/wait"
+import { stubGetter, unstubAllGlobals } from "@/test/globals"
+import { mockModule } from "@/test/mock-module"
 
 const warmEditSource = vi.fn(async (..._a: unknown[]) => true)
-vi.mock("@/shared/services/processing/services/preview-loader.service", () => ({
+await mockModule("@/shared/services/processing/services/preview-loader.service", () => ({
   warmEditSource: (...a: unknown[]) => warmEditSource(...a)
 }))
 
@@ -17,7 +20,7 @@ describe("warmLinearCaches", () => {
     vi.useFakeTimers()
     warmEditSource.mockClear()
     visibility = "visible"
-    vi.spyOn(document, "visibilityState", "get").mockImplementation(() => visibility)
+    stubGetter(document, "visibilityState", () => visibility)
     useAppStore.setState(useAppStore.getInitialState(), true)
     useAppStore.getState().catalog.setProject({
       id: "p",
@@ -30,16 +33,17 @@ describe("warmLinearCaches", () => {
     stopWarmup()
     vi.useRealTimers()
     vi.restoreAllMocks()
+    unstubAllGlobals()
   })
 
   it("does not decode while the tab is hidden, and resumes when it is shown again", async () => {
     visibility = "hidden"
     warmLinearCaches(["a"])
-    await vi.advanceTimersByTimeAsync(WARMUP_BUSY_RETRY_MS * 5)
+    await advanceTimers(WARMUP_BUSY_RETRY_MS * 5)
     expect(warmEditSource).not.toHaveBeenCalled()
 
     visibility = "visible"
-    await vi.advanceTimersByTimeAsync(WARMUP_BUSY_RETRY_MS * 2)
+    await advanceTimers(WARMUP_BUSY_RETRY_MS * 2)
     expect(warmEditSource).toHaveBeenCalledTimes(1)
   })
 })

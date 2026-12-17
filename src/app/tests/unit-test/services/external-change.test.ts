@@ -1,12 +1,13 @@
 /** `.rona-db.json` changed outside RONA (Mcp.mdx): reload quietly when nothing is unsaved, ask when something is. */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { resetStore } from "../../../../test/store-test-utils"
 import { useAppStore } from "@/app/stores"
 
 const toast = vi.fn()
-vi.mock("@/shared/components/ui", () => ({ toast: (...a: unknown[]) => toast(...a) }))
+await mockModule("@/shared/components/ui", () => ({ toast: (...a: unknown[]) => toast(...a) }))
 const openProject = vi.fn(async (..._a: unknown[]) => true)
-vi.mock("@/shared/services/catalog/services/project.service", () => ({
+await mockModule("@/shared/services/catalog/services/project.service", () => ({
   openProject: (...a: unknown[]) => openProject(...a)
 }))
 
@@ -18,7 +19,7 @@ const folder = {
 
 const holds: boolean[] = []
 let unsaved = false
-vi.mock("@/app/stores/persistence", () => ({
+await mockModule("@/app/stores/persistence", () => ({
   holdAutosave: (v: boolean) => holds.push(v),
   hasUnsavedChanges: () => unsaved,
   persistedProjectChanged: () => false,

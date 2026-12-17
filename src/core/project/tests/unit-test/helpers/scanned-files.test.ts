@@ -1,5 +1,5 @@
 /** Picked and dropped files: sidecars join their photo by folder and name, and are never photos themselves. */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { attachSidecars, toScannedFiles } from "../../../helpers/scanned-files.helpers"
 
 const entry = (relativePath: string) => ({ file: new File(["x"], relativePath.split("/").pop()!), relativePath })

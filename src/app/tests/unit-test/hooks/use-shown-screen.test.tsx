@@ -1,11 +1,13 @@
 /** The screen follows the app at once without View Transitions or before the chunks are loaded, and swaps inside one otherwise. */
-import { describe, it, expect, vi, afterEach } from "vitest"
+import { describe, it, expect, vi, afterEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { act, cleanup, render, screen } from "@testing-library/react"
 import { useShownScreen } from "../../../router/hooks/useShownScreen"
 import type { AppView } from "@/app/stores"
 
-const preload = vi.hoisted(() => ({ loaded: false, preloadRoutes: vi.fn(() => Promise.resolve()) }))
-vi.mock("../../../router/services/route-preload.service", () => ({
+const preload = { loaded: false, preloadRoutes: vi.fn(() => Promise.resolve()) }
+await mockModule("@/app/router/services/route-preload.service", () => ({
   preloadRoutes: preload.preloadRoutes,
   routesLoaded: () => preload.loaded
 }))
@@ -16,7 +18,7 @@ const doc = document as unknown as Doc
 afterEach(() => {
   cleanup()
   delete doc.startViewTransition
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
 })
 
 /**
@@ -30,7 +32,7 @@ function Probe({ screen: s }: { screen: AppView }) {
 
 describe("useShownScreen", () => {
   it("without View Transitions the screen is the app's screen straight away", () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: false }))
+    stubGlobal("matchMedia", () => ({ matches: false }))
     preload.loaded = true
     const { rerender } = render(<Probe screen="welcome" />)
     rerender(<Probe screen="library" />)
@@ -38,7 +40,7 @@ describe("useShownScreen", () => {
   })
 
   it("before the screens' code is loaded it swaps at once (no transition that would suspend) and starts loading it", () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: false }))
+    stubGlobal("matchMedia", () => ({ matches: false }))
     preload.loaded = false
     preload.preloadRoutes.mockClear()
     const start = vi.fn()
@@ -51,7 +53,7 @@ describe("useShownScreen", () => {
   })
 
   it("with them it keeps the old screen until the transition runs its update, then swaps", async () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: false }))
+    stubGlobal("matchMedia", () => ({ matches: false }))
     preload.loaded = true
     const updates: Array<() => void> = []
     const dirs: Array<string | undefined> = []

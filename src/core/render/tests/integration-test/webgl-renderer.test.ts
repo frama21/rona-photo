@@ -2,7 +2,8 @@
  * The WebGL2 renderer against a recording context: which passes a frame draws, what each reads and writes, the uniforms
  * it feeds them, and what is released. Its cache policy is in unit-test/services/webgl-renderer-cache.test.ts.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, beforeEach, afterEach } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { createDefaultEditSettings } from "../../../entities/edit-settings/helpers/defaults.helpers"
 import { createMask } from "../../../entities/masks/services/factory.service"
 import type { Mask } from "../../../entities/masks/types/masks.types"
@@ -71,7 +72,7 @@ function withPhoto(init?: Parameters<typeof fakeGl>[0]) {
 beforeEach(() => {
   stubCanvas()
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("without WebGL2", () => {
   it("is unavailable and every call is a no-op", async () => {
@@ -352,9 +353,9 @@ describe("readbacks", () => {
   })
 
   it("snapshots the canvas", async () => {
-    vi.stubGlobal("createImageBitmap", async (from: unknown) => ({ from }))
+    stubGlobal("createImageBitmap", async (from: unknown) => ({ from }))
     const { gl, r } = withPhoto()
-    expect(await r.snapshot()).toEqual({ from: gl.canvas })
+    expect<unknown>(await r.snapshot()).toEqual({ from: gl.canvas })
   })
 })
 

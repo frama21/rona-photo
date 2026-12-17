@@ -1,7 +1,7 @@
 // Feature-removal check: proves a feature folder can be deleted without editing the app.
 // Usage: node scripts/check-feature-removal.ts <feature> [<feature>…]
 // For each feature: copy the repo (tar) to a scratch dir (node_modules symlinked), delete src/{features,modules}/<feature>,
-// then run tsc -b, lint, check:cycles, check:i18n and vitest (binaries only, see STEPS) in the copy and report pass/fail per step.
+// then run bun check, lint, check:cycles, check:i18n and the bun tests (binaries only, see STEPS) in the copy and report pass/fail per step.
 // Out of scope: welcome, library and develop. They are the core screens (routes.ts of the store views `welcome`,
 // `library`, `develop`; the router, the store and the shell require them), so removing them is not a supported change.
 // Heavy: run through the machine lock, e.g. `../scripts/fulltest.sh a6 node scripts/check-feature-removal.ts <feature>`.
@@ -15,9 +15,9 @@ const CORE = new Set(["welcome", "library", "develop"])
 const SCRATCH = process.env.REMOVAL_SCRATCH ?? "/tmp/claude-1000/s/522640527355/scratchpad"
 // Binaries are called directly (what each package.json script runs): the copy has a symlinked node_modules.
 const STEPS: [string, string[]][] = [
-  ["tsc -b", ["node_modules/.bin/tsc", "-b"]],
+  ["bun check", ["bun", "check", "--no-script", "-b"]],
   ["lint", ["node_modules/.bin/oxlint", "--deny-warnings", "--report-unused-disable-directives"]],
-  ["check:cycles", ["node", "scripts/check-cycles.ts"]],
+  ["check:cycles", ["bun", "scripts/check-cycles.ts"]],
   [
     "check:i18n",
     [
@@ -26,7 +26,7 @@ const STEPS: [string, string[]][] = [
       "node scripts/check-i18n-literals.ts && node scripts/check-i18n-keys.ts && node scripts/check-i18n-glossary.ts"
     ]
   ],
-  ["vitest", ["node_modules/.bin/vitest", "run", "--maxWorkers=2"]]
+  ["bun test", ["bun", "test", "--parallel=2", "src", "mcp"]]
 ]
 const EXCLUDES = ["node_modules", "dist", "coverage", "graphify-out", "test-results", "playwright-report", ".git"]
 

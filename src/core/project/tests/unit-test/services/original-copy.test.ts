@@ -1,5 +1,7 @@
 /** A folder project's originals: copied in under a free name, never over a file, never twice. */
-import { describe, it, expect, vi } from "vitest"
+import { describe, it, expect, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { waitUntil } from "@/test/wait"
 import { createFolderOriginals } from "../../../services/original-copy.service"
 import { importInOrder } from "../../../services/import-run.service"
 import type { ImportRun } from "../../../types/import.types"
@@ -7,7 +9,7 @@ import type { ScannedFile } from "@/core/storage/types"
 import { FakeDir } from "../../../../../test/fake-dir"
 import { makeImageRecord } from "../../../../../test/factories"
 
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   initStorage: async () => undefined,
   storage: { deleteAssetsFor: async () => undefined }
 }))
@@ -34,7 +36,7 @@ async function keep(dir: FakeDir, ...files: ScannedFile[]): Promise<string[]> {
   for (const [i, s] of files.entries()) {
     const record = { ...makeImageRecord(String(i)), relativePath: s.relativePath, fileName: s.file.name }
     await originals.keep(record, s)
-    expect(record.fileName).toBe(record.relativePath.split("/").pop())
+    expect<string | undefined>(record.fileName).toBe(record.relativePath.split("/").pop())
     paths.push(record.relativePath)
   }
   return paths
@@ -150,7 +152,7 @@ describe("createFolderOriginals", () => {
       )
     expect((await run(() => true, "a.jpg", "b.jpg")).summary.skippedDuplicates).toBe(1)
     await run(() => false, "c.jpg")
-    await vi.waitFor(async () => expect(await tree(dir)).toEqual({ "a.jpg": "a.jpg" }))
+    await waitUntil(async () => expect(await tree(dir)).toEqual({ "a.jpg": "a.jpg" }))
     expect(dir.log).toEqual(["a.jpg", "c.jpg"])
   })
 })

@@ -1,11 +1,12 @@
 /** The 8×8 average hash, with the canvas faked to return known pixels. */
-import { describe, it, expect, vi, afterEach } from "vitest"
+import { describe, it, expect, vi, afterEach } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { computePHash } from "../../../decode/helpers/phash.helpers"
 
 const drawImage = vi.fn()
 /** OffscreenCanvas whose 8×8 read-back is `colour(x, y)`. */
 function canvas(colour?: (x: number, y: number) => [number, number, number]) {
-  vi.stubGlobal(
+  stubGlobal(
     "OffscreenCanvas",
     class {
       getContext() {
@@ -17,7 +18,7 @@ function canvas(colour?: (x: number, y: number) => [number, number, number]) {
     }
   )
 }
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 const source = {} as ImageBitmap
 
 describe("computePHash", () => {

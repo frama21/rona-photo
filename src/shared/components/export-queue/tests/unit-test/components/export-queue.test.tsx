@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { ExportQueueSheet } from "@/shared/components/export-queue"
 import {
@@ -14,7 +15,7 @@ import {
 afterEach(() => {
   act(() => dismissExportQueue())
   cleanup()
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
 })
 
 /**
@@ -36,12 +37,12 @@ describe("ExportQueueSheet", () => {
     expect(screen.getByRole("region", { name: "Exporting" })).toBeInTheDocument()
     expect(screen.getByRole("progressbar", { name: /Exporting 2 of 3/ })).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
-    expect(cancel).toHaveBeenCalledOnce()
+    expect(cancel).toHaveBeenCalledTimes(1)
   })
 
   it("shares finished photos one by one with Share next, then marks them saved", async () => {
     const share = vi.fn(async () => undefined)
-    vi.stubGlobal("navigator", { ...navigator, canShare: () => true, share })
+    stubGlobal("navigator", { ...navigator, canShare: () => true, share })
     render(<ExportQueueSheet />)
     act(() => {
       beginExportQueue(2, "Exporting", () => undefined)
@@ -60,7 +61,7 @@ describe("ExportQueueSheet", () => {
 
   it("treats a cancelled share sheet as no error and keeps the file pending", async () => {
     const abort = Object.assign(new Error("cancelled"), { name: "AbortError" })
-    vi.stubGlobal("navigator", { ...navigator, canShare: () => true, share: vi.fn().mockRejectedValue(abort) })
+    stubGlobal("navigator", { ...navigator, canShare: () => true, share: vi.fn().mockRejectedValue(abort) })
     render(<ExportQueueSheet />)
     act(() => {
       beginExportQueue(1, "Exporting", () => undefined)

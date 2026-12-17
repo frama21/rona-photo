@@ -1,5 +1,5 @@
 /** Trusted Types report-only trial (SRS-NFR-012): violations feed the diagnostics ring buffer. */
-import { describe, it, expect, beforeEach } from "vitest"
+import { describe, it, expect, beforeEach } from "bun:test"
 import { watchTrustedTypesViolations } from "@/shared/helpers"
 import { clearErrorLog, recentErrors } from "@/shared/services"
 

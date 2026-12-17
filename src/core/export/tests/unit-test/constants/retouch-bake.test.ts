@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import type { RetouchSpot } from "../../../../entities/edit-settings/types/edit-settings.types"
 import type { LinearImage, RawColor } from "../../../../color/types/raw-color.types"
 import { IDENTITY_MAT3 } from "../../../../color/constants/raw-color.constants"

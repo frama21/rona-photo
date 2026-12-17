@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { combineModeOf, groupMasks } from "../../../masks/helpers/groups.helpers"
 import type { CombineMode, Mask } from "../../../masks/types"
 import { createDefaultMaskAdjustments } from "../../../edit-settings/helpers/defaults.helpers"

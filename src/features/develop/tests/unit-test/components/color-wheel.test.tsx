@@ -1,5 +1,5 @@
 /** ColorWheel keyboard, cancel and numeric equivalents (SRS-CTL-004, WCAG 2.5.7). */
-import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
+import { describe, it, expect, vi, afterEach, beforeEach } from "bun:test"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useState } from "react"
 import { ColorWheel } from "../../../components/edit-panel/components/ColorWheel"

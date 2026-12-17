@@ -1,6 +1,7 @@
-import { describe, it, expect, vi } from "vitest"
+import { describe, it, expect } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 
-vi.mock("@/core/ai/helpers/model-manifest.helpers", () => ({
+await mockModule("@/core/ai/helpers/model-manifest.helpers", () => ({
   modelEntry: (name: string) =>
     name === "known"
       ? {
@@ -28,17 +29,17 @@ describe("verifyModelBytes (SRS-FTR-051)", () => {
 
   it("rejects a model that is not in the manifest (fail closed)", async () => {
     await expect(verifyModelBytes("unknown", good)).rejects.toThrow(ModelIntegrityError)
-    await expect(verifyModelBytes("unknown", good)).rejects.toMatchObject({ reason: "unlisted" })
+    await expect(verifyModelBytes("unknown", good)).rejects.toHaveProperty("reason", "unlisted")
   })
 
   it("rejects a size mismatch without hashing", async () => {
     const wrong = new Uint8Array(5).buffer
-    await expect(verifyModelBytes("known", wrong)).rejects.toMatchObject({ reason: "size" })
+    await expect(verifyModelBytes("known", wrong)).rejects.toHaveProperty("reason", "size")
   })
 
   it("rejects a hash mismatch at the same size (tampered content)", async () => {
     const sameSize = new TextEncoder().encode("evil").buffer // 4 bytes, different hash
-    await expect(verifyModelBytes("known", sameSize)).rejects.toMatchObject({ reason: "hash" })
+    await expect(verifyModelBytes("known", sameSize)).rejects.toHaveProperty("reason", "hash")
   })
 
   it("sha256Hex matches a known digest", async () => {

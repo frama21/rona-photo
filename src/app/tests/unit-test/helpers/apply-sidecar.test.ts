@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { readFileSync } from "node:fs"
 import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 import type { ImageRecord } from "@/core/entities/image-record"

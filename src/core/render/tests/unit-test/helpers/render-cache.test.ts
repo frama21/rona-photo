@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest"
+import { describe, it, expect, vi } from "bun:test"
 import { createDefaultEditSettings } from "../../../../entities/edit-settings/helpers/defaults.helpers"
 import { createMask } from "../../../../entities/masks/services/factory.service"
 import { groupMasks } from "../../../../entities/masks/helpers/groups.helpers"
@@ -27,7 +27,7 @@ describe("acquireEntry", () => {
     get("a") // a is now the most recently used
     expect(create).toHaveBeenCalledTimes(2)
     get("c") // evicts b
-    expect(dispose).toHaveBeenCalledExactlyOnceWith("b")
+    expect(dispose.mock.calls).toEqual([["b"]])
     expect(pool.map(e => e.key)).toEqual(["c", "a"])
   })
 })

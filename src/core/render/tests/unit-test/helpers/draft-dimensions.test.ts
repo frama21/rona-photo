@@ -1,5 +1,5 @@
 /** draftDimensions: half size while dragging, floor of 960 px on the long edge, unchanged for small canvases. */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { draftDimensions } from "../../../helpers/draft-dimensions.helpers"
 
 describe("draftDimensions", () => {

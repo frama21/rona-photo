@@ -1,5 +1,6 @@
 /** The rules of opening a project in core/project: what may be written, what is kept first, what reaches the app. */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { openPlan, toLoadedProject } from "../../../helpers/project-open.helpers"
 import { addRecent } from "../../../services/recent-projects.service"
 import { renameStoredProject } from "../../../services/rename-stored.service"
@@ -14,7 +15,7 @@ import { makeImageRecord } from "../../../../../test/factories"
 const kv = new Map<string, unknown>()
 const writeProjectDB = vi.fn(async (..._a: unknown[]) => ({ backedUp: true }))
 let stored: Record<string, unknown> | null = null
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   initStorage: async () => undefined,
   storage: {
     readProjectDB: async () => stored,
@@ -22,7 +23,7 @@ vi.mock("@/core/storage/services/storage.service", () => ({
     writeProjectDB: (...a: unknown[]) => writeProjectDB(...a)
   }
 }))
-vi.mock("@/core/storage/services/idb-client.service", () => ({
+await mockModule("@/core/storage/services/idb-client.service", () => ({
   idbKV: { get: async (k: string) => kv.get(k), set: async (k: string, v: unknown) => void kv.set(k, v) }
 }))
 

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { readPixelsAsync } from "../../../helpers/gl-readback.helpers"
 import type { ReadbackGL } from "../../../types/gl-readback.types"
 

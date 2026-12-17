@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
 import { readTilePixels } from "../../../helpers/tile-readback.helpers"
 import type { Renderer } from "../../../../render/types/renderer.types"
 

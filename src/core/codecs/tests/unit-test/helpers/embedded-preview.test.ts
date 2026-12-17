@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { decodeEmbeddedPreview, findEmbeddedJpegs } from "../../../decode/helpers/embedded-preview.helpers"
 
 /** A structurally valid JPEG: SOI, APP0, SOF(n), SOS, `scan` entropy bytes, EOI. */
@@ -70,8 +71,8 @@ describe("decodeEmbeddedPreview", () => {
     transform = []
     stored.close.mockClear()
     decode.mockReset().mockImplementation(async (src: unknown) => (src instanceof Blob ? stored : upright))
-    vi.stubGlobal("createImageBitmap", decode)
-    vi.stubGlobal(
+    stubGlobal("createImageBitmap", decode)
+    stubGlobal(
       "OffscreenCanvas",
       class {
         constructor(width: number, height: number) {
@@ -84,7 +85,7 @@ describe("decodeEmbeddedPreview", () => {
       }
     )
   })
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => unstubAllGlobals())
 
   const raw = (...jpegs: number[][]) => new Uint8Array(jpegs.flat()).buffer
   /** Where the current transform puts a source point. */
@@ -95,7 +96,7 @@ describe("decodeEmbeddedPreview", () => {
 
   it.each([undefined, 1, 9])("returns the preview as stored for orientation %s", async o => {
     expect(await decodeEmbeddedPreview(raw(jpeg(30_000)), o)).toBe(stored)
-    expect(decode).toHaveBeenCalledExactlyOnceWith(expect.any(Blob), { imageOrientation: "none" })
+    expect(decode.mock.calls).toEqual([[expect.any(Blob), { imageOrientation: "none" }]])
   })
 
   // [orientation, where the stored top-left lands, where the stored top-right lands]
@@ -108,11 +109,11 @@ describe("decodeEmbeddedPreview", () => {
     [7, [H, W], [H, 0]],
     [8, [0, W], [0, 0]]
   ])("turns orientation %i upright", async (o, topLeft, topRight) => {
-    expect(await decodeEmbeddedPreview(raw(jpeg(30_000)), o)).toBe(upright)
+    expect<unknown>(await decodeEmbeddedPreview(raw(jpeg(30_000)), o)).toBe(upright)
     expect(canvasSize).toEqual(o >= 5 ? [H, W] : [W, H])
     expect(at(0, 0)).toEqual(topLeft)
     expect(at(W, 0)).toEqual(topRight)
-    expect(stored.close).toHaveBeenCalledOnce()
+    expect(stored.close).toHaveBeenCalledTimes(1)
   })
 
   it("keeps the unturned preview when there is no 2D context", async () => {

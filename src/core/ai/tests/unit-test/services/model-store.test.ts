@@ -1,11 +1,16 @@
 /** The one copy of each model on the device: old caches are reused, only a changed model is downloaded (ADR-0058). */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
+import { resetModules } from "@/test/modules"
 import type { ModelEntry } from "../../../types/model-manifest.types"
 
 /** What the build ships: name → entry. A test changes it to stand for a release with a new model. */
-const manifest = vi.hoisted(() => ({}) as Record<string, ModelEntry>)
-vi.mock("@/core/ai/helpers/model-manifest.helpers", () => ({ modelEntry: (name: string) => manifest[name] }))
-vi.mock("onnxruntime-web", () => ({
+const manifest = {} as Record<string, ModelEntry>
+await mockModule("@/core/ai/helpers/model-manifest.helpers", () => ({
+  modelEntry: (name: string) => manifest[name]
+}))
+await mockModule("onnxruntime-web", () => ({
   env: { wasm: {} },
   InferenceSession: { create: async () => ({ inputNames: ["in"], release: async () => undefined }) }
 }))
@@ -71,16 +76,16 @@ async function release(name: string, content: string): Promise<string> {
 const store = () => import("../../../services/model-store.service")
 
 beforeEach(async () => {
-  vi.resetModules()
+  resetModules()
   stored.clear()
   served.clear()
   downloads.length = 0
   online = true
   for (const name of Object.keys(manifest)) delete manifest[name]
-  vi.stubGlobal("caches", cacheStorage)
-  vi.stubGlobal("fetch", fetchStub)
+  stubGlobal("caches", cacheStorage)
+  stubGlobal("fetch", fetchStub)
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("the model store", () => {
   it("downloads once, keeps one copy by name and hash, then works offline", async () => {

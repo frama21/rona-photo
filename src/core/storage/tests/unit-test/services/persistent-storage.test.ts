@@ -1,4 +1,6 @@
-import { describe, it, expect, vi, afterEach } from "vitest"
+import { describe, it, expect, vi, afterEach } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
+import { resetModules } from "@/test/modules"
 import { requestPersistentStorage } from "../../../services/storage.service"
 
 /**
@@ -6,11 +8,11 @@ import { requestPersistentStorage } from "../../../services/storage.service"
  * @param storage - The fake.
  */
 function withStorage(storage: unknown): void {
-  vi.stubGlobal("navigator", { ...navigator, storage })
+  stubGlobal("navigator", { ...navigator, storage })
 }
 
 describe("requestPersistentStorage", () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => unstubAllGlobals())
 
   it("is true when already persistent, without asking again", async () => {
     const persist = vi.fn()
@@ -36,16 +38,16 @@ describe("requestPersistentStorage", () => {
 })
 
 describe("initStorage", () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => unstubAllGlobals())
 
   it("is ready although the browser refuses the request to keep the data", async () => {
-    vi.resetModules()
+    resetModules()
     const persist = vi.fn(() => Promise.reject(new Error("denied")))
     withStorage({ persist })
     const { initStorage, storageBackend } = await import("../../../services/storage-backend.service")
     await expect(initStorage()).resolves.toBeUndefined()
     await initStorage()
-    expect(persist).toHaveBeenCalledOnce()
+    expect(persist).toHaveBeenCalledTimes(1)
     expect(storageBackend()).toBe("idb")
   })
 })

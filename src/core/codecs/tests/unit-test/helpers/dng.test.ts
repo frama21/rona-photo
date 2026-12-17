@@ -1,7 +1,7 @@
-// @vitest-environment node
 // Node's Blob implements arrayBuffer() and UTIF works here; jsdom's Blob
 // polyfill does not, and this encoder is DOM-independent.
-import { describe, it, expect } from "vitest"
+import "@/test/node-env"
+import { describe, it, expect } from "bun:test"
 import { encodeDngBestEffort } from "../../../encode/helpers/dng.helpers"
 
 /** A 2×2 top-down RGBA8 image (canvas getImageData order). */

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import type { FilterState } from "@/app/stores"
 import { hasSidebarFilters } from "../../../components/sidebar/helpers"
 

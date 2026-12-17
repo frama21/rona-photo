@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, beforeEach } from "bun:test"
+import { stubGlobal } from "@/test/globals"
 import { createDefaultEditSettings } from "../../../../entities/edit-settings/helpers/defaults.helpers"
 import { createMask } from "../../../../entities/masks/services/factory.service"
 import { RonaRenderer } from "../../../services/webgl-renderer.service"
@@ -41,7 +42,7 @@ function draws(r: RonaRenderer, calls: { draw: number }, ...args: Parameters<Ron
 }
 
 describe("RonaRenderer render caches", () => {
-  beforeEach(() => vi.stubGlobal("ImageData", class {}))
+  beforeEach(() => stubGlobal("ImageData", class {}))
 
   it("skips the geometry pass while only colour settings change", () => {
     const { r, calls } = setup()

@@ -2,9 +2,13 @@
  * The background warm-up brings an edited RAW's thumbnail up to date: it fits the colour match (ADR-0032), then renders
  * the thumbnail at once, before the linear cache limit may drop the source (ADR-0033).
  */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal } from "@/test/globals"
+import { resetModules } from "@/test/modules"
+import { waitUntil } from "@/test/wait"
 
-const state = vi.hoisted(() => ({
+const state = {
   catalog: {
     projectId: "p",
     projectSettings: { previewResolution: 1920 },
@@ -12,8 +16,8 @@ const state = vi.hoisted(() => ({
     activeImageId: null as string | null
   },
   ui: { view: "library" }
-}))
-vi.mock("@/app/stores", () => ({
+}
+await mockModule("@/app/stores", () => ({
   useAppStore: {
     getState: () => state,
     setState: (change: (s: typeof state) => void) => change(state)
@@ -21,30 +25,30 @@ vi.mock("@/app/stores", () => ({
 }))
 const readAsset = vi.fn(async (..._a: unknown[]) => null as Blob | null)
 const writeAsset = vi.fn(async (..._a: unknown[]) => undefined)
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     readAsset: (...a: unknown[]) => readAsset(...a),
     writeAsset: (...a: unknown[]) => writeAsset(...a)
   }
 }))
 const decode = vi.fn()
-vi.mock("@/core/codecs/decode/services/decode-image.service", () => ({
+await mockModule("@/core/codecs/decode/services/decode-image.service", () => ({
   decodeImageFile: (...a: unknown[]) => decode(...a)
 }))
-vi.mock("@/shared/services/catalog/services/project.service", () => ({
+await mockModule("@/shared/services/catalog/services/project.service", () => ({
   getOriginalBlob: async () => new Blob(["raw"])
 }))
 const renderThumbnailNow = vi.fn(async (..._a: unknown[]) => true)
-const thumbCurrent = vi.hoisted(() => ({ value: false }))
-const cachedLinear = vi.hoisted(() => ({ value: null as unknown }))
+const thumbCurrent = { value: false }
+const cachedLinear = { value: null as unknown }
 const trim = vi.fn(async (..._a: unknown[]) => undefined)
-vi.mock("@/shared/services/processing/services/linear-cache.service", () => ({
+await mockModule("@/shared/services/processing/services/linear-cache.service", () => ({
   loadCachedLinear: async () => cachedLinear.value,
   trimLinearCache: (...a: unknown[]) => trim(...a)
 }))
 const MATCH = { curve: { contrast: 1.2, pivot: 0.6, white: 1.2 }, saturation: 1.05, sectors: [] }
 const matchPhotoLook = vi.fn(async (..._a: unknown[]) => ({ match: MATCH, monochrome: false }))
-vi.mock("@/core/color/profiles/helpers/photo-match.helpers", () => ({
+await mockModule("@/core/color/profiles/helpers/photo-match.helpers", () => ({
   matchPhotoLook: (...a: unknown[]) => matchPhotoLook(...a)
 }))
 
@@ -75,7 +79,7 @@ async function raw(over: Record<string, unknown> = {}) {
 }
 
 beforeEach(() => {
-  vi.resetModules()
+  resetModules()
   vi.clearAllMocks()
   state.ui.view = "library"
   state.catalog.activeImageId = null
@@ -85,8 +89,8 @@ beforeEach(() => {
   // The import-time camera preview exists; no linear cache yet.
   readAsset.mockImplementation(async (...a: unknown[]) => (a[2] === "a.jpg" ? new Blob(["jpeg"]) : null))
   decode.mockResolvedValue({ bitmap: { width: 4, height: 2, close: vi.fn() }, linear })
-  vi.stubGlobal("createImageBitmap", async () => ({ width: 4, height: 2, close: vi.fn() }))
-  vi.stubGlobal(
+  stubGlobal("createImageBitmap", async () => ({ width: 4, height: 2, close: vi.fn() }))
+  stubGlobal(
     "OffscreenCanvas",
     class {
       getContext = () => ({ drawImage: vi.fn() })
@@ -142,7 +146,7 @@ describe("warmEditSource and the photo match", () => {
     )
     const { storePhotoLook } = await import("@/shared/services/processing/services/photo-match.service")
     const stored = storePhotoLook(image as never, linear as never)
-    await vi.waitFor(() => expect(matchPhotoLook).toHaveBeenCalled())
+    await waitUntil(() => expect(matchPhotoLook).toHaveBeenCalled())
     const copy = await raw() // a copied project keeps its photo ids
     state.catalog.projectId = "copy"
     state.catalog.images = [copy]

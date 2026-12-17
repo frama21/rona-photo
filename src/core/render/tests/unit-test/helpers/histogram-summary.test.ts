@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { computeHistogram, summarizeHistogram } from "../../../helpers/histogram.helpers"
 
 function image(values: number[]): ImageData {

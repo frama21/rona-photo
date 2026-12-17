@@ -1,11 +1,13 @@
 /** `createRenderer`: which backend a preference yields, and that a WebGPU failure is never fatal. */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, beforeEach, afterEach } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
+import { resetModules } from "@/test/modules"
 import { fakeWebGPU } from "../../../../test/render-fake-gpu"
 import { fakeGl } from "../../../../test/render-fake-gl"
 
 /** A canvas that can give either context, in a browser set up as asked. Fresh modules: the decisions are cached. */
 async function setup(webgpu: Parameters<typeof fakeWebGPU>[0] = {}, webgl = true) {
-  vi.resetModules()
+  resetModules()
   const gpu = fakeWebGPU(webgpu)
   const gl = fakeGl()
   const canvas = {
@@ -18,7 +20,7 @@ async function setup(webgpu: Parameters<typeof fakeWebGPU>[0] = {}, webgl = true
   return { gpu, canvas, createRenderer }
 }
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("createRenderer", () => {
   it("uses WebGL2 when asked to, without touching WebGPU", async () => {
@@ -50,7 +52,7 @@ describe("createRenderer", () => {
     const { gpu, canvas, createRenderer } = await setup({ adapter: false })
     await createRenderer(canvas, "auto")
     await createRenderer(canvas, "auto")
-    expect(gpu.gpu.requestAdapter).toHaveBeenCalledOnce()
+    expect(gpu.gpu.requestAdapter).toHaveBeenCalledTimes(1)
   })
 
   it("is null when neither backend can initialise", async () => {
@@ -60,7 +62,7 @@ describe("createRenderer", () => {
 })
 
 describe("detectWebGPU", () => {
-  beforeEach(() => vi.resetModules())
+  beforeEach(() => resetModules())
   const detect = async () => (await import("../../services/webgpu-support.service")).detectWebGPU()
 
   it.each([
@@ -73,7 +75,7 @@ describe("detectWebGPU", () => {
     ],
     ["an adapter", { gpu: { requestAdapter: async () => ({}) } }, true]
   ])("answers for %s", async (_why, navigator, expected) => {
-    vi.stubGlobal("navigator", navigator)
+    stubGlobal("navigator", navigator)
     expect(await detect()).toBe(expected)
   })
 })

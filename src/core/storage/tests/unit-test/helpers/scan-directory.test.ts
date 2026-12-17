@@ -1,5 +1,6 @@
 /** Folder scan: dot-entries (the project DB and its backup) are never imported as photos (FR-CAT-001). */
-import { describe, it, expect, vi } from "vitest"
+import { describe, it, expect, vi } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { fileExtension, scanDirectory, supportsFileSystemAccess } from "../../../helpers/filesystem-api.helpers"
 import { deleteFileInDirectory, ensureHandlePermission } from "../../../helpers/directory-files.helpers"
 import { FakeDir } from "../../../../../test/fake-dir"
@@ -41,10 +42,10 @@ describe("scanDirectory", () => {
 
   it("yields to the event loop every 200 entries and returns the same files", async () => {
     const yielded = vi.fn(async () => {})
-    vi.stubGlobal("scheduler", { yield: yielded })
+    stubGlobal("scheduler", { yield: yielded })
     const dir = dirHandle(Array.from({ length: 450 }, (_, i) => fileHandle(`p${i}.jpg`)))
     const found = await scanDirectory(dir, true)
-    vi.unstubAllGlobals()
+    unstubAllGlobals()
     expect(found).toHaveLength(450)
     expect(yielded).toHaveBeenCalledTimes(2)
   })
@@ -53,9 +54,9 @@ describe("scanDirectory", () => {
 describe("supportsFileSystemAccess", () => {
   it("is true only when the folder picker exists", () => {
     expect(supportsFileSystemAccess()).toBe(false)
-    vi.stubGlobal("showDirectoryPicker", () => undefined)
+    stubGlobal("showDirectoryPicker", () => undefined)
     expect(supportsFileSystemAccess()).toBe(true)
-    vi.unstubAllGlobals()
+    unstubAllGlobals()
   })
 })
 

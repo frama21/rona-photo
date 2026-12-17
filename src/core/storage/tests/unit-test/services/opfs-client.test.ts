@@ -1,6 +1,7 @@
-// @vitest-environment node
 /** The OPFS backend: when it may be used, and what it does about missing folders, broken JSON and failed writes. */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import "@/test/node-env"
+import { afterEach, beforeEach, describe, expect, it } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { OPFSClient } from "../../../services/opfs-client.service"
 import { FakeDir } from "../../../../../test/fake-dir"
 
@@ -9,11 +10,11 @@ let opfs: OPFSClient
 
 beforeEach(async () => {
   root = new FakeDir()
-  vi.stubGlobal("navigator", { storage: { getDirectory: async () => root } })
+  stubGlobal("navigator", { storage: { getDirectory: async () => root } })
   opfs = new OPFSClient()
   expect(await opfs.initialize()).toBe(true)
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("initialize", () => {
   it("leaves no probe file behind", () => {
@@ -26,7 +27,7 @@ describe("initialize", () => {
     ["no getDirectory", { storage: {} }],
     ["getDirectory refuses", { storage: { getDirectory: () => Promise.reject(new DOMException("private")) } }]
   ])("is false with %s", async (_name, nav) => {
-    vi.stubGlobal("navigator", nav)
+    stubGlobal("navigator", nav)
     const client = new OPFSClient()
     expect(await client.initialize()).toBe(false)
     expect(client.available).toBe(false)
@@ -34,7 +35,7 @@ describe("initialize", () => {
 
   it("is false when files cannot be written", async () => {
     const readOnly = { getFileHandle: async () => ({}) }
-    vi.stubGlobal("navigator", { storage: { getDirectory: async () => readOnly } })
+    stubGlobal("navigator", { storage: { getDirectory: async () => readOnly } })
     expect(await new OPFSClient().initialize()).toBe(false)
   })
 

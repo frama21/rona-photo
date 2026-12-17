@@ -1,5 +1,5 @@
-// @vitest-environment node
-import { describe, expect, it, vi } from "vitest"
+import "@/test/node-env"
+import { describe, expect, it, vi } from "bun:test"
 import { readFileSync } from "node:fs"
 import createRonaJpeg from "../../../../codecs/encode/vendor/jpeg-turbo/rona-jpeg.mjs"
 import { createJpegEncoder } from "../../../../codecs/encode/services/streaming-jpeg.service"

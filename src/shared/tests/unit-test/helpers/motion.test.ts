@@ -1,8 +1,9 @@
-import { describe, it, expect, afterEach, vi } from "vitest"
+import { describe, it, expect, afterEach } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { prefersReducedMotion, scrollBehavior } from "@/shared/helpers"
 
 afterEach(() => {
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
   delete document.documentElement.dataset.reduceMotion
 })
 
@@ -16,7 +17,7 @@ describe("prefersReducedMotion", () => {
   })
 
   it("follows the OS preference too; the switch only adds to it", () => {
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce") }))
+    stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce") }))
     expect(prefersReducedMotion()).toBe(true)
   })
 })

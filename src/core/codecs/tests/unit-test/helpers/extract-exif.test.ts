@@ -1,5 +1,5 @@
-// @vitest-environment node
-import { describe, it, expect } from "vitest"
+import "@/test/node-env"
+import { describe, it, expect } from "bun:test"
 import { buildExifBlock } from "../../../exif/helpers/exif-writer.helpers"
 import { extractExif } from "../../../exif/helpers/extract-exif.helpers"
 import { createPngEncoder } from "../../../encode/services/streaming-png.service"

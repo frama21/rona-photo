@@ -1,10 +1,13 @@
 /** Saving, reopening and several tabs on one project: no finished edit is ever lost (plan 2, 3, 4, Z1, Z2, Z6). */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi, setSystemTime } from "bun:test"
+import { advanceTimers } from "@/test/wait"
+import { mockModule } from "@/test/mock-module"
+import { unstubAllGlobals } from "@/test/globals"
 import { makeImageRecord } from "../../../test/factories"
 import { killTabs, newBrowser, openTab, saved, settle, type Browser, type Tab } from "../../../test/fake-browser"
 import { FakeDir } from "../../../test/fake-dir"
 
-vi.mock("idb-keyval", () => import("../../../test/fake-idb"))
+await mockModule("idb-keyval", () => import("../../../test/fake-idb"))
 
 let browser: Browser
 const rating = (t: Tab, id = "a") => t.cat().images.find(i => i.id === id)?.rating
@@ -35,96 +38,114 @@ function edit(tab: Tab, exposure: number, id = "a") {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers({ now: new Date("2026-12-15T10:00:00Z") })
+  vi.useFakeTimers()
+  setSystemTime(new Date("2026-12-15T10:00:00Z"))
   browser = newBrowser()
 })
 afterEach(() => {
   vi.useRealTimers()
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
 })
 
-// Each "tab" loads the app afresh: under coverage on bun that passes the default 5 s.
-describe("Z1: a tab that dies before the save", { timeout: 20_000 }, () => {
-  it("keeps the finished edit, the rating and the collection made just before", async () => {
-    const tab = await openTab()
-    const id = await newProject(tab)
-    edit(tab, 0.5)
-    edit(tab, 0.8)
-    tab.cat().setRating(["b"], 4)
-    tab.cat().createCollection("Best")
-    await settle() // far less than the 1 s debounce
-    killTabs(browser, tab)
+// Each "tab" loads the app afresh: under coverage on bun that passes the default 5 s. (bun's describe takes no options, so each test carries the timeout.)
+const SLOW = 20_000
+describe("Z1: a tab that dies before the save", () => {
+  it(
+    "keeps the finished edit, the rating and the collection made just before",
+    async () => {
+      const tab = await openTab()
+      const id = await newProject(tab)
+      edit(tab, 0.5)
+      edit(tab, 0.8)
+      tab.cat().setRating(["b"], 4)
+      tab.cat().createCollection("Best")
+      await settle() // far less than the 1 s debounce
+      killTabs(browser, tab)
 
-    const again = await openTab()
-    expect(await again.catalog.openProject(id)).toBe(true)
-    const a = again.cat().images.find(i => i.id === "a")!
-    expect(a.editSettings.exposure).toBe(0.8)
-    expect(a.history.map(h => h.id)).toEqual(["h0.5", "h0.8"])
-    expect(a.historyIndex).toBe(1)
-    expect(rating(again, "b")).toBe(4)
-    expect(again.cat().collections.map(c => c.name)).toEqual(["Best"])
+      const again = await openTab()
+      expect(await again.catalog.openProject(id)).toBe(true)
+      const a = again.cat().images.find(i => i.id === "a")!
+      expect(a.editSettings.exposure).toBe(0.8)
+      expect(a.history.map(h => h.id)).toEqual(["h0.5", "h0.8"])
+      expect(a.historyIndex).toBe(1)
+      expect(rating(again, "b")).toBe(4)
+      expect(again.cat().collections.map(c => c.name)).toEqual(["Best"])
 
-    // What came back is saved, so it is not needed a second time.
-    await saved()
-    again.cat().setRating(["b"], 1)
-    await saved()
-    killTabs(browser, again)
-    const third = await openTab()
-    await third.catalog.openProject(id)
-    expect(rating(third, "b")).toBe(1)
-  })
+      // What came back is saved, so it is not needed a second time.
+      await saved()
+      again.cat().setRating(["b"], 1)
+      await saved()
+      killTabs(browser, again)
+      const third = await openTab()
+      await third.catalog.openProject(id)
+      expect(rating(third, "b")).toBe(1)
+    },
+    SLOW
+  )
 
-  it("a photo removed just before stays removed", async () => {
-    const tab = await openTab()
-    const id = await newProject(tab)
-    tab.cat().removeImages(["b"])
-    await settle()
-    killTabs(browser, tab)
-    const again = await openTab()
-    await again.catalog.openProject(id)
-    expect(again.cat().images.map(i => i.id)).toEqual(["a"])
-  })
+  it(
+    "a photo removed just before stays removed",
+    async () => {
+      const tab = await openTab()
+      const id = await newProject(tab)
+      tab.cat().removeImages(["b"])
+      await settle()
+      killTabs(browser, tab)
+      const again = await openTab()
+      await again.catalog.openProject(id)
+      expect(again.cat().images.map(i => i.id)).toEqual(["a"])
+    },
+    SLOW
+  )
 
-  it("a slider that is still being dragged is not recorded tick by tick", async () => {
-    const tab = await openTab()
-    await newProject(tab)
-    const { journalSize } = await import("@/core/storage/services")
-    const before = await journalSize()
-    for (let i = 0; i < 50; i++)
-      tab.useAppStore.setState(s => {
-        s.catalog.images[0].editSettings.exposure = i / 100
-      })
-    await settle()
-    expect(await journalSize()).toBe(before)
-    edit(tab, 0.5)
-    await settle()
-    expect(await journalSize()).toBe(before + 1)
-  })
+  it(
+    "a slider that is still being dragged is not recorded tick by tick",
+    async () => {
+      const tab = await openTab()
+      await newProject(tab)
+      const { journalSize } = await import("@/core/storage/services")
+      const before = await journalSize()
+      for (let i = 0; i < 50; i++)
+        tab.useAppStore.setState(s => {
+          s.catalog.images[0].editSettings.exposure = i / 100
+        })
+      await settle()
+      expect(await journalSize()).toBe(before)
+      edit(tab, 0.5)
+      await settle()
+      expect(await journalSize()).toBe(before + 1)
+    },
+    SLOW
+  )
 
-  it("an edit that lost to a newer version of the same photo is kept in a file, not applied over it", async () => {
-    const tab = await openTab()
-    const id = await newProject(tab)
-    edit(tab, 0.3)
-    await settle()
-    killTabs(browser, tab)
-    // Another device saved the project afterwards, with its own edit of the photo.
-    vi.setSystemTime(new Date("2026-12-15T11:00:00Z"))
-    const dir = browser.opfs.dirs.get(id)!
-    const disk = JSON.parse((await dir.text("project-db.json"))!) as {
-      updatedAt: string
-      images: { editedAt?: string; editSettings: { exposure: number } }[]
-    }
-    disk.updatedAt = disk.images[0].editedAt = new Date().toISOString()
-    disk.images[0].editSettings.exposure = -1
-    dir.put("project-db.json", JSON.stringify(disk))
+  it(
+    "an edit that lost to a newer version of the same photo is kept in a file, not applied over it",
+    async () => {
+      const tab = await openTab()
+      const id = await newProject(tab)
+      edit(tab, 0.3)
+      await settle()
+      killTabs(browser, tab)
+      // Another device saved the project afterwards, with its own edit of the photo.
+      setSystemTime(new Date("2026-12-15T11:00:00Z"))
+      const dir = browser.opfs.dirs.get(id)!
+      const disk = JSON.parse((await dir.text("project-db.json"))!) as {
+        updatedAt: string
+        images: { editedAt?: string; editSettings: { exposure: number } }[]
+      }
+      disk.updatedAt = disk.images[0].editedAt = new Date().toISOString()
+      disk.images[0].editSettings.exposure = -1
+      dir.put("project-db.json", JSON.stringify(disk))
 
-    const again = await openTab()
-    await again.catalog.openProject(id)
-    expect(again.cat().images[0].editSettings.exposure).toBe(-1)
-    const kept = [...dir.files.keys()].find(f => f.includes("conflict"))
-    expect(kept).toBeDefined()
-    expect(await dir.text(kept!)).toContain("h0.3")
-  })
+      const again = await openTab()
+      await again.catalog.openProject(id)
+      expect(again.cat().images[0].editSettings.exposure).toBe(-1)
+      const kept = [...dir.files.keys()].find(f => f.includes("conflict"))
+      expect(kept).toBeDefined()
+      expect(await dir.text(kept!)).toContain("h0.3")
+    },
+    SLOW
+  )
 })
 
 describe("2: 'saved' means every change so far is on disk", () => {
@@ -135,7 +156,7 @@ describe("2: 'saved' means every change so far is on disk", () => {
     browser.opfs.hooks.beforeClose = name =>
       name === "project-db.json" ? new Promise<void>(r => (release = r)) : undefined
     tab.cat().setRating(["a"], 2)
-    await vi.advanceTimersByTimeAsync(1000) // the write is now held
+    await advanceTimers(1000) // the write is now held
     tab.cat().setRating(["a"], 5)
     browser.opfs.hooks.beforeClose = undefined
     release()
@@ -395,7 +416,7 @@ describe("folder projects", () => {
       await settle()
       killTabs(browser, tab)
       // Another device saved the folder afterwards, with its own edit of the photo.
-      vi.setSystemTime(new Date("2026-12-15T11:00:00Z"))
+      setSystemTime(new Date("2026-12-15T11:00:00Z"))
       const disk = JSON.parse((await folder.text(".rona-db.json"))!) as {
         updatedAt: string
         images: { editedAt?: string; editSettings: { exposure: number } }[]

@@ -1,11 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { buildPhotoJob } from "../../../services/export-job.service"
 import type { ExportJobContext, PhotoSources } from "../../../types/export-run.types"
 import type { Mask } from "../../../../entities/masks/types/masks.types"
 import { makeImageRecord } from "../../../../../test/factories"
 
 const readAsset = vi.fn()
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: { readAsset: (...a: unknown[]) => readAsset(...a) }
 }))
 
@@ -36,7 +37,7 @@ describe("buildPhotoJob", () => {
     readAsset.mockResolvedValue(preview)
     const image = makeImageRecord("a", { isRaw: true, fileName: "a.CR2" })
     const { job } = await buildPhotoJob(image, context(), target)
-    expect(readAsset).toHaveBeenCalledExactlyOnceWith("p1", "previews", "a-demosaic.jpg", "preview")
+    expect(readAsset.mock.calls).toEqual([["p1", "previews", "a-demosaic.jpg", "preview"]])
     expect(job).toMatchObject({
       source: preview,
       sourceName: "a.jpg",
@@ -55,7 +56,7 @@ describe("buildPhotoJob", () => {
 
   it("fails as a decode error when there is neither original nor preview", async () => {
     readAsset.mockResolvedValue(null)
-    await expect(buildPhotoJob(makeImageRecord("a"), context(), target)).rejects.toMatchObject({ code: "decode" })
+    await expect(buildPhotoJob(makeImageRecord("a"), context(), target)).rejects.toHaveProperty("code", "decode")
   })
 
   it("loads and transfers the bitmaps of AI masks that have one", async () => {

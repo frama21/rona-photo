@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest"
+import { describe, it, expect, vi } from "bun:test"
 import {
   applyMat3,
   buildHalfToFloatTable,
@@ -407,7 +407,7 @@ describe("linear cache that inflates past its declared size", () => {
     bytes.set(new TextEncoder().encode('"width":100'), at)
     const cancel = vi.spyOn(ReadableStreamDefaultReader.prototype, "cancel")
     expect(await decodeLinearCache(bytes.buffer)).toBeNull()
-    expect(cancel).toHaveBeenCalledOnce()
+    expect(cancel).toHaveBeenCalledTimes(1)
     cancel.mockRestore()
   })
 })

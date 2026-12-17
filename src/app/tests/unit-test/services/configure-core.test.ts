@@ -1,10 +1,11 @@
 /** The app hands core what core must not know: words, asset addresses and the build mode. */
-import { expect, it, vi } from "vitest"
+import { expect, it } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { configureCore } from "@/app/services/configure-core.service"
 import { aiConfig } from "@/core/ai/services"
 import { IdbWriteError, idbFiles } from "@/core/storage/services"
 
-vi.mock("idb-keyval", () => ({
+await mockModule("idb-keyval", () => ({
   createStore: () => ({}),
   set: async () => Promise.reject(new Error("blocked"))
 }))

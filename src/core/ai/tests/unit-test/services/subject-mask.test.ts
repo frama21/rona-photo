@@ -1,20 +1,22 @@
-// @vitest-environment node
 /** Subject masks: which person is segmented, where the coverage lands, and the fall back to the whole photo. */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import "@/test/node-env"
+import { beforeEach, describe, expect, it } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal } from "@/test/globals"
 import { subjectCoverage } from "../../../services/subject-mask.service"
 import { PixelCanvas } from "../../../../../test/fake-ai-canvas"
 
 type Tensor = { data: Float32Array; dims: number[] }
 const SIDE = 320
-const models = vi.hoisted(() => ({
+const models = {
   /** Detector rows: class, score, x1, y1, x2, y2. */
   rows: [] as number[][],
   /** U²-Net's saliency at a pixel of its square. */
   saliency: (_x: number, _y: number): number => 0,
   detectorFeeds: null as null | { image: { data: Float32Array }; scale_factor: { data: Float32Array } },
   segmenterInputs: [] as Array<{ data: Float32Array; dims: number[] }>
-}))
-vi.mock("@/core/ai/services/ai-session.service", () => ({
+}
+await mockModule("@/core/ai/services/ai-session.service", () => ({
   aiSessions: {
     createTensor: async (data: Float32Array, dims: number[]) => ({ data, dims }),
     loadModel: async (name: string) => ({
@@ -43,7 +45,7 @@ const at = (c: PixelCanvas, ...points: Array<[number, number]>) => points.map(([
 const person = (score: number, x1: number, y1: number, x2: number, y2: number) => [0, score, x1, y1, x2, y2]
 
 beforeEach(() => {
-  vi.stubGlobal("OffscreenCanvas", PixelCanvas)
+  stubGlobal("OffscreenCanvas", PixelCanvas)
   models.rows = []
   models.saliency = x => (x < SIDE / 2 ? 0.2 : 0.8)
   models.segmenterInputs.length = 0

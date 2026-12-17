@@ -1,5 +1,5 @@
-// @vitest-environment node
-import { describe, it, expect } from "vitest"
+import "@/test/node-env"
+import { describe, it, expect } from "bun:test"
 import { iccProfileFor } from "../../../encode/services/icc-profiles.service"
 
 function ascii(bytes: Uint8Array, off: number, len: number): string {

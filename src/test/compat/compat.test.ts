@@ -3,7 +3,10 @@
  * passing unchanged through the whole revamp: it is the "do not break production data" contract.
  * Two oracles: committed file snapshots (bytes/state) and the FROZEN v1.3.0 hydrate (behaviour).
  */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { expectFile } from "@/test/snapshot-file"
+import { describe, it, expect, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { resetModules } from "@/test/modules"
 import { createHash } from "node:crypto"
 import { hydrateEditSettings as liveHydrate } from "@/core/entities/edit-settings"
 import { hydrateMasks as liveMasks } from "@/core/entities/masks"
@@ -17,7 +20,7 @@ import { liveSettingsV130 } from "./additive"
 
 // ---- in-memory stand-ins for browser storage (no OPFS/IndexedDB in jsdom) --------------------
 const idbFiles = new Map<string, Blob | string>()
-vi.mock("@/core/storage/services/idb-client.service", () => ({
+await mockModule("@/core/storage/services/idb-client.service", () => ({
   idbFiles: {
     write: async (k: string, v: Blob | string) => void idbFiles.set(k, v),
     read: async (k: string) => idbFiles.get(k),
@@ -64,7 +67,7 @@ describe("single-file database (.rona-db.json)", () => {
     const dir = mockDir()
     await atomicWriteJSONInDirectory(dir, FILE, C.makeDb(12))
     const db = await readJSONFromDirectory<{ images: Img[] }>(dir, FILE)
-    await expect(JSON.stringify(db, null, 1)).toMatchFileSnapshot("./snapshots/db-single-12.json")
+    expectFile(JSON.stringify(db, null, 1), `${import.meta.dir}/snapshots/db-single-12.json`)
   })
 
   it("recovers the previous copy from .bak when the main file is truncated", async () => {
@@ -91,7 +94,7 @@ describe("database written by an older build", () => {
     expect(hydrated[0].editSettings.contrast).toBe(7)
     expect(Number.isFinite(hydrated[1].editSettings.exposure)).toBe(true)
     expect(hydrated[1].editSettings.highlights).toBe(0)
-    await expect(JSON.stringify(hydrated, null, 1)).toMatchFileSnapshot("./snapshots/db-legacy-hydrated.json")
+    expectFile(JSON.stringify(hydrated, null, 1), `${import.meta.dir}/snapshots/db-legacy-hydrated.json`)
   })
 
   it("matches the frozen hydrate", () => {
@@ -132,9 +135,10 @@ describe("sharded database (OPFS/IndexedDB, > 1,000 images, 500 per chunk)", () 
     delete index.imageCount
     delete index.imageChecksums
     const meta = JSON.stringify(index)
-    await expect(
-      JSON.stringify({ metaSha: sha(meta), chunkSha: keys.map(k => sha(idbFiles.get(k) as string)) }, null, 1)
-    ).toMatchFileSnapshot("./snapshots/db-sharded-1001.digest.json")
+    expectFile(
+      JSON.stringify({ metaSha: sha(meta), chunkSha: keys.map(k => sha(idbFiles.get(k) as string)) }, null, 1),
+      `${import.meta.dir}/snapshots/db-sharded-1001.digest.json`
+    )
   })
 
   it("shrinking below the threshold removes the stale chunks", async () => {
@@ -167,7 +171,7 @@ describe("sidecars", () => {
     expect(parsed.rating).toBe(3)
     expect(parsed.label).toBe("Blue")
     expect(liveSettings(parsed.settings)).toEqual(frozenSettings(parsed.settings))
-    await expect(JSON.stringify(parsed, null, 1)).toMatchFileSnapshot("./snapshots/xmp-parsed.json")
+    expectFile(JSON.stringify(parsed, null, 1), `${import.meta.dir}/snapshots/xmp-parsed.json`)
   })
 })
 
@@ -189,7 +193,7 @@ describe("presets and export presets", () => {
 
 describe("localStorage (rona-store)", () => {
   async function openWith(value: unknown) {
-    vi.resetModules()
+    resetModules()
     localStorage.clear()
     if (value) localStorage.setItem("rona-store", JSON.stringify(value))
     const { useAppStore } = await import("@/app/stores")
@@ -206,8 +210,8 @@ describe("localStorage (rona-store)", () => {
     expect("density" in s.ui).toBe(false)
     expect(s.ui.gpuBackend).toBe("webgl2")
     expect(s.ui.openPanels).toEqual(["light", "color"])
-    expect(s.ui.shortcutOverrides).toEqual({ "rating-1": "1" })
-    expect(s.catalog.gridThumbSize).toBe("lg")
+    expect<unknown>(s.ui.shortcutOverrides).toEqual({ "rating-1": "1" })
+    expect<unknown>(s.catalog.gridThumbSize).toBe("lg")
   })
 
   it("retired 'system' theme loads as dark (v1.3.0 behaviour; SRS-DSN-002 will change it)", async () => {

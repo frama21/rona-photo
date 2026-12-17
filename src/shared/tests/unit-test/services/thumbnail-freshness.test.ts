@@ -1,8 +1,9 @@
 /** Every changed record whose render signature is ahead of its thumbnail is enqueued after a quiet period (ADR-0048). */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 
 type Listener = (s: unknown, p: unknown) => void
-const store = vi.hoisted(() => {
+const store = (() => {
   const listeners: Listener[] = []
   const state = { catalog: { images: [] as { id: string; v: number }[] } }
   return {
@@ -17,10 +18,12 @@ const store = vi.hoisted(() => {
       return () => listeners.splice(listeners.indexOf(l), 1)
     }
   }
-})
-vi.mock("@/app/stores", () => ({ useAppStore: { getState: () => store.state, subscribe: store.subscribe } }))
-const requestThumbnail = vi.hoisted(() => vi.fn())
-vi.mock("@/shared/services/processing/services/thumbnail.service", () => ({ requestThumbnail }))
+})()
+await mockModule("@/app/stores", () => ({
+  useAppStore: { getState: () => store.state, subscribe: store.subscribe }
+}))
+const requestThumbnail = vi.fn()
+await mockModule("@/shared/services/processing/services/thumbnail.service", () => ({ requestThumbnail }))
 
 const a1 = { id: "a", v: 1 }
 const b1 = { id: "b", v: 1 }

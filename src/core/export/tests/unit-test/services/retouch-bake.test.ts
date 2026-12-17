@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test"
+import { unstubAllGlobals } from "@/test/globals"
 import { bakeRetouchIntoCache } from "../../../services/retouch-bake.service"
 import { memoryTileBacking, SourceTileCache } from "../../../services/source-tile-cache.service"
 import { applyRetouchLinear } from "../../../../render/helpers/retouch-linear.helpers"
@@ -21,7 +22,7 @@ const spot = (over: Partial<RetouchSpot>) =>
 const full = { x: 0, y: 0, width: 40, height: 40 }
 
 beforeEach(installFakeCanvas)
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("bakeRetouchIntoCache", () => {
   it("corrects a red eye in an 8-bit cache, only around the spot", async () => {

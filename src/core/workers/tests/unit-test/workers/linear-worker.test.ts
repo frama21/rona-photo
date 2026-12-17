@@ -1,5 +1,6 @@
 /** The linear worker against a fake worker scope, with its real handler. */
-import { beforeAll, describe, expect, it, vi } from "vitest"
+import { beforeAll, describe, expect, it, vi } from "bun:test"
+import { stubGlobal } from "@/test/globals"
 
 const ctx = {
   onmessage: null as unknown as (e: { data: unknown }) => Promise<void>,
@@ -7,7 +8,7 @@ const ctx = {
 }
 
 beforeAll(async () => {
-  vi.stubGlobal("self", ctx)
+  stubGlobal("self", ctx)
   await import("../../../linear.worker")
 })
 

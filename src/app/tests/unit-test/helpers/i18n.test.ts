@@ -1,4 +1,5 @@
-import { describe, it, expect, afterEach, vi } from "vitest"
+import { describe, it, expect, afterEach } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { formatMessage } from "@/shared/i18n/helpers/format.helpers"
 import { pseudo } from "@/shared/i18n/pseudo"
 import { detectLocale, getLocale, setLocale, t, translateIn } from "@/shared/i18n/services/runtime.service"
@@ -55,9 +56,9 @@ describe("runtime", () => {
   })
 
   it("starts in English in a runtime that names no languages (bun's navigator)", () => {
-    vi.stubGlobal("navigator", {})
+    stubGlobal("navigator", {})
     expect(detectLocale()).toBe("en")
-    vi.unstubAllGlobals()
+    unstubAllGlobals()
   })
 
   it("switches language without reload: t follows, <html lang> follows", async () => {

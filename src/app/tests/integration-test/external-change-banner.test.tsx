@@ -1,12 +1,13 @@
 /** The "changed outside" banner (design-system: Banner, "Diubah dari luar"). */
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
 import { ProjectBanners } from "../../router/layouts/banners/ProjectBanners"
 
 const reload = vi.fn()
 const keep = vi.fn()
-vi.mock("@/shared/services/catalog", () => ({
+await mockModule("@/shared/services/catalog", () => ({
   catalogRoot: () => null,
   hasValidBackup: async () => false,
   recoverFromBanner: async () => true,

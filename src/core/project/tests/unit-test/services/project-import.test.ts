@@ -1,5 +1,6 @@
 /** core/project's import rules without the codecs: order, batches, duplicates, leaving, sidecars and erasing. */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { applySidecarFiles } from "../../../services/sidecar-read.service"
 import { createImportQueue } from "../../../services/import-queue.service"
 import { importInOrder } from "../../../services/import-run.service"
@@ -12,7 +13,7 @@ import { makeImageRecord } from "../../../../../test/factories"
 
 const deleteAssetsFor = vi.fn(async (..._a: unknown[]) => undefined)
 const deleteOriginal = vi.fn(async (..._a: unknown[]) => undefined)
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   initStorage: async () => undefined,
   storage: {
     deleteAssetsFor: (...a: unknown[]) => deleteAssetsFor(...a),

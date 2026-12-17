@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { drawWatermark } from "../../../helpers/export-watermark.helpers"
 import type { ExportSettings } from "../../../../entities/preset/types"
 

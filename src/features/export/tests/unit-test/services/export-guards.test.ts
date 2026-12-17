@@ -1,23 +1,24 @@
 /** Export guards (B4): the match is fitted before export, and silent differences from Develop become notices. */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { resetStore } from "../../../../../test/store-test-utils"
 import { getSnapshot, dismissToast } from "@/shared/components/ui/services/toast.service"
 import type { ExportSettings } from "@/core/entities/preset"
 import type { ImageRecord } from "@/core/entities/image-record"
 
-const m = vi.hoisted(() => ({
+const m = {
   shouldMatch: vi.fn(),
   loadEditSource: vi.fn(),
   storePhotoLook: vi.fn(),
   exportImages: vi.fn(),
   getLastExportFolder: vi.fn()
-}))
-vi.mock("@/shared/services/catalog", () => ({
+}
+await mockModule("@/shared/services/catalog", () => ({
   shouldMatch: m.shouldMatch,
   loadEditSource: m.loadEditSource,
   storePhotoLook: m.storePhotoLook
 }))
-vi.mock("../../../services/export.service", () => ({
+await mockModule("@/features/export/services/export.service", () => ({
   exportImages: m.exportImages,
   getLastExportFolder: m.getLastExportFolder
 }))

@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, afterEach } from "vitest"
+import { describe, it, expect, afterEach } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { computeHistogram } from "../../../helpers/histogram.helpers"
 import { samplePixels, summarizeHistogram } from "../../../helpers/histogram.helpers"
 import { FakeCanvas, stubCanvas } from "../../../../../test/render-fake-canvas"
@@ -74,7 +75,7 @@ describe("computeHistogram", () => {
 })
 
 describe("samplePixels", () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => unstubAllGlobals())
 
   it("returns the source scaled so its long edge is maxDim", () => {
     stubCanvas()
@@ -87,7 +88,7 @@ describe("samplePixels", () => {
   it("is null for an empty source or without a 2D context", () => {
     stubCanvas()
     expect(samplePixels(new FakeCanvas(0, 10) as unknown as OffscreenCanvas)).toBeNull()
-    vi.stubGlobal(
+    stubGlobal(
       "OffscreenCanvas",
       class {
         getContext = () => null
@@ -104,7 +105,7 @@ describe("summarizeHistogram", () => {
     [240, "highlights"]
   ])("names the third holding most pixels (luma %i)", (v, dominant) => {
     const h = computeHistogram(image(() => [v, v, v, 255]))
-    expect(summarizeHistogram(h)).toEqual({ clippedShadows: false, clippedHighlights: false, dominant })
+    expect<unknown>(summarizeHistogram(h)).toEqual({ clippedShadows: false, clippedHighlights: false, dominant })
   })
 
   it("has no dominant range without pixels", () => {

@@ -1,5 +1,6 @@
 /** The export engine alone: photos in, files out, everything else asked of the caller (ADR-0058). */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import type { ImageRecord } from "../../../../entities/image-record/types/image-record.types"
 import type { ExportSettings } from "../../../../entities/preset/types/preset.types"
 import type { ExportRun, ExportRunHooks } from "../../../types/export-run.types"
@@ -10,7 +11,7 @@ import { exportAhead, inExportTurn, runExportBatch } from "../../../services/exp
 import { openExportSite } from "../../../services/export-target.service"
 import { makeImageRecord } from "../../../../../test/factories"
 
-vi.mock("@/core/storage/services/storage.service", () => ({ storage: { readAsset: async () => null } }))
+await mockModule("@/core/storage/services/storage.service", () => ({ storage: { readAsset: async () => null } }))
 
 const settings = {
   format: "jpeg",

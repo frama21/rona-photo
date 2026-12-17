@@ -1,18 +1,22 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
+import { describe, it, expect, beforeEach, afterEach, vi } from "bun:test"
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
 import { DiagnosticsDialog } from "../../pages"
+import { stubGetter, unstubAllGlobals } from "@/test/globals"
 
 beforeEach(() => {
   useAppStore.setState(useAppStore.getInitialState(), true)
 })
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  unstubAllGlobals()
+})
 
 describe("DiagnosticsDialog (SRS-FTR-041: shown for review, copied only on request)", () => {
   it("builds the bundle while closed, shows it for review, and copies it only when Copy is pressed", async () => {
     const writeText = vi.fn(async (_text: string) => undefined)
-    Object.assign(navigator, { clipboard: { writeText } })
+    stubGetter(navigator, "clipboard", () => ({ writeText }))
 
     render(<DiagnosticsDialog />)
     expect(screen.queryByRole("dialog")).toBeNull()

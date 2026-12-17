@@ -1,8 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { resetModules } from "@/test/modules"
 
 // The recent list reads its key-value store directly, not through the storage facade.
-vi.mock("idb-keyval", () => import("../../../../test/fake-idb"))
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("idb-keyval", () => import("../../../../test/fake-idb"))
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     opfsProjectDir: async () => null,
     projectDBVersion: async () => "1:1",
@@ -13,7 +15,7 @@ vi.mock("@/core/storage/services/storage.service", () => ({
 }))
 
 describe("onProjectSwitch (renderers are disposed without catalog importing rendering)", () => {
-  beforeEach(() => vi.resetModules())
+  beforeEach(() => resetModules())
 
   it("runs every registered hook, in order, each time a project is loaded", async () => {
     const { onProjectSwitch, createOpfsProject } =

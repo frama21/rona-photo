@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { createDefaultEditSettings } from "../../edit-settings/helpers/defaults.helpers"
 import type { ImageRecord } from "../../image-record/types"
 import { editSettingsToXmpString } from "../../xmp/helpers/write.helpers"

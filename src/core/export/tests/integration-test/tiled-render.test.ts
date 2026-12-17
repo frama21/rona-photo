@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import * as glsl from "../../../render/constants/shaders.constants"
 import * as wgsl from "../../../render/constants/webgpu-shaders.constants"
 import { createDefaultEditSettings } from "../../../entities/edit-settings/helpers/defaults.helpers"

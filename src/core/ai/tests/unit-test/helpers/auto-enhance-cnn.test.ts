@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { COLOR_PARAMS, LIGHT_PARAMS } from "../../../../entities/edit-settings/constants/defaults.constants"
 import type { EditSettings, ParamMeta } from "../../../../entities/edit-settings/types"
 import { blendAutoEnhance, decodeAutoEnhanceCNNOutput } from "../../../helpers/auto-enhance-cnn.helpers"

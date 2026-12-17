@@ -1,10 +1,11 @@
-// @vitest-environment node
 /** The tag shapes exifreader can hand back that no file built by our own writer produces. */
-import { describe, it, expect, vi } from "vitest"
+import "@/test/node-env"
+import { describe, it, expect, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { extractExif } from "../../../exif/helpers/extract-exif.helpers"
 
-const reader = vi.hoisted(() => ({ load: vi.fn() }))
-vi.mock("exifreader/core", () => ({ createReader: () => reader }))
+const reader = { load: vi.fn() }
+await mockModule("exifreader/core", () => ({ createReader: () => reader }))
 
 const read = (tags: Record<string, { description?: string; value?: unknown }>) => {
   reader.load.mockResolvedValueOnce(tags)

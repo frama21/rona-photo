@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { fractionToValue, initialState, reduce, snap, valueForKey, valueToFraction } from "@/shared/helpers"
 import type { SliderEffects, SliderEvent, SliderRange, SliderState } from "@/shared/types"
 

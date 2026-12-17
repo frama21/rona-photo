@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { canCopyOriginalExif, exifSourceFor, sourceFormatFor } from "../../../helpers/export-job.helpers"
 import type { ExportSettings } from "../../../../entities/preset/types/preset.types"
 import { makeImageRecord } from "../../../../../test/factories"

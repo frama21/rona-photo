@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { emit, on, request } from "@/shared/events"
 
 describe("event bus", () => {

@@ -1,11 +1,17 @@
-// @vitest-environment node
 /** The binary assets on both backends: what lands on disk, what is deleted, and which object URLs stay alive. */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import "@/test/node-env"
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
+import { resetModules } from "@/test/modules"
 import { FakeDir } from "../../../../../test/fake-dir"
 import { keys, wipeIdb } from "../../../../../test/fake-idb"
 
-vi.mock("idb-keyval", () => import("../../../../../test/fake-idb"))
-vi.mock("@/core/storage/constants", async original => ({ ...(await original<object>()), MAX_URL_CACHE: 3 }))
+await mockModule("idb-keyval", () => import("../../../../../test/fake-idb"))
+await mockModule("@/core/storage/constants", async original => ({
+  ...original,
+  MAX_URL_CACHE: 3
+}))
 
 let root: FakeDir
 let assets: typeof import("../../../services/asset-storage.service").assetStorage
@@ -25,15 +31,15 @@ async function stored(backend: string): Promise<string[]> {
 
 afterEach(() => {
   vi.restoreAllMocks()
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
 })
 
 describe.each(["opfs", "idb"])("assetStorage on %s", backend => {
   beforeEach(async () => {
-    vi.resetModules()
+    resetModules()
     wipeIdb()
     root = new FakeDir()
-    vi.stubGlobal("navigator", backend === "opfs" ? { storage: { getDirectory: async () => root } } : {})
+    stubGlobal("navigator", backend === "opfs" ? { storage: { getDirectory: async () => root } } : {})
     created = []
     blobs = []
     revoked.length = 0

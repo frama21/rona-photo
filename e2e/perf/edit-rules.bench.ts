@@ -1,10 +1,10 @@
 /**
  * Cost of the edit rules on a photo with a full history (ADR-0058): apply a preset, commit an edit, undo, through the
  * store actions the UI calls, so the same file measures the code before and after the rules move into `core/edit`.
- *   COMPARE_OUT=/path/edit-rules.jsonl COMPARE_LABEL=before bunx vitest bench --run e2e/perf/edit-rules.bench.ts
+ *   COMPARE_OUT=/path/edit-rules.jsonl COMPARE_LABEL=before bun test ./e2e/perf/edit-rules.bench.ts
  */
 import { appendFileSync } from "node:fs"
-import { beforeAll, expect, test } from "vitest"
+import { beforeAll, expect, test } from "bun:test"
 import { resetStore } from "@/test/store-test-utils"
 import { useEditorStore } from "@/features/develop/stores"
 import { BUILT_IN_PRESETS } from "@/core/entities/preset"

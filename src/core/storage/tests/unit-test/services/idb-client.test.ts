@@ -1,7 +1,8 @@
 import { del, get, keys } from "idb-keyval"
-import { beforeEach, describe, it, expect, vi } from "vitest"
+import { beforeEach, describe, it, expect, vi } from "bun:test"
+import { mockModule, mocked } from "@/test/mock-module"
 
-vi.mock("idb-keyval", () => ({
+await mockModule("idb-keyval", () => ({
   createStore: () => ({}),
   set: vi.fn(async () => {
     throw null // what Safari private browsing rejects with for a Blob
@@ -32,18 +33,18 @@ describe("idbFiles.write", () => {
 describe("idbFiles reading and deleting", () => {
   it("reads and deletes by key", async () => {
     const { idbFiles, idbKV } = await import("../../../services/idb-client.service")
-    vi.mocked(get).mockResolvedValue("text")
+    mocked(get).mockResolvedValue("text")
     expect(await idbFiles.read("p/a")).toBe("text")
     await idbFiles.delete("p/a")
     await idbKV.delete("k")
-    expect(vi.mocked(del).mock.calls.map(c => c[0])).toEqual(["p/a", "k"])
+    expect(mocked(del).mock.calls.map(c => c[0])).toEqual(["p/a", "k"])
   })
 
   it("finds and deletes only the string keys under a prefix", async () => {
     const { idbFiles } = await import("../../../services/idb-client.service")
-    vi.mocked(keys).mockResolvedValue(["p/a", "pp/b", "p/c", 7])
+    mocked(keys).mockResolvedValue(["p/a", "pp/b", "p/c", 7])
     expect(await idbFiles.keysWithPrefix("p/")).toEqual(["p/a", "p/c"])
     await idbFiles.deleteWithPrefix("p/")
-    expect(vi.mocked(del).mock.calls.map(c => c[0])).toEqual(["p/a", "p/c"])
+    expect(mocked(del).mock.calls.map(c => c[0])).toEqual(["p/a", "p/c"])
   })
 })

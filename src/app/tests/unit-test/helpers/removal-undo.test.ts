@@ -1,5 +1,5 @@
 /** "Remove from catalog" can be undone: same ids, same positions, same collection places; delete-from-disk cannot. */
-import { describe, it, expect, beforeEach } from "vitest"
+import { describe, it, expect, beforeEach } from "bun:test"
 import { resetStore } from "../../../../test/store-test-utils"
 import { makeImageRecord } from "../../../../test/factories"
 

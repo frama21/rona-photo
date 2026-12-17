@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { markImport, stageTimingSummary, timedStage } from "../../../stage-timing.helpers"
 import { timing } from "../../../../stores/stage-timing.store"
 

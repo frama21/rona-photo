@@ -1,5 +1,6 @@
 /** The CPU path end to end on tiles: a straightened photo fills the whole frame with the right content. */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it } from "bun:test"
+import { unstubAllGlobals } from "@/test/globals"
 import { renderTiled } from "../../services/tiled-render.service"
 import { createTileRenderer } from "../../services/tile-renderer.service"
 import { memoryTileBacking, SourceTileCache } from "../../services/source-tile-cache.service"
@@ -11,7 +12,7 @@ const W = 240
 const H = 160
 
 beforeEach(() => installFakeCanvas())
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 /** Exports a photo whose left half is red and right half green, straightened by `angle` degrees. */
 async function exportStraightened(angle: number) {

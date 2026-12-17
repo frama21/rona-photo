@@ -1,5 +1,6 @@
 /** Data Saver and a low battery keep the import frugal: one photo at a time, and no device warms RAWs up in the background (ADR-0033). */
-import { describe, it, expect, afterEach, vi } from "vitest"
+import { describe, it, expect, afterEach } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helpers"
 
 /**
@@ -7,7 +8,7 @@ import { importProfile } from "@/shared/services/catalog/helpers/import-profile.
  * @param connection - The `navigator.connection` value, if any.
  */
 function desktop(connection?: { saveData: boolean }) {
-  vi.stubGlobal("navigator", {
+  stubGlobal("navigator", {
     userAgent: "Mozilla/5.0 (X11; Linux x86_64)",
     platform: "Linux x86_64",
     maxTouchPoints: 0,
@@ -15,11 +16,11 @@ function desktop(connection?: { saveData: boolean }) {
     deviceMemory: 16,
     connection
   })
-  vi.stubGlobal("matchMedia", () => ({ matches: false }))
+  stubGlobal("matchMedia", () => ({ matches: false }))
 }
 
 describe("importProfile", () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => unstubAllGlobals())
 
   it("works two at a time on a roomy desktop", () => {
     desktop()

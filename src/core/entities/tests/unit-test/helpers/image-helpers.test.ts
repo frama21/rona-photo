@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { isNearDuplicate, phashDistance } from "../../../image-record/helpers/image.helpers"
 
 describe("phashDistance", () => {

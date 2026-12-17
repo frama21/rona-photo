@@ -2,6 +2,28 @@
 [install]
 linker = "isolated"
 
+# `bun run`: scripts and the tools they start (vite, tsc, playwright, ...) run on bun, not on a Node they would find by shebang.
+[run]
+bun = true
+
+# `bun test`: the Vite-only spellings first, then the shared setup (jest-dom matchers, English catalogue).
+[test]
+preload = ["./src/test/vite-syntax.ts", "./src/test/dom-setup.ts", "./src/test/setup.ts"]
+# Playwright specs share the `.spec` suffix bun test looks for; they run under `playwright test`.
+pathIgnorePatterns = ["e2e/**", "**/e2e-test/**", "design-system/**"]
+# What `bun test --coverage` leaves out (the same set the Vitest config had); scripts/check-coverage.ts applies it too.
+coverageSkipTestFiles = true
+coverageReporter = ["lcov"]
+coveragePathIgnorePatterns = [
+  "**/tests/**",
+  "src/test/**",
+  "**/__tests__/**",
+  "**/*.d.ts",
+  "**/index.ts",
+  "src/app/services/init.service.ts",
+  "src/app/main.tsx"
+]
+
 # `bun fmt` (the formatter): the options and the files it leaves alone.
 [fmt]
 semi = false

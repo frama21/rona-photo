@@ -1,4 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test"
+import { mocked } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { COLOR_PARAMS, LIGHT_PARAMS } from "../../../../entities/edit-settings/constants/defaults.constants"
 import type { ParamMeta } from "../../../../entities/edit-settings/types"
 import { aiSessions } from "../../../services/ai-session.service"
@@ -52,8 +54,8 @@ describe("computeAutoEnhanceCNN", () => {
   const fetchMock = vi.fn()
 
   beforeEach(() => {
-    vi.stubGlobal("OffscreenCanvas", FakeOffscreenCanvas)
-    vi.stubGlobal("fetch", fetchMock)
+    stubGlobal("OffscreenCanvas", FakeOffscreenCanvas)
+    stubGlobal("fetch", fetchMock)
     fetchMock.mockReset()
     vi.spyOn(aiSessions, "createTensor").mockResolvedValue({} as never)
     vi.spyOn(aiSessions, "loadModel").mockResolvedValue({ outputNames: ["params"] } as never)
@@ -61,7 +63,7 @@ describe("computeAutoEnhanceCNN", () => {
   })
 
   afterEach(() => {
-    vi.unstubAllGlobals()
+    unstubAllGlobals()
     vi.restoreAllMocks()
   })
 
@@ -82,7 +84,7 @@ describe("computeAutoEnhanceCNN", () => {
   it("decodes the session's output into in-range Light/Color values", async () => {
     fetchMock.mockResolvedValue({ ok: true })
     const raw = new Float32Array([0.5, 0.2, -0.3, 0.1, -0.1, 0.05, 0.4, -0.2, 0.3, -0.5])
-    vi.mocked(aiSessions.run).mockResolvedValue({ params: { data: raw } } as never)
+    mocked(aiSessions.run).mockResolvedValue({ params: { data: raw } } as never)
 
     const result = await computeAutoEnhanceCNN(fakeImageData())
     expect(result).not.toBeNull()
@@ -97,7 +99,7 @@ describe("computeAutoEnhanceCNN", () => {
 
   it("returns null (never throws) when inference fails after the model is confirmed present", async () => {
     fetchMock.mockResolvedValue({ ok: true })
-    vi.mocked(aiSessions.run).mockRejectedValue(new Error("wasm crashed"))
+    mocked(aiSessions.run).mockRejectedValue(new Error("wasm crashed"))
     await expect(computeAutoEnhanceCNN(fakeImageData())).resolves.toBeNull()
   })
 })

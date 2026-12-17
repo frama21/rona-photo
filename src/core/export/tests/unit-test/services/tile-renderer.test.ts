@@ -1,4 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { unstubAllGlobals } from "@/test/globals"
 import { createTileRenderer } from "../../../services/tile-renderer.service"
 import { createDefaultEditSettings } from "../../../../entities/edit-settings/helpers/defaults.helpers"
 import { linearToDisplayRgba } from "../../../../color/helpers"
@@ -8,7 +10,7 @@ import type { TileSpec } from "../../../../render/types/tile.types"
 import { FakeCanvas, installFakeCanvas } from "../../../../../test/export-fake-canvas"
 
 const createRenderer = vi.fn()
-vi.mock("@/core/render/services/renderer.service", () => ({
+await mockModule("@/core/render/services/renderer.service", () => ({
   createRenderer: (...a: unknown[]) => createRenderer(...a)
 }))
 
@@ -48,7 +50,7 @@ beforeEach(() => {
   installFakeCanvas()
   createRenderer.mockReset()
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("createTileRenderer on a GPU", () => {
   it("uploads the LUT and AI masks once, and reports the renderer's capabilities", async () => {

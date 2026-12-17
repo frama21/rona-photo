@@ -1,7 +1,7 @@
-// @vitest-environment node
 // Node ships Blob.arrayBuffer + CompressionStream (needed by the PNG writer), and
 // exifreader parses the round-tripped bytes; jsdom's Blob polyfill does not.
-import { describe, it, expect } from "vitest"
+import "@/test/node-env"
+import { describe, it, expect } from "bun:test"
 import { baselineTiffTags, buildExifBlock } from "../../../exif/helpers/exif-writer.helpers"
 import type { ExifWriteSource } from "../../../exif/types/exif-writer.types"
 import { createPngEncoder } from "../../../encode/services/streaming-png.service"

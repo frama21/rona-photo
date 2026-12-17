@@ -1,8 +1,10 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 
 const dispose = vi.fn()
 const createRenderer = vi.fn(async () => ({ dispose, backend: "webgl2" }) as never)
-vi.mock("@/core/render/services/renderer.service", () => ({
+await mockModule("@/core/render/services/renderer.service", () => ({
   createRenderer: (...a: unknown[]) => createRenderer(...(a as []))
 }))
 
@@ -18,9 +20,9 @@ class FakeCanvas {
 beforeEach(() => {
   createRenderer.mockClear()
   dispose.mockClear()
-  vi.stubGlobal("OffscreenCanvas", FakeCanvas)
+  stubGlobal("OffscreenCanvas", FakeCanvas)
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 const make = async (over = {}) => {
   const { createRendererLease } = await import("../../../services/renderer-lease.service")
@@ -53,7 +55,7 @@ describe("createRendererLease", () => {
   })
 
   it("returns null without OffscreenCanvas", async () => {
-    vi.stubGlobal("OffscreenCanvas", undefined)
+    stubGlobal("OffscreenCanvas", undefined)
     const lease = await make()
     expect(await lease.acquire()).toBeNull()
     expect(createRenderer).not.toHaveBeenCalled()
@@ -83,7 +85,7 @@ describe("createRendererLease", () => {
     const lease = await make()
     await lease.acquire()
     lease.dispose()
-    expect(dispose).toHaveBeenCalledOnce()
+    expect(dispose).toHaveBeenCalledTimes(1)
     expect(lease.peek()).toBeNull()
     expect(lease.canvas).toBeNull()
     await lease.acquire()

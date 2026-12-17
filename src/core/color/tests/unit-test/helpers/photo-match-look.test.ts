@@ -1,5 +1,6 @@
 /** matchPhotoLook end to end: a linear image against a camera preview, with the canvas faked as a block sampler. */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, beforeEach, afterEach } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import type { PhotoMatch } from "../../../../entities/edit-settings/types/edit-settings.types"
 import { GRID_X, GRID_Y, HIST_X, HIST_Y } from "../../../profiles/constants/photo-match.constants"
 import { RONA_COLOR } from "../../../profiles/constants/camera-profiles.constants"
@@ -54,7 +55,7 @@ const sizes: number[][] = []
 beforeEach(() => {
   hasContext = true
   sizes.length = 0
-  vi.stubGlobal(
+  stubGlobal(
     "OffscreenCanvas",
     class {
       source?: { rgb: number[][] }
@@ -82,7 +83,7 @@ beforeEach(() => {
     }
   )
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("matchPhotoLook", () => {
   it("finds the look of the camera preview", async () => {

@@ -1,20 +1,22 @@
 /** The AI-mask bitmaps loaded for the zoom worker are freed when the photo is gone before they could be handed over. */
-import { expect, it, vi } from "vitest"
+import { expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { waitUntil } from "@/test/wait"
 import { act, renderHook } from "@testing-library/react"
 
-const openZoomSession = vi.hoisted(() => vi.fn())
-vi.mock("@/features/develop/services/zoom-tiles-client.service", () => ({
+const openZoomSession = vi.fn()
+await mockModule("@/features/develop/services/zoom-tiles-client.service", () => ({
   openZoomSession,
   requestZoomTiles: vi.fn(),
   closeZoomSession: vi.fn(async () => undefined)
 }))
-const loadZoomSetup = vi.hoisted(() => vi.fn())
-vi.mock("@/features/develop/components/viewer/helpers/zoom-tiles.helpers", async original => ({
-  ...(await original<object>()),
+const loadZoomSetup = vi.fn()
+await mockModule("@/features/develop/components/viewer/helpers/zoom-tiles.helpers", async original => ({
+  ...original,
   loadZoomSetup
 }))
-vi.mock("@/shared/services/catalog", async original => ({
-  ...(await original<object>()),
+await mockModule("@/shared/services/catalog", async original => ({
+  ...original,
   getOriginalBlob: async () => new Blob(["raw"])
 }))
 
@@ -32,10 +34,10 @@ it("closes the bitmaps of a zoom session that was left while it opened", async (
     suppressed: false
   } as never
   const { unmount } = renderHook(() => useZoomTiles(input))
-  await act(() => vi.waitFor(() => expect(loadZoomSetup).toHaveBeenCalled()))
+  await act(() => waitUntil(() => expect(loadZoomSetup).toHaveBeenCalled()))
   unmount()
   const mask = { close: vi.fn() }
   await act(async () => loaded({ setup: {}, transfer: [mask] }))
   expect(openZoomSession).not.toHaveBeenCalled()
-  expect(mask.close).toHaveBeenCalledOnce()
+  expect(mask.close).toHaveBeenCalledTimes(1)
 })

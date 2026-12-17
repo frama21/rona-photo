@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "bun:test"
 import { advanceCheckpoint, readExportCheckpoint, writeExportCheckpoint } from "@/features/export/services"
 import { effectiveExportSettings } from "@/features/export/helpers"
 import type { ExportCheckpoint } from "@/features/export/types"

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { solveGuidedUpright } from "../../../helpers"
 import type { GuideLine } from "@/features/develop/types"
 

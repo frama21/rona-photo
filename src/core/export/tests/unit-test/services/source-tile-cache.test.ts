@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import {
   ExportStorageError,
   memoryTileBacking,
@@ -131,7 +132,7 @@ describe("openSourceTileCache", () => {
     const { openSourceTileCache } = await import("../../../services/source-tile-cache.service")
     return openSourceTileCache({ ...init, ...over })
   }
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => unstubAllGlobals())
 
   it("uses OPFS under the job's folder and removes the photo's folder on dispose", async () => {
     const made: string[] = []
@@ -142,7 +143,7 @@ describe("openSourceTileCache", () => {
       getFileHandle: async () => ({ createSyncAccessHandle: async () => ({ close }) }),
       removeEntry
     })
-    vi.stubGlobal("navigator", { storage: { getDirectory: async () => dir() } })
+    stubGlobal("navigator", { storage: { getDirectory: async () => dir() } })
     const cache = await open()
     expect(cache.backing.kind).toBe("opfs")
     expect(made).toEqual([".export-tmp", "j", "i"])
@@ -152,14 +153,14 @@ describe("openSourceTileCache", () => {
   })
 
   it("falls back to IndexedDB without OPFS", async () => {
-    vi.stubGlobal("navigator", {})
-    vi.stubGlobal("indexedDB", {})
+    stubGlobal("navigator", {})
+    stubGlobal("indexedDB", {})
     expect((await open()).backing.kind).toBe("idb")
   })
 
   it("uses memory only when the whole cache fits the budget", async () => {
-    vi.stubGlobal("navigator", {})
-    vi.stubGlobal("indexedDB", undefined)
+    stubGlobal("navigator", {})
+    stubGlobal("indexedDB", undefined)
     const block = SOURCE_TILE * SOURCE_TILE * 4
     expect((await open({ memoryBudgetBytes: block })).backing.kind).toBe("memory")
     await expect(open({ memoryBudgetBytes: block - 1 })).rejects.toBeInstanceOf(ExportStorageError)

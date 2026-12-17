@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { matchedExposure, meteredBrightness } from "../../../helpers/exposure-match.helpers"
 import type { ExifData } from "../../../image-record/types"
 

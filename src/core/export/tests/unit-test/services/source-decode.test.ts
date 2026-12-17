@@ -1,20 +1,22 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { decodeIntoCache } from "../../../services/source-decode.service"
 import { SOURCE_TILE } from "../../../constants/export-profile.constants"
 import type { SourceTileCache } from "../../../services/source-tile-cache.service"
 import { fakeBitmap, installFakeCanvas } from "../../../../../test/export-fake-canvas"
 
-const image = vi.hoisted(() => ({ decodeImageFile: vi.fn(), decodeEnhancedDng: vi.fn() }))
-const raw = vi.hoisted(() => ({ canDecodeRaw: vi.fn(), decodeRawStrips: vi.fn() }))
-const preview = vi.hoisted(() => ({ decodeEmbeddedPreview: vi.fn() }))
-const exif = vi.hoisted(() => ({ extractExif: vi.fn() }))
-const stream = vi.hoisted(() => ({ streamJpegIntoCache: vi.fn() }))
+const image = { decodeImageFile: vi.fn(), decodeEnhancedDng: vi.fn() }
+const raw = { canDecodeRaw: vi.fn(), decodeRawStrips: vi.fn() }
+const preview = { decodeEmbeddedPreview: vi.fn() }
+const exif = { extractExif: vi.fn() }
+const stream = { streamJpegIntoCache: vi.fn() }
 
-vi.mock("@/core/codecs/decode/services/decode-image.service", () => image)
-vi.mock("@/core/codecs/decode/services/raw-decoder.service", () => raw)
-vi.mock("@/core/codecs/decode/helpers/embedded-preview.helpers", () => preview)
-vi.mock("@/core/codecs/exif/helpers/extract-exif.helpers", () => exif)
-vi.mock("../../../services/jpeg-source.service", () => stream)
+await mockModule("@/core/codecs/decode/services/decode-image.service", () => image)
+await mockModule("@/core/codecs/decode/services/raw-decoder.service", () => raw)
+await mockModule("@/core/codecs/decode/helpers/embedded-preview.helpers", () => preview)
+await mockModule("@/core/codecs/exif/helpers/extract-exif.helpers", () => exif)
+await mockModule("@/core/export/services/jpeg-source.service", () => stream)
 
 const job = (sourceFormat: "raw" | "image" | "enhanced-dng", sourceName = "a.png", type = "") => ({
   jobId: "j",
@@ -37,12 +39,12 @@ const pixel = async (cache: SourceTileCache, y: number) =>
 
 beforeEach(() => {
   installFakeCanvas()
-  vi.stubGlobal("navigator", {}) // no OPFS
-  vi.stubGlobal("indexedDB", undefined) // the cache lives in memory
+  stubGlobal("navigator", {}) // no OPFS
+  stubGlobal("indexedDB", undefined) // the cache lives in memory
   vi.resetAllMocks()
   exif.extractExif.mockResolvedValue({ orientation: 6 })
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("decodeIntoCache: images", () => {
   it("copies the browser's bitmap strip by strip, then closes it", async () => {
@@ -59,7 +61,7 @@ describe("decodeIntoCache: images", () => {
   it("closes the bitmap and drops the cache when copying fails", async () => {
     const b = bitmap(2, 2)
     image.decodeImageFile.mockResolvedValue({ bitmap: b })
-    vi.stubGlobal(
+    stubGlobal(
       "OffscreenCanvas",
       class {
         getContext() {
@@ -87,7 +89,7 @@ describe("decodeIntoCache: images", () => {
     ["by type", "photo", "image/jpeg"],
     ["by name", "a.JPEG", ""]
   ])("streams a JPEG (%s) with its EXIF orientation", async (_how, name, type) => {
-    const cache = {}
+    const cache = {} as never
     stream.streamJpegIntoCache.mockResolvedValue(cache)
     const out = await decode(job("image", name, type))
     expect(out.cache).toBe(cache)
@@ -166,7 +168,7 @@ describe("decodeIntoCache: RAW", () => {
       await onInfo({ width: 2, height: 2, colors: 3, color })
       throw Object.assign(new Error("full"), { name: "ExportStorageError" })
     })
-    await expect(decode(job("raw", "a.CR2"))).rejects.toMatchObject({ name: "ExportStorageError" })
+    await expect(decode(job("raw", "a.CR2"))).rejects.toHaveProperty("name", "ExportStorageError")
     expect(preview.decodeEmbeddedPreview).not.toHaveBeenCalled()
   })
 })

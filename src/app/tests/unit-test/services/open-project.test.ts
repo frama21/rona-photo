@@ -1,13 +1,15 @@
 /** Opening a project (SRS-DAT-001…004): what reaches the store, what is backed up, and when it opens read-only. */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { resetModules } from "@/test/modules"
 import { CURRENT_SCHEMA } from "@/core/entities/project-db"
 import { makeDb } from "../../../../test/compat/corpus"
 
 const readProjectDB = vi.fn()
 const backupProjectDB = vi.fn(async () => undefined)
 // The recent list reads its key-value store directly, not through the storage facade.
-vi.mock("idb-keyval", () => import("../../../../test/fake-idb"))
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("idb-keyval", () => import("../../../../test/fake-idb"))
+await mockModule("@/core/storage/services/storage.service", () => ({
   initStorage: async () => undefined,
   storage: {
     opfsProjectDir: async () => null,
@@ -19,15 +21,15 @@ vi.mock("@/core/storage/services/storage.service", () => ({
     kv: { get: vi.fn(async () => []), set: vi.fn(async () => undefined) }
   }
 }))
-vi.mock("@/core/storage/helpers/filesystem-api.helpers", async importOriginal => ({
-  ...(await importOriginal<typeof import("@/core/storage/helpers/filesystem-api.helpers")>()),
+await mockModule("@/core/storage/helpers/filesystem-api.helpers", async importOriginal => ({
+  ...importOriginal,
   loadDirectoryHandle: async () => null
 }))
 
 const opfsDb = (extra: Record<string, unknown> = {}) => ({ ...makeDb(4, "opfs"), ...extra })
 
 async function open(db: unknown) {
-  vi.resetModules()
+  resetModules()
   readProjectDB.mockResolvedValue(db)
   const { openProject } = await import("@/shared/services/catalog/services/project.service")
   const { useAppStore } = await import("@/app/stores")
@@ -74,7 +76,7 @@ describe("openProject", () => {
   })
 
   it("returns false when there is no database", async () => {
-    vi.resetModules()
+    resetModules()
     readProjectDB.mockResolvedValue(null)
     const { openProject } = await import("@/shared/services/catalog/services/project.service")
     expect(await openProject("missing")).toBe(false)

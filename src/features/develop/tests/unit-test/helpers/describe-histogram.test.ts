@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { setLocale, t } from "@/shared/i18n"
 import { describeHistogram } from "../../../components/histogram/helpers/describe-histogram.helpers"
 

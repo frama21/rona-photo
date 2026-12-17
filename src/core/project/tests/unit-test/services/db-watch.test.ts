@@ -1,9 +1,10 @@
 /** Whether the database changed outside this tab: only against a version this tab has noted. */
-import { describe, it, expect, vi } from "vitest"
+import { describe, it, expect } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { noteProjectDb, projectDbChanged } from "../../../services/db-watch.service"
 
-const version = vi.hoisted(() => ({ now: "2" as string | null }))
-vi.mock("@/core/storage/services/storage.service", () => ({
+const version = { now: "2" as string | null }
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: { projectDBVersion: async () => version.now }
 }))
 

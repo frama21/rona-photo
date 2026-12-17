@@ -1,13 +1,14 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { openSink } from "../../../services/export-sink.service"
 import type { PhotoExportJob } from "../../../types/export-job.types"
 import { FakeDir } from "../../../../../test/fake-dir"
 
 const opfsJob = { jobId: "job", target: { kind: "opfs", fileName: "a.jpg" } } as unknown as PhotoExportJob
 const bytes = new TextEncoder().encode("abc")
-const stubRoot = (root: unknown) => vi.stubGlobal("navigator", { storage: { getDirectory: async () => root } })
+const stubRoot = (root: unknown) => stubGlobal("navigator", { storage: { getDirectory: async () => root } })
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("openSink", () => {
   it("streams into the picked file and reads it back", async () => {
@@ -50,6 +51,6 @@ describe("openSink", () => {
     stubRoot(root)
     const sink = await openSink(opfsJob, "image/jpeg", 3)
     await sink.write(bytes)
-    await expect(sink.write(bytes)).rejects.toMatchObject({ name: "ExportStorageError" })
+    await expect(sink.write(bytes)).rejects.toHaveProperty("name", "ExportStorageError")
   })
 })

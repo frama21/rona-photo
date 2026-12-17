@@ -1,5 +1,5 @@
 /** Drag-and-drop folder traversal caps (SRS-NFR-018): stop instead of hanging on a pathological drop. */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { walkEntry } from "@/shared/services"
 import type { ScannedFile } from "@/core/storage/types"
 

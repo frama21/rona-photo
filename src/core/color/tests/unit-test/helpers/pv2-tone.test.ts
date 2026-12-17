@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { applyPv2Tone, pv2ToneEv } from "../../../helpers"
 import type { Pv2Tone } from "../../../types"
 import { PV2_BLACKS, PV2_HIGHLIGHTS, PV2_SHADOWS, PV2_WHITES } from "../../../constants"

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
+import { describe, it, expect, beforeEach, afterEach, vi } from "bun:test"
 import { clearErrorLog, recentErrors } from "@/shared/services"
 import { getSnapshot, dismissToast } from "@/shared/components/ui/services/toast.service"
 import { isIgnorableError, watchRuntimeErrors } from "../../../services"

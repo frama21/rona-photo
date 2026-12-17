@@ -1,4 +1,6 @@
-import { describe, it, expect, vi } from "vitest"
+import { describe, it, expect, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { waitUntil } from "@/test/wait"
 
 const images = [
   { id: "warm", isRaw: true },
@@ -7,21 +9,21 @@ const images = [
 ]
 const catalog = { projectId: "p", images }
 const status = { startOperation: vi.fn(), updateOperation: vi.fn(), completeOperation: vi.fn() }
-vi.mock("@/app/stores", () => ({
+await mockModule("@/app/stores", () => ({
   useAppStore: { getState: () => ({ catalog, status }) }
 }))
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     readAsset: vi.fn(async (_p: string, _k: string, name: string) => (name.startsWith("warm") ? new Blob() : null))
   }
 }))
 const loadEditSource = vi.fn(async (image: { id: string }) => (image.id === "bad" ? null : { bitmap: {} }))
-vi.mock("@/shared/services/processing/services/preview-loader.service", () => ({
+await mockModule("@/shared/services/processing/services/preview-loader.service", () => ({
   loadEditSource,
   evictEditBitmap: vi.fn()
 }))
 const renderThumbnailNow = vi.fn(async () => true)
-vi.mock("@/shared/services/processing/services/thumbnail.service", () => ({ renderThumbnailNow }))
+await mockModule("@/shared/services/processing/services/thumbnail.service", () => ({ renderThumbnailNow }))
 
 describe("sync-refresh (Library thumbnails follow a batch sync, SRS-LIB sync)", () => {
   it("decodes a cold RAW's preview, renders every target now, and reports each photo's status", async () => {
@@ -31,7 +33,7 @@ describe("sync-refresh (Library thumbnails follow a batch sync, SRS-LIB sync)", 
 
     emit("images-changed", { ids: ["warm", "cold", "bad"] })
     expect(useSyncRefreshStore.getState().status).toMatchObject({ cold: "pending", bad: "pending" })
-    await vi.waitFor(() => expect(status.completeOperation).toHaveBeenCalled())
+    await waitUntil(() => expect(status.completeOperation).toHaveBeenCalled())
 
     expect(loadEditSource.mock.calls.map(c => c[0].id)).toEqual(["cold", "bad"]) // warm already has a preview
     expect(renderThumbnailNow.mock.calls.map(c => (c as unknown as [{ id: string }])[0].id)).toEqual([
@@ -53,11 +55,11 @@ describe("sync-refresh (Library thumbnails follow a batch sync, SRS-LIB sync)", 
     renderThumbnailNow.mockImplementationOnce(() => new Promise(res => (finish = res)))
 
     emit("images-changed", { ids: ["warm", "cold"] })
-    await vi.waitFor(() => expect(renderThumbnailNow).toHaveBeenCalledTimes(1))
+    await waitUntil(() => expect(renderThumbnailNow).toHaveBeenCalledTimes(1))
     catalog.projectId = "other"
     stopSyncRefresh()
     finish(false)
-    await vi.waitFor(() => expect(status.completeOperation).toHaveBeenCalled())
+    await waitUntil(() => expect(status.completeOperation).toHaveBeenCalled())
     expect(renderThumbnailNow).toHaveBeenCalledTimes(1)
     expect(useSyncRefreshStore.getState().status).toEqual({})
   })

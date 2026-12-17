@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, afterEach } from "vitest"
+import { describe, it, expect, afterEach } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { createLinearHandler } from "../../../decode/helpers"
 import { decodeLinearCacheOffThread, encodeLinearCacheOffThread, toLinearInWorker } from "../../../decode/services"
 import {
@@ -28,7 +29,7 @@ async function bytesOf(b: Blob): Promise<number[]> {
   return Array.from(new Uint8Array(await b.arrayBuffer()))
 }
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("createLinearHandler", () => {
   const handle = createLinearHandler()
@@ -89,7 +90,7 @@ describe("createLinearHandler", () => {
 
 describe("linear worker client without a Worker", () => {
   it("falls back to the main thread", async () => {
-    vi.stubGlobal("Worker", undefined)
+    stubGlobal("Worker", undefined)
     const px = { data: noise(8, 8), width: 8, height: 8, colors: 3 }
     expect(await toLinearInWorker(px, COLOR)).toBeNull()
     const img = buildLinearImage(noise(11, 7), 11, 7, 3, buildLibRawLinearLut(), COLOR)

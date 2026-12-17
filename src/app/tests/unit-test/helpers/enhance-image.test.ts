@@ -1,9 +1,12 @@
 /** AI Enhance runs for minutes: what the user does meanwhile must survive it. */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule, mocked } from "@/test/mock-module"
+import { stubGlobal } from "@/test/globals"
+import { waitUntil } from "@/test/wait"
 import { makeImageRecord } from "../../../../test/factories"
 
 const assets = new Map<string, Blob>()
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     writeAsset: async (p: string, kind: string, name: string, blob: Blob, size = "") =>
       void assets.set(`${p}/${kind}/${size}/${name}`, blob),
@@ -16,8 +19,8 @@ vi.mock("@/core/storage/services/storage.service", () => ({
   }
 }))
 /** The model: each run waits until the test finishes it. */
-const runs = vi.hoisted(() => [] as Array<() => void>)
-vi.mock("@/core/ai/services/ai-image-ops.service", () => {
+const runs = [] as Array<() => void>
+await mockModule("@/core/ai/services/ai-image-ops.service", () => {
   const model = () =>
     new Promise(resolve =>
       runs.push(() =>
@@ -35,13 +38,16 @@ vi.mock("@/core/ai/services/ai-image-ops.service", () => {
     ModelMissingError: class extends Error {}
   }
 })
-vi.mock("@/core/codecs/encode/helpers", () => ({ encodeDngBestEffort: () => new Blob(["dng"]) }))
-vi.mock("@/core/codecs/decode/helpers", () => ({
+await mockModule("@/core/codecs/encode/helpers", () => ({ encodeDngBestEffort: () => new Blob(["dng"]) }))
+await mockModule("@/core/codecs/decode/helpers", () => ({
   computePHash: () => "f".repeat(16),
   generateThumbnails: async () => ["sm", "md", "lg", "preview"].map(name => ({ name, blob: new Blob([name]) }))
 }))
 const bitmap = { close: vi.fn() } as unknown as ImageBitmap
-vi.mock("@/shared/services/catalog", () => ({ loadEditBitmap: async () => bitmap, evictEditBitmap: vi.fn() }))
+await mockModule("@/shared/services/catalog", () => ({
+  loadEditBitmap: async () => bitmap,
+  evictEditBitmap: vi.fn()
+}))
 
 import { useAppStore } from "@/app/stores"
 import { closeBitmap } from "@/core/render/services"
@@ -50,7 +56,7 @@ import { enhanceImages } from "@/shared/services/enhance/services"
 const cat = () => useAppStore.getState().catalog
 const photo = () => cat().images.find(i => i.id === "a")!
 const denoise = { type: "denoise" as const, strength: 50 }
-const modelRuns = (n: number) => vi.waitFor(() => expect(runs).toHaveLength(n))
+const modelRuns = (n: number) => waitUntil(() => expect(runs).toHaveLength(n))
 const mask = { id: "m", kind: "linear", name: "Sky" } as never
 
 function open(id: string, photoId = "a") {
@@ -71,8 +77,8 @@ function open(id: string, photoId = "a") {
 beforeEach(() => {
   runs.length = 0
   assets.clear()
-  vi.mocked(bitmap.close).mockClear()
-  vi.stubGlobal("createImageBitmap", async () => ({ close: vi.fn() }))
+  mocked(bitmap.close).mockClear()
+  stubGlobal("createImageBitmap", async () => ({ close: vi.fn() }))
   useAppStore.setState(useAppStore.getInitialState(), true)
   open("p1")
 })
@@ -101,7 +107,7 @@ describe("7: what happens while AI Enhance runs", () => {
     expect((await run).cancelled).toBe(true)
     expect(cat().images.map(i => i.id)).toEqual(["z"])
     expect([...assets.keys()]).toEqual([])
-    vi.mocked(storage.writeAsset).mockRestore()
+    mocked(storage.writeAsset).mockRestore()
   })
 
   it.each(["duplicate", "replace"] as const)("edits made meanwhile are kept (%s)", async mode => {
@@ -148,7 +154,7 @@ describe("7: what happens while AI Enhance runs", () => {
     await modelRuns(2)
     runs[1]()
     await again
-    vi.mocked(storage.writeAsset).mockRestore()
+    mocked(storage.writeAsset).mockRestore()
     expect(await assets.get(dng)?.text()).toBe("first")
     expect(await assets.get(thumb)?.text()).toBe("first look")
     expect([...assets.keys()].sort()).toEqual([dng, thumb])

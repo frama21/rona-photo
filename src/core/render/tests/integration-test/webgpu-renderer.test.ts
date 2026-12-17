@@ -2,7 +2,9 @@
  * The WebGPU renderer against a recording device: which passes a frame draws, what each reads and writes, what is cached
  * between frames, and what is released. Pixel results are the golden tests' job.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, beforeEach, afterEach } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
+import { waitUntil } from "@/test/wait"
 import { createDefaultEditSettings } from "../../../entities/edit-settings/helpers/defaults.helpers"
 import { createMask } from "../../../entities/masks/services/factory.service"
 import type { Mask } from "../../../entities/masks/types/masks.types"
@@ -70,7 +72,7 @@ const linearSource = () => ({
 beforeEach(() => {
   stubCanvas()
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("device setup", () => {
   it("asks for the adapter's limits, configures an opaque canvas and becomes available once", async () => {
@@ -79,7 +81,7 @@ describe("device setup", () => {
     expect(r.isAvailable).toBe(true)
     expect(r.backend).toBe("webgpu")
     expect(r.supportsHighBitDepth()).toBe(true)
-    expect(gpu.gpu.requestAdapter).toHaveBeenCalledOnce()
+    expect(gpu.gpu.requestAdapter).toHaveBeenCalledTimes(1)
     expect(gpu.requiredLimits).toEqual({ maxBufferSize: 1024, maxTextureDimension2D: 16384 })
     expect(gpu.configures).toMatchObject([{ format: "bgra8unorm", alphaMode: "opaque" }])
   })
@@ -101,7 +103,7 @@ describe("device setup", () => {
 
   it("stays unavailable in a browser without WebGPU", async () => {
     const gpu = fakeWebGPU()
-    vi.stubGlobal("navigator", {})
+    stubGlobal("navigator", {})
     const r = new WebGPURenderer(gpu.canvas)
     await r.ready()
     expect(r.isAvailable).toBe(false)
@@ -125,7 +127,7 @@ describe("device setup", () => {
   it("stops reporting itself available when the device is lost", async () => {
     const { gpu, r } = await setup()
     gpu.lose()
-    await vi.waitFor(() => expect(r.isAvailable).toBe(false))
+    await waitUntil(() => expect(r.isAvailable).toBe(false))
     expect(r.supportsHighBitDepth()).toBe(false)
   })
 })
@@ -370,7 +372,7 @@ describe("masks", () => {
 })
 
 describe("readbacks", () => {
-  beforeEach(() => vi.stubGlobal("createImageBitmap", async (img: unknown) => ({ from: img })))
+  beforeEach(() => stubGlobal("createImageBitmap", async (img: unknown) => ({ from: img })))
 
   it("has nothing before the first frame", async () => {
     const { r } = await withPhoto()

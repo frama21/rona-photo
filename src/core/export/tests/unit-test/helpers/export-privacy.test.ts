@@ -1,5 +1,5 @@
 /** Export privacy defaults (SRS-NFR-017): location is copied verbatim only when explicitly allowed. */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import type { ImageRecord } from "../../../../entities/image-record/types"
 import type { ExportSettings } from "../../../../entities/preset/types"
 import { buildFileName } from "../../../helpers/export-file-name.helpers"

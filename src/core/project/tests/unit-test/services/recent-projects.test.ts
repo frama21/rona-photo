@@ -1,10 +1,11 @@
 /** The recent-project list: newest first, ten at most, without duplicates. */
-import { describe, it, expect, vi } from "vitest"
+import { describe, it, expect } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { addRecent, readRecents, removeRecent } from "../../../services/recent-projects.service"
 import type { RecentProject } from "@/core/entities/project-db"
 
-const kv = vi.hoisted(() => new Map<string, unknown>())
-vi.mock("@/core/storage/services/idb-client.service", () => ({
+const kv = new Map<string, unknown>()
+await mockModule("@/core/storage/services/idb-client.service", () => ({
   idbKV: { get: async (k: string) => kv.get(k), set: async (k: string, v: unknown) => void kv.set(k, v) }
 }))
 

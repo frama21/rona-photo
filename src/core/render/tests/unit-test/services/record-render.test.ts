@@ -1,8 +1,10 @@
 /** One render body: the LUT and AI masks come from the project named in the options. */
-import { describe, it, expect, vi } from "vitest"
+import { describe, it, expect, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 
 const readAsset = vi.fn(async (..._a: unknown[]) => new Blob(["mask"]))
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: { readAsset: (...a: unknown[]) => readAsset(...a) }
 }))
 
@@ -12,7 +14,7 @@ import { createDefaultEditSettings } from "../../../../entities/edit-settings/he
 
 describe("renderRecordToCanvas", () => {
   it("loads AI masks from the given project, caps the size and seeds grain by photo", async () => {
-    vi.stubGlobal("createImageBitmap", async () => ({ width: 1, height: 1 }))
+    stubGlobal("createImageBitmap", async () => ({ width: 1, height: 1 }))
     const renderer = {
       isAvailable: true,
       hasMaskBitmap: () => false,
@@ -34,10 +36,10 @@ describe("renderRecordToCanvas", () => {
       maxDim: 4
     })
     expect(readAsset).toHaveBeenCalledWith("p", "masks", "ref")
-    expect(renderer.setMaskBitmap).toHaveBeenCalledOnce()
+    expect(renderer.setMaskBitmap).toHaveBeenCalledTimes(1)
     expect(canvas).toEqual({ width: 4, height: 2 })
     expect(renderer.render.mock.calls[0][2]).toMatchObject({ grainSeed: grainSeedFor(image) })
-    vi.unstubAllGlobals()
+    unstubAllGlobals()
   })
 })
 

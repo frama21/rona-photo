@@ -1,6 +1,6 @@
-// @vitest-environment node
 /** What an import takes from an opened LibRaw file: the camera's JPEG only when it is announced large and is one. */
-import { describe, it, expect, vi } from "vitest"
+import "@/test/node-env"
+import { describe, it, expect, vi } from "bun:test"
 import { readImportSource, readPixels } from "../../../decode/services/raw-pixels.service"
 import type { LibRawInstance } from "../../../decode/types/raw-decoder.types"
 

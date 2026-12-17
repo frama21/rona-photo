@@ -1,12 +1,14 @@
 /** Exports that meet each other, a project switch, a removed photo, or the originals themselves. */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { waitUntil } from "@/test/wait"
 import type { ExportSettings } from "@/core/entities/preset"
 import type { PhotoExportJob, PhotoExportResult } from "@/core/export/types"
 import { FakeDir } from "../../../../../test/fake-dir"
 import { makeImageRecord } from "../../../../../test/factories"
 
 const kv = new Map<string, unknown>()
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     kv: { get: async (k: string) => kv.get(k), set: async (k: string, v: unknown) => void kv.set(k, v) },
     readAsset: async () => null
@@ -21,9 +23,9 @@ interface Job {
   finish: (text?: string) => Promise<void>
   fail: () => void
 }
-const worker = vi.hoisted(() => ({ jobs: [] as unknown[], disposed: 0 }))
+const worker = { jobs: [] as unknown[], disposed: 0 }
 const jobs = worker.jobs as Job[]
-vi.mock("../../../services/export-worker-client.service", async () => {
+await mockModule("@/features/export/services/export-worker-client.service", async () => {
   const { ExportPhotoError } = await import("../../../services/export-photo-error.service")
   return {
     disposeExportWorker: () => void worker.disposed++,
@@ -78,7 +80,7 @@ const photos = () => useAppStore.getState().catalog.images
 const running = () => useAppStore.getState().status.operations.filter(o => o.state === "running")
 /** The n-th photo handed to the worker. */
 const job = (n: number) =>
-  vi.waitFor(() => {
+  waitUntil(() => {
     expect(jobs.length).toBeGreaterThan(n)
     return jobs[n]
   })

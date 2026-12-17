@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { parseListPhotos, parseSetMarks } from "../../../mcp-bridge/helpers/mcp-params.helpers"
 
 describe("untrusted MCP params", () => {

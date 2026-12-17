@@ -1,13 +1,14 @@
 /** One file into one photo: what the record holds and what is written, with the decoders faked. */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { importPhoto, rebuildThumbnails } from "../../../services/import-photo.service"
 import { UnsupportedFormatError } from "@/core/codecs/decode/services"
 import { makeImageRecord } from "../../../../../test/factories"
 
-const decode = vi.hoisted(() => vi.fn())
-const bitmap = vi.hoisted(() => ({ close: vi.fn() }))
-const written = vi.hoisted(() => [] as Array<[string, string, string, string | undefined]>)
-vi.mock("@/core/codecs/decode/services", () => ({
+const decode = vi.fn()
+const bitmap = { close: vi.fn() }
+const written = [] as Array<[string, string, string, string | undefined]>
+await mockModule("@/core/codecs/decode/services", () => ({
   decodeImageFile: decode,
   isRawFile: (name: string) => name.endsWith(".cr3"),
   UnsupportedFormatError: class extends Error {
@@ -19,16 +20,16 @@ vi.mock("@/core/codecs/decode/services", () => ({
     }
   }
 }))
-vi.mock("@/core/codecs/decode/helpers", async original => ({
-  ...(await original<object>()),
+await mockModule("@/core/codecs/decode/helpers", async original => ({
+  ...original,
   computePHash: () => "f".repeat(16),
   generateThumbnails: async (_bitmap: unknown, sizes: Array<{ name: string }>) =>
     sizes.map(s => ({ name: s.name, blob: new Blob([s.name]) }))
 }))
-vi.mock("@/core/codecs/exif/helpers", () => ({
+await mockModule("@/core/codecs/exif/helpers", () => ({
   extractExif: async () => ({ cameraMake: "Exif", iso: 100, dateTime: "2020-01-01T00:00:00.000Z" })
 }))
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     writeAsset: async (projectId: string, kind: string, name: string, _blob: Blob, size?: string) =>
       void written.push([projectId, kind, name, size])
@@ -70,7 +71,7 @@ describe("importPhoto", () => {
       ["p1", "previews", "id1.jpg", "preview"],
       ["p1", "originals", "day/a.jpg", undefined]
     ])
-    expect(bitmap.close).toHaveBeenCalledOnce()
+    expect(bitmap.close).toHaveBeenCalledTimes(1)
   })
 
   it("prefers the RAW decoder's metadata, sensor size and as-shot white over the file's", async () => {
@@ -125,6 +126,6 @@ describe("rebuildThumbnails", () => {
       ["p1", "thumbnails", "a.jpg", "sm"],
       ["p1", "previews", "a.jpg", "preview"]
     ])
-    expect(bitmap.close).toHaveBeenCalledOnce()
+    expect(bitmap.close).toHaveBeenCalledTimes(1)
   })
 })

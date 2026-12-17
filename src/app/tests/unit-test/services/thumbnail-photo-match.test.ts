@@ -1,7 +1,11 @@
 /** A RAW's thumbnail is never rendered with the bundled profile before its camera match was tried (ADR-0032). */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal } from "@/test/globals"
+import { resetModules } from "@/test/modules"
+import { advanceTimers, waitUntil } from "@/test/wait"
 
-const state = vi.hoisted(() => ({
+const state = {
   catalog: {
     projectId: "p",
     images: [] as unknown[],
@@ -10,28 +14,28 @@ const state = vi.hoisted(() => ({
   },
   ui: { view: "library", gpuBackend: "auto" },
   status: { operations: [] }
-}))
-vi.mock("@/app/stores", () => ({ useAppStore: { getState: () => state } }))
-const writeAsset = vi.hoisted(() => vi.fn(async () => undefined))
-vi.mock("@/core/storage/services/storage.service", () => ({
+}
+await mockModule("@/app/stores", () => ({ useAppStore: { getState: () => state } }))
+const writeAsset = vi.fn(async () => undefined)
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     readAsset: async () => new Blob(["pv2"]),
     writeAsset,
     deleteThumbGeneration: vi.fn(async () => undefined)
   }
 }))
-const linear = vi.hoisted(() => ({ value: null as unknown }))
-vi.mock("@/shared/services/processing/services/linear-cache.service", () => ({
+const linear = { value: null as unknown }
+await mockModule("@/shared/services/processing/services/linear-cache.service", () => ({
   loadCachedLinear: async () => linear.value
 }))
-const warmEditSource = vi.hoisted(() => vi.fn(async () => true))
-vi.mock("@/shared/services/processing/services/preview-loader.service", () => ({ warmEditSource }))
-vi.mock("@/shared/services/catalog/helpers/import-profile.helpers", () => ({
+const warmEditSource = vi.fn(async () => true)
+await mockModule("@/shared/services/processing/services/preview-loader.service", () => ({ warmEditSource }))
+await mockModule("@/shared/services/catalog/helpers/import-profile.helpers", () => ({
   importProfile: () => ({ concurrency: 2 })
 }))
 const renderer = { isAvailable: true, snapshot: async () => ({ close: vi.fn() }), hasMaskBitmap: () => false }
-const disposeRenderer = vi.hoisted(() => vi.fn())
-vi.mock("@/core/render/services/renderer-lease.service", () => ({
+const disposeRenderer = vi.fn()
+await mockModule("@/core/render/services/renderer-lease.service", () => ({
   createRendererLease: () => ({
     acquire: async () => renderer,
     peek: () => renderer,
@@ -42,13 +46,13 @@ vi.mock("@/core/render/services/renderer-lease.service", () => ({
 const rendered: unknown[] = []
 /** What a render waits for before it ends (nothing, unless a test holds it). */
 let rendering: Promise<void> = Promise.resolve()
-vi.mock("@/core/render/services/record-render.service", () => ({
+await mockModule("@/core/render/services/record-render.service", () => ({
   renderRecordToCanvas: async (_r: unknown, _c: unknown, _s: unknown, image: unknown) => {
     rendered.push(structuredClone(image))
     await rendering
   }
 }))
-vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
+await mockModule("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
   generateThumbnails: async () => [{ name: "sm", blob: new Blob(["t"]) }]
 }))
 const MATCH = { curve: { contrast: 1.2, pivot: 0.6, white: 1.2 }, saturation: 1, sectors: [] }
@@ -58,10 +62,9 @@ const storePhotoLook = vi.fn(async (image: { id: string }) => {
   ;(rec.editSettings as { cameraProfile: { match?: unknown } }).cameraProfile.match = MATCH
   return true
 })
-vi.mock("@/shared/services/processing/services/photo-match.service", async () => {
-  const real = await vi.importActual<object>("@/shared/services/processing/services/photo-match.service")
-  return { ...real, storePhotoLook: (image: never) => storePhotoLook(image) }
-})
+await mockModule("@/shared/services/processing/services/photo-match.service", () => ({
+  storePhotoLook: (image: never) => storePhotoLook(image)
+}))
 
 /**
  * An unmatched PV2 RAW on the default profile.
@@ -80,15 +83,15 @@ async function raw() {
 }
 
 beforeEach(() => {
-  vi.resetModules()
+  resetModules()
   vi.clearAllMocks()
   rendered.length = 0
   linear.value = { kind: "linear", width: 4, height: 2 }
   state.catalog.thumbSigs = {}
   state.catalog.projectId = "p"
   rendering = Promise.resolve()
-  vi.stubGlobal("createImageBitmap", async () => ({ width: 4, height: 2, close: vi.fn() }))
-  vi.stubGlobal("OffscreenCanvas", class {})
+  stubGlobal("createImageBitmap", async () => ({ width: 4, height: 2, close: vi.fn() }))
+  stubGlobal("OffscreenCanvas", class {})
 })
 
 const load = () => import("@/shared/services/processing/services/thumbnail.service")
@@ -145,11 +148,11 @@ describe("thumbnail of a RAW and its camera match", () => {
       const image = await queued(false)
       const { requestThumbnail } = await load()
       requestThumbnail(image as never)
-      await vi.advanceTimersByTimeAsync(60_000)
+      await advanceTimers(60_000)
       expect(warmEditSource).not.toHaveBeenCalled()
       expect(vi.getTimerCount()).toBe(0) // no backoff timer was armed
       requestThumbnail(image as never) // not queued again until invalidateThumbnail
-      await vi.advanceTimersByTimeAsync(1000)
+      await advanceTimers(1000)
       expect(vi.getTimerCount()).toBe(0)
     } finally {
       vi.useRealTimers()
@@ -162,7 +165,7 @@ describe("thumbnail of a RAW and its camera match", () => {
       const image = await queued(true)
       const { requestThumbnail } = await load()
       requestThumbnail(image as never, true)
-      await vi.advanceTimersByTimeAsync(100)
+      await advanceTimers(100)
       expect(warmEditSource).toHaveBeenCalledTimes(1)
     } finally {
       vi.useRealTimers()
@@ -189,7 +192,7 @@ describe("a project switch while a thumbnail is rendered", () => {
     state.catalog.images = [{ ...(await raw()), photoMatchVersion: 1, processed: true }]
     const service = await load()
     const result = service.renderThumbnailNow(state.catalog.images[0] as never)
-    await vi.waitFor(() => expect(rendered).toHaveLength(1))
+    await waitUntil(() => expect(rendered).toHaveLength(1))
     return { service, result, finish }
   }
 
@@ -220,6 +223,6 @@ describe("a project switch while a thumbnail is rendered", () => {
     expect(await result).toBe(false)
     expect(await waiting).toBe(false)
     expect(rendered).toHaveLength(1)
-    await vi.waitFor(() => expect(disposeRenderer).toHaveBeenCalledOnce())
+    await waitUntil(() => expect(disposeRenderer).toHaveBeenCalledTimes(1))
   })
 })

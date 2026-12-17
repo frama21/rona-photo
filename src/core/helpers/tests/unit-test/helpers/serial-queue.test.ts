@@ -1,5 +1,5 @@
 /** One job at a time, in call order; a failing job neither blocks nor fails the ones behind it. */
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { serialQueue } from "../../../serial-queue.helpers"
 
 /** A promise the test settles by hand, so the order under test always happens. */

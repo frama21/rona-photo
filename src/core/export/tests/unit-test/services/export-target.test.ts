@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { openExportSite, placeExport, resolveTarget } from "../../../services/export-target.service"
 import { FakeDir } from "../../../../../test/fake-dir"
 import { makeImageRecord } from "../../../../../test/factories"

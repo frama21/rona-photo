@@ -1,5 +1,5 @@
 /** removeWithUndo / Ctrl+Z in Library: the toast has an Undo, and the most recent of removal and batch wins. */
-import { describe, it, expect, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, beforeEach, afterEach } from "bun:test"
 import { resetStore } from "../../../../test/store-test-utils"
 import { getSnapshot, dismissToast } from "@/shared/components/ui/services/toast.service"
 import { removeWithUndo, undoLibraryAction } from "@/shared/services/catalog"

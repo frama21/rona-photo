@@ -1,4 +1,3 @@
-// @vitest-environment node
 // The MCP server in-process: an SDK client over a linked in-memory transport, a stand-in tab over a real WebSocket.
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -6,7 +5,8 @@ import { join } from "node:path"
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js"
 import { ElicitRequestSchema } from "@modelcontextprotocol/sdk/types.js"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import "@/test/node-env"
+import { afterEach, beforeEach, describe, expect, it } from "bun:test"
 import WebSocket from "ws"
 import { createRonaServer } from "../app"
 import type { Bridge } from "../bridge"

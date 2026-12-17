@@ -1,8 +1,8 @@
-// @vitest-environment node
 // The bridge contract lives in the design system; both sides must pass its fixtures, and the constants must not drift.
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
-import { describe, expect, it } from "vitest"
+import "@/test/node-env"
+import { describe, expect, it } from "bun:test"
 import * as ds from "../../design-system/lib/mcp-bridge"
 import {
   MCP_BRIDGE_ORIGINS,

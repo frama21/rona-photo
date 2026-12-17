@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { cleanupExportScratch } from "../../../services/export-scratch.service"
 import { EXPORT_OUT_DIR, EXPORT_TMP_DIR } from "../../../constants/export-scratch.constants"
 
@@ -28,13 +29,13 @@ describe("cleanupExportScratch on the browser's own OPFS", () => {
   it("cleans the root the browser gives, and does nothing when it is refused", async () => {
     const removed: string[] = []
     const getDirectory = vi.fn(async () => ({ removeEntry: async (n: string) => void removed.push(n) }))
-    vi.stubGlobal("navigator", { storage: { getDirectory } })
+    stubGlobal("navigator", { storage: { getDirectory } })
     expect(await cleanupExportScratch()).toBe(2)
     expect(removed).toEqual([EXPORT_TMP_DIR, EXPORT_OUT_DIR])
     getDirectory.mockRejectedValueOnce(new DOMException("private browsing", "SecurityError"))
     expect(await cleanupExportScratch()).toBe(0)
     expect(removed).toHaveLength(2)
-    vi.unstubAllGlobals()
+    unstubAllGlobals()
   })
 
   it("with a resumable batch, counts nothing when there is no leftover at all", async () => {

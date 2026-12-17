@@ -1,6 +1,8 @@
-// @vitest-environment node
 /** A project database on disk never loses photos silently: shards, index and backups stay consistent (Z2 to Z5). */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import "@/test/node-env"
+import { beforeEach, describe, expect, it, vi } from "bun:test"
+import { stubGlobal } from "@/test/globals"
+import { resetModules } from "@/test/modules"
 import { FakeDir } from "../../../../../test/fake-dir"
 
 const N = 1500 // three shards of 500
@@ -19,7 +21,7 @@ type Read = { images: { id: string; tag: string }[]; imagesMissing?: number } | 
 
 /** A fresh page: module caches are gone, the disk stays. */
 async function reload() {
-  vi.resetModules()
+  resetModules()
   storage = (await import("../../../services")).storage
 }
 const read = () => storage.readProjectDB<NonNullable<Read>>("p") as Promise<Read>
@@ -27,7 +29,7 @@ const dir = () => root.dirs.get("p")!
 
 beforeEach(async () => {
   root = new FakeDir()
-  vi.stubGlobal("navigator", { storage: { getDirectory: async () => root } })
+  stubGlobal("navigator", { storage: { getDirectory: async () => root } })
   await reload()
 })
 
@@ -158,7 +160,7 @@ describe("backups", () => {
     await storage.writeProjectDB("p", db([{ id: "a" }, { id: "b" }]))
     dir().files.delete("project-db.json")
     await reload()
-    expect((await read())!.images).toEqual([{ id: "a" }])
+    expect<unknown>((await read())!.images).toEqual([{ id: "a" }])
   })
 
   it.each(["opfs", "directory"])("Z5: a backup that could not be written is reported (%s)", async mode => {

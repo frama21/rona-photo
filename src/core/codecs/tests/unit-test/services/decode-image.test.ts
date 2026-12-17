@@ -1,6 +1,8 @@
-// @vitest-environment node
 /** Which decoder a file goes to, and what each failure falls back to. UTIF is real; browser decoders are fakes. */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import "@/test/node-env"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal } from "@/test/globals"
 import {
   decodeEnhancedDng,
   decodeImageFile,
@@ -8,14 +10,14 @@ import {
   UnsupportedFormatError
 } from "../../../decode/services/decode-image.service"
 
-const raw = vi.hoisted(() => ({ decodeRawForImport: vi.fn(), decodeRawFull: vi.fn() }))
-const preview = vi.hoisted(() => ({ decodeEmbeddedPreview: vi.fn() }))
-const exif = vi.hoisted(() => ({ extractExif: vi.fn() }))
-const heic = vi.hoisted(() => ({ decodeHeic: vi.fn() }))
-vi.mock("../../../decode/services/raw-decoder.service", () => raw)
-vi.mock("../../../decode/helpers/embedded-preview.helpers", () => preview)
-vi.mock("../../../exif/helpers/extract-exif.helpers", () => exif)
-vi.mock("../../../decode/services/heic-decoder.service", () => heic)
+const raw = { decodeRawForImport: vi.fn(), decodeRawFull: vi.fn() }
+const preview = { decodeEmbeddedPreview: vi.fn() }
+const exif = { extractExif: vi.fn() }
+const heic = { decodeHeic: vi.fn() }
+await mockModule("@/core/codecs/decode/services/raw-decoder.service", () => raw)
+await mockModule("@/core/codecs/decode/helpers/embedded-preview.helpers", () => preview)
+await mockModule("@/core/codecs/exif/helpers/extract-exif.helpers", () => exif)
+await mockModule("@/core/codecs/decode/services/heic-decoder.service", () => heic)
 
 class FakeImageData {
   constructor(
@@ -28,8 +30,8 @@ const native = vi.fn()
 
 beforeEach(() => {
   vi.resetAllMocks()
-  vi.stubGlobal("ImageData", FakeImageData)
-  vi.stubGlobal("createImageBitmap", native)
+  stubGlobal("ImageData", FakeImageData)
+  stubGlobal("createImageBitmap", native)
   native.mockImplementation(async (src: { width?: number; height?: number }) => ({
     width: src.width ?? 7,
     height: src.height ?? 5
@@ -118,7 +120,7 @@ describe("TIFF files", () => {
   ])("hands %s to the native decoder instead", async (_name, bytes) => {
     const f = file("a.tiff", bytes)
     await decodeImageFile(f)
-    expect(native).toHaveBeenCalledExactlyOnceWith(f)
+    expect(native.mock.calls).toEqual([[f]])
   })
 
   it("reads an enhanced DNG as TIFF, never through LibRaw", async () => {

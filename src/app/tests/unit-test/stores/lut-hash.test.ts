@@ -1,7 +1,8 @@
 /** A LUT re-imported under the same name with other content re-signs every photo that uses it (thumbnails follow). */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: { writeAsset: vi.fn(async () => undefined), readAsset: vi.fn(async () => null) }
 }))
 

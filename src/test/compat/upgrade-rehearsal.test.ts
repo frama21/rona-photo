@@ -6,7 +6,7 @@
  * the schema level (dropping `schemaVersion` recovers the exact v1 db); this file runs the same
  * three-hop shape over the whole corpus and only checks what a user would actually notice.
  */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { liveSettingsV130 as liveSettings } from "./additive"
 import { migrateProjectDB, CURRENT_SCHEMA } from "@/core/entities/project-db"
 import { hydrateEditSettings as frozenSettings } from "./frozen"
@@ -49,7 +49,7 @@ function rehearse(label: string, db: Db) {
     // (the rollback guarantee, SRS-DAT-005), and its frozen hydrate must still agree with hop 1.
     const rolledBack: Record<string, unknown> = { ...(migrated.db as unknown as Record<string, unknown>) }
     delete rolledBack.schemaVersion
-    expect(rolledBack).toEqual(db)
+    expect<unknown>(rolledBack).toEqual(db)
     expect((rolledBack as unknown as Db).images.map(i => userVisible(i, frozenSettings))).toEqual(hop1)
   })
 }

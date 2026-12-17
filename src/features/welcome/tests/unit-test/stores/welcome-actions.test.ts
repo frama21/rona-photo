@@ -1,6 +1,8 @@
-import { describe, it, expect, beforeEach, vi } from "vitest"
+import { describe, it, expect, beforeEach, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { waitUntil } from "@/test/wait"
 
-const catalog = vi.hoisted(() => ({
+const catalog = {
   createOpfsProject: vi.fn(async () => undefined),
   openProjectFromDirectory: vi.fn(async () => null as unknown),
   deleteProjectById: vi.fn(async () => undefined),
@@ -12,20 +14,20 @@ const catalog = vi.hoisted(() => ({
   getRecentProjects: vi.fn(async () => [] as unknown[]),
   attachSidecars: vi.fn((f: unknown[]) => f),
   leaveProject: vi.fn(async () => "free" as "free" | "stopped" | "stay")
-}))
-const toast = vi.hoisted(() => vi.fn())
-vi.mock("@/shared/services/catalog", () => catalog)
-vi.mock("@/shared/services/catalog/services/project-registry.service", () => ({
+}
+const toast = vi.fn()
+await mockModule("@/shared/services/catalog", () => catalog)
+await mockModule("@/shared/services/catalog/services/project-registry.service", () => ({
   getRecentProjects: catalog.getRecentProjects
 }))
-vi.mock("@/core/storage/helpers/filesystem-api.helpers", () => ({
+await mockModule("@/core/storage/helpers/filesystem-api.helpers", () => ({
   scanDirectory: vi.fn(async () => ["a.jpg"]),
   fileExtension: (n: string) => n.split(".").pop()?.toLowerCase() ?? "",
   sidecarInfo: () => null
 }))
-const confirmDialog = vi.hoisted(() => vi.fn(async () => true))
-const promptDialog = vi.hoisted(() => vi.fn(async () => "Wedding" as string | null))
-vi.mock("@/shared/components/ui", () => ({ toast, confirmDialog, promptDialog }))
+const confirmDialog = vi.fn(async () => true)
+const promptDialog = vi.fn(async () => "Wedding" as string | null)
+await mockModule("@/shared/components/ui", () => ({ toast, confirmDialog, promptDialog }))
 
 import { useAppStore } from "@/app/stores"
 import { useWelcomeStore } from "../../../stores"
@@ -82,7 +84,7 @@ describe("Welcome project actions", () => {
       new Promise(r => (endImport = () => r({ imported: 1, errors: [] }))) as never
     )
     const opening = openFolderProject()
-    await vi.waitFor(() => expect(catalog.importFiles).toHaveBeenCalled())
+    await waitUntil(() => expect(catalog.importFiles).toHaveBeenCalled())
     catalog.leaveProject.mockImplementationOnce(async () => {
       endImport()
       return "stopped"

@@ -1,5 +1,8 @@
 /** RenderController (SDD §6.3): the per-frame contract that used to live inside a React hook. */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { advanceTimers } from "@/test/wait"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { createDefaultEditSettings } from "../../../../entities/edit-settings/helpers/defaults.helpers"
 import type { RenderControllerDeps, RenderFrame } from "../../../types/render-controller.types"
 
@@ -15,8 +18,8 @@ class FakeRenderer {
   sampleCleanOutput = vi.fn(async () => ({ data: new Uint8ClampedArray([10, 20, 30, 255]), width: 1, height: 1 }))
 }
 let nextRenderer: () => Promise<FakeRenderer | null>
-vi.mock("@/core/render/helpers/retouch.helpers", () => ({ applyRetouch: (source: unknown) => source }))
-vi.mock("@/core/render/services/renderer.service", () => ({
+await mockModule("@/core/render/helpers/retouch.helpers", () => ({ applyRetouch: (source: unknown) => source }))
+await mockModule("@/core/render/services/renderer.service", () => ({
   createRenderer: () => nextRenderer()
 }))
 
@@ -25,7 +28,7 @@ const flushFrame = async () => {
   const run = frames
   frames = []
   run.forEach(f => f())
-  await vi.advanceTimersByTimeAsync(0)
+  await advanceTimers(0)
 }
 const bitmap = { width: 400, height: 200 } as ImageBitmap
 const canvas = () => ({ width: 0, height: 0 }) as HTMLCanvasElement
@@ -42,7 +45,7 @@ const frame = (over: Partial<RenderFrame> = {}): RenderFrame => ({
 function setup() {
   const deps = {
     loadLut: vi.fn(async () => null),
-    loadMaskBitmap: vi.fn(async () => ({}) as ImageBitmap),
+    loadMaskBitmap: vi.fn(async (_ref: string) => ({}) as ImageBitmap),
     invalidate: vi.fn(),
     onOutputSize: vi.fn(),
     onHistogram: vi.fn(),
@@ -63,13 +66,13 @@ beforeEach(() => {
     created.push(r)
     return r
   }
-  vi.stubGlobal("requestAnimationFrame", (cb: () => void) => frames.push(cb))
-  vi.stubGlobal("cancelAnimationFrame", () => {
+  stubGlobal("requestAnimationFrame", (cb: () => void) => frames.push(cb))
+  stubGlobal("cancelAnimationFrame", () => {
     frames = []
   })
 })
 afterEach(() => {
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
   vi.useRealTimers()
 })
 
@@ -85,7 +88,7 @@ describe("lifecycle", () => {
     await flushFrame()
     expect(deps.onOutputSize).toHaveBeenCalled() // still measured
     resolve(new FakeRenderer())
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     expect(deps.onBackend).toHaveBeenCalledWith("webgl2", true)
     expect(deps.invalidate).toHaveBeenCalledTimes(1)
   })
@@ -95,7 +98,7 @@ describe("lifecycle", () => {
     const { deps, make } = setup()
     const c = await make()
     c.attach(canvas(), "auto")
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     expect(deps.onBackend).toHaveBeenCalledWith(null, false)
   })
 
@@ -109,7 +112,7 @@ describe("lifecycle", () => {
     const { make } = setup()
     const c = await make()
     c.attach({ width: 0, height: 0, getContext: () => ctx } as unknown as HTMLCanvasElement, "auto")
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     c.setSource(bitmap)
     c.requestRender(() => frame())
     await flushFrame()
@@ -126,8 +129,8 @@ describe("lifecycle", () => {
     const stale = new FakeRenderer()
     late[0](stale)
     late[1](new FakeRenderer())
-    await vi.advanceTimersByTimeAsync(0)
-    expect(stale.dispose).toHaveBeenCalledOnce()
+    await advanceTimers(0)
+    expect(stale.dispose).toHaveBeenCalledTimes(1)
     expect(deps.onBackend).toHaveBeenCalledTimes(1)
   })
 
@@ -136,7 +139,7 @@ describe("lifecycle", () => {
     const c = await make()
     const cv = canvas()
     c.attach(cv, "auto")
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     c.setSource({ width: 4000, height: 2000 } as ImageBitmap)
     c.requestRender(() => frame({ draft: true }))
     await flushFrame()
@@ -151,11 +154,11 @@ describe("lifecycle", () => {
     const { make } = setup()
     const c = await make()
     c.attach(canvas(), "auto")
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     c.setSource(bitmap)
     c.requestRender(() => frame())
     c.detach()
-    expect(created[0].dispose).toHaveBeenCalledOnce()
+    expect(created[0].dispose).toHaveBeenCalledTimes(1)
     await flushFrame()
     expect(created[0].render).not.toHaveBeenCalled()
   })
@@ -167,7 +170,7 @@ describe("frames", () => {
     const c = await make()
     const cv = canvas()
     c.attach(cv, "auto")
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     c.setSource(bitmap)
     return { c, deps, cv, r: created[0] }
   }
@@ -266,7 +269,7 @@ describe("frames", () => {
       )
       return async (file: string) => {
         for (const load of open) if (load.file === file) load.resolve({ file })
-        await vi.advanceTimersByTimeAsync(0)
+        await advanceTimers(0)
       }
     }
 
@@ -313,7 +316,7 @@ describe("frames", () => {
       deps.loadLut.mockImplementation(() => Promise.reject(new Error("unreadable")))
       c.requestRender(() => frame({ settings: withLut("a.cube") }))
       await flushFrame()
-      expect(r.setLUT).toHaveBeenCalledExactlyOnceWith(null)
+      expect(r.setLUT.mock.calls).toEqual([[null]])
       expect(r.render).toHaveBeenCalledTimes(1)
     })
   })
@@ -325,7 +328,7 @@ describe("frames", () => {
     await flushFrame()
     c.requestRender(() => frame({ masks }))
     await flushFrame()
-    expect(deps.loadMaskBitmap).toHaveBeenCalledExactlyOnceWith("ref1")
+    expect(deps.loadMaskBitmap.mock.calls).toEqual([["ref1"]])
     expect(r.setMaskBitmap).toHaveBeenCalledWith("ai1", expect.anything())
     expect(deps.invalidate).toHaveBeenCalled()
   })
@@ -341,17 +344,17 @@ describe("frames", () => {
     c.detach()
     const mask = { close: vi.fn() }
     done(mask as never)
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     expect(r.setMaskBitmap).not.toHaveBeenCalled()
-    expect(mask.close).toHaveBeenCalledOnce()
+    expect(mask.close).toHaveBeenCalledTimes(1)
   })
 
   it("publishes a histogram from the clean render target", async () => {
     const { c, deps } = await ready()
-    vi.advanceTimersByTime(1000) // performance.now() must be past the first throttle interval
+    advanceTimers(1000) // performance.now() must be past the first throttle interval
     c.requestRender(() => frame())
     await flushFrame()
-    await vi.advanceTimersByTimeAsync(200)
+    await advanceTimers(200)
     expect(deps.onHistogram).toHaveBeenCalled()
     expect(deps.onHistogram.mock.calls[0][0].maxCount).toBeGreaterThan(0)
   })
@@ -361,14 +364,14 @@ describe("frames", () => {
     let done!: () => void
     const pixels = { data: new Uint8ClampedArray([10, 20, 30, 255]), width: 1, height: 1 }
     r.sampleCleanOutput.mockImplementation(() => new Promise(res => (done = () => res(pixels))))
-    vi.advanceTimersByTime(1000)
+    advanceTimers(1000)
     c.requestRender(() => frame())
     await flushFrame()
-    await vi.advanceTimersByTimeAsync(200)
+    await advanceTimers(200)
     expect(r.sampleCleanOutput).toHaveBeenCalled()
     c.setSource(null) // the viewer cleared the histogram for the next photo
     done()
-    await vi.advanceTimersByTimeAsync(200)
+    await advanceTimers(200)
     expect(deps.onHistogram).not.toHaveBeenCalled()
   })
 })
@@ -385,7 +388,7 @@ describe("the photo on screen stays open while its cache drops it", () => {
     c.setSource(first as never, { width: 4, height: 2 } as never) // the same bitmap again: still on screen
     expect(first.close).not.toHaveBeenCalled()
     c.setSource(second as never)
-    expect(first.close).toHaveBeenCalledOnce()
+    expect(first.close).toHaveBeenCalledTimes(1)
     expect(second.close).not.toHaveBeenCalled() // still the cache's own
   })
 
@@ -398,7 +401,7 @@ describe("the photo on screen stays open while its cache drops it", () => {
     closeBitmap(late as never)
     expect(late.close).not.toHaveBeenCalled()
     c.dispose()
-    expect(late.close).toHaveBeenCalledOnce()
+    expect(late.close).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -409,7 +412,7 @@ describe("linear-first open (a PV2 RAW before its 8-bit rendering exists)", () =
     const { deps, make } = setup()
     const c = await make()
     c.attach(canvas(), "auto")
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     c.setSource(null, linear)
     c.requestRender(() => frame())
     await flushFrame()
@@ -431,7 +434,7 @@ describe("linear-first open (a PV2 RAW before its 8-bit rendering exists)", () =
     const target = canvas()
     ;(target as unknown as { getContext: () => unknown }).getContext = () => ({ drawImage: vi.fn() })
     c.attach(target, "auto")
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     c.setSource(null, linear)
     c.requestRender(() => frame())
     await flushFrame()
@@ -463,7 +466,7 @@ describe("without a usable GPU", () => {
     const c = await make()
     const { ctx, canvas } = canvas2d()
     c.attach(canvas, "auto")
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     c.setSource(bitmap)
     c.requestRender(() => frame(over))
     await flushFrame()
@@ -506,7 +509,7 @@ describe("without a usable GPU", () => {
     const c = await make()
     const { ctx, canvas } = canvas2d()
     c.attach(canvas, "auto")
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     c.setSource(null, { kind: "linear", width: 40, height: 20 } as never)
     c.requestRender(() => frame())
     await flushFrame()
@@ -520,7 +523,7 @@ describe("without a usable GPU", () => {
     const c = await make()
     const getContext = vi.fn(() => null)
     c.attach({ width: 0, height: 0, getContext } as unknown as HTMLCanvasElement, "auto")
-    await vi.advanceTimersByTimeAsync(0)
+    await advanceTimers(0)
     c.setSource(bitmap)
     c.requestRender(() => frame())
     await flushFrame()

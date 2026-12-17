@@ -1,5 +1,5 @@
 /** Catalog slice behaviour of v1.3.0 (SRS-BL-002/003/004/007, SRS-LIB-005). Contract for the store split (WP-1.4). */
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
+import { describe, it, expect, beforeEach, afterEach, vi } from "bun:test"
 import { resetStore } from "../../../../test/store-test-utils"
 import { on } from "@/shared/events"
 import { makeImageRecord } from "../../../../test/factories"

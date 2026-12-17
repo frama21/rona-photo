@@ -1,10 +1,13 @@
 /** The export worker's message protocol, against a fake worker scope; the pipeline behind it is replaced. */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
+import { resetModules } from "@/test/modules"
 
 const exportPhoto = vi.fn()
 const start = vi.fn()
 
-vi.mock("../../../../export/services/export-photo.service", () => ({
+await mockModule("@/core/export/services/export-photo.service", () => ({
   exportPhoto,
   ExportJobError: class extends Error {
     constructor(readonly code: string) {
@@ -12,7 +15,7 @@ vi.mock("../../../../export/services/export-photo.service", () => ({
     }
   }
 }))
-vi.mock("../../../../export/services/zoom-tiles.service", () => ({ ZoomSession: { start } }))
+await mockModule("@/core/export/services/zoom-tiles.service", () => ({ ZoomSession: { start } }))
 
 type Scope = { onmessage: (e: { data: unknown }) => Promise<void>; postMessage: ReturnType<typeof vi.fn> }
 let ctx: Scope
@@ -33,12 +36,12 @@ function session(over: Record<string, unknown> = {}) {
 }
 
 beforeEach(async () => {
-  vi.resetModules()
-  vi.unstubAllGlobals()
+  resetModules()
+  unstubAllGlobals()
   exportPhoto.mockReset()
   start.mockReset()
   ctx = { onmessage: async () => undefined, postMessage: vi.fn() }
-  vi.stubGlobal("self", ctx)
+  stubGlobal("self", ctx)
   await import("../../../export.worker")
 })
 
@@ -56,13 +59,13 @@ describe("probe", () => {
     }
 
   it("says no without OffscreenCanvas", async () => {
-    vi.stubGlobal("OffscreenCanvas", undefined)
+    stubGlobal("OffscreenCanvas", undefined)
     expect(await canRender()).toEqual({ type: "probe", id: 1, canRender: false })
   })
 
   it("says yes with WebGPU, without creating a canvas", async () => {
-    vi.stubGlobal("OffscreenCanvas", canvasWith())
-    vi.stubGlobal("navigator", { gpu: {} })
+    stubGlobal("OffscreenCanvas", canvasWith())
+    stubGlobal("navigator", { gpu: {} })
     expect(await canRender()).toMatchObject({ canRender: true })
   })
 
@@ -71,13 +74,13 @@ describe("probe", () => {
     [["2d"], true],
     [[], false]
   ])("without WebGPU, contexts %j give %s", async (types, expected) => {
-    vi.stubGlobal("OffscreenCanvas", canvasWith(...types))
-    vi.stubGlobal("navigator", {})
+    stubGlobal("OffscreenCanvas", canvasWith(...types))
+    stubGlobal("navigator", {})
     expect(await canRender()).toMatchObject({ canRender: expected })
   })
 
   it("says no when creating a context throws", async () => {
-    vi.stubGlobal(
+    stubGlobal(
       "OffscreenCanvas",
       class {
         getContext() {
@@ -85,7 +88,7 @@ describe("probe", () => {
         }
       }
     )
-    vi.stubGlobal("navigator", {})
+    stubGlobal("navigator", {})
     expect(await canRender()).toMatchObject({ canRender: false })
   })
 })

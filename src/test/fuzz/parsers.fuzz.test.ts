@@ -9,7 +9,7 @@
  * bombs), `masks/model/__tests__/hydrate.test.ts` (count/size caps). This file is the ReDoS/
  * timing sweep across all of them with generated, not hand-picked, garbage.
  */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { parseXmpString, parseLrtemplate } from "@/core/entities/xmp"
 import { parse3dlLUT, parseCubeLUT } from "@/core/render/helpers"
 import { parsePresetFile } from "@/features/develop/components/presets"

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import type { Catalog } from "../../../../entities/catalog/types/catalog.types"
 import { recordExport } from "../../../helpers/export-entry.helpers"
 import { catalogStatus, mergeCatalog } from "../../../../entities/catalog/helpers/catalog.helpers"

@@ -1,5 +1,5 @@
 /** Base UI overlays behind the v1.x names (WP-2.3): menus, context menu keyboard trigger, tooltip, popover. */
-import { describe, it, expect, vi, afterEach } from "vitest"
+import { describe, it, expect, vi, afterEach } from "bun:test"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import {
   Button,

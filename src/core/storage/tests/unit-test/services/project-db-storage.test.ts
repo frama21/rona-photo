@@ -1,10 +1,13 @@
-// @vitest-environment node
 /** The project database on both backends: versions, the kept backups and copies, listing and deleting. */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import "@/test/node-env"
+import { beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal } from "@/test/globals"
+import { resetModules } from "@/test/modules"
 import { FakeDir } from "../../../../../test/fake-dir"
 import { keys, wipeIdb } from "../../../../../test/fake-idb"
 
-vi.mock("idb-keyval", () => import("../../../../../test/fake-idb"))
+await mockModule("idb-keyval", () => import("../../../../../test/fake-idb"))
 
 let root: FakeDir
 let db: typeof import("../../../services/project-db-storage.service").projectDbStorage
@@ -15,10 +18,10 @@ const files = async () => ((await keys("rona-files/files")) as string[]).sort()
 
 describe.each(["opfs", "idb"])("projectDbStorage on %s", backend => {
   beforeEach(async () => {
-    vi.resetModules()
+    resetModules()
     wipeIdb()
     root = new FakeDir()
-    vi.stubGlobal("navigator", backend === "opfs" ? { storage: { getDirectory: async () => root } } : {})
+    stubGlobal("navigator", backend === "opfs" ? { storage: { getDirectory: async () => root } } : {})
     db = (await import("../../../services/project-db-storage.service")).projectDbStorage
     journal = await import("../../../services/edit-journal.service")
   })
@@ -110,8 +113,8 @@ describe.each(["opfs", "idb"])("projectDbStorage on %s", backend => {
 
 describe("the backup of a folder project", () => {
   beforeEach(async () => {
-    vi.resetModules()
-    vi.stubGlobal("navigator", {})
+    resetModules()
+    stubGlobal("navigator", {})
     db = (await import("../../../services/project-db-storage.service")).projectDbStorage
   })
 

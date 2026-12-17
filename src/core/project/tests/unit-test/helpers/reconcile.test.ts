@@ -1,5 +1,5 @@
 /** Reconciling a project database with its folder (SRS-DAT, ADR-0027): records are never dropped. */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import type { ImageRecord } from "../../../../entities/image-record/types"
 import type { ScannedFile } from "../../../../storage/types"
 import { reconcileWithFolder } from "../../../helpers/reconcile.helpers"

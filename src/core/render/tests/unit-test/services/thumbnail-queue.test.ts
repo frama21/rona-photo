@@ -1,16 +1,19 @@
 /** The thumbnail queue runs on the callbacks it is handed: it names its project and records the new generation. */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
+import { advanceTimers, waitUntil } from "@/test/wait"
 
 const writeAsset = vi.fn(async (..._a: unknown[]) => undefined)
 const deleteThumbGeneration = vi.fn(async (..._a: unknown[]) => undefined)
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     readAsset: async () => new Blob(["preview"]),
     writeAsset: (...a: unknown[]) => writeAsset(...a),
     deleteThumbGeneration: (...a: unknown[]) => deleteThumbGeneration(...a)
   }
 }))
-vi.mock("@/core/render/services/renderer-lease.service", () => ({
+await mockModule("@/core/render/services/renderer-lease.service", () => ({
   createRendererLease: () => ({
     canvas: {},
     acquire: async () => ({ isAvailable: true, snapshot: async () => ({ close: vi.fn() }) }),
@@ -19,10 +22,10 @@ vi.mock("@/core/render/services/renderer-lease.service", () => ({
   })
 }))
 const render = vi.fn(async (..._a: unknown[]) => undefined)
-vi.mock("@/core/render/services/record-render.service", () => ({
+await mockModule("@/core/render/services/record-render.service", () => ({
   renderRecordToCanvas: (...a: unknown[]) => render(...a)
 }))
-vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
+await mockModule("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
   generateThumbnails: async () => [{ name: "sm", blob: new Blob(["t"]) }]
 }))
 
@@ -57,9 +60,9 @@ function setup() {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  vi.stubGlobal("createImageBitmap", async () => ({ close: vi.fn() }))
+  stubGlobal("createImageBitmap", async () => ({ close: vi.fn() }))
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("ThumbnailQueue", () => {
   it("renders for its project, records the signature and retires the old generation", async () => {
@@ -74,7 +77,7 @@ describe("ThumbnailQueue", () => {
   it("drains a requested photo when nothing else runs", async () => {
     const { record, deps, queue } = setup()
     queue.request(record)
-    await vi.waitFor(() => expect(deps.setGeneration).toHaveBeenCalledOnce())
+    await waitUntil(() => expect(deps.setGeneration).toHaveBeenCalledTimes(1))
   })
 
   it("is current when the signature on disk is the record's", () => {
@@ -87,7 +90,7 @@ describe("ThumbnailQueue", () => {
 describe("the queue of visible photos", () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())
-  const run = (ms = 100) => vi.advanceTimersByTimeAsync(ms)
+  const run = (ms = 100) => advanceTimers(ms)
 
   it("waits while an import or export is busy", async () => {
     const { record, deps, queue } = setup()
@@ -98,7 +101,7 @@ describe("the queue of visible photos", () => {
     expect(render).not.toHaveBeenCalled()
     busy = false
     await run(600)
-    expect(render).toHaveBeenCalledOnce()
+    expect(render).toHaveBeenCalledTimes(1)
   })
 
   it("drops a photo scrolled away before its turn, but not one still referenced or pinned", async () => {
@@ -113,7 +116,7 @@ describe("the queue of visible photos", () => {
     queue.request(record) // a second cell
     queue.release("a")
     await run()
-    expect(render).toHaveBeenCalledOnce()
+    expect(render).toHaveBeenCalledTimes(1)
 
     queue.request(record)
     queue.request(record, true)

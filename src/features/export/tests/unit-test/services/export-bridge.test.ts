@@ -1,5 +1,7 @@
 /** Export for the MCP bridge: where the files land, what would be replaced, and that no picker is involved. */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, mock, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { resetModules } from "@/test/modules"
 import { resetStore } from "../../../../../test/store-test-utils"
 import { useAppStore } from "@/app/stores"
 import type { McpExportParams } from "@/core/entities/mcp-bridge"
@@ -22,8 +24,9 @@ class Dir {
 const root = new Dir()
 const exportImages = vi.fn()
 
-vi.mock("@/shared/services/catalog", () => ({ getProjectDirHandle: () => root }))
-vi.mock("../../../services/export.service", () => {
+const catalog = await import("@/shared/services/catalog")
+await mockModule("@/shared/services/catalog", () => ({ getProjectDirHandle: () => root }))
+await mockModule("@/features/export/services/export.service", () => {
   return {
     buildFileName: (template: string, image: { fileName: string }, _n: number, format: string) =>
       `${template.replace("{OriginalName}", image.fileName.replace(/\.[^.]+$/, ""))}.${format === "jpeg" ? "jpg" : format}`,
@@ -80,11 +83,11 @@ describe("planBridgeExport", () => {
   })
 
   it("needs a project bound to a folder", async () => {
-    vi.resetModules()
-    vi.doMock("@/shared/services/catalog", () => ({ getProjectDirHandle: () => null }))
+    resetModules()
+    mock.module("@/shared/services/catalog", () => ({ ...catalog, getProjectDirHandle: () => null }))
     const fresh = await import("../../../services/export-bridge.service")
-    await expect(fresh.planBridgeExport(images(), params())).rejects.toMatchObject({ code: "INVALID" })
-    vi.doUnmock("@/shared/services/catalog")
+    await expect(fresh.planBridgeExport(images(), params())).rejects.toHaveProperty("code", "INVALID")
+    mock.module("@/shared/services/catalog", () => catalog)
   })
 })
 

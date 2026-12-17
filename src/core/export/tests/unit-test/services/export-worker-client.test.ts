@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { disposeExportWorker, exportPhotoInWorker } from "../../../services/export-worker-client.service"
 import { ExportPhotoError } from "../../../services/export-photo-error.service"
 import type { PhotoExportJob } from "../../../types/export-job.types"
@@ -42,14 +43,14 @@ const job = {} as PhotoExportJob
 
 afterEach(() => {
   disposeExportWorker()
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
   FakeWorker.script = "ok"
 })
 
 describe("export worker client", () => {
   it("runs a photo in the worker with progress and phase callbacks", async () => {
-    vi.stubGlobal("Worker", FakeWorker)
-    vi.stubGlobal("OffscreenCanvas", class {})
+    stubGlobal("Worker", FakeWorker)
+    stubGlobal("OffscreenCanvas", class {})
     const onProgress = vi.fn()
     const onPhase = vi.fn()
     const run = exportPhotoInWorker(job, [], { onProgress, onPhase })
@@ -62,34 +63,30 @@ describe("export worker client", () => {
   })
 
   it("rejects with the pipeline's reason code", async () => {
-    vi.stubGlobal("Worker", FakeWorker)
-    vi.stubGlobal("OffscreenCanvas", class {})
+    stubGlobal("Worker", FakeWorker)
+    stubGlobal("OffscreenCanvas", class {})
     FakeWorker.script = "fail"
     await expect(
       exportPhotoInWorker(job, [], { onProgress: vi.fn(), onPhase: vi.fn() }).done
-    ).rejects.toMatchObject({
-      code: "memory"
-    })
+    ).rejects.toHaveProperty("code", "memory")
   })
 
   it("fails the photo when the worker dies, then respawns for the next one", async () => {
-    vi.stubGlobal("Worker", FakeWorker)
-    vi.stubGlobal("OffscreenCanvas", class {})
+    stubGlobal("Worker", FakeWorker)
+    stubGlobal("OffscreenCanvas", class {})
     FakeWorker.script = "crash"
     const first = FakeWorker.last
     await expect(
       exportPhotoInWorker(job, [], { onProgress: vi.fn(), onPhase: vi.fn() }).done
-    ).rejects.toMatchObject({
-      code: "crashed"
-    })
+    ).rejects.toHaveProperty("code", "crashed")
     FakeWorker.script = "ok"
     await exportPhotoInWorker(job, [], { onProgress: vi.fn(), onPhase: vi.fn() }).done
     expect(FakeWorker.last).not.toBe(first)
   })
 
   it("6: releasing the worker settles the photos that still wait for it", async () => {
-    vi.stubGlobal("Worker", FakeWorker)
-    vi.stubGlobal("OffscreenCanvas", class {})
+    stubGlobal("Worker", FakeWorker)
+    stubGlobal("OffscreenCanvas", class {})
     FakeWorker.script = "hang"
     const run = exportPhotoInWorker(job, [], { onProgress: vi.fn(), onPhase: vi.fn() })
     const settled = run.done.catch(e => e.code)
@@ -101,17 +98,17 @@ describe("export worker client", () => {
   })
 
   it("6: a cancel before the worker has started stops the photo", async () => {
-    vi.stubGlobal("Worker", FakeWorker)
-    vi.stubGlobal("OffscreenCanvas", class {})
+    stubGlobal("Worker", FakeWorker)
+    stubGlobal("OffscreenCanvas", class {})
     FakeWorker.photos = 0
     const run = exportPhotoInWorker(job, [], { onProgress: vi.fn(), onPhase: vi.fn() })
     run.cancel()
-    await expect(run.done).rejects.toMatchObject({ code: "cancelled" })
+    await expect(run.done).rejects.toHaveProperty("code", "cancelled")
     expect(FakeWorker.photos).toBe(0)
   })
 
   it("is unavailable when the worker cannot even be constructed", async () => {
-    vi.stubGlobal(
+    stubGlobal(
       "Worker",
       class {
         constructor() {
@@ -119,16 +116,14 @@ describe("export worker client", () => {
         }
       }
     )
-    vi.stubGlobal("OffscreenCanvas", class {})
+    stubGlobal("OffscreenCanvas", class {})
     await expect(
       exportPhotoInWorker(job, [], { onProgress: vi.fn(), onPhase: vi.fn() }).done
-    ).rejects.toMatchObject({
-      code: "unavailable"
-    })
+    ).rejects.toHaveProperty("code", "unavailable")
   })
 
   it("refuses without a worker instead of rendering on the main thread", async () => {
-    vi.stubGlobal("Worker", undefined)
+    stubGlobal("Worker", undefined)
     const err = await exportPhotoInWorker(job, [], { onProgress: vi.fn(), onPhase: vi.fn() }).done.catch(e => e)
     expect(err).toBeInstanceOf(ExportPhotoError)
     expect(err.code).toBe("unavailable")

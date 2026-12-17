@@ -1,7 +1,7 @@
 // Coverage ratchet (SRS-NFR-022): per-area line coverage may not drop below scripts/coverage-baseline.json.
 // Areas follow the SRS floors (engine + shared-lib 90 %, stores 80 %, hooks 70 %, UI 60 %); the floors are goals,
-// the baseline is the gate. Run `bun run test:coverage` first; `--update` rewrites the baseline (raise-only by review).
-import { readFileSync, writeFileSync } from "node:fs"
+// the baseline is the gate. Run `bun run test:coverage` first (writes coverage/lcov.info); `--update` rewrites the baseline (raise-only by review).
+import { readFileSync, readdirSync, writeFileSync } from "node:fs"
 
 /** First matching area wins, so order matters (hooks before UI, stores before everything else). */
 export const AREAS: [string, RegExp][] = [
@@ -29,24 +29,106 @@ export const AREAS: [string, RegExp][] = [
 ]
 export const FLOORS: Record<string, number> = { engine: 90, "shared-lib": 90, stores: 80, hooks: 70, ui: 60 }
 
+/** Per-file line counts. */
+export type FileLines = { total: number; covered: number }
+
+/** Files the old Vitest config left out of coverage; the lcov and the never-loaded list are both filtered by this. */
+const EXCLUDED = [
+  /^src\/app\/services\/init\.service\.ts$/,
+  /^src\/app\/main\.tsx$/,
+  /\.test\.tsx?$/,
+  /(^|\/)__tests__\//,
+  /^src\/.*\/tests\//,
+  /^src\/test\//,
+  /\.d\.ts$/,
+  /\/index\.ts$/
+]
+
 /**
- * Aggregates a vitest json-summary into { area: { lines, covered, total } } percentages.
- * @param summary - The vitest json-summary report.
+ * Whether a repo-relative path counts toward coverage: a `src/**\/*.{ts,tsx}` file that is not excluded.
+ * @param rel - Path relative to the repo root.
+ * @returns True when the file is measured.
+ */
+export function isCounted(rel: string): boolean {
+  return /^src\/.*\.tsx?$/.test(rel) && !EXCLUDED.some(re => re.test(rel))
+}
+
+/**
+ * Turns an lcov path (absolute or relative) into a repo-relative one.
+ * @param file - The `SF:` path.
+ * @param root - The repo root.
+ * @returns The path without the root or a leading `./`.
+ */
+const relative = (file: string, root: string): string =>
+  (file.startsWith(`${root}/`) ? file.slice(root.length + 1) : file).replace(/^\.\//, "")
+
+/**
+ * Parses lcov text into line counts per measured file.
+ * @param text - Contents of `coverage/lcov.info`.
+ * @param root - The repo root, stripped from absolute paths.
+ * @returns `{ "src/...": { total, covered } }`, excluded and non-src files dropped.
+ */
+export function parseLcov(text: string, root = process.cwd()): Record<string, FileLines> {
+  const files: Record<string, FileLines> = {}
+  let cur: FileLines | undefined
+  for (const line of text.split("\n")) {
+    if (line.startsWith("SF:")) {
+      const rel = relative(line.slice(3).trim(), root)
+      cur = isCounted(rel) ? (files[rel] = { total: 0, covered: 0 }) : undefined
+    } else if (cur && line.startsWith("DA:")) {
+      cur.total++
+      if (Number(line.slice(3).split(",")[1]) > 0) cur.covered++
+    }
+  }
+  return files
+}
+
+/**
+ * Approximates the executable line count of a never-loaded file (bun only reports files a test loaded).
+ * Counts non-blank lines after dropping comments, imports, `export ... from`, type/interface declaration starts
+ * and lines of only closing punctuation. Rough on purpose: it only has to keep unloaded files from being free.
+ * @param text - Source text.
+ * @returns The estimated executable line count.
+ */
+export function executableLines(text: string): number {
+  return text
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .split("\n")
+    .map(l => l.trim())
+    .filter(l => l && !/^(\/\/|import\b|export\b.*\bfrom\b|(export\s+)?(type|interface)\b|[})\]\s;,]+$)/.test(l))
+    .length
+}
+
+/**
+ * Adds every measured source file the lcov lacks as fully uncovered (Vitest's v8 provider did this itself).
+ * @param files - Line counts from the lcov.
+ * @param sources - Source text per repo-relative path (all `src` files; filtered here).
+ * @returns The lcov counts plus `{ total: <estimate>, covered: 0 }` for each missing counted file.
+ */
+export function withMissing(
+  files: Record<string, FileLines>,
+  sources: Record<string, string>
+): Record<string, FileLines> {
+  const all = { ...files }
+  for (const [rel, text] of Object.entries(sources))
+    if (isCounted(rel) && !(rel in all)) all[rel] = { total: executableLines(text), covered: 0 }
+  return all
+}
+
+/**
+ * Aggregates per-file line counts into line coverage percentages per area.
+ * @param files - Line counts per file path.
  * @param root - The repo root, stripped from file paths.
  * @returns Line coverage per area.
  */
-export function byArea(
-  summary: Record<string, { lines: { covered: number; total: number } }>,
-  root = process.cwd()
-): Record<string, number> {
-  const acc: Record<string, { covered: number; total: number }> = {}
-  for (const [file, s] of Object.entries(summary)) {
-    if (file === "total") continue
-    const rel = file.replace(root + "/", "")
+export function byArea(files: Record<string, FileLines>, root = process.cwd()): Record<string, number> {
+  const acc: Record<string, FileLines> = {}
+  for (const [file, s] of Object.entries(files)) {
+    const rel = relative(file, root)
     const area = AREAS.find(([, re]) => re.test(rel))?.[0] ?? "other"
     const a = (acc[area] ??= { covered: 0, total: 0 })
-    a.covered += s.lines.covered
-    a.total += s.lines.total
+    a.covered += s.covered
+    a.total += s.total
   }
   return Object.fromEntries(
     Object.entries(acc).map(([k, v]) => [k, Number(((100 * v.covered) / Math.max(1, v.total)).toFixed(1))])
@@ -71,7 +153,13 @@ export function regressions(
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const cur = byArea(JSON.parse(readFileSync("coverage/coverage-summary.json", "utf8")))
+  const sources = Object.fromEntries(
+    readdirSync("src", { recursive: true, encoding: "utf8" })
+      .map(f => `src/${f}`)
+      .filter(isCounted)
+      .map(f => [f, readFileSync(f, "utf8")])
+  )
+  const cur = byArea(withMissing(parseLcov(readFileSync("coverage/lcov.info", "utf8")), sources))
   if (process.argv.includes("--update")) {
     writeFileSync("scripts/coverage-baseline.json", JSON.stringify(cur, null, 2) + "\n")
     console.log("baseline updated", cur)

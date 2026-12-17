@@ -1,18 +1,21 @@
 /** Getting a photo's editable pixels: from the stored previews, else by decoding the original and caching the result. */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
+import { waitUntil } from "@/test/wait"
 
-const storage = vi.hoisted(() => ({
+const storage = {
   readAsset: vi.fn(async (..._a: unknown[]) => null as Blob | null),
   writeAsset: vi.fn(async (..._a: unknown[]) => undefined)
-}))
-vi.mock("@/core/storage/services/storage.service", () => ({ storage }))
+}
+await mockModule("@/core/storage/services/storage.service", () => ({ storage }))
 const decodeImageFile = vi.fn()
 const decodeEnhancedDng = vi.fn()
-vi.mock("@/core/codecs/decode/services/decode-image.service", () => ({
+await mockModule("@/core/codecs/decode/services/decode-image.service", () => ({
   decodeImageFile: (...a: unknown[]) => decodeImageFile(...a),
   decodeEnhancedDng: (...a: unknown[]) => decodeEnhancedDng(...a)
 }))
-vi.mock("@/core/codecs/decode/services/linear-worker-client.service", () => ({
+await mockModule("@/core/codecs/decode/services/linear-worker-client.service", () => ({
   encodeLinearCacheOffThread: async () => new Blob(["lin"])
 }))
 
@@ -40,19 +43,17 @@ const deps = (over: Partial<EditSourceDeps> = {}) =>
 beforeEach(() => {
   vi.clearAllMocks()
   storage.readAsset.mockResolvedValue(null)
-  vi.stubGlobal(
-    "createImageBitmap",
-    async (_from: unknown, opts?: { resizeWidth: number; resizeHeight: number }) =>
-      bitmap(opts?.resizeWidth ?? 2, opts?.resizeHeight ?? 1)
+  stubGlobal("createImageBitmap", async (_from: unknown, opts?: { resizeWidth: number; resizeHeight: number }) =>
+    bitmap(opts?.resizeWidth ?? 2, opts?.resizeHeight ?? 1)
   )
-  vi.stubGlobal(
+  stubGlobal(
     "OffscreenCanvas",
     class extends FakeCanvas {
       convertToBlob = async () => new Blob(["jpg"])
     }
   )
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("decodeAndCache", () => {
   it("downscales a decoded bitmap to the preview size and closes the big one", async () => {
@@ -76,8 +77,8 @@ describe("decodeAndCache", () => {
     const decoded = { bitmap: bitmap(100, 50), linear }
     decodeImageFile.mockResolvedValue(decoded)
     const d = deps()
-    expect(await decodeAndCache(d, "p", photo({ isRaw: true }))).toEqual(decoded)
-    await vi.waitFor(() => expect(storage.writeAsset).toHaveBeenCalledTimes(2))
+    expect<unknown>(await decodeAndCache(d, "p", photo({ isRaw: true }))).toEqual(decoded)
+    await waitUntil(() => expect(storage.writeAsset).toHaveBeenCalledTimes(2))
     expect(storage.writeAsset.mock.calls.map(c => c[2])).toEqual(["a-pv2.lin", expect.stringMatching(/\.jpg$/)])
     expect(d.trimLinear).toHaveBeenCalledWith("p", "a")
   })
@@ -117,7 +118,7 @@ describe("readStoredPreview", () => {
   it("is null without a stored preview, or with one that does not decode", async () => {
     expect(await readStoredPreview(deps(), new Map(), "p", photo())).toBeNull()
     storage.readAsset.mockResolvedValue(new Blob(["x"]))
-    vi.stubGlobal("createImageBitmap", async () => Promise.reject(new Error("bad")))
+    stubGlobal("createImageBitmap", async () => Promise.reject(new Error("bad")))
     expect(await readStoredPreview(deps(), new Map(), "p", photo())).toBeNull()
   })
 })

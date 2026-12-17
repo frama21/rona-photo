@@ -1,6 +1,6 @@
-// @vitest-environment node
 // Node has CompressionStream, zlib and the WASM runtime; exifreader parses the files back.
-import { describe, expect, it, vi } from "vitest"
+import "@/test/node-env"
+import { describe, expect, it, vi } from "bun:test"
 import { readFileSync } from "node:fs"
 import { inflateSync } from "node:zlib"
 import * as UTIF from "utif"
@@ -279,7 +279,7 @@ describe("aborting a streaming encoder", () => {
     await enc.writeRows(new Uint8Array(16), 2)
     await enc.abort()
     const written = out.write.mock.calls.length
-    expect(out.abort).toHaveBeenCalledOnce()
+    expect(out.abort).toHaveBeenCalledTimes(1)
     expect(out.close).not.toHaveBeenCalled()
     await expect(enc.writeRows(new Uint8Array(16), 2)).rejects.toThrow("begin first")
     expect(out.write).toHaveBeenCalledTimes(written)
@@ -289,7 +289,7 @@ describe("aborting a streaming encoder", () => {
     for (const make of [createPngEncoder, (s: ByteSink) => createTiffEncoder(s, 4)]) {
       const out = sink()
       await make(out).abort()
-      expect(out.abort).toHaveBeenCalledOnce()
+      expect(out.abort).toHaveBeenCalledTimes(1)
       expect(out.write).not.toHaveBeenCalled()
     }
   })

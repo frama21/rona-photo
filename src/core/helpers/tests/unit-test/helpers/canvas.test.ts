@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, afterEach } from "vitest"
+import { describe, it, expect, afterEach } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { makeCanvas } from "../../../canvas.helpers"
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("makeCanvas", () => {
   it("uses OffscreenCanvas where it exists", () => {
@@ -11,14 +12,14 @@ describe("makeCanvas", () => {
         public height: number
       ) {}
     }
-    vi.stubGlobal("OffscreenCanvas", Fake)
+    stubGlobal("OffscreenCanvas", Fake)
     const canvas = makeCanvas(30, 20)
     expect(canvas).toBeInstanceOf(Fake)
     expect([canvas.width, canvas.height]).toEqual([30, 20])
   })
 
   it("falls back to a detached <canvas> of the same size", () => {
-    vi.stubGlobal("OffscreenCanvas", undefined)
+    stubGlobal("OffscreenCanvas", undefined)
     const canvas = makeCanvas(30, 20)
     expect(canvas).toBeInstanceOf(HTMLCanvasElement)
     expect([canvas.width, canvas.height]).toEqual([30, 20])

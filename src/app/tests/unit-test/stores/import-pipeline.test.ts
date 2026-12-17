@@ -1,9 +1,11 @@
 /** The staged import (ADR-0028): in-order insertion in growing batches, bounded concurrency, dedupe before insert, cancel. */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { waitUntil } from "@/test/wait"
 
 const writeAsset = vi.fn(async () => undefined)
 const deleteAssetsFor = vi.fn(async () => undefined)
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   initStorage: async () => undefined,
   storage: {
     writeAsset: (...a: unknown[]) => writeAsset(...(a as [])),
@@ -16,7 +18,7 @@ vi.mock("@/core/storage/services/storage.service", () => ({
 /** Decoder stand-in: latency per file is set by its name (`slow-*`), the hash by `dupe-*`. */
 let inFlight = 0
 let maxInFlight = 0
-vi.mock("@/core/codecs/decode/services/decode-image.service", () => ({
+await mockModule("@/core/codecs/decode/services/decode-image.service", () => ({
   isRawFile: (name: string) => name.endsWith(".CR2"),
   UnsupportedFormatError: class extends Error {},
   decodeImageFile: async (file: File) => {
@@ -28,24 +30,24 @@ vi.mock("@/core/codecs/decode/services/decode-image.service", () => ({
     return { bitmap: { close() {}, width: 8, height: 8 }, width: 8, height: 8 }
   }
 }))
-vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
+await mockModule("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
   generateThumbnails: async () => [{ name: "sm", blob: new Blob(["x"]), width: 1, height: 1 }]
 }))
 /** Hashes handed out in order (one per imported photo); empty = every photo gets the all-zero hash. */
-const hashes = vi.hoisted(() => ({ queue: [] as string[] }))
-vi.mock("@/core/codecs/decode/helpers/phash.helpers", () => ({
+const hashes = { queue: [] as string[] }
+await mockModule("@/core/codecs/decode/helpers/phash.helpers", () => ({
   computePHash: () => hashes.queue.shift() ?? "0000000000000000"
 }))
-vi.mock("@/core/codecs/exif/helpers/extract-exif.helpers", () => ({ extractExif: async () => ({}) }))
-const concurrency = vi.hoisted(() => ({ value: 2 }))
-vi.mock("@/shared/services/catalog/helpers/import-profile.helpers", () => ({
+await mockModule("@/core/codecs/exif/helpers/extract-exif.helpers", () => ({ extractExif: async () => ({}) }))
+const concurrency = { value: 2 }
+await mockModule("@/shared/services/catalog/helpers/import-profile.helpers", () => ({
   importProfile: () => ({ concurrency: concurrency.value })
 }))
 const warm = vi.fn()
-vi.mock("@/shared/services/processing/services/warmup.service", () => ({
+await mockModule("@/shared/services/processing/services/warmup.service", () => ({
   warmLinearCaches: (...a: unknown[]) => warm(...a)
 }))
-vi.mock("@/shared/services/catalog/services/project.service", () => ({
+await mockModule("@/shared/services/catalog/services/project.service", () => ({
   refreshRecentCount: async () => undefined,
   onProjectSwitch: () => undefined
 }))
@@ -197,7 +199,7 @@ describe("importFiles", () => {
     expect(useAppStore.getState().catalog.images).toEqual([])
     expect(summary.cancelled).toBe(true)
     expect(summary.imported).toBe(kept)
-    await vi.waitFor(() => expect(written.size).toBe(kept)) // nobody waits for the clean-up
+    await waitUntil(() => expect(written.size).toBe(kept)) // nobody waits for the clean-up
     expect(useAppStore.getState().status.operations.some(o => o.state === "running")).toBe(false)
   })
 
@@ -218,7 +220,7 @@ describe("importFiles", () => {
     expect(performance.now() - began).toBeLessThan(20) // a slow photo takes 30 ms
     expect(isImporting()).toBe(false)
     expect(useAppStore.getState().catalog.images).toEqual([])
-    await vi.waitFor(() => expect(deleteAssetsFor).toHaveBeenCalledTimes(2)) // the decodes that were running
+    await waitUntil(() => expect(deleteAssetsFor).toHaveBeenCalledTimes(2)) // the decodes that were running
   })
 
   it("5: a second import waits its turn, so it sees the first one's photos as duplicates", async () => {

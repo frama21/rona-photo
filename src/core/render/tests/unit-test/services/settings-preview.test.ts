@@ -1,16 +1,19 @@
 /** A settings preview needs a project and a renderer; without them it renders nothing. */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
+import { waitUntil } from "@/test/wait"
 
 const readAsset = vi.fn(async (..._a: unknown[]) => new Blob(["jpg"]))
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: { readAsset: (...a: unknown[]) => readAsset(...a) }
 }))
 
 const renderer = { isAvailable: true, snapshot: vi.fn(), dispose: vi.fn() }
 const lease = { acquire: vi.fn(async () => renderer as unknown), canvas: {}, dispose: vi.fn() }
-vi.mock("@/core/render/services/renderer-lease.service", () => ({ createRendererLease: () => lease }))
+await mockModule("@/core/render/services/renderer-lease.service", () => ({ createRendererLease: () => lease }))
 const renderRecord = vi.fn(async (..._a: unknown[]) => undefined)
-vi.mock("@/core/render/services/record-render.service", () => ({
+await mockModule("@/core/render/services/record-render.service", () => ({
   renderRecordToCanvas: (...a: unknown[]) => renderRecord(...a)
 }))
 
@@ -42,14 +45,14 @@ describe("SettingsPreviewRenderer rendering", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     stubCanvas()
-    vi.stubGlobal(
+    stubGlobal(
       "OffscreenCanvas",
       class extends FakeCanvas {
         convertToBlob = async () => new Blob(["out"], { type: "image/jpeg" })
       }
     )
     bitmaps = []
-    vi.stubGlobal(
+    stubGlobal(
       "createImageBitmap",
       async (_from: unknown, opts?: { resizeWidth: number; resizeHeight: number }) => {
         const b = new FakeCanvas(opts?.resizeWidth ?? 1000, opts?.resizeHeight ?? 500)
@@ -60,7 +63,7 @@ describe("SettingsPreviewRenderer rendering", () => {
     renderer.isAvailable = true
     renderer.snapshot.mockResolvedValue(new FakeCanvas(2, 1))
   })
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => unstubAllGlobals())
 
   const make = (loadSource = vi.fn()) =>
     new SettingsPreviewRenderer({ gpuPreference: () => "auto", projectId: () => "p", loadSource })
@@ -82,7 +85,7 @@ describe("SettingsPreviewRenderer rendering", () => {
     for (let i = 0; i < 9; i++) await preview.render(photo(`p${i}`), settings, [], 640)
     expect(bitmaps.map(b => b.closed)).toEqual([1, 0, 0, 0, 0, 0, 0, 0, 0])
     preview.dispose()
-    await vi.waitFor(() => expect(lease.dispose).toHaveBeenCalledOnce())
+    await waitUntil(() => expect(lease.dispose).toHaveBeenCalledTimes(1))
     expect(bitmaps.map(b => b.closed)).toEqual(Array(9).fill(1))
   })
 
@@ -112,10 +115,7 @@ describe("SettingsPreviewRenderer rendering", () => {
 
   it.each([
     ["no stored preview", () => readAsset.mockResolvedValueOnce(null as never)],
-    [
-      "an undecodable preview",
-      () => vi.stubGlobal("createImageBitmap", async () => Promise.reject(new Error("x")))
-    ],
+    ["an undecodable preview", () => stubGlobal("createImageBitmap", async () => Promise.reject(new Error("x")))],
     ["no snapshot", () => renderer.snapshot.mockResolvedValue(null)]
   ])("is null with %s", async (_why, arrange) => {
     arrange()

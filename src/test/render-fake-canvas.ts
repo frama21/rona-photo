@@ -3,7 +3,8 @@
  * `getImageData`/`putImageData`, and the radial-gradient `destination-in` mask the retouch patch uses. It stands in for
  * OffscreenCanvas and ImageBitmap, which jsdom does not have.
  */
-import { vi } from "vitest"
+import {} from "bun:test"
+import { stubGlobal } from "@/test/globals"
 
 export type Rgba = [number, number, number, number]
 
@@ -141,7 +142,7 @@ export class FakeContext {
 /** Makes `OffscreenCanvas` and `ImageData` exist. Returns every canvas the code under test creates. */
 export function stubCanvas(): FakeCanvas[] {
   const made: FakeCanvas[] = []
-  vi.stubGlobal(
+  stubGlobal(
     "OffscreenCanvas",
     class extends FakeCanvas {
       constructor(width: number, height: number) {
@@ -150,6 +151,6 @@ export function stubCanvas(): FakeCanvas[] {
       }
     }
   )
-  vi.stubGlobal("ImageData", FakeImageData)
+  stubGlobal("ImageData", FakeImageData)
   return made
 }

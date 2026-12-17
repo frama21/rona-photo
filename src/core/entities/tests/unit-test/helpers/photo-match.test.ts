@@ -1,5 +1,5 @@
 /** A photo's matched profile (ADR-0032): untrusted input is validated. */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { hydrateEditSettings } from "../../../edit-settings/helpers/hydrate.helpers"
 import { readPhotoMatch } from "../../../edit-settings/helpers/photo-match.helpers"
 import { createDefaultEditSettings } from "../../../edit-settings/helpers/defaults.helpers"

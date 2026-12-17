@@ -1,8 +1,9 @@
 /** Importing into a folder project: an original from outside the folder is copied into it, so reopening finds it. */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { FakeDir } from "../../../test/fake-dir"
 
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   initStorage: async () => undefined,
   storage: {
     writeAsset: async () => undefined,
@@ -11,15 +12,17 @@ vi.mock("@/core/storage/services/storage.service", () => ({
     kv: { get: async () => [], set: async () => undefined }
   }
 }))
-vi.mock("@/core/codecs/decode/services/decode-image.service", () => ({
+await mockModule("@/core/codecs/decode/services/decode-image.service", () => ({
   isRawFile: () => false,
   UnsupportedFormatError: class extends Error {},
   decodeImageFile: async () => ({ bitmap: { close() {} }, width: 8, height: 8 })
 }))
-vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({ generateThumbnails: async () => [] }))
-vi.mock("@/core/codecs/decode/helpers/phash.helpers", () => ({ computePHash: () => "0000000000000000" }))
-vi.mock("@/core/codecs/exif/helpers/extract-exif.helpers", () => ({ extractExif: async () => ({}) }))
-vi.mock("@/shared/services/catalog/services/project.service", () => ({
+await mockModule("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
+  generateThumbnails: async () => []
+}))
+await mockModule("@/core/codecs/decode/helpers/phash.helpers", () => ({ computePHash: () => "0000000000000000" }))
+await mockModule("@/core/codecs/exif/helpers/extract-exif.helpers", () => ({ extractExif: async () => ({}) }))
+await mockModule("@/shared/services/catalog/services/project.service", () => ({
   refreshRecentCount: async () => undefined,
   onProjectSwitch: () => undefined
 }))

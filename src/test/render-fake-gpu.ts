@@ -2,7 +2,8 @@
  * A recording WebGPU device for renderer tests: it keeps every texture, buffer and draw so a test can assert what was
  * drawn from what, and what was released. No shader runs; pixel results belong to the golden tests.
  */
-import { vi } from "vitest"
+import { vi } from "bun:test"
+import { stubGlobal } from "@/test/globals"
 
 export interface GpuTex {
   id: number
@@ -173,10 +174,10 @@ export function fakeWebGPU(init: { adapter?: boolean; context?: boolean; deviceE
     getContext: (type: string) => (type === "webgpu" && init.context !== false ? context : null)
   }
 
-  vi.stubGlobal("navigator", { gpu })
-  vi.stubGlobal("GPUBufferUsage", { UNIFORM: 1, COPY_DST: 2, MAP_READ: 4 })
-  vi.stubGlobal("GPUTextureUsage", { TEXTURE_BINDING: 1, COPY_DST: 2, RENDER_ATTACHMENT: 4, COPY_SRC: 8 })
-  vi.stubGlobal("GPUMapMode", { READ: 1 })
+  stubGlobal("navigator", { gpu })
+  stubGlobal("GPUBufferUsage", { UNIFORM: 1, COPY_DST: 2, MAP_READ: 4 })
+  stubGlobal("GPUTextureUsage", { TEXTURE_BINDING: 1, COPY_DST: 2, RENDER_ATTACHMENT: 4, COPY_SRC: 8 })
+  stubGlobal("GPUMapMode", { READ: 1 })
 
   return Object.assign(state, {
     gpu,

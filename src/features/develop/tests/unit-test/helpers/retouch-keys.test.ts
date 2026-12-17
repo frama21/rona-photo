@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import type { RetouchSpot } from "@/core/entities/edit-settings"
 import { nudgeSpot, setSpotField, spotFields } from "../../../components/viewer/helpers/retouch-keys.helpers"
 

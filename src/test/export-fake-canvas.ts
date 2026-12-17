@@ -2,7 +2,8 @@
  * A software 2D canvas for export tests: pixels really move (put / get / nearest-neighbour drawImage), so a test can
  * read what the pipeline copied, scaled and blended. Text is drawn as a solid block of `fillStyle` over its box.
  */
-import { vi, type Mock } from "vitest"
+import { vi, type Mock } from "bun:test"
+import { stubGlobal } from "@/test/globals"
 
 export class FakeImageData {
   readonly data: Uint8ClampedArray
@@ -133,9 +134,9 @@ export class FakeCanvas {
   }
 }
 
-/** Installs `OffscreenCanvas`, `ImageData` and `createImageBitmap`. Undo with `vi.unstubAllGlobals()`. */
+/** Installs `OffscreenCanvas`, `ImageData` and `createImageBitmap`. Undo with `unstubAllGlobals()`. */
 export function installFakeCanvas(): void {
-  vi.stubGlobal("OffscreenCanvas", FakeCanvas)
-  vi.stubGlobal("ImageData", FakeImageData)
-  vi.stubGlobal("createImageBitmap", async (img: Pixels) => fakeBitmap(img.width, img.height, img.data.slice()))
+  stubGlobal("OffscreenCanvas", FakeCanvas)
+  stubGlobal("ImageData", FakeImageData)
+  stubGlobal("createImageBitmap", async (img: Pixels) => fakeBitmap(img.width, img.height, img.data.slice()))
 }

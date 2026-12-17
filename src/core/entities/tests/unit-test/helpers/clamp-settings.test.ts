@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { createDefaultEditSettings } from "../../../edit-settings/helpers/defaults.helpers"
 import { hydrateEditSettings } from "../../../edit-settings/helpers/hydrate.helpers"
 import { applyPartialSettings } from "../../../edit-settings/helpers/settings-utils.helpers"

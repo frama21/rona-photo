@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { clamp, clamp01, degToRad, lerp, mapRange, roundTo, smoothstep } from "../../../math.helpers"
 
 describe("clamp", () => {

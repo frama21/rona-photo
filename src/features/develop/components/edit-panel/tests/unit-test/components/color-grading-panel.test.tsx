@@ -1,5 +1,5 @@
 /** Color Grading zones (DS GraphEditor "Color Grading RONA"): four icon tabs, Global without Blending/Balance. */
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "bun:test"
 import { act, cleanup, render, screen } from "@testing-library/react"
 import { ColorGradingPanel } from "../../../components/panels"
 

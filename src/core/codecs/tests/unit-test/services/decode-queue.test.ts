@@ -1,7 +1,9 @@
 /** The queue in front of LibRaw: foreground first, background dropped or stopped when nobody wants it. */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, beforeEach } from "bun:test"
+import { resetModules } from "@/test/modules"
+import { waitUntil } from "@/test/wait"
 
-beforeEach(() => vi.resetModules())
+beforeEach(() => resetModules())
 
 /** A job whose completion the test controls; rejects when its abort signal fires. */
 function controlled() {
@@ -36,7 +38,7 @@ describe("enqueueDecode", () => {
     expect([a.started, b.started]).toEqual([true, false])
     a.finish()
     await pa
-    await vi.waitFor(() => expect(b.started).toBe(true))
+    await waitUntil(() => expect(b.started).toBe(true))
     b.finish()
     await pb
     expect(order).toEqual(["a", "b"])
@@ -52,11 +54,11 @@ describe("enqueueDecode", () => {
     const p2 = enqueueDecode(foreground.job)
     running.finish()
     await p0
-    await vi.waitFor(() => expect(foreground.started).toBe(true))
+    await waitUntil(() => expect(foreground.started).toBe(true))
     expect(background.started).toBe(false)
     foreground.finish()
     await p2
-    await vi.waitFor(() => expect(background.started).toBe(true))
+    await waitUntil(() => expect(background.started).toBe(true))
     background.finish()
     await p1
   })
@@ -66,12 +68,16 @@ describe("enqueueDecode", () => {
     const background = controlled()
     const foreground = controlled()
     const pb = enqueueDecode(background.job, { priority: { level: 1 } })
-    const rejected = expect(pb).rejects.toMatchObject({ name: "AbortError" })
+    // Not `expect(pb).rejects` here: bun waits for the promise on the spot, and pb settles only after the next line.
+    const rejected = pb.then(
+      () => undefined,
+      (error: unknown) => error
+    )
     await Promise.resolve()
     expect(background.started).toBe(true)
     const pf = enqueueDecode(foreground.job)
-    await rejected
-    await vi.waitFor(() => expect(foreground.started).toBe(true))
+    expect(await rejected).toHaveProperty("name", "AbortError")
+    await waitUntil(() => expect(foreground.started).toBe(true))
     foreground.finish()
     expect(await pf).toBe("done")
   })
@@ -100,7 +106,7 @@ describe("enqueueDecode", () => {
     decodePriorityChanged()
     running.finish()
     await p0
-    await vi.waitFor(() => expect(promoted.started).toBe(true))
+    await waitUntil(() => expect(promoted.started).toBe(true))
     expect(other.started).toBe(false)
   })
 
@@ -114,7 +120,7 @@ describe("enqueueDecode", () => {
     gone.abort()
     running.finish()
     await p0
-    await expect(p1).rejects.toMatchObject({ name: "AbortError" })
+    await expect(p1).rejects.toHaveProperty("name", "AbortError")
     expect(queued.started).toBe(false)
 
     const live = controlled()
@@ -122,6 +128,6 @@ describe("enqueueDecode", () => {
     const p2 = enqueueDecode(live.job, { signal: leaving.signal })
     await Promise.resolve()
     leaving.abort()
-    await expect(p2).rejects.toMatchObject({ name: "AbortError" })
+    await expect(p2).rejects.toHaveProperty("name", "AbortError")
   })
 })

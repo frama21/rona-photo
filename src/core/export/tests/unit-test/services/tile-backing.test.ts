@@ -1,9 +1,10 @@
-// @vitest-environment node // jsdom Blobs do not survive the fake IndexedDB's structuredClone
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import "@/test/node-env"
+import { beforeEach, describe, expect, it } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { idbTileBacking, opfsTileBacking } from "../../../services/tile-backing.service"
 import { wipeIdb } from "../../../../../test/fake-idb"
 
-vi.mock("idb-keyval", () => import("../../../../../test/fake-idb"))
+await mockModule("idb-keyval", () => import("../../../../../test/fake-idb"))
 
 /** A folder whose file has a sync access handle that behaves as given. */
 const dirWith = (handle: Record<string, unknown>) =>
@@ -24,7 +25,7 @@ describe("opfsTileBacking", () => {
     ]
   ])("turns %s into a storage error", async (_name, write) => {
     const backing = (await opfsTileBacking(dirWith({ write }), 4))!
-    await expect(backing.write(0, new Uint8Array(4))).rejects.toMatchObject({ name: "ExportStorageError" })
+    await expect(backing.write(0, new Uint8Array(4))).rejects.toHaveProperty("name", "ExportStorageError")
   })
 })
 

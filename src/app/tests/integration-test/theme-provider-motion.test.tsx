@@ -1,5 +1,5 @@
 /** ThemeProvider mirrors the Reduce animations preference on <html data-reduce-motion>; Reset to defaults clears it. */
-import { describe, it, expect, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, beforeEach, afterEach } from "bun:test"
 import { act, cleanup, render } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
 import { ThemeProvider } from "@/app/providers"

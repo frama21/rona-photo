@@ -1,10 +1,11 @@
-import { vi } from "vitest"
+import { vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { useAppStore } from "@/app/stores"
 import { makeImageRecord } from "./factories"
 
 /** Records what would be persisted; the real storage backend needs OPFS/IndexedDB. */
 export const writeProjectDB = vi.fn(async () => ({ backedUp: true }))
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     opfsProjectDir: async () => null,
     projectDBVersion: async (_id: string, folder?: FileSystemDirectoryHandle | null) =>

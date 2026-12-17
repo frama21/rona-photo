@@ -1,5 +1,5 @@
 /** Byte-level container helpers (SRS-BL-009): CRC and the Exif segment the streaming JPEG copies from a JPEG original. */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { crc32 } from "../../../../helpers/bytes.helpers"
 import { extractJpegExifSegment } from "../../../exif/helpers/jpeg-exif.helpers"
 

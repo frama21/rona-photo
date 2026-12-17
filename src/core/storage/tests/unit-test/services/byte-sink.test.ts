@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { cleanupExportScratch } from "../../../services/export-scratch.service"
 import { ExportStorageError } from "../../../services/export-storage-error.service"
 import { memorySink, opfsFileSink, writableSink } from "../../../services/byte-sink.service"

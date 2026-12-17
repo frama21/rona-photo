@@ -1,16 +1,18 @@
 /** AI Enhance alone: pixels in, a new record or a patch out, only for an owner that is still there (ADR-0058). */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal } from "@/test/globals"
 import type { ImageRecord } from "../../../../entities/image-record/types/image-record.types"
 import type { EnhanceJob, EnhanceOwner, EnhanceResult } from "../../../types/enhance.types"
 import { enhancePhoto, runEnhanceBatch } from "../../../services/enhance.service"
 import { EnhancementCancelledError } from "../../../services/ai-image-ops.service"
 import { makeImageRecord } from "../../../../../test/factories"
 
-const assets = vi.hoisted(() => new Map<string, Blob>())
-const retired = vi.hoisted(() => [] as string[])
+const assets = new Map<string, Blob>()
+const retired = [] as string[]
 /** What the model run throws, when a test sets it. */
-const broken = vi.hoisted(() => ({ with: null as unknown }))
-vi.mock("@/core/storage/services/storage.service", () => ({
+const broken = { with: null as unknown }
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     writeAsset: async (_p: string, kind: string, name: string, blob: Blob) =>
       void assets.set(`${kind}/${name}`, blob),
@@ -18,7 +20,7 @@ vi.mock("@/core/storage/services/storage.service", () => ({
     deleteThumbGeneration: async (_p: string, name: string) => void retired.push(name)
   }
 }))
-vi.mock("@/core/ai/services/ai-image-ops.service", () => {
+await mockModule("@/core/ai/services/ai-image-ops.service", () => {
   const model = async () => {
     if (broken.with) throw broken.with
     return {
@@ -34,8 +36,8 @@ vi.mock("@/core/ai/services/ai-image-ops.service", () => {
     ModelMissingError: class extends Error {}
   }
 })
-vi.mock("@/core/codecs/encode/helpers", () => ({ encodeDngBestEffort: () => new Blob(["dng"]) }))
-vi.mock("@/core/codecs/decode/helpers", () => ({
+await mockModule("@/core/codecs/encode/helpers", () => ({ encodeDngBestEffort: () => new Blob(["dng"]) }))
+await mockModule("@/core/codecs/decode/helpers", () => ({
   computePHash: () => "f".repeat(16),
   generateThumbnails: async () => [{ name: "preview", blob: new Blob(["preview"]) }]
 }))
@@ -65,7 +67,7 @@ beforeEach(() => {
   assets.clear()
   retired.length = 0
   broken.with = null
-  vi.stubGlobal("createImageBitmap", async () => ({ close: vi.fn() }))
+  stubGlobal("createImageBitmap", async () => ({ close: vi.fn() }))
 })
 
 describe("enhancePhoto", () => {
@@ -103,7 +105,7 @@ describe("enhancePhoto when the model run fails", () => {
   ])("answers %s and leaves the photo and its files alone", async (error, expected) => {
     broken.with = error
     const o = owner(() => photo)
-    expect(await enhancePhoto(job("replace"), o)).toEqual(expected)
+    expect<unknown>(await enhancePhoto(job("replace"), o)).toEqual(expected)
     expect([o.patches, o.added, assets.size]).toEqual([[], [], 0])
   })
 })

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
 import { createDefaultEditSettings } from "../../../../entities/edit-settings/helpers/defaults.helpers"
 import { canZoomFullRes } from "../../../helpers/zoom-gate.helpers"
 import { computeHaloPx } from "../../../helpers/halo.helpers"
@@ -135,7 +135,7 @@ describe("ZoomTileCache", () => {
     cache.touch(["a"]) // a is now newer than b
     cache.put("d", d)
     expect(cache.has("b")).toBe(false)
-    expect(b.bitmap.close).toHaveBeenCalledOnce()
+    expect(b.bitmap.close).toHaveBeenCalledTimes(1)
     expect(["a", "c", "d"].every(k => cache.has(k))).toBe(true)
     expect(cache.bytes).toBe(3 * 128 * 128 * 4)
   })
@@ -147,7 +147,7 @@ describe("ZoomTileCache", () => {
     expect(cache.has("a")).toBe(true)
     const a2 = tile()
     cache.put("a", a2)
-    expect(a.bitmap.close).toHaveBeenCalledOnce()
+    expect(a.bitmap.close).toHaveBeenCalledTimes(1)
     expect(cache.size).toBe(1)
   })
 
@@ -161,7 +161,7 @@ describe("ZoomTileCache", () => {
     expect(cache.setEpoch("photo:2")).toBe(true)
     expect(cache.size).toBe(0)
     expect(cache.bytes).toBe(0)
-    expect(a.bitmap.close).toHaveBeenCalledOnce()
+    expect(a.bitmap.close).toHaveBeenCalledTimes(1)
   })
 
   it("lists the finest scale last so it paints over a stale coarser one", () => {

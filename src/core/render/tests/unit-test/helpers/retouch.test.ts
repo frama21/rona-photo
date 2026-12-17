@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, beforeEach, afterEach } from "bun:test"
+import { unstubAllGlobals } from "@/test/globals"
 import { correctRedEyePixels, poissonBlend } from "../../../helpers/retouch-pixels.helpers"
 import { applyRetouch } from "../../../helpers/retouch.helpers"
 import type { RetouchSpot } from "../../../../entities/edit-settings/types/edit-settings.types"
@@ -158,7 +159,7 @@ describe("applyRetouch", () => {
   beforeEach(() => {
     stubCanvas()
   })
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => unstubAllGlobals())
 
   const spot = (over: Partial<RetouchSpot> = {}): RetouchSpot => ({
     id: "s",

@@ -1,9 +1,10 @@
-import { describe, it, expect, vi, afterEach } from "vitest"
+import { describe, it, expect, vi, afterEach } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { canPrefetch, whenIdle } from "@/shared/helpers"
 
 afterEach(() => {
   vi.useRealTimers()
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
 })
 
 describe("canPrefetch", () => {
@@ -16,7 +17,7 @@ describe("canPrefetch", () => {
 describe("whenIdle", () => {
   it("runs the work when idle (or soon after without requestIdleCallback), and can be cancelled", () => {
     vi.useFakeTimers()
-    vi.stubGlobal("requestIdleCallback", undefined)
+    stubGlobal("requestIdleCallback", undefined)
     const fn = vi.fn()
     whenIdle(fn)
     vi.advanceTimersByTime(300)

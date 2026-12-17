@@ -1,9 +1,13 @@
 /** A linear RAW as a display bitmap (on the GPU, else converted on the CPU), and the per-photo cache of matched ones. */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
+import { resetModules } from "@/test/modules"
+import { waitUntil } from "@/test/wait"
 import { FakeImageData, stubCanvas } from "../../../../../test/render-fake-canvas"
 
 const createRenderer = vi.fn()
-vi.mock("@/core/render/services/renderer.service", () => ({
+await mockModule("@/core/render/services/renderer.service", () => ({
   createRenderer: (...a: unknown[]) => createRenderer(...a)
 }))
 
@@ -30,12 +34,12 @@ const gpu = (snap: unknown = { width: 2, height: 1, close: vi.fn() }) => ({
 })
 
 beforeEach(() => {
-  vi.resetModules()
+  resetModules()
   createRenderer.mockReset()
   stubCanvas()
-  vi.stubGlobal("createImageBitmap", async (image: unknown) => ({ image, close: vi.fn() }))
+  stubGlobal("createImageBitmap", async (image: unknown) => ({ image, close: vi.fn() }))
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 const service = () => import("../../../services/display-render.service")
 
@@ -46,7 +50,7 @@ describe("renderDisplayBitmap", () => {
     createRenderer.mockResolvedValue(renderer)
     const { renderDisplayBitmap } = await service()
     const source = linear()
-    expect(await renderDisplayBitmap(source, MATCH)).toBe(snap)
+    expect<unknown>(await renderDisplayBitmap(source, MATCH)).toBe(snap)
     expect(renderer.setImage).toHaveBeenCalledWith(source)
     const [settings, masks, opts] = renderer.render.mock.calls[0]
     expect([settings.cameraProfile.match, masks, opts]).toEqual([MATCH, [], { applyCrop: false, grainSeed: 1 }])
@@ -64,7 +68,7 @@ describe("renderDisplayBitmap", () => {
     const { renderDisplayBitmap } = await service()
     await Promise.all([renderDisplayBitmap(linear(2)), renderDisplayBitmap(linear(4))])
     expect(order).toEqual(["image 2", "snapshot", "image 4", "snapshot"])
-    expect(createRenderer).toHaveBeenCalledOnce()
+    expect(createRenderer).toHaveBeenCalledTimes(1)
     expect(createRenderer.mock.calls[0][0]).toMatchObject({ width: 4, height: 1 })
     expect(createRenderer.mock.calls[0][1]).toBe("auto")
   })
@@ -108,16 +112,16 @@ describe("MatchedBitmaps", () => {
     const second = cache.entry("a", linear(), { ...MATCH, saturation: 0.5 })
     expect([cache.holds("a", first), cache.holds("a", second), [...cache.keys()]]).toEqual([false, true, ["a"]])
     const old = await first.bitmap
-    await vi.waitFor(() => expect(old.close).toHaveBeenCalledOnce())
+    await waitUntil(() => expect(old.close).toHaveBeenCalledTimes(1))
     cache.drop("a")
     expect([...cache.keys()]).toEqual([])
     const last = await second.bitmap
-    await vi.waitFor(() => expect(last.close).toHaveBeenCalledOnce())
+    await waitUntil(() => expect(last.close).toHaveBeenCalledTimes(1))
   })
 
   it("drops a photo whose render failed without an unhandled rejection", async () => {
     const cache = await setup()
-    vi.stubGlobal("createImageBitmap", async () => Promise.reject(new Error("no memory")))
+    stubGlobal("createImageBitmap", async () => Promise.reject(new Error("no memory")))
     const entry = cache.entry("a", linear(), MATCH)
     cache.drop("a")
     await expect(entry.bitmap).rejects.toThrow("no memory")

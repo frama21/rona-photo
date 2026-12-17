@@ -1,5 +1,5 @@
 /** core/project's shared catalog with a fake host: what RONA writes, what it adopts, and what it leaves alone. */
-import { describe, it, expect, vi } from "vitest"
+import { describe, it, expect, vi } from "bun:test"
 import { createCatalogSync } from "../../../services/catalog-sync.service"
 import { recordExportedFile } from "../../../services/export-source.service"
 import { updateCatalog } from "../../../services/catalog-file.service"

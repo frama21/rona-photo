@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { hydrateEditSettings } from "../../../edit-settings/helpers/hydrate.helpers"
 import { hydrateProcessVersion } from "../../../image-record/helpers/process-version.helpers"
 import type { ImageRecord } from "../../../image-record/types"

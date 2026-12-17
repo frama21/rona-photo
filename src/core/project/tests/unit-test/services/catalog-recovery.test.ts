@@ -1,7 +1,7 @@
-// @vitest-environment node
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { describe, expect, it } from "vitest"
+import "@/test/node-env"
+import { describe, expect, it } from "bun:test"
 import { hasValidBackup, readCatalog, recoverCatalog, updateCatalog } from "../../../services/catalog-file.service"
 import { FakeDir } from "../../../../../test/fake-dir"
 

@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
+import { readFileSync } from "node:fs"
 import { createStore } from "zustand/vanilla"
 import { persist } from "zustand/middleware"
 import { useShallow } from "zustand/react/shallow"
@@ -36,11 +37,9 @@ describe("bindStore", () => {
 })
 
 describe("store files", () => {
-  const sources = import.meta.glob<string>("/src/**/stores/**/*.ts", {
-    query: "?raw",
-    import: "default",
-    eager: true
-  })
+  const sources = Object.fromEntries(
+    [...new Bun.Glob("src/**/stores/**/*.ts").scanSync()].map(file => [`/${file}`, readFileSync(file, "utf8")])
+  )
 
   it("reach React only through bindStore", () => {
     const direct = Object.entries(sources)

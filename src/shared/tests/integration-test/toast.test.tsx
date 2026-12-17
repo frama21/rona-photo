@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, beforeEach, vi } from "vitest"
+import { describe, it, expect, afterEach, beforeEach, vi } from "bun:test"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { clearErrorLog, recentErrors } from "@/shared/services"
 import { Toaster } from "@/shared/components/ui/Toast"

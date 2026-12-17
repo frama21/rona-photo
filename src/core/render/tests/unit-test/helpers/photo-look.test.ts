@@ -1,5 +1,5 @@
 /** The photo-look rules (ADR-0032) and the preview asset names, with no app around them. */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { applyPhotoLook, shouldMatch } from "../../../helpers/photo-look.helpers"
 import { linearPreviewAssetName, previewAssetName } from "../../../helpers/preview-asset.helpers"
 import { createDefaultEditSettings } from "../../../../entities/edit-settings/helpers/defaults.helpers"

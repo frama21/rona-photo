@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { migrateProjectDB, schemaVersionOf } from "../../../project-db/helpers/migrate.helpers"
 import { buildProjectDB } from "../../../project-db/helpers/build.helpers"
 import { CURRENT_SCHEMA } from "../../../project-db/constants/migrate.constants"
@@ -40,7 +40,7 @@ describe("migrateProjectDB", () => {
     expect(r.db.schemaVersion).toBe(CURRENT_SCHEMA)
     const rest: Record<string, unknown> = { ...r.db }
     delete rest.schemaVersion
-    expect(rest).toEqual(raw)
+    expect<unknown>(rest).toEqual(raw)
     expect(JSON.stringify(raw)).toBe(before)
   })
 

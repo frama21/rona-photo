@@ -1,12 +1,15 @@
 /** At most LINEAR_CACHE_MAX RAW linear sources stay on disk per project, the most recently used ones (ADR-0033). */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
+import { resetModules } from "@/test/modules"
 
-const state = vi.hoisted(() => ({
+const state = {
   catalog: { projectId: "p", images: [] as Array<{ id: string; isRaw: boolean; processed?: boolean }> }
-}))
-vi.mock("@/app/stores", () => ({ useAppStore: { getState: () => state } }))
+}
+await mockModule("@/app/stores", () => ({ useAppStore: { getState: () => state } }))
 const deleted: string[] = []
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     deleteAsset: async (_p: string, _k: string, name: string) => {
       deleted.push(name)
@@ -18,12 +21,12 @@ const KEY = "rona:linear-lru:p"
 const ids = (n: number, from = 0) => Array.from({ length: n }, (_, i) => `r${from + i}`)
 
 beforeEach(() => {
-  vi.resetModules()
+  unstubAllGlobals() // first: a test may have replaced `localStorage`
+  resetModules()
   deleted.length = 0
   localStorage.clear()
   state.catalog.images = []
   state.catalog.projectId = "p"
-  vi.unstubAllGlobals()
 })
 
 const load = () => import("@/shared/services/processing/services/linear-cache.service")
@@ -59,13 +62,16 @@ describe("trimLinearCache", () => {
 
   it("deletes nothing when the browser refuses localStorage (no order, no eviction)", async () => {
     state.catalog.images = ids(30).map(id => ({ id, isRaw: true }))
-    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new Error("denied")
+    // happy-dom's `localStorage` is a Proxy that ignores spies on `Storage.prototype`, so a refusing store replaces it.
+    stubGlobal("localStorage", {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error("denied")
+      }
     })
     const { trimLinearCache } = await load()
     await trimLinearCache("p", "x")
     expect(deleted).toEqual([])
-    setItem.mockRestore()
   })
 })
 
@@ -74,7 +80,7 @@ describe("trimLinearCache — byte budget (ADR-0050)", () => {
   const MB = 1e6
   /** A browser that reports `quota` bytes: the budget is a tenth of it (at most 2 GB). */
   const withQuota = (quota: number) =>
-    vi.stubGlobal("navigator", { ...navigator, storage: { estimate: async () => ({ quota }) } })
+    stubGlobal("navigator", { ...navigator, storage: { estimate: async () => ({ quota }) } })
 
   it("evicts least recently used files until the cache fits, taking unedited photos before edited ones", async () => {
     withQuota(1000 * MB) // 100 MB budget = 10 files of 10 MB
@@ -104,7 +110,7 @@ describe("trimLinearCache — several uses at the same time", () => {
   function gatedQuota() {
     let open!: () => void
     const ready = new Promise<void>(res => (open = res))
-    vi.stubGlobal("navigator", {
+    stubGlobal("navigator", {
       ...navigator,
       storage: { estimate: () => ready.then(() => ({ quota: 1e10 })) }
     })

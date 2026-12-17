@@ -1,5 +1,5 @@
 /** The uniform blocks the WGSL passes read, by lane, and the half-float decoding of readbacks. */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { createDefaultEditSettings } from "../../../../entities/edit-settings/helpers/defaults.helpers"
 import { adjustUniforms } from "../../../helpers/webgpu-adjust-uniforms.helpers"
 import { geometryUniforms } from "../../../helpers/webgpu-geometry-uniforms.helpers"

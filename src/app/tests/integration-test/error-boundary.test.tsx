@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from "vitest"
+import { describe, it, expect, afterEach, vi } from "bun:test"
 import { cleanup, render, screen } from "@testing-library/react"
 import { GlobalErrorBoundary } from "../../providers"
 import { getSnapshot, dismissToast } from "@/shared/components/ui/services/toast.service"

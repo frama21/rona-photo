@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
 import { act, cleanup, render, screen } from "@testing-library/react"
 import { ActionHud } from "../../ActionHud"
 import { resetActionHud, showAction } from "../../services"

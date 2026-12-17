@@ -1,14 +1,15 @@
 /** A project opened from a moved folder has photos and edits but no thumbnails here (ADR-0027): they are rebuilt. */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 
 const files = new Map<string, Blob>()
 const key = (kind: string, size: string | undefined, name: string) => `${kind}/${size ?? ""}/${name}`
-vi.mock("@/shared/services/processing/services/thumbnail-freshness.service", () => ({
+await mockModule("@/shared/services/processing/services/thumbnail-freshness.service", () => ({
   requestStaleThumbnails: vi.fn(),
   startThumbnailFreshness: vi.fn()
 }))
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     readAsset: async (_p: string, kind: string, name: string, size?: string) =>
       files.get(key(kind, size, name)) ?? null,
@@ -18,10 +19,10 @@ vi.mock("@/core/storage/services/storage.service", () => ({
   }
 }))
 const decode = vi.fn(async (..._a: unknown[]) => ({ bitmap: { close: vi.fn(), width: 8, height: 8 } }))
-vi.mock("@/core/codecs/decode/services/decode-image.service", () => ({
+await mockModule("@/core/codecs/decode/services/decode-image.service", () => ({
   decodeImageFile: (...a: unknown[]) => decode(...a)
 }))
-vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
+await mockModule("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
   generateThumbnails: async () => [
     { name: "sm", blob: new Blob(["s"]), width: 1, height: 1 },
     { name: "md", blob: new Blob(["m"]), width: 1, height: 1 },
@@ -30,19 +31,19 @@ vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
   ]
 }))
 const getOriginalBlob = vi.fn(async (..._a: unknown[]) => new Blob(["orig"]) as Blob | null)
-vi.mock("@/shared/services/catalog/services/project.service", () => ({
+await mockModule("@/shared/services/catalog/services/project.service", () => ({
   getOriginalBlob: (...a: unknown[]) => getOriginalBlob(...a),
   onProjectSwitch: () => undefined
 }))
 const warm = vi.fn()
-vi.mock("@/shared/services/processing/services/warmup.service", () => ({
+await mockModule("@/shared/services/processing/services/warmup.service", () => ({
   warmLinearCaches: (...a: unknown[]) => warm(...a)
 }))
-vi.mock("@/shared/services/catalog/helpers/import-profile.helpers", () => ({
+await mockModule("@/shared/services/catalog/helpers/import-profile.helpers", () => ({
   importProfile: () => ({ concurrency: 2 })
 }))
 const trim = vi.fn(async (..._a: unknown[]) => undefined)
-vi.mock("@/shared/services/processing/services/linear-cache.service", () => ({
+await mockModule("@/shared/services/processing/services/linear-cache.service", () => ({
   trimLinearCache: (...a: unknown[]) => trim(...a)
 }))
 

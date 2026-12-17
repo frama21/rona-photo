@@ -1,22 +1,26 @@
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 
-const fs = vi.hoisted(() => ({
+const fs = {
   ensureHandlePermission: vi.fn(),
   pickDirectory: vi.fn()
-}))
-vi.mock("@/core/storage/helpers/directory-files.helpers", async importOriginal => ({
-  ...(await importOriginal<object>()),
+}
+await mockModule("@/core/storage/helpers/directory-files.helpers", async importOriginal => ({
+  ...importOriginal,
   ensureHandlePermission: fs.ensureHandlePermission
 }))
-vi.mock("@/shared/helpers/file-dialogs.helpers", async importOriginal => ({
-  ...(await importOriginal<object>()),
+await mockModule("@/shared/helpers/file-dialogs.helpers", async importOriginal => ({
+  ...importOriginal,
   pickDirectory: fs.pickDirectory
 }))
 
-vi.mock("@/core/storage/services/storage.service", async importOriginal => {
-  const real = await importOriginal<{ storage: object }>()
-  return { ...real, storage: { ...real.storage, kv: { get: vi.fn(), set: vi.fn() } } }
-})
+await mockModule<typeof import("@/core/storage/services/storage.service")>(
+  "@/core/storage/services/storage.service",
+  async importOriginal => {
+    const real = importOriginal
+    return { ...real, storage: { ...real.storage, kv: { get: vi.fn(), set: vi.fn() } } }
+  }
+)
 
 import { ensureDestinationAccess } from "../../../services"
 

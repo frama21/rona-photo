@@ -1,6 +1,8 @@
-// @vitest-environment node
 /** The edit journal of one project is forgotten with the project, and nobody else's. */
-import { describe, expect, it, vi } from "vitest"
+import "@/test/node-env"
+import { describe, expect, it } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { waitUntil } from "@/test/wait"
 import {
   dropJournal,
   journalEdit,
@@ -10,14 +12,14 @@ import {
   takeJournal
 } from "../../../services/edit-journal.service"
 
-vi.mock("idb-keyval", () => import("../../../../../test/fake-idb"))
+await mockModule("idb-keyval", () => import("../../../../../test/fake-idb"))
 
 describe("dropJournal", () => {
   it("forgets the entries of that project only, also one whose id starts the same", async () => {
     journalEdit("p", 1)
     journalEdit("pp", 2)
     journalEdit("p", 3)
-    await vi.waitFor(async () => expect(await journalSize()).toBe(3))
+    await waitUntil(async () => expect(await journalSize()).toBe(3))
     await dropJournal("p")
     expect(await journalSize()).toBe(1)
     expect(await takeJournal("p")).toEqual([])

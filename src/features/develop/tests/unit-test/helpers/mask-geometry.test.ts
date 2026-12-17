@@ -1,5 +1,5 @@
 /** Mask gizmo hit tests and pointer → parameter math (PRD L3.5). */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import type { LinearMask, RadialMask } from "@/core/entities/masks"
 import {
   hitLinear,

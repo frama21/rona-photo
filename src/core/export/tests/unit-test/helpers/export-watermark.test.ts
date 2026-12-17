@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { drawWatermark } from "../../../helpers/export-watermark.helpers"
 import type { ExportSettings } from "../../../../entities/preset/types/preset.types"
 
@@ -63,12 +64,12 @@ describe("drawWatermark (image)", () => {
 
   /** Draws the logo and records the draw call with the alpha and shadow in force. */
   async function drawLogo(logo: Blob | null, decode: () => Promise<unknown>) {
-    vi.stubGlobal("createImageBitmap", decode)
+    stubGlobal("createImageBitmap", decode)
     const ctx = context() as ReturnType<typeof context> & { drawImage: ReturnType<typeof vi.fn> }
     const calls: unknown[] = []
     ctx.drawImage = vi.fn((...a) => calls.push([...a.slice(1), ctx.globalAlpha, ctx.shadowBlur]))
     await drawWatermark(ctx as unknown as OffscreenCanvasRenderingContext2D, 1000, 600, image, logo)
-    vi.unstubAllGlobals()
+    unstubAllGlobals()
     return { ctx, calls }
   }
 

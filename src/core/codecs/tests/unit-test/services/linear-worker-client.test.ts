@@ -1,6 +1,9 @@
-// @vitest-environment node
 /** The main-thread side of the linear worker, against a scripted fake Worker. */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import "@/test/node-env"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
+import { resetModules } from "@/test/modules"
+import { advanceTimers, waitUntil } from "@/test/wait"
 import { PROBE_TIMEOUT_MS } from "../../../decode/constants"
 import { encodeLinearCache } from "../../../../color/helpers/linear-cache-codec.helpers"
 import { IDENTITY_MAT3 } from "../../../../color/constants"
@@ -38,15 +41,15 @@ class FakeWorker {
 }
 
 beforeEach(() => {
-  vi.resetModules()
+  resetModules()
   workers = []
   answersProbe = true
   answer = () => undefined
-  vi.stubGlobal("Worker", FakeWorker)
+  stubGlobal("Worker", FakeWorker)
 })
 afterEach(() => {
   vi.useRealTimers()
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
 })
 
 const load = () => import("../../../decode/services/linear-worker-client.service")
@@ -95,9 +98,10 @@ describe("toLinearInWorker", () => {
 
   it("does not send an already superseded request", async () => {
     const { toLinearInWorker } = await load()
-    await expect(toLinearInWorker(pixels(), COLOR, undefined, AbortSignal.abort())).rejects.toMatchObject({
-      name: "AbortError"
-    })
+    await expect(toLinearInWorker(pixels(), COLOR, undefined, AbortSignal.abort())).rejects.toHaveProperty(
+      "name",
+      "AbortError"
+    )
     expect(workers[0].jobs).toEqual([])
   })
 
@@ -105,7 +109,7 @@ describe("toLinearInWorker", () => {
     const stop = new AbortController()
     const { toLinearInWorker } = await load()
     const result = toLinearInWorker(pixels(), COLOR, undefined, stop.signal).catch((e: Error) => e)
-    await vi.waitFor(() => expect(workers[0]?.jobs).toHaveLength(1))
+    await waitUntil(() => expect(workers[0]?.jobs).toHaveLength(1))
     stop.abort()
     expect(await result).toMatchObject({ name: "AbortError" })
     expect(() => workers[0].reply(linearReply(workers[0].jobs[0].req)!)).not.toThrow()
@@ -114,7 +118,7 @@ describe("toLinearInWorker", () => {
   it("fails the requests in flight when the worker crashes, and never starts another", async () => {
     const { toLinearInWorker } = await load()
     const result = toLinearInWorker(pixels(), COLOR).catch((e: Error) => e)
-    await vi.waitFor(() => expect(workers[0]?.jobs).toHaveLength(1))
+    await waitUntil(() => expect(workers[0]?.jobs).toHaveLength(1))
     workers[0].terminate.mockImplementation(() => {
       throw new Error("already gone")
     })
@@ -129,7 +133,7 @@ describe("toLinearInWorker", () => {
     answersProbe = false
     const { toLinearInWorker } = await load()
     const result = toLinearInWorker(pixels(), COLOR)
-    await vi.advanceTimersByTimeAsync(PROBE_TIMEOUT_MS)
+    await advanceTimers(PROBE_TIMEOUT_MS)
     expect(await result).toBeNull()
     expect(workers[0].terminate).toHaveBeenCalled()
     expect(await toLinearInWorker(pixels(), COLOR)).toBeNull()
@@ -138,7 +142,7 @@ describe("toLinearInWorker", () => {
 
   it("returns null, keeping the pixels, when a worker cannot be constructed", async () => {
     let tries = 0
-    vi.stubGlobal(
+    stubGlobal(
       "Worker",
       class {
         constructor() {

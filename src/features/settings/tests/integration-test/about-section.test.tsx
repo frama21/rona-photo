@@ -1,5 +1,5 @@
 /** Settings > About (design-system: SettingsDialog, RONA 2026-12-14): the suite workflow moved here from the Help menu. */
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "bun:test"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { registerModals, useAppStore, useInstallStore } from "@/app/stores"
 import { AboutSection } from "../../components/sections"

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest"
+import { describe, it, expect, beforeEach } from "bun:test"
 import { useAppStore } from "@/app/stores"
 import { clearErrorLog, recordError } from "@/shared/services"
 import { buildDiagnostics, formatDiagnostics, sanitiseForDiagnostics } from "../../../helpers"

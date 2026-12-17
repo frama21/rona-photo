@@ -1,8 +1,8 @@
-// @vitest-environment node
 import { reconcileCatalog, resolveAmbiguity } from "@/shared/services/catalog/services/catalog-reconcile.service"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { beforeEach, describe, expect, it } from "vitest"
+import "@/test/node-env"
+import { beforeEach, describe, expect, it } from "bun:test"
 import { fingerprint, fingerprintOffsets, fullHash, type Catalog } from "@/core/entities/catalog"
 import {
   adoptCatalogAfterImport,
@@ -96,7 +96,9 @@ describe("catalog + mirror", () => {
     expect(byPath["b.jpg"]).toMatchObject({ rating: 0, colorLabel: null, flag: null }) // in a collection
     expect(byPath["c.jpg"]).toBeUndefined() // lazy: default photo, no collection
     expect(c.collections).toHaveLength(1)
-    expect(c.collections[0].fileIds).toEqual([Object.keys(c.files).find(k => c.files[k].path === "b.jpg")])
+    expect<unknown>(c.collections[0].fileIds).toEqual([
+      Object.keys(c.files).find(k => c.files[k].path === "b.jpg")
+    ])
     expect(c.writer.app).toBe("rona-photo")
     // images[] untouched
     expect(images[0]).toMatchObject({ rating: 4, colorLabel: "red", flag: "pick", keywords: ["x", "y"] })
@@ -151,7 +153,7 @@ describe("catalog + mirror", () => {
       const images = [photo("1", "a.jpg", { rating: 3 })]
       const status = await applyCatalogOnOpen(dir, { images, collections: [] })
       expect(status).toBe(f.startsWith("corrupt") ? "corrupt" : "readonly")
-      expect(await syncCatalog(dir, images, [])).toBe(status)
+      expect<unknown>(await syncCatalog(dir, images, [])).toBe(status)
       expect(dir.files.get(CATALOG)).toBe(text)
       expect(dir.files.has(".creative-suite.json.bak")).toBe(false)
     }
@@ -445,7 +447,7 @@ describe("a fresh project in a folder that already has a NATA catalog", () => {
     expect(store.getState().catalog.collections[0].imageIds).toEqual(["i1", "i3"])
     const after = cat(dir)
     const x = Object.entries(after.files).find(([, f]) => f.path === "x.jpg")?.[0]
-    expect(after.collections[0].fileIds).toEqual(["f1", "f3", x])
+    expect<unknown>(after.collections[0].fileIds).toEqual(["f1", "f3", x])
   })
 
   it("a synced collection another app deletes while RONA is open leaves at the next sync", async () => {

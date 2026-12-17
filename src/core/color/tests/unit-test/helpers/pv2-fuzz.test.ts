@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { decodeLinearCache, parseRawColor } from "../../../helpers"
 import { cameraProfileFor, finishPv2 } from "../../../profiles/helpers"
 import { IDENTITY_MAT3 } from "../../../constants"

@@ -1,6 +1,6 @@
-// @vitest-environment node
 /** Shards on their own: a backup that cannot be written is reported, and a broken shard falls back to what parses. */
-import { describe, expect, it } from "vitest"
+import "@/test/node-env"
+import { describe, expect, it } from "bun:test"
 import { readShards, writeShards } from "../../../services/project-shards.service"
 import type { ShardFiles } from "../../../types/storage.types"
 

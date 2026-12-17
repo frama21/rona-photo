@@ -1,7 +1,8 @@
-// @vitest-environment node
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import "@/test/node-env"
+import { beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import type { Catalog } from "@/core/entities/catalog"
 import { useAppStore } from "@/app/stores"
 import { updateCatalog } from "@/shared/services/catalog/services/catalog-file.service"
@@ -16,9 +17,9 @@ import type { ImageRecord } from "@/core/entities/image-record"
 import { resetStore } from "../../../../test/store-test-utils"
 import { makeImageRecord } from "../../../../test/factories"
 
-const toasts = vi.hoisted(() => vi.fn())
-vi.mock("@/shared/components/ui/services/toast.service", async orig => ({
-  ...(await orig<object>()),
+const toasts = vi.fn()
+await mockModule("@/shared/components/ui/services/toast.service", async orig => ({
+  ...orig,
   toast: toasts
 }))
 

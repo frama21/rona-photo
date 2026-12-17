@@ -1,4 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { ZoomSession } from "../../../services/zoom-tiles.service"
 import { memoryTileBacking, SourceTileCache } from "../../../services/source-tile-cache.service"
 import { createDefaultEditSettings } from "../../../../entities/edit-settings/helpers/defaults.helpers"
@@ -7,19 +9,19 @@ import type { ZoomOpenJob, ZoomTileRequest } from "../../../types/zoom-tiles.typ
 import type { TileRect } from "../../../../render/types/tile.types"
 import { installFakeCanvas } from "../../../../../test/export-fake-canvas"
 
-const m = vi.hoisted(() => ({
+const m = {
   detect: vi.fn(),
   decode: vi.fn(),
   bake: vi.fn(),
   create: vi.fn()
-}))
-vi.mock("../../../services/export-capabilities.service", async orig => ({
-  ...(await orig<object>()),
+}
+await mockModule("@/core/export/services/export-capabilities.service", async orig => ({
+  ...orig,
   detectExportCapabilities: m.detect
 }))
-vi.mock("../../../services/source-decode.service", () => ({ decodeIntoCache: m.decode }))
-vi.mock("../../../services/retouch-bake.service", () => ({ bakeRetouchIntoCache: m.bake }))
-vi.mock("../../../services/tile-renderer.service", () => ({ createTileRenderer: m.create }))
+await mockModule("@/core/export/services/source-decode.service", () => ({ decodeIntoCache: m.decode }))
+await mockModule("@/core/export/services/retouch-bake.service", () => ({ bakeRetouchIntoCache: m.bake }))
+await mockModule("@/core/export/services/tile-renderer.service", () => ({ createTileRenderer: m.create }))
 
 const caps = { webgpu: { maxTextureDimension2D: 8192, maxBufferSize: 0 }, webgl2: null, workerWebgl2: false }
 
@@ -88,7 +90,7 @@ async function render(s: ZoomSession, req = request(), signal = new AbortControl
 beforeEach(async () => {
   installFakeCanvas()
   // Keep the pixel data reachable through the spread in `render`.
-  vi.stubGlobal("createImageBitmap", async (i: ImageData) => ({ data: i.data, width: i.width, height: i.height }))
+  stubGlobal("createImageBitmap", async (i: ImageData) => ({ data: i.data, width: i.width, height: i.height }))
   vi.resetAllMocks()
   disposed = vi.fn(async () => undefined)
   cache = new SourceTileCache(100, 80, 4, memoryTileBacking(), disposed as () => Promise<void>)
@@ -97,7 +99,7 @@ beforeEach(async () => {
   m.decode.mockImplementation(async () => ({ cache, kind: "rgba8", fromEmbeddedPreview: false }))
   m.create.mockImplementation(async () => renderer())
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("ZoomSession.start", () => {
   it("decodes into its own job folder, bakes the spots and reports the source size", async () => {
@@ -122,7 +124,7 @@ describe("ZoomSession.start", () => {
     ["Error", "decode"]
   ])("reports a decode failure named %s as %s", async (name, reason) => {
     m.decode.mockRejectedValue(Object.assign(new Error("x"), { name }))
-    expect(await ZoomSession.start(openJob())).toEqual({ ok: false, reason })
+    expect<unknown>(await ZoomSession.start(openJob())).toEqual({ ok: false, reason })
   })
 
   it("frees the cache when baking fails", async () => {
@@ -226,18 +228,20 @@ describe("ZoomSession.render", () => {
     expect(m.bake.mock.lastCall![1]).toEqual([spot("c")])
   })
 
+  // The broken parts are built inside the test: `vi.resetAllMocks()` in beforeEach would wipe the implementation of
+  // mocks created while the table is built (bun resets to a no-op where Vitest restored the original).
   it.each([
-    ["loses its context", { readTile: vi.fn(async () => null) }],
+    ["loses its context", () => ({ readTile: vi.fn(async () => null) })],
     [
       "throws",
-      {
+      () => ({
         setSource: vi.fn(() => {
           throw new Error("lost")
         })
-      }
+      })
     ]
-  ])("retries a tile on a new renderer when the first one %s", async (_how, broken) => {
-    m.create.mockResolvedValueOnce(renderer(broken))
+  ])("retries a tile on a new renderer when the first one %s", async (_how, makeBroken) => {
+    m.create.mockResolvedValueOnce(renderer(makeBroken()))
     expect(await render(await session())).toHaveLength(1)
     expect(m.create).toHaveBeenCalledTimes(2)
   })

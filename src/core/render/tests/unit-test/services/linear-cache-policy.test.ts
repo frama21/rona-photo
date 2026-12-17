@@ -1,13 +1,15 @@
 /** The linear cache keeps its limit with the catalog and the key-value store it is handed (no store, no localStorage). */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 
 const deleteAsset = vi.fn(async (..._a: unknown[]) => undefined)
 const readAsset = vi.fn(async (..._a: unknown[]) => null as Blob | null)
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: { deleteAsset: (...a: unknown[]) => deleteAsset(...a), readAsset: (...a: unknown[]) => readAsset(...a) }
 }))
 const decode = vi.fn(async (..._a: unknown[]) => null as object | null)
-vi.mock("@/core/codecs/decode/services/linear-worker-client.service", () => ({
+await mockModule("@/core/codecs/decode/services/linear-worker-client.service", () => ({
   decodeLinearCacheOffThread: (...a: unknown[]) => decode(...a)
 }))
 
@@ -35,12 +37,12 @@ describe("createLinearCache", () => {
 })
 
 describe("linearCacheBudget (ADR-0050)", () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => unstubAllGlobals())
 
   const MB = 1e6
   /** A browser that reports `quota` bytes: the budget is a tenth of it (at most 2 GB). */
   const withQuota = (quota: number) =>
-    vi.stubGlobal("navigator", { ...navigator, storage: { estimate: async () => ({ quota }) } })
+    stubGlobal("navigator", { ...navigator, storage: { estimate: async () => ({ quota }) } })
 
   it("takes a tenth of the quota, and never more than 2 GB", async () => {
     withQuota(50_000 * MB)
@@ -50,7 +52,7 @@ describe("linearCacheBudget (ADR-0050)", () => {
   })
 
   it("keeps the old count limit when the browser reports no quota", async () => {
-    vi.stubGlobal("navigator", { ...navigator, storage: {} })
+    stubGlobal("navigator", { ...navigator, storage: {} })
     expect(await linearCacheBudget()).toBeNull()
   })
 })
@@ -102,7 +104,7 @@ describe("damaged bookkeeping and reads", () => {
     readAsset.mockResolvedValue(new Blob(["1234"]))
     expect(await cache.load("p", image)).toBeNull() // unreadable: not a use
     decode.mockResolvedValue(linear)
-    expect(await cache.load("p", image)).toBe(linear)
+    expect<unknown>(await cache.load("p", image)).toBe(linear)
     await cache.trim("p")
     expect(readAsset).toHaveBeenLastCalledWith("p", "previews", "a-pv2.lin", "preview")
     expect(JSON.parse(map.get("rona:linear-size:p")!)).toEqual({ a: 4 })

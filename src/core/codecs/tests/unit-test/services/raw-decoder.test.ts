@@ -1,9 +1,13 @@
-// @vitest-environment node
 /** How the RAW decoder drives a LibRaw worker: settings, outputs, and giving up instead of hanging. */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import "@/test/node-env"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
+import { resetModules } from "@/test/modules"
+import { advanceTimers, waitUntil } from "@/test/wait"
 import { FULL_TIMEOUT_MS, IMPORT_TIMEOUT_MS } from "../../../decode/constants"
 
-const lib = vi.hoisted(() => ({
+const lib = {
   instances: [] as { worker: EventTarget; disposed: boolean; settings?: Record<string, unknown> }[],
   meta: undefined as Record<string, unknown> | undefined,
   hang: false,
@@ -11,8 +15,8 @@ const lib = vi.hoisted(() => ({
   info: undefined as unknown,
   strips: [] as unknown[],
   rowCalls: [] as number[][]
-}))
-vi.mock("@/core/codecs/decode/vendor/libraw/index.js", () => ({
+}
+await mockModule("@/core/codecs/decode/vendor/libraw/index.js", () => ({
   default: class {
     worker = new EventTarget()
     disposed = false
@@ -43,14 +47,14 @@ vi.mock("@/core/codecs/decode/vendor/libraw/index.js", () => ({
     }
   }
 }))
-const render = vi.hoisted(() => vi.fn())
-vi.mock("@/core/render/services/display-render.service", () => ({ renderDisplayBitmap: render }))
+const render = vi.fn()
+await mockModule("@/core/render/services/display-render.service", () => ({ renderDisplayBitmap: render }))
 
 const bitmaps: { width: number; height: number; close: () => void }[] = []
 const createBitmap = vi.fn()
 
 beforeEach(() => {
-  vi.resetModules()
+  resetModules()
   Object.assign(lib, {
     instances: [],
     meta: undefined,
@@ -63,12 +67,12 @@ beforeEach(() => {
   render.mockReset().mockImplementation(async (linear: { width: number }) => ({ rendered: linear.width }))
   bitmaps.length = 0
   createBitmap.mockReset().mockImplementation(async () => bitmaps.shift())
-  vi.stubGlobal("createImageBitmap", createBitmap)
-  vi.stubGlobal("Worker", class {})
+  stubGlobal("createImageBitmap", createBitmap)
+  stubGlobal("Worker", class {})
 })
 afterEach(() => {
   vi.useRealTimers()
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
 })
 
 const load = () => import("../../../decode/services/raw-decoder.service")
@@ -118,7 +122,7 @@ describe("decodeRawForImport", () => {
     const { decodeRawForImport } = await load()
     const out = await decodeRawForImport(file(), 20)
     expect(render.mock.calls[0][0]).toMatchObject({ width: 20, height: 10 })
-    expect(out.bitmap).toEqual({ rendered: 20 })
+    expect<unknown>(out.bitmap).toEqual({ rendered: 20 })
     expect(out).toMatchObject({ fullWidth: 80, fullHeight: 40, fromEmbeddedPreview: false, exif: {} })
   })
 
@@ -196,7 +200,7 @@ describe("decodeRawStrips", () => {
     const onStrip = vi.fn()
     const { decodeRawStrips } = await load()
     await expect(decodeRawStrips(file(), vi.fn(), onStrip, 2)).rejects.toThrow("stopped before the last row")
-    expect(onStrip).toHaveBeenCalledOnce()
+    expect(onStrip).toHaveBeenCalledTimes(1)
     expect(lib.instances[0].disposed).toBe(true)
   })
 })
@@ -207,7 +211,7 @@ describe("a LibRaw worker that never answers", () => {
     lib.hang = true
     const { decodeRawForImport } = await load()
     const result = decodeRawForImport(file()).catch((e: Error) => e)
-    await vi.waitFor(() => expect(lib.instances[0]?.settings).toBeDefined())
+    await waitUntil(() => expect(lib.instances[0]?.settings).toBeDefined())
     return { result, raw: lib.instances[0] }
   }
 
@@ -232,10 +236,12 @@ describe("a LibRaw worker that never answers", () => {
     let error: Error | undefined
     const run = kind === "full" ? api.decodeRawFull(file()) : api.decodeRawForImport(file())
     run.catch(e => (error = e))
-    await vi.waitFor(() => expect(lib.instances[0]?.settings).toBeDefined())
-    await vi.advanceTimersByTimeAsync(ms - 1000)
+    // `waitUntil` polls with setTimeout, which never fires under fake timers: yield event-loop turns instead.
+    for (let turns = 0; !lib.instances[0]?.settings && turns < 1000; turns++) await advanceTimers(0)
+    expect(lib.instances[0]?.settings).toBeDefined()
+    await advanceTimers(ms - 1000)
     expect(error).toBeUndefined()
-    await vi.advanceTimersByTimeAsync(1000)
+    await advanceTimers(1000)
     expect(error?.message).toBe(`LibRaw gave no result within ${ms / 1000}s`)
     expect(lib.instances[0].disposed).toBe(true)
   })
@@ -245,10 +251,10 @@ describe("a LibRaw worker that never answers", () => {
     const stop = new AbortController()
     const { decodeRawFull } = await load()
     const result = decodeRawFull(file(), undefined, { signal: stop.signal }).catch((e: Error) => e)
-    await vi.waitFor(() => expect(lib.instances[0]?.settings).toBeDefined())
+    await waitUntil(() => expect(lib.instances[0]?.settings).toBeDefined())
     stop.abort()
     expect(await result).toMatchObject({ name: "AbortError" })
-    await vi.waitFor(() => expect(lib.instances[0].disposed).toBe(true))
+    await waitUntil(() => expect(lib.instances[0].disposed).toBe(true))
   })
 })
 
@@ -258,12 +264,12 @@ describe("where LibRaw cannot run", () => {
   })
 
   it("is not without workers", async () => {
-    vi.stubGlobal("Worker", undefined)
+    stubGlobal("Worker", undefined)
     expect((await load()).canDecodeRaw()).toBe(false)
   })
 
   it("is not when shared memory is refused, and no LibRaw instance is created", async () => {
-    vi.stubGlobal("WebAssembly", {
+    stubGlobal("WebAssembly", {
       Memory: class {
         constructor() {
           throw new TypeError("shared memory refused")

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { BUILT_IN_PRESETS } from "../../../preset/constants/built-in.constants"
 
 describe("built-in presets", () => {

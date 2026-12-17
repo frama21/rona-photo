@@ -1,5 +1,5 @@
 /** Editor store behaviour of v1.3.0 (SRS-BL-005/006/007, SRS-CON-007/008). */
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
+import { describe, it, expect, beforeEach, afterEach, vi } from "bun:test"
 import { resetStore } from "../../../../../test/store-test-utils"
 import { useEditorStore } from "../../../stores"
 import { HISTORY_LIMIT, MAX_MASKS_PER_IMAGE } from "@/app/config"

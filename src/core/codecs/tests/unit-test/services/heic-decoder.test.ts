@@ -1,10 +1,12 @@
-// @vitest-environment node
 /** What the HEIC decoder does with libheif: budget check before allocation, errors, and freeing every image. */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import "@/test/node-env"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal } from "@/test/globals"
 import { decodeHeic } from "../../../decode/services/heic-decoder.service"
 
-const heif = vi.hoisted(() => ({ images: [] as unknown[], inits: 0 }))
-vi.mock("libheif-js/libheif-wasm/libheif-bundle.mjs", () => ({
+const heif = { images: [] as unknown[], inits: 0 }
+await mockModule("libheif-js/libheif-wasm/libheif-bundle.mjs", () => ({
   default: () => {
     heif.inits++
     return {
@@ -23,7 +25,7 @@ const createBitmap = vi.fn(async (d: unknown) => d as ImageBitmap)
 beforeEach(() => {
   allocated.length = 0
   createBitmap.mockClear()
-  vi.stubGlobal(
+  stubGlobal(
     "ImageData",
     class {
       constructor(
@@ -34,7 +36,7 @@ beforeEach(() => {
       }
     }
   )
-  vi.stubGlobal("createImageBitmap", createBitmap)
+  stubGlobal("createImageBitmap", createBitmap)
 })
 
 const image = (width: number, height: number, ok = true) => ({
@@ -72,7 +74,7 @@ describe("decodeHeic", () => {
     heif.images = [bad]
     await expect(decodeHeic(file())).rejects.toThrow(message)
     expect(allocated).toEqual([])
-    expect(bad.free).toHaveBeenCalledOnce()
+    expect(bad.free).toHaveBeenCalledTimes(1)
   })
 
   it("rejects and still frees when libheif cannot render", async () => {
@@ -80,6 +82,6 @@ describe("decodeHeic", () => {
     heif.images = [bad]
     await expect(decodeHeic(file())).rejects.toThrow("HEIC decode failed")
     expect(createBitmap).not.toHaveBeenCalled()
-    expect(bad.free).toHaveBeenCalledOnce()
+    expect(bad.free).toHaveBeenCalledTimes(1)
   })
 })

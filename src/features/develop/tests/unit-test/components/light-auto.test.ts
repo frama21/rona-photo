@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import type { EditSettings } from "@/core/entities/edit-settings"
 import { toAutoSettings } from "@/features/develop/components/edit-panel/helpers/light-panel.helpers"
 

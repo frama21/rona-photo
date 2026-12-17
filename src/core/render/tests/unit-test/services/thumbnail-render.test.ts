@@ -1,12 +1,14 @@
 /** One thumbnail regeneration: what it renders from, what it writes, and when it declines. */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 
-const storage = vi.hoisted(() => ({
+const storage = {
   readAsset: vi.fn(async (..._a: unknown[]) => null as Blob | null),
   writeAsset: vi.fn(async (..._a: unknown[]) => undefined),
   deleteThumbGeneration: vi.fn(async (..._a: unknown[]) => undefined)
-}))
-vi.mock("@/core/storage/services/storage.service", () => ({ storage }))
+}
+await mockModule("@/core/storage/services/storage.service", () => ({ storage }))
 const renderer = {
   isAvailable: true,
   snapshot: vi.fn(),
@@ -20,15 +22,15 @@ const lease = {
   dispose: vi.fn()
 }
 const leaseOptions: { preference: () => string }[] = []
-vi.mock("@/core/render/services/renderer-lease.service", () => ({
+await mockModule("@/core/render/services/renderer-lease.service", () => ({
   createRendererLease: (o: { preference: () => string }) => (leaseOptions.push(o), lease)
 }))
 const render = vi.fn(async (..._a: unknown[]) => undefined)
-vi.mock("@/core/render/services/record-render.service", () => ({
+await mockModule("@/core/render/services/record-render.service", () => ({
   renderRecordToCanvas: (...a: unknown[]) => render(...a)
 }))
 const thumbs = vi.fn(async (..._a: unknown[]) => [{ name: "sm", blob: new Blob(["t"]) }])
-vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
+await mockModule("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
   generateThumbnails: (...a: unknown[]) => thumbs(...a)
 }))
 
@@ -81,10 +83,10 @@ beforeEach(() => {
   renderer.isAvailable = true
   renderer.snapshot.mockResolvedValue(snapshot)
   lease.acquire.mockResolvedValue(renderer)
-  vi.stubGlobal("createImageBitmap", async (from: unknown) => (from instanceof Blob ? source : snapshot))
-  vi.stubGlobal("OffscreenCanvas", FakeCanvas)
+  stubGlobal("createImageBitmap", async (from: unknown) => (from instanceof Blob ? source : snapshot))
+  stubGlobal("OffscreenCanvas", FakeCanvas)
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => unstubAllGlobals())
 
 describe("ThumbnailRenderer.regenerate", () => {
   it("renders the preview, writes the new generation and frees both bitmaps", async () => {
@@ -125,7 +127,7 @@ describe("ThumbnailRenderer.regenerate", () => {
     ["the preview is missing", () => storage.readAsset.mockResolvedValueOnce(null)],
     [
       "the preview does not decode",
-      () => vi.stubGlobal("createImageBitmap", async () => Promise.reject(new Error("x")))
+      () => stubGlobal("createImageBitmap", async () => Promise.reject(new Error("x")))
     ],
     ["there is no renderer", () => lease.acquire.mockResolvedValue(null)],
     ["the snapshot fails", () => renderer.snapshot.mockResolvedValue(null)]
@@ -187,6 +189,6 @@ describe("ThumbnailRenderer.regenerate", () => {
     const { thumbnail } = setup(photo())
     expect(leaseOptions.at(-1)!.preference()).toBe("auto")
     thumbnail.dispose()
-    expect(lease.dispose).toHaveBeenCalledOnce()
+    expect(lease.dispose).toHaveBeenCalledTimes(1)
   })
 })

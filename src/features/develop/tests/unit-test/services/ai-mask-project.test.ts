@@ -1,5 +1,6 @@
 /** The bitmap of an AI mask belongs to the project the photo is in, also when another project opens while it runs. */
-import { afterEach, beforeEach, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, expect, it, vi } from "bun:test"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
 import { resetStore } from "../../../../../test/store-test-utils"
 import { useAppStore } from "@/app/stores"
 import { aiSessions } from "@/core/ai/services"
@@ -26,12 +27,12 @@ class FakeOffscreenCanvas {
 
 beforeEach(() => {
   resetStore(["a"])
-  vi.stubGlobal("OffscreenCanvas", FakeOffscreenCanvas)
-  vi.stubGlobal("createImageBitmap", async () => ({}))
+  stubGlobal("OffscreenCanvas", FakeOffscreenCanvas)
+  stubGlobal("createImageBitmap", async () => ({}))
 })
 afterEach(() => {
   vi.restoreAllMocks()
-  vi.unstubAllGlobals()
+  unstubAllGlobals()
 })
 
 it("stores the bitmap in the project the mask was started in", async () => {

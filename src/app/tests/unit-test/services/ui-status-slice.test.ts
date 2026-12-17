@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest"
+import { describe, it, expect, beforeEach, vi } from "bun:test"
 import { resetStore } from "../../../../test/store-test-utils"
 import { registerOperationCancel } from "@/shared/services"
 import { normalizeAccent, normalizeLocale } from "@/app/stores/ui.store"
@@ -38,7 +38,7 @@ describe("ui slice", () => {
   })
 
   it("accent ids: the three suite ids are kept; a missing or retired id (v1.x amber) resolves to ember", () => {
-    for (const id of ["ember", "teal", "blue"]) expect(normalizeAccent(id)).toBe(id)
+    for (const id of ["ember", "teal", "blue"]) expect<unknown>(normalizeAccent(id)).toBe(id)
     for (const bad of ["amber", "violet", "emerald", "rose", "", "purple", undefined, null, 7])
       expect(normalizeAccent(bad)).toBe("ember")
   })
@@ -124,7 +124,7 @@ describe("status slice", () => {
     st().markCancellable("x")
     expect(st().operations[0].cancellable).toBe(true)
     st().cancelOperation("x")
-    expect(cancel).toHaveBeenCalledOnce()
+    expect(cancel).toHaveBeenCalledTimes(1)
     expect(st().operations[0]).toMatchObject({ label: "Cancelling…", cancellable: false })
   })
 

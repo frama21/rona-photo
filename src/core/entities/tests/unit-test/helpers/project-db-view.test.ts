@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { PROJECT_DB_FILES } from "../../../project-db-view/constants/project-db-view.constants"
 import { readProjectDb } from "../../../project-db-view/helpers/project-db-view.helpers"
 import type { DbApp, ProjectDbView } from "../../../project-db-view/types"
@@ -16,7 +16,7 @@ describe("project DB reader (design-system/lib/project-db-fixtures)", () => {
   for (const c of CASES) {
     it(`${c.file}: ${c.expect}`, () => {
       const r = readProjectDb(c.app, readFileSync(join(DIR, c.file), "utf8"))
-      expect(r.status).toBe(c.expect)
+      expect<string>(r.status).toBe(c.expect)
       if (c.view) expect(r.view).toEqual(c.view)
       else expect(r.view).toBeUndefined()
     })

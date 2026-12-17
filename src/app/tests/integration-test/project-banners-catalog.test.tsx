@@ -1,9 +1,10 @@
-import { describe, it, expect, afterEach, vi } from "vitest"
+import { describe, it, expect, afterEach, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
 
-const mocks = vi.hoisted(() => ({ backup: true, recover: vi.fn(async () => true) }))
-vi.mock("@/shared/services/catalog", () => ({
+const mocks = { backup: true, recover: vi.fn(async () => true) }
+await mockModule("@/shared/services/catalog", () => ({
   catalogRoot: () => ({}),
   hasValidBackup: async () => mocks.backup,
   recoverFromBanner: mocks.recover

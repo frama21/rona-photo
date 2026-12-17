@@ -1,5 +1,5 @@
 /** Base UI primitives behind the v1.x call shapes (WP-2.2): the compat wrappers must keep their old contracts. */
-import { describe, it, expect, vi, afterEach } from "vitest"
+import { describe, it, expect, vi, afterEach } from "bun:test"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useState } from "react"
 import {

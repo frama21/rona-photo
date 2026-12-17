@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest"
+import { describe, it, expect, beforeEach } from "bun:test"
 import { useAppStore } from "@/app/stores"
 import { useImportStore } from "../../../stores"
 import { setImportOpen } from "../../../helpers"

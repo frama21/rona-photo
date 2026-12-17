@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest"
+import { describe, it, expect, afterEach } from "bun:test"
 import { describePhoto } from "@/shared/components/rating"
 import { setLocale, t } from "@/shared/i18n"
 

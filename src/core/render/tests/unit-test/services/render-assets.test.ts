@@ -1,16 +1,19 @@
 /** Masks, LUTs and the photo look are read and written for the project the caller names, never for "the open one". */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
+import { resetModules } from "@/test/modules"
 
 const readAsset = vi.fn(async (..._a: unknown[]) => null as Blob | null)
 const writeAsset = vi.fn(async (..._a: unknown[]) => undefined)
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     readAsset: (...a: unknown[]) => readAsset(...a),
     writeAsset: (...a: unknown[]) => writeAsset(...a)
   }
 }))
 const matchPhotoLook = vi.fn(async (..._a: unknown[]) => null)
-vi.mock("@/core/color/profiles/helpers/photo-match.helpers", () => ({
+await mockModule("@/core/color/profiles/helpers/photo-match.helpers", () => ({
   matchPhotoLook: (...a: unknown[]) => matchPhotoLook(...a)
 }))
 
@@ -20,7 +23,7 @@ const cube = `LUT_3D_SIZE 2\n${Array.from({ length: 8 }, () => "1 1 1").join("\n
 const lutOn = { ...createDefaultEditSettings(), lut: { enabled: true, fileName: "f.cube", intensity: 100 } }
 
 beforeEach(() => {
-  vi.resetModules()
+  resetModules()
   vi.clearAllMocks()
   readAsset.mockResolvedValue(null)
 })
@@ -76,9 +79,9 @@ describe("assets that cannot be read", () => {
   it("has no mask bitmap when the stored file does not decode", async () => {
     const { readMaskBitmap } = await import("../../../services/mask-bitmap.service")
     readAsset.mockResolvedValue(new Blob(["x"]))
-    vi.stubGlobal("createImageBitmap", async () => Promise.reject(new Error("bad")))
+    stubGlobal("createImageBitmap", async () => Promise.reject(new Error("bad")))
     expect(await readMaskBitmap("m", "p")).toBeNull()
-    vi.unstubAllGlobals()
+    unstubAllGlobals()
   })
 
   it("fits a photo look once for concurrent asks, and reports a failed fit as not applied", async () => {
@@ -92,7 +95,7 @@ describe("assets that cannot be read", () => {
     }
     readAsset.mockResolvedValue(new Blob(["jpg"]))
     const close = vi.fn()
-    vi.stubGlobal("createImageBitmap", async () => ({ width: 2, height: 1, close }))
+    stubGlobal("createImageBitmap", async () => ({ width: 2, height: 1, close }))
     const apply = vi.fn(() => {
       throw new Error("store gone")
     })
@@ -101,12 +104,12 @@ describe("assets that cannot be read", () => {
     const first = ask()
     expect(ask()).toBe(first)
     expect(await first).toBe(false)
-    expect(matchPhotoLook).toHaveBeenCalledOnce()
-    expect(apply).toHaveBeenCalledOnce()
-    expect(close).toHaveBeenCalledOnce()
+    expect(matchPhotoLook).toHaveBeenCalledTimes(1)
+    expect(apply).toHaveBeenCalledTimes(1)
+    expect(close).toHaveBeenCalledTimes(1)
     const again = ask() // the failed run is forgotten, so it can be tried again
     expect(again).not.toBe(first)
     await again
-    vi.unstubAllGlobals()
+    unstubAllGlobals()
   })
 })

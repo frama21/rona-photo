@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { applyRetouchLinear, isLinearImage, newAdjustUniformBlock, pv2AdjustInputs } from "../../../helpers"
 import { fromHalf, toHalf } from "../../../../color/helpers"
 import { IDENTITY_MAT3, REC2020_TO_SRGB } from "../../../../color/constants"

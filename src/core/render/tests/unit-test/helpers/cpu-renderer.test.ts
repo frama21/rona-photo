@@ -1,5 +1,5 @@
 /** The CPU fallback's colour steps the GPU-less preview and export rely on. */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "bun:test"
 import { applyAdjustmentsCPU } from "../../../helpers/cpu-renderer.helpers"
 import { createDefaultEditSettings } from "../../../../entities/edit-settings/helpers/defaults.helpers"
 

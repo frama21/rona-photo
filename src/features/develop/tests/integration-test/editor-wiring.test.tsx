@@ -1,5 +1,5 @@
 /** Develop's editor follows the catalog through the active photo and the app events (ADR-0021). */
-import { describe, it, expect, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, beforeEach, afterEach } from "bun:test"
 import { cleanup, renderHook } from "@testing-library/react"
 import { act } from "react"
 import { resetStore } from "../../../../test/store-test-utils"

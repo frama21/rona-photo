@@ -417,3 +417,150 @@ test("css quotes: single quotes in custom property values become double, the res
 .a--b:hover { color: red; }`
   )
 })
+
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { spawnSync } from "node:child_process"
+import {
+  byArea,
+  executableLines,
+  isCounted,
+  parseLcov,
+  regressions as coverageRegressions,
+  withMissing
+} from "./check-coverage.ts"
+
+const LCOV = `TN:
+SF:/repo/src/core/edit/a.ts
+DA:1,3
+DA:2,0
+DA:3,1
+LF:3
+LH:2
+end_of_record
+SF:src/app/stores/s.ts
+DA:1,0
+DA:2,0
+LF:2
+LH:0
+end_of_record
+SF:/repo/src/core/edit/tests/unit-test/a.test.ts
+DA:1,1
+end_of_record
+SF:/repo/mcp/server.ts
+DA:1,1
+end_of_record
+`
+
+test("coverage: lcov is parsed per file with repo-relative paths, excluded and non-src files dropped", () => {
+  assert.deepEqual(parseLcov(LCOV, "/repo"), {
+    "src/core/edit/a.ts": { total: 3, covered: 2 },
+    "src/app/stores/s.ts": { total: 2, covered: 0 }
+  })
+})
+
+test("coverage: the exclusions equal the old vitest config", () => {
+  for (const p of [
+    "src/app/services/init.service.ts",
+    "src/app/main.tsx",
+    "src/a/b.test.tsx",
+    "src/a/__tests__/b.ts",
+    "src/a/tests/unit-test/b.ts",
+    "src/test/setup.ts",
+    "src/a/types.d.ts",
+    "src/a/index.ts"
+  ])
+    assert.equal(isCounted(p), false, p)
+  for (const p of ["src/a/b.ts", "src/a/b.tsx", "src/a/index.tsx", "src/app/services/other.service.ts"])
+    assert.equal(isCounted(p), true, p)
+})
+
+test("coverage: executable lines skip blanks, comments, imports and type-only lines", () => {
+  const text = `import { a } from "./a"
+export type { B } from "./b"
+/** Doc. */
+// why
+type T = { x: number }
+export interface I {
+}
+
+/*
+ * block
+ */
+export const f = () => {
+  return 1
+}
+`
+  assert.equal(executableLines(text), 2)
+})
+
+test("coverage: a source file no test loaded counts as fully uncovered, loaded ones are kept", () => {
+  const files = { "src/core/edit/a.ts": { total: 3, covered: 2 } }
+  const sources = {
+    "src/core/edit/a.ts": "x\ny\nz\nw\n",
+    "src/core/edit/b.ts": "import x from 'x'\n\nexport const b = 1\nexport const c = 2\n",
+    "src/core/edit/b.test.ts": "test()\n",
+    "src/core/edit/index.ts": "export * from './b'\n"
+  }
+  assert.deepEqual(withMissing(files, sources), {
+    "src/core/edit/a.ts": { total: 3, covered: 2 },
+    "src/core/edit/b.ts": { total: 2, covered: 0 }
+  })
+})
+
+test("coverage: a checkout directory named like a source folder (/app) does not corrupt the paths", () => {
+  const parsed = parseLcov("SF:/app/src/app/stores/s.ts\nDA:1,1\nDA:2,0\nend_of_record\n", "/app")
+  assert.deepEqual(Object.keys(parsed), ["src/app/stores/s.ts"])
+  assert.deepEqual(byArea(parsed, "/app").stores, 50)
+})
+
+test("coverage: area aggregation sums lines per area, first matching area wins, unmatched go to other", () => {
+  const files = {
+    "/repo/src/shared/hooks/use-x.ts": { total: 10, covered: 5 },
+    "src/app/stores/s.ts": { total: 10, covered: 10 },
+    "src/core/edit/a.ts": { total: 3, covered: 2 },
+    "src/core/storage/db.ts": { total: 4, covered: 4 },
+    "src/features/x/components/Y.tsx": { total: 10, covered: 6 },
+    "src/features/x/x.service.ts": { total: 10, covered: 1 },
+    "src/misc.ts": { total: 2, covered: 1 }
+  }
+  assert.deepEqual(byArea(files, "/repo"), {
+    hooks: 50,
+    stores: 100,
+    engine: 66.7,
+    "shared-lib": 100,
+    ui: 60,
+    "feature-logic": 10,
+    other: 50
+  })
+})
+
+test("coverage: an area below its baseline fails, within the slack or above passes", () => {
+  assert.deepEqual(coverageRegressions({ ui: 35 }, { ui: 35 }), [])
+  assert.deepEqual(coverageRegressions({ ui: 34.8 }, { ui: 35 }), [])
+  assert.equal(coverageRegressions({ ui: 34 }, { ui: 35 }).length, 1)
+  assert.equal(coverageRegressions({}, { ui: 35 }).length, 1)
+})
+
+test("coverage: the CLI exits 1 on a regression and --update rewrites the baseline", () => {
+  const dir = mkdtempSync(join(tmpdir(), "cov-"))
+  try {
+    mkdirSync(join(dir, "coverage"))
+    mkdirSync(join(dir, "scripts"))
+    mkdirSync(join(dir, "src/core"), { recursive: true })
+    writeFileSync(join(dir, "src/core/a.ts"), "export const a = 1\nexport const b = 2\n")
+    writeFileSync(join(dir, "src/core/never-loaded.ts"), "export const c = 3\nexport const d = 4\n")
+    writeFileSync(join(dir, "coverage/lcov.info"), `SF:src/core/a.ts\nDA:1,1\nDA:2,1\nend_of_record\n`)
+    writeFileSync(join(dir, "scripts/coverage-baseline.json"), JSON.stringify({ engine: 100 }))
+    const run = (...args: string[]) =>
+      spawnSync("bun", [join(import.meta.dirname, "check-coverage.ts"), ...args], { cwd: dir, encoding: "utf8" })
+    const check = run() // never-loaded.ts drags engine to 50 %
+    assert.equal(check.status, 1)
+    assert.match(check.stdout, /coverage engine\s+50%/)
+    assert.equal(run("--update").status, 0)
+    assert.equal(run().status, 0)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

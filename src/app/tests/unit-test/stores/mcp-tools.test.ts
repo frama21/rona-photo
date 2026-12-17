@@ -1,5 +1,6 @@
 /** The MCP tools in the tab (ADR-0047): every tool goes through the store, params are checked again, undo only takes back the agent's batch. */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
 import { resetStore } from "../../../../test/store-test-utils"
 import { useAppStore } from "@/app/stores"
 import { createDefaultEditSettings } from "@/core/entities/edit-settings"
@@ -9,7 +10,7 @@ import type { McpToolContext } from "../../../services/mcp-bridge/types"
 
 const plan = vi.fn()
 const run = vi.fn()
-vi.mock("@/features/export", () => ({
+await mockModule("@/features/export", () => ({
   planBridgeExport: (...a: unknown[]) => plan(...a),
   runBridgeExport: (...a: unknown[]) => run(...a)
 }))

@@ -1,8 +1,12 @@
 /** Opening a photo in Develop (ADR-0029): linear-first for a cached RAW, one decode per photo, superseded opens dropped. */
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal } from "@/test/globals"
+import { resetModules } from "@/test/modules"
+import { waitUntil } from "@/test/wait"
 
 const images: Record<string, unknown> = {}
-vi.mock("@/app/stores", () => ({
+await mockModule("@/app/stores", () => ({
   useAppStore: {
     getState: () => ({
       catalog: { projectId: "p", projectSettings: { previewResolution: 1920 }, images: [], updateImage: vi.fn() }
@@ -11,29 +15,31 @@ vi.mock("@/app/stores", () => ({
 }))
 const readAsset = vi.fn(async () => null as Blob | null)
 const writeAsset = vi.fn(async () => undefined)
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
     readAsset: (...a: unknown[]) => readAsset(...(a as [])),
     writeAsset: (...a: unknown[]) => writeAsset(...(a as []))
   }
 }))
 const loadCachedLinear = vi.fn(async (_p: string, _i: unknown) => null as unknown)
-vi.mock("@/shared/services/processing/services/linear-cache.service", () => ({
+await mockModule("@/shared/services/processing/services/linear-cache.service", () => ({
   loadCachedLinear: (p: string, i: unknown) => loadCachedLinear(p, i)
 }))
 const decode = vi.fn()
 const interim = vi.fn()
-vi.mock("@/core/codecs/decode/services/decode-image.service", () => ({
+await mockModule("@/core/codecs/decode/services/decode-image.service", () => ({
   decodeImageFile: (...a: unknown[]) => decode(...a),
   decodeRawInterim: (...a: unknown[]) => interim(...a)
 }))
-const profile = vi.hoisted(() => ({ concurrency: 2 }))
-vi.mock("@/shared/services/catalog/helpers/import-profile.helpers", () => ({ importProfile: () => profile }))
-vi.mock("@/shared/services/catalog/services/project.service", () => ({
+const profile = { concurrency: 2 }
+await mockModule("@/shared/services/catalog/helpers/import-profile.helpers", () => ({
+  importProfile: () => profile
+}))
+await mockModule("@/shared/services/catalog/services/project.service", () => ({
   getOriginalBlob: async () => new Blob(["raw"])
 }))
 const renderDisplayBitmap = vi.fn(async (..._a: unknown[]) => ({ width: 4, height: 2, close: vi.fn() }))
-vi.mock("@/core/render/services/display-render.service", () => ({
+await mockModule("@/core/render/services/display-render.service", () => ({
   renderDisplayBitmap: (...a: unknown[]) => renderDisplayBitmap(...a)
 }))
 
@@ -48,7 +54,7 @@ const linearOf = (w = 4, h = 2) => ({
 const raw = (id: string) => ({ id, fileName: `${id}.CR2`, mimeType: "", isRaw: true, unsupported: false })
 
 beforeEach(() => {
-  vi.resetModules()
+  resetModules()
   vi.clearAllMocks()
   decode.mockReset() // a test's never-settling decode must not leak into the next one
   interim.mockReset().mockRejectedValue(new Error("no half-size decode")) // opt in per test
@@ -56,7 +62,7 @@ beforeEach(() => {
   Object.keys(images).forEach(k => delete images[k])
   loadCachedLinear.mockResolvedValue(null)
   readAsset.mockResolvedValue(null)
-  vi.stubGlobal(
+  stubGlobal(
     "ImageData",
     class {
       constructor(
@@ -66,7 +72,7 @@ beforeEach(() => {
       ) {}
     }
   )
-  vi.stubGlobal("createImageBitmap", async (src: { width: number; height: number }) => ({
+  stubGlobal("createImageBitmap", async (src: { width: number; height: number }) => ({
     width: src.width,
     height: src.height,
     close: vi.fn()
@@ -81,7 +87,7 @@ describe("openEditSource", () => {
     loadCachedLinear.mockResolvedValue(linear)
     const { openEditSource } = await load()
     const opened = await openEditSource(raw("a") as never)
-    expect(opened?.linear).toBe(linear)
+    expect<unknown>(opened?.linear).toBe(linear)
     expect(opened?.bitmap).toBeNull() // usable now; the bitmap follows
     expect(decode).not.toHaveBeenCalled()
     const source = await opened!.complete
@@ -98,7 +104,7 @@ describe("openEditSource", () => {
     const { openEditSource, loadEditSource } = await load()
     const a = openEditSource(raw("cold") as never)
     const b = loadEditSource(raw("cold") as never)
-    await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(1))
+    await waitUntil(() => expect(decode).toHaveBeenCalledTimes(1))
     finish({ bitmap: { width: 8, height: 4, close: vi.fn() }, linear: linearOf() })
     const [opened, source] = await Promise.all([a, b])
     expect(decode).toHaveBeenCalledTimes(1)
@@ -114,7 +120,7 @@ describe("openEditSource", () => {
     const { openEditSource } = await load()
     const controller = new AbortController()
     void openEditSource(raw("x") as never, controller.signal)
-    await vi.waitFor(() => expect(signal).toBeDefined())
+    await waitUntil(() => expect(signal).toBeDefined())
     controller.abort()
     expect(signal!.aborted).toBe(true)
 
@@ -123,7 +129,7 @@ describe("openEditSource", () => {
     void openEditSource(raw("y") as never, solo.signal)
     const { loadEditSource } = await load()
     void loadEditSource(raw("y") as never) // e.g. the masking panel: it always needs the result
-    await vi.waitFor(() => expect(signal).toBeDefined())
+    await waitUntil(() => expect(signal).toBeDefined())
     solo.abort()
     expect(signal!.aborted).toBe(false)
   })
@@ -153,12 +159,12 @@ describe("openEditSource — cold RAW: camera preview, half-size source, then AH
     expect(opened?.preview).toBe(true)
     expect(opened?.linear).toBeNull()
     expect(opened?.bitmap?.width).toBe(1920)
-    expect(await opened!.interim).toBe(half)
-    await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(1)) // the AHD decode follows the half-size one
+    expect<unknown>(await opened!.interim).toBe(half)
+    await waitUntil(() => expect(decode).toHaveBeenCalledTimes(1)) // the AHD decode follows the half-size one
     const linear = linearOf()
     finish({ bitmap: { width: 1920, height: 1440, close: vi.fn() }, linear })
     const full = await opened!.complete
-    expect(full?.linear).toBe(linear)
+    expect<unknown>(full?.linear).toBe(linear)
   })
 
   it("runs the AHD decode only after the half-size one (one LibRaw at a time)", async () => {
@@ -168,7 +174,7 @@ describe("openEditSource — cold RAW: camera preview, half-size source, then AH
     decode.mockResolvedValue({ bitmap: { width: 8, height: 6, close: vi.fn() }, linear: linearOf() })
     const { openEditSource } = await load()
     const opened = await openEditSource(rawWithSize(4000, 3000) as never)
-    await vi.waitFor(() => expect(interim).toHaveBeenCalledTimes(1))
+    await waitUntil(() => expect(interim).toHaveBeenCalledTimes(1))
     await Promise.resolve()
     expect(decode).not.toHaveBeenCalled()
     release({ linear: linearOf(2, 1), fullWidth: 4000, fullHeight: 3000 })
@@ -191,7 +197,7 @@ describe("openEditSource — cold RAW: camera preview, half-size source, then AH
     const { openEditSource } = await load()
     await openEditSource(rawWithSize(4000, 3000) as never)
     await openEditSource(rawWithSize(4000, 3000) as never)
-    await vi.waitFor(() => expect(interim).toHaveBeenCalledTimes(1))
+    await waitUntil(() => expect(interim).toHaveBeenCalledTimes(1))
   })
 
   it("does not use a preview whose shape differs from the photo's (a crop would land elsewhere)", async () => {
@@ -226,7 +232,7 @@ describe("openEditSource — cold RAW: camera preview, half-size source, then AH
     const controller = new AbortController()
     const opened = await openEditSource(rawWithSize(4000, 3000) as never, controller.signal)
     expect(opened?.preview).toBe(true)
-    await vi.waitFor(() => expect(signal).toBeDefined())
+    await waitUntil(() => expect(signal).toBeDefined())
     controller.abort()
     expect(signal!.aborted).toBe(true)
     expect(interimSignal).toBeDefined()
@@ -256,7 +262,7 @@ describe("prefetchEditSource", () => {
     })
     const { prefetchEditSource, loadEditSource } = await load()
     const prefetch = prefetchEditSource(raw("nb") as never)
-    await vi.waitFor(() => expect(opts).toBeDefined())
+    await waitUntil(() => expect(opts).toBeDefined())
     expect(opts!.priority.level).toBe(1)
     const open = loadEditSource(raw("nb") as never) // joins the running decode
     expect(opts!.priority.level).toBe(0)
@@ -283,7 +289,7 @@ describe("prefetchEditSource", () => {
     const { prefetchEditSource } = await load()
     const controller = new AbortController()
     void prefetchEditSource(raw("nb") as never, controller.signal)
-    await vi.waitFor(() => expect(signal).toBeDefined())
+    await waitUntil(() => expect(signal).toBeDefined())
     controller.abort()
     expect(signal!.aborted).toBe(true)
   })
@@ -315,7 +321,7 @@ describe("loadEditBitmap — the 8-bit source of Auto, AI masks, Upright and AI 
     loadCachedLinear.mockResolvedValue(linearOf())
     const { loadEditBitmap, loadEditSource } = await load()
     const image = { ...raw("u"), editSettings: { cameraProfile: { id: "rona-color" } } }
-    expect(await loadEditBitmap(image as never)).toBe((await loadEditSource(image as never))?.bitmap)
+    expect<unknown>(await loadEditBitmap(image as never)).toBe((await loadEditSource(image as never))?.bitmap)
     expect(renderDisplayBitmap).not.toHaveBeenCalled()
   })
 })
@@ -341,7 +347,7 @@ describe("a bitmap dropped from the cache while somebody still reads it", () => 
     for (const id of ["1", "2", "3", "4", "5", "6"]) await loader.loadEditSource(plain(id))
     expect(close).not.toHaveBeenCalled()
     viewer.setSource(null)
-    expect(close).toHaveBeenCalledOnce()
+    expect(close).toHaveBeenCalledTimes(1)
   })
 
   it("the photo on screen survives an explicit eviction (batch sync, AI Enhance)", async () => {
@@ -349,7 +355,7 @@ describe("a bitmap dropped from the cache while somebody still reads it", () => 
     loader.evictEditBitmap("open")
     expect(close).not.toHaveBeenCalled()
     viewer.dispose()
-    expect(close).toHaveBeenCalledOnce()
+    expect(close).toHaveBeenCalledTimes(1)
   })
 
   it("a matched rendering evicted while it was being built is rendered again, not handed out closed", async () => {
@@ -361,14 +367,14 @@ describe("a bitmap dropped from the cache while somebody still reads it", () => 
     }
     renderDisplayBitmap.mockImplementationOnce(gated).mockImplementationOnce(gated)
     const wanted = loadEditBitmap(matched("m"))
-    await vi.waitFor(() => expect(built).toHaveLength(1))
+    await waitUntil(() => expect(built).toHaveLength(1))
     evictEditBitmap("m")
     built[0].open()
-    await vi.waitFor(() => expect(built).toHaveLength(2))
+    await waitUntil(() => expect(built).toHaveLength(2))
     built[1].open()
     const bitmap = await wanted
-    expect(built[0].bitmap.close).toHaveBeenCalledOnce()
-    expect(bitmap).toBe(built[1].bitmap)
+    expect(built[0].bitmap.close).toHaveBeenCalledTimes(1)
+    expect<unknown>(bitmap).toBe(built[1].bitmap)
     expect(bitmap?.close).not.toHaveBeenCalled()
   })
 
@@ -378,8 +384,8 @@ describe("a bitmap dropped from the cache while somebody still reads it", () => 
     const look = await loadEditBitmap(matched("b"))
     const b = await loadEditSource(matched("b"))
     disposeEditSources()
-    await vi.waitFor(() => expect(look!.close).toHaveBeenCalledOnce())
-    for (const source of [a, b]) expect(source!.bitmap.close).toHaveBeenCalledOnce()
+    await waitUntil(() => expect(look!.close).toHaveBeenCalledTimes(1))
+    for (const source of [a, b]) expect(source!.bitmap.close).toHaveBeenCalledTimes(1)
     expect((await loadEditSource(plain("a")))!.bitmap).not.toBe(a!.bitmap)
   })
 })

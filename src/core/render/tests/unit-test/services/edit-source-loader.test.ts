@@ -1,8 +1,11 @@
 /** The edit source loader reads for the project it is told is open, and keeps what it loaded. */
-import { describe, it, expect, vi } from "vitest"
+import { describe, it, expect, vi } from "bun:test"
+import { mockModule } from "@/test/mock-module"
+import { stubGlobal, unstubAllGlobals } from "@/test/globals"
+import { waitUntil } from "@/test/wait"
 
 const readAsset = vi.fn(async (..._a: unknown[]) => new Blob(["jpg"]))
-vi.mock("@/core/storage/services/storage.service", () => ({
+await mockModule("@/core/storage/services/storage.service", () => ({
   storage: { readAsset: (...a: unknown[]) => readAsset(...a) }
 }))
 
@@ -34,14 +37,14 @@ describe("EditSourceLoader", () => {
 
   it("reads the project's preview once, and frees it on dispose", async () => {
     const close = vi.fn()
-    vi.stubGlobal("createImageBitmap", async () => ({ width: 4, height: 2, close }))
+    stubGlobal("createImageBitmap", async () => ({ width: 4, height: 2, close }))
     const loader = make("p")
     const first = await loader.load(image)
     expect(await loader.load(image)).toBe(first)
     expect(readAsset.mock.calls).toEqual([["p", "previews", "a.jpg", "preview"]])
     loader.dispose()
-    expect(close).toHaveBeenCalledOnce()
-    vi.unstubAllGlobals()
+    expect(close).toHaveBeenCalledTimes(1)
+    unstubAllGlobals()
   })
 })
 
@@ -77,23 +80,23 @@ describe("a cold or read-ahead RAW", () => {
       return { kind: "linear" } as never
     })
     expect(await loader({ loadLinear }).open(raw, abort.signal)).toBeNull()
-    expect(loadLinear).toHaveBeenCalledOnce()
+    expect(loadLinear).toHaveBeenCalledTimes(1)
   })
 
   it("closes the import preview when aborted while reading it", async () => {
     const abort = new AbortController()
     const close = vi.fn()
-    vi.stubGlobal("createImageBitmap", async () => {
+    stubGlobal("createImageBitmap", async () => {
       abort.abort()
       return { width: 4, height: 2, close }
     })
     expect(await loader().open(raw, abort.signal)).toBeNull()
-    expect(close).toHaveBeenCalledOnce()
-    vi.unstubAllGlobals()
+    expect(close).toHaveBeenCalledTimes(1)
+    unstubAllGlobals()
   })
 
   it("starts no half-size decode while a read-ahead of the same photo is running", async () => {
-    vi.stubGlobal("createImageBitmap", async () => ({ width: 4, height: 2, close: vi.fn() }))
+    stubGlobal("createImageBitmap", async () => ({ width: 4, height: 2, close: vi.fn() }))
     let release!: () => void
     const blocked = new Promise<null>(resolve => (release = () => resolve(null)))
     const originalBlob = vi.fn(() => blocked)
@@ -102,37 +105,37 @@ describe("a cold or read-ahead RAW", () => {
     )
     const l = loader({ originalBlob })
     const ahead = l.prefetch(raw)
-    await vi.waitFor(() => expect(originalBlob).toHaveBeenCalledOnce())
+    await waitUntil(() => expect(originalBlob).toHaveBeenCalledTimes(1))
     const opened = await l.open(raw)
     expect(opened).toMatchObject({ preview: true, linear: null })
     expect(await opened!.interim).toBeNull()
     release()
     await ahead
     expect(await opened!.complete).toBeNull()
-    expect(originalBlob).toHaveBeenCalledOnce()
+    expect(originalBlob).toHaveBeenCalledTimes(1)
     readAsset.mockImplementation(async () => new Blob(["jpg"]))
-    vi.unstubAllGlobals()
+    unstubAllGlobals()
   })
 
   it("swallows a failed read-ahead", async () => {
     const originalBlob = vi.fn(async () => Promise.reject(new Error("unreadable")))
     readAsset.mockImplementation(async () => null as never)
     await expect(loader({ originalBlob }).prefetch(raw)).resolves.toBeUndefined()
-    expect(originalBlob).toHaveBeenCalledOnce()
+    expect(originalBlob).toHaveBeenCalledTimes(1)
     readAsset.mockImplementation(async () => new Blob(["jpg"]))
   })
 
   it("reports a source it cannot finish as null instead of rejecting", async () => {
-    vi.stubGlobal("createImageBitmap", async () => Promise.reject(new Error("no memory")))
-    vi.stubGlobal("ImageData", FakeImageData)
+    stubGlobal("createImageBitmap", async () => Promise.reject(new Error("no memory")))
+    stubGlobal("ImageData", FakeImageData)
     const linear = { kind: "linear", width: 1, height: 1, data: new Uint16Array(4), color }
     const opened = await loader({ loadLinear: async () => linear }).open(raw)
     expect(await opened!.complete).toBeNull()
-    vi.unstubAllGlobals()
+    unstubAllGlobals()
   })
 
   it("reports a failed decode behind the import preview as null", async () => {
-    vi.stubGlobal("createImageBitmap", async () => ({ width: 4, height: 2, close: vi.fn() }))
+    stubGlobal("createImageBitmap", async () => ({ width: 4, height: 2, close: vi.fn() }))
     readAsset.mockImplementation(async (...a: unknown[]) => {
       if (String(a[2]) === "r.jpg") return new Blob(["jpg"])
       throw new Error("disk gone")
@@ -141,6 +144,6 @@ describe("a cold or read-ahead RAW", () => {
     expect(opened).toMatchObject({ preview: true })
     expect(await opened!.complete).toBeNull()
     readAsset.mockImplementation(async () => new Blob(["jpg"]))
-    vi.unstubAllGlobals()
+    unstubAllGlobals()
   })
 })

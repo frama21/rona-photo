@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "bun:test"
 import { debounce } from "@/shared/helpers"
 
 beforeEach(() => vi.useFakeTimers())
@@ -13,7 +13,7 @@ describe("debounce", () => {
     vi.advanceTimersByTime(99)
     expect(fn).not.toHaveBeenCalled()
     vi.advanceTimersByTime(1)
-    expect(fn).toHaveBeenCalledExactlyOnceWith(2)
+    expect(fn.mock.calls).toEqual([[2]])
   })
 
   it("flush runs a pending call immediately; cancel drops it", () => {
