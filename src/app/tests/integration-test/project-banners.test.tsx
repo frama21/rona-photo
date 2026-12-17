@@ -39,4 +39,11 @@ describe("ProjectBanners (UI/UX §5.4)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reload" }))
     expect(useAppStore.getState().ui.updateApplyRequested).toBe(true)
   })
+
+  it("says how many photos could not be read in a read-only project", () => {
+    render(<ProjectBanners />)
+    act(() => useAppStore.setState(s => ({ catalog: { ...s.catalog, readOnly: true, photosMissing: 3 } })))
+    expect(screen.getByRole("status").textContent).not.toContain("newer version of RONA")
+    expect(screen.getByRole("status").textContent).toContain("3 photos of this project could not be read")
+  })
 })
