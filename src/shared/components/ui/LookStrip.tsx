@@ -23,12 +23,11 @@ export function LookStrip({
     return () => ro.disconnect()
   }, [measure, children])
   // Only an edge that hides tiles fades (24 px); a ramp over a side with nothing hidden would dim the first tile.
-  const mask =
-    edges.start || edges.end
-      ? `linear-gradient(to right, ${edges.start ? "transparent, currentColor 24px" : "currentColor, currentColor"}, ${edges.end ? "currentColor calc(100% - 24px), transparent" : "currentColor, currentColor"})`
-      : undefined
+  const startStops = edges.start ? "transparent, currentColor 24px" : "currentColor, currentColor"
+  const endStops = edges.end ? "currentColor calc(100% - 24px), transparent" : "currentColor, currentColor"
+  const mask = edges.start || edges.end ? `linear-gradient(to right, ${startStops}, ${endStops})` : undefined
   return (
-    <div
+    <div // NOSONAR: <fieldset> is not a reliable scroll/flex container (UA min-width, overflow quirks) for this tile strip
       ref={ref}
       role="group"
       aria-label={label}

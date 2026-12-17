@@ -13,6 +13,7 @@ const Input = React.forwardRef<
 >(({ className, disabled, size = "small", ...all }, ref) => {
   const { addons, rest, outer, inner } = splitFieldAddons(all)
   // The wrappers take a plain class string; Base UI also allows a state function, which only the bare input can use.
+  const heightClass = size === "regular" ? "h-10" : "h-8"
   const boxClass = typeof className === "string" ? className : undefined
   // With a box around it the input is bare: the box carries the border, the focus ring and the fade.
   const input = (
@@ -24,7 +25,7 @@ const Input = React.forwardRef<
         inner
           ? "min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-subtle pointer-coarse:text-base disabled:cursor-not-allowed"
           : cn(
-              size === "regular" ? "h-10" : "h-8",
+              heightClass,
               "flex pointer-coarse:h-11 pointer-coarse:text-base w-full rounded-md border border-border-strong bg-surface-2 px-3 py-1 text-sm transition-colors duration-(--dur-base) placeholder:text-subtle file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             ),
         !inner && !outer && className

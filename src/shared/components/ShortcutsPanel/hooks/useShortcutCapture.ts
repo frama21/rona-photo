@@ -40,7 +40,7 @@ export function useShortcutCapture(): void {
       if (["Shift", "Control", "Meta", "Alt"].includes(e.key)) return // wait for a real key
       // A digit is recorded by its physical key (Shift+1 types "!" on some layouts); the numpad counts as the same key.
       const digit = /^(?:Digit|Numpad)(\d)$/.exec(e.code)
-      const key = digit ? digit[1] : e.key.length === 1 ? e.key.toLowerCase() : e.key
+      const key = digit?.[1] ?? (e.key.length === 1 ? e.key.toLowerCase() : e.key)
       const binding = {
         key,
         code: digit ? `Digit${digit[1]}` : undefined,

@@ -7,7 +7,7 @@ const Label = React.forwardRef<HTMLLabelElement, React.LabelHTMLAttributes<HTMLL
   ({ className, ...props }, ref) => (
     // The control is associated by the caller (htmlFor) or by nesting it.
     // oxlint-disable-next-line jsx-a11y/label-has-associated-control
-    <label
+    <label // NOSONAR: a reusable wrapper; the caller supplies the text and htmlFor/nesting
       ref={ref}
       className={cn(
         "text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",

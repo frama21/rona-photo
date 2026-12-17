@@ -20,6 +20,7 @@ export function RatingStars({
 
   const iconClass = size === "sm" ? "h-3 w-3" : "h-4 w-4"
   const interactive = !readOnly && onChange != null
+  const filledColor = plain ? "text-foreground" : "text-rating-star"
 
   if (!interactive) {
     return (
@@ -32,12 +33,7 @@ export function RatingStars({
           <Star
             key={n}
             aria-hidden
-            className={cn(
-              iconClass,
-              n <= rating
-                ? cn("fill-current", plain ? "text-foreground" : "text-rating-star")
-                : "text-muted-foreground/40"
-            )}
+            className={cn(iconClass, n <= rating ? cn("fill-current", filledColor) : "text-muted-foreground/40")}
           />
         ))}
       </span>
@@ -59,7 +55,7 @@ export function RatingStars({
           className={cn(
             "relative inline-flex size-6 items-center justify-center rounded-sm transition-[color,scale] pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.5 duration-(--dur-base) ease-out active:scale-125 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
             plain ? "hover:text-foreground" : "hover:text-rating-star",
-            n <= rating ? (plain ? "text-foreground" : "text-rating-star") : "text-muted-foreground/40"
+            n <= rating ? filledColor : "text-muted-foreground/40"
           )}
           onClick={e => {
             e.stopPropagation()

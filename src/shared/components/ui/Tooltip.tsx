@@ -4,7 +4,7 @@ import { cn } from "@/shared/helpers"
 import { Kbd } from "./Kbd"
 import { clippingRect, iconTipHandle } from "./helpers"
 import type { BoundaryRect } from "./types"
-import { HostedContext, Tooltip, TooltipTrigger } from "./constants"
+import { HostedContext } from "./constants"
 import type { ContentProps, TipPayload } from "./types/tooltip.types"
 
 /**
@@ -101,4 +101,5 @@ function IconTooltip({
   return <TooltipPrimitive.Trigger handle={iconTipHandle()} payload={payload} render={children} />
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, IconTooltip }
+export { Tooltip, TooltipTrigger } from "./constants"
+export { TooltipContent, TooltipProvider, IconTooltip }

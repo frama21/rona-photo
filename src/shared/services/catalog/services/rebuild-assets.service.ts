@@ -133,7 +133,7 @@ export async function rebuildMissingAssets(): Promise<number> {
           opId,
           Math.round((done / missing.length) * 100),
           t("import.import-dialog.rebuilding-progress", { done, total: missing.length }),
-          t("import.import-dialog.import-now", { name: batch[batch.length - 1].fileName })
+          t("import.import-dialog.import-now", { name: batch.at(-1)?.fileName ?? "" })
         )
     }
   } catch (err) {

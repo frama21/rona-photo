@@ -25,6 +25,7 @@ export function FieldBox({
   children: ReactNode
 }>) {
   const marker = "flex shrink-0 items-center text-muted-foreground [&_svg]:size-4"
+  const trailing = loading ? <Spinner /> : appendInner
   return (
     <div
       className={cn(
@@ -40,13 +41,9 @@ export function FieldBox({
         </span>
       ) : null}
       {children}
-      {loading ? (
+      {trailing ? (
         <span aria-hidden="true" className={marker}>
-          <Spinner />
-        </span>
-      ) : appendInner ? (
-        <span aria-hidden="true" className={marker}>
-          {appendInner}
+          {trailing}
         </span>
       ) : null}
     </div>

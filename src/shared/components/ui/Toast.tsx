@@ -117,7 +117,7 @@ export function Toaster({ position }: Readonly<{ position?: ToastPosition }> = {
       {/* Two live regions that are always mounted (a live region inserted together with its text is announced
           unreliably): errors interrupt, everything else waits its turn. The cards inside are plain. */}
       {(["error", "polite"] as const).map(kind => (
-        <div
+        <div // NOSONAR: the role depends on the kind; <output> cannot be an alert
           key={kind}
           role={kind === "error" ? "alert" : "status"}
           aria-live={kind === "error" ? "assertive" : "polite"}

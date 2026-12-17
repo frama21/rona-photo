@@ -19,3 +19,6 @@ export const LEGEND_ITEMS = {
 } as const satisfies Record<string, readonly LegendItem[]>
 
 export const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform)
+
+/** What the "Mod" key reads as on this platform. */
+export const MOD_LABEL = IS_MAC ? "⌘" : "Ctrl"

@@ -36,7 +36,7 @@ const Button = React.forwardRef<HTMLElement, ButtonProps>(
       focusableWhenDisabled={loading || undefined}
       aria-label={icon ? label : props["aria-label"]}
       className={cn(
-        buttonVariants({ variant, color, size, block, iconOnly: icon ? true : false }),
+        buttonVariants({ variant, color, size, block, iconOnly: Boolean(icon) }),
         loading && "pointer-events-none",
         className
       )}

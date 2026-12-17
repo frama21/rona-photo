@@ -28,6 +28,7 @@ const SelectTrigger = React.forwardRef<
 >(({ className, children, size = "small", ...all }, ref) => {
   const { addons, rest, outer } = splitFieldAddons(all)
   const marker = "flex shrink-0 items-center text-muted-foreground [&_svg]:size-4"
+  const trailing = addons.loading ? <Spinner /> : addons.appendInnerIcon
   const trigger = (
     <SelectPrimitive.Trigger
       ref={ref}
@@ -45,13 +46,9 @@ const SelectTrigger = React.forwardRef<
         </span>
       ) : null}
       {children}
-      {addons.loading ? (
+      {trailing ? (
         <span aria-hidden="true" className={marker}>
-          <Spinner />
-        </span>
-      ) : addons.appendInnerIcon ? (
-        <span aria-hidden="true" className={marker}>
-          {addons.appendInnerIcon}
+          {trailing}
         </span>
       ) : null}
       <SelectPrimitive.Icon render={<ChevronDown className="size-4 shrink-0 opacity-60" aria-hidden="true" />} />

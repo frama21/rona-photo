@@ -35,6 +35,31 @@ async function ensurePreview(id: string): Promise<boolean> {
   return source !== null
 }
 
+/**
+ * Renders one photo's thumbnail from an up-to-date preview. Never throws.
+ * @param id - The photo id.
+ * @returns True when the thumbnail was rendered.
+ */
+async function refreshThumbnail(id: string): Promise<boolean> {
+  try {
+    if (!(await ensurePreview(id))) return false
+    // Re-read the record after the preview: the first PV2 decode can add its as-shot white.
+    const image = useAppStore.getState().catalog.images.find(i => i.id === id)
+    return image ? await renderThumbnailNow(image) : false
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The badge a finished refresh leaves on the photo.
+ * @param ok - Whether the thumbnail was rendered.
+ * @returns "done" or "failed".
+ */
+function outcomeStatus(ok: boolean): "done" | "failed" {
+  return ok ? "done" : "failed"
+}
+
 /** Drains the queue one photo at a time, reporting progress. */
 async function drain(): Promise<void> {
   running = true
@@ -47,18 +72,9 @@ async function drain(): Promise<void> {
   while ((id = queue.shift())) {
     mark([id], "working")
     const { projectId } = useAppStore.getState().catalog
-    let ok = false
-    try {
-      // Re-read the record after the preview: the first PV2 decode can add its as-shot white.
-      if (await ensurePreview(id)) {
-        const image = useAppStore.getState().catalog.images.find(i => i.id === id)
-        ok = image ? await renderThumbnailNow(image) : false
-      }
-    } catch {
-      ok = false
-    }
+    const ok = await refreshThumbnail(id)
     const switched = useAppStore.getState().catalog.projectId !== projectId
-    mark([id], switched ? null : ok ? "done" : "failed")
+    mark([id], switched ? null : outcomeStatus(ok))
     if (ok && !switched) {
       const doneId = id
       setTimeout(() => {

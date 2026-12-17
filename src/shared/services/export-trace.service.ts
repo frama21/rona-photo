@@ -98,21 +98,26 @@ export function formatExportTraces(list: readonly ExportTrace[]): string[] {
     lines.push(
       `  - job ${t.jobId.slice(0, 8)} #${t.index} ${t.format} ${t.megapixels.toFixed(1)} MP: ${t.outcome}`
     )
-    for (const e of t.events) {
-      const band = e.band ? ` ${e.band.n}/${e.band.of}` : ""
-      const mb = e.liveBytes != null ? ` ${Math.round(e.liveBytes / 1048576)} MB` : ""
-      const extra = [
-        e.backend,
-        e.tileSize ? `tile ${e.tileSize}` : "",
-        e.warning ? `warning ${e.warning}` : "",
-        e.error ? `error ${e.error}` : ""
-      ]
-        .filter(Boolean)
-        .join(" ")
-      lines.push(
-        `      ${e.phase}${band} +${Math.round(e.at)}ms ${Math.round(e.durationMs)}ms${mb} ${extra}`.trimEnd()
-      )
-    }
+    for (const e of t.events) lines.push(formatTraceEvent(e))
   }
   return lines
+}
+
+/**
+ * One phase of a photo's trace as a diagnostics line.
+ * @param e - The phase event.
+ * @returns The line, without trailing spaces.
+ */
+function formatTraceEvent(e: ExportTrace["events"][number]): string {
+  const band = e.band ? ` ${e.band.n}/${e.band.of}` : ""
+  const mb = e.liveBytes != null ? ` ${Math.round(e.liveBytes / 1048576)} MB` : ""
+  const extra = [
+    e.backend,
+    e.tileSize ? `tile ${e.tileSize}` : "",
+    e.warning ? `warning ${e.warning}` : "",
+    e.error ? `error ${e.error}` : ""
+  ]
+    .filter(Boolean)
+    .join(" ")
+  return `      ${e.phase}${band} +${Math.round(e.at)}ms ${Math.round(e.durationMs)}ms${mb} ${extra}`.trimEnd()
 }

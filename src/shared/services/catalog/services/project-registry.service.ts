@@ -14,7 +14,7 @@ export const dirHandles = new Map<string, FileSystemDirectoryHandle>()
  * @returns The handle, or null.
  */
 export function getProjectDirHandle(projectId: string): FileSystemDirectoryHandle | null {
-  return dirHandles.get(projectId) ?? null
+  return dirHandles.get(projectId) ?? null // NOSONAR: dirHandles is filled by project.service, which imports this file
 }
 
 /**
