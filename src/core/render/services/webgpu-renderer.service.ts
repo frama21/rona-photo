@@ -17,7 +17,7 @@
 import { adjustUniforms, coverScale, maskApplyUniforms, readHalfFloatRows, readRgba8 } from "../helpers"
 import { createDefaultEditSettings, keepPhotoMatch, type EditSettings } from "@/core/entities/edit-settings"
 import { MODULE_ADJUST, MODULE_COPY, MODULE_FINISH, MODULE_GEOMETRY, MODULE_MASK } from "../constants"
-import { groupMasks, type Mask } from "@/core/entities/masks"
+import { groupMasks, type Mask, type MaskGroup } from "@/core/entities/masks"
 import type { GpuTarget, Renderer, RenderOptions } from "@/core/render/types"
 import { finishUniforms, geometryKey, geometryUniforms, setTargets, tileUniforms } from "@/core/render/helpers"
 import { F16, U8 } from "@/core/render/constants"
@@ -31,6 +31,22 @@ export class WebGPURenderer extends WebGPUPasses implements Renderer {
   private lastCleanTarget: GpuTarget | null = null
 
   // ------------------------------------------------------------------ render
+
+  /**
+   * The group the selected mask belongs to (base or any component), when it can be drawn as an overlay.
+   * @param groups - The mask groups.
+   * @param overlayId - The selected mask's id.
+   * @returns The group, or undefined when there is none or it cannot render yet.
+   */
+  private renderableOverlayGroup(
+    groups: MaskGroup[],
+    overlayId: string | null | undefined
+  ): MaskGroup | undefined {
+    if (!overlayId) return undefined
+    const group = groups.find(g => g.base.id === overlayId || g.components.some(c => c.id === overlayId))
+    if (!group?.base.enabled) return undefined
+    return !group.base.kind.startsWith("ai-") || this.aiMaskTex.has(group.base.id) ? group : undefined
+  }
 
   /**
    * Renders to the bound canvas at its current size.
@@ -115,16 +131,9 @@ export class WebGPURenderer extends WebGPUPasses implements Renderer {
     this.lastCleanTarget = spare
 
     // Overlay tints the combined coverage of the group the selected mask is in.
-    const overlayId = opts.maskOverlayId
-    const overlayGroup = overlayId
-      ? groups.find(g => g.base.id === overlayId || g.components.some(c => c.id === overlayId))
-      : undefined
-    const overlayRenderable =
-      !!overlayGroup &&
-      overlayGroup.base.enabled &&
-      (!overlayGroup.base.kind.startsWith("ai-") || this.aiMaskTex.has(overlayGroup.base.id))
+    const overlayGroup = this.renderableOverlayGroup(groups, opts.maskOverlayId)
 
-    if (overlayGroup && overlayRenderable) {
+    if (overlayGroup) {
       const canvasView = this.context.getCurrentTexture().createView()
       const coverage = this.buildGroupCoverage(encoder, overlayGroup)
       this.drawPass(

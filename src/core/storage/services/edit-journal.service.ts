@@ -9,7 +9,12 @@ import type { JournalEntry } from "../types"
 const store: UseStore = createStore("rona-journal", "entries")
 
 /** This page load. Its lock is held until the page is gone, which is how other tabs know whether it still lives. */
-const tab = [Date.now(), Math.random()].map(n => n.toString(36).replace("0.", "")).join("-")
+const tab = [
+  Date.now(),
+  Math.random() // NOSONAR: a tab id, not a secret: it only has to differ between tabs
+]
+  .map(n => n.toString(36).replace("0.", ""))
+  .join("-")
 /**
  * The lock a living tab holds.
  * @param id - The tab.

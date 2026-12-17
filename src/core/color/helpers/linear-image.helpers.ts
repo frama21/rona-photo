@@ -160,7 +160,10 @@ export function buildLinearImage(
   const sx = width / ow
   const sy = height / oh
   const acc = new Float32Array(ow * oh * 3)
-  for (const _ of areaAverageRows(at, width, height, ow, oh, acc)) void _
+  const rows = areaAverageRows(at, width, height, ow, oh, acc)
+  while (!rows.next().done) {
+    // Run it straight through: each row's sums land in `acc`.
+  }
   const norm = 1 / (sx * sy)
   for (let p = 0; p < ow * oh; p++) {
     data[p * 4] = toHalf(acc[p * 3] * norm)
@@ -206,10 +209,8 @@ export async function buildLinearImageAsync(
   const at = (p: number, ch: number): number => lut[src[p * colors + (colors === 3 ? ch : 0)]]
   const tick = createSlicer()
   const acc = new Float32Array(ow * oh * 3)
-  for (const _ of areaAverageRows(at, width, height, ow, oh, acc)) {
-    void _
-    await tick()
-  }
+  const rows = areaAverageRows(at, width, height, ow, oh, acc)
+  while (!rows.next().done) await tick()
   const norm = 1 / ((width / ow) * (height / oh))
   for (let p = 0; p < ow * oh; p++) {
     data[p * 4] = toHalf(acc[p * 3] * norm)

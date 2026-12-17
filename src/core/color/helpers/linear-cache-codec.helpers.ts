@@ -134,40 +134,80 @@ export async function decodeLinearCache(buffer: ArrayBuffer): Promise<LinearImag
     const bytes = new Uint8Array(buffer)
     const v2 = readMagic(bytes, LINEAR_CACHE_MAGIC_V2)
     if (!v2 && !readMagic(bytes, LINEAR_CACHE_MAGIC)) return null
-    const magic = v2 ? LINEAR_CACHE_MAGIC_V2.length : LINEAR_CACHE_MAGIC.length
-    if (bytes.length < magic + 4) return null
-    const headerLen = new DataView(buffer, magic, 4).getUint32(0, true)
-    if (headerLen > MAX_LINEAR_HEADER_BYTES || magic + 4 + headerLen > bytes.length) return null
-    const header: unknown = JSON.parse(new TextDecoder().decode(bytes.subarray(magic + 4, magic + 4 + headerLen)))
-    if (!header || typeof header !== "object") return null
-    const { width, height, color, source, fullW, fullH } = header as Record<string, unknown>
-    if (typeof width !== "number" || typeof height !== "number" || !linearSizeOk(width, height)) return null
-    const sane = readCacheColor(color)
-    if (!sane) return null
-    const end = magic + 4 + headerLen
+    const head = readCacheHeader(bytes, (v2 ? LINEAR_CACHE_MAGIC_V2 : LINEAR_CACHE_MAGIC).length)
+    if (!head) return null
+    const { width, height, color, end, meta } = head
     const n = width * height
-    let data: Uint16Array
-    if (v2) {
-      const raw = await pipeBytes(bytes.slice(end), new DecompressionStream("deflate"), n * 6)
-      if (raw?.length !== n * 6) return null
-      data = await unshuffleHalfRgb(raw, n)
-    } else {
-      // Pad so the pixel data starts 2-byte aligned (a Uint16Array view needs it).
-      const start = end + (end % 2)
-      if (bytes.length - start < n * 8) return null
-      data = new Uint16Array(buffer.slice(start, start + n * 8))
-    }
-    const out: LinearImage = { kind: "linear", width, height, data, color: sane }
-    if (v2) {
-      if (source === "ahd" || source === "half") out.source = source
-      if (typeof fullW === "number" && typeof fullH === "number" && linearSizeOk(fullW, fullH)) {
-        out.fullW = fullW
-        out.fullH = fullH
-      }
-    }
+    const data = v2 ? await readShuffledPixels(bytes, end, n) : readRawPixels(buffer, end, n)
+    if (!data) return null
+    const out: LinearImage = { kind: "linear", width, height, data, color }
+    if (v2) applyCacheMeta(out, meta)
     return out
   } catch {
     return null
+  }
+}
+
+/**
+ * Reads and checks the JSON header that follows the magic.
+ * @param bytes - The file's bytes.
+ * @param magic - Length of the magic string.
+ * @returns The checked size and colour, where the pixels start and the raw header fields, or null.
+ */
+function readCacheHeader(
+  bytes: Uint8Array,
+  magic: number
+): { width: number; height: number; color: RawColor; end: number; meta: Record<string, unknown> } | null {
+  if (bytes.length < magic + 4) return null
+  const headerLen = new DataView(bytes.buffer, magic, 4).getUint32(0, true)
+  if (headerLen > MAX_LINEAR_HEADER_BYTES || magic + 4 + headerLen > bytes.length) return null
+  const header: unknown = JSON.parse(new TextDecoder().decode(bytes.subarray(magic + 4, magic + 4 + headerLen)))
+  if (!header || typeof header !== "object") return null
+  const meta = header as Record<string, unknown>
+  const { width, height } = meta
+  if (typeof width !== "number" || typeof height !== "number" || !linearSizeOk(width, height)) return null
+  const color = readCacheColor(meta.color)
+  if (!color) return null
+  return { width, height, color, end: magic + 4 + headerLen, meta }
+}
+
+/**
+ * The pixels of a v2 body: inflated (bounded) and un-shuffled.
+ * @param bytes - The file's bytes.
+ * @param end - Where the body starts.
+ * @param n - Pixel count.
+ * @returns Half-float RGBA bits, or null when the body is not exactly `n * 6` bytes.
+ */
+async function readShuffledPixels(bytes: Uint8Array, end: number, n: number): Promise<Uint16Array | null> {
+  const raw = await pipeBytes(bytes.slice(end), new DecompressionStream("deflate"), n * 6)
+  return raw?.length === n * 6 ? unshuffleHalfRgb(raw, n) : null
+}
+
+/**
+ * The pixels of a v1 body: raw RGBA half floats.
+ * @param buffer - The file.
+ * @param end - Where the body starts.
+ * @param n - Pixel count.
+ * @returns Half-float RGBA bits, or null when the body is too short.
+ */
+function readRawPixels(buffer: ArrayBuffer, end: number, n: number): Uint16Array | null {
+  // Pad so the pixel data starts 2-byte aligned (a Uint16Array view needs it).
+  const start = end + (end % 2)
+  if (buffer.byteLength - start < n * 8) return null
+  return new Uint16Array(buffer.slice(start, start + n * 8))
+}
+
+/**
+ * Copies the optional v2 header fields (`source`, sensor size) that pass their checks onto the image.
+ * @param out - The image being rebuilt.
+ * @param meta - The raw header fields.
+ */
+function applyCacheMeta(out: LinearImage, meta: Record<string, unknown>): void {
+  const { source, fullW, fullH } = meta
+  if (source === "ahd" || source === "half") out.source = source
+  if (typeof fullW === "number" && typeof fullH === "number" && linearSizeOk(fullW, fullH)) {
+    out.fullW = fullW
+    out.fullH = fullH
   }
 }
 

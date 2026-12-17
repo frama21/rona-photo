@@ -78,7 +78,10 @@ export function diffEdits(
     now.images.forEach((img, i) => {
       const old = before(i)
       if (old === img) return
-      if (!old) return void change.added.push(img)
+      if (!old) {
+        change.added.push(img)
+        return
+      }
       const fields = changedFields(old, img)
       if (!drags && fields.every(k => DRAG.has(k))) dragged.set(img.id, old)
       else if (fields.length > 0) change.photos.push(photoChange(old, img, fields))

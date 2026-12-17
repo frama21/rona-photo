@@ -53,8 +53,8 @@ export function keepPhotoMatch(next: EditSettings, own: EditSettings): EditSetti
   if (match)
     next.cameraProfile = { ...next.cameraProfile, match: readPhotoMatch(match) } // a copy, also of a draft
   else if (next.cameraProfile.match) {
-    const { match: _foreign, ...profile } = next.cameraProfile
-    void _foreign
+    const profile = { ...next.cameraProfile }
+    delete profile.match
     next.cameraProfile = profile
   }
   return next

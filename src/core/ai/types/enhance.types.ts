@@ -1,3 +1,4 @@
+import type { ThumbnailResult } from "@/core/codecs/decode/types"
 import type { EnhancementType, ImageRecord } from "@/core/entities/image-record"
 
 export type EnhanceMode = "duplicate" | "replace"
@@ -27,7 +28,21 @@ export interface EnhanceResult {
 }
 
 /** What the engine reports for one photo: `gone` means its owner no longer has it. */
-export type EnhanceOutcome = Omit<EnhanceResult, "error"> & { error?: EnhanceResult["error"] | "gone" }
+export type EnhanceOutcome = Omit<EnhanceResult, "error"> & {
+  error?: NonNullable<EnhanceResult["error"]> | "gone"
+}
+
+/** An enhanced result, ready to be stored. */
+export interface BakedOutput {
+  /** The best-effort DNG. */
+  dng: Blob
+  /** The encoded thumbnails and editor preview. */
+  thumbs: ThumbnailResult[]
+  /** Perceptual hash of the enhanced pixels. */
+  phash: string
+  width: number
+  height: number
+}
 
 export interface BatchEnhanceResult {
   /** Ids of the images produced/updated (new ids for duplicate, same for replace). */

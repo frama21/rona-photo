@@ -13,3 +13,6 @@ export interface ReconcileResult {
   /** Records whose file is gone: kept, flagged missing. */
   missing: number
 }
+
+/** The counts of the summary: everything of a `ReconcileResult` but the files to import. */
+export type ReconcileCounts = Omit<ReconcileResult, "toImport">

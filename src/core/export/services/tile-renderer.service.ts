@@ -234,7 +234,7 @@ class CpuTileRenderer implements TileRenderer {
 export async function createTileRenderer(
   backend: ExportBackend,
   setup: TileRendererSetup,
-  detail: TileDetail = { outputSharpen: 0 }
+  detail?: TileDetail
 ): Promise<TileRenderer | null> {
   if (backend === "cpu") return new CpuTileRenderer(setup)
   const canvas = new OffscreenCanvas(1, 1)
@@ -245,5 +245,5 @@ export async function createTileRenderer(
   }
   renderer.setLUT(setup.lut)
   for (const { id, bitmap } of setup.aiMaskBitmaps) renderer.setMaskBitmap(id, bitmap)
-  return new GpuTileRenderer(renderer, canvas, setup, detail)
+  return new GpuTileRenderer(renderer, canvas, setup, detail ?? { outputSharpen: 0 })
 }

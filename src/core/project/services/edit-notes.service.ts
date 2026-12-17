@@ -26,7 +26,7 @@ export function createEditNotes() {
      * @param drags - Also note a slider that is still being dragged.
      */
     note(c: ProjectState, drags = false): void {
-      if (noted && noted.projectId === c.projectId && c.projectId && !c.readOnly) {
+      if (c.projectId && noted?.projectId === c.projectId && !c.readOnly) {
         const { change, dragged } = diffEdits(noted, c, drags)
         if (change) journalEdit(c.projectId, change)
         if (dragged.size > 0) {

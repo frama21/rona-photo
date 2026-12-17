@@ -44,8 +44,8 @@ export function isPanelModified(settings: EditSettings, panel: PanelKey): boolea
  */
 function withoutPhotoMatch(settings: EditSettings): EditSettings {
   if (!settings.cameraProfile.match) return settings
-  const { match: _match, ...profile } = settings.cameraProfile
-  void _match
+  const profile = { ...settings.cameraProfile }
+  delete profile.match
   return { ...settings, cameraProfile: profile }
 }
 

@@ -5,7 +5,7 @@
 export class IdbWriteError extends Error {
   readonly code = "idb-write-failed"
   readonly reason: string
-  static describe = (reason: string): string => (reason ? `idb-write-failed: ${reason}` : "idb-write-failed")
+  static describe = (reason: string): string => (reason ? `idb-write-failed: ${reason}` : "idb-write-failed") // NOSONAR: the app replaces it to word the error
 
   constructor(reason: string) {
     super(IdbWriteError.describe(reason))

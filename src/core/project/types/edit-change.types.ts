@@ -54,3 +54,17 @@ export interface Trail {
   seen: Set<string | undefined>
   now: unknown
 }
+
+/** What a journal says about a database: the trail of each changed field, and which photos came and went. */
+export interface JournalSummary {
+  /** The trails of each photo's fields, by photo id. */
+  fields: Map<string, Map<string, Trail>>
+  /** The Develop edits of each photo, oldest first. */
+  develops: Map<string, DevelopChange[]>
+  /** Photos added, by id. */
+  added: Map<string, ImageRecord>
+  /** Photos removed: the edit mark each had then, by id. */
+  removed: Map<string, string>
+  /** The trails of the project parts. */
+  parts: Map<string, Trail>
+}

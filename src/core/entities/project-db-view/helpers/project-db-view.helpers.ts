@@ -61,29 +61,46 @@ function nata(d: Obj): ProjectDbResult {
 }
 
 /**
+ * One photo of a RONA database as a neutral file entry.
+ * @param i - The image entry.
+ * @returns The file, or null when it has no usable path.
+ */
+function ronaFile(i: unknown): ViewFile | null {
+  if (!isObj(i) || !str(i.relativePath)) return null
+  const f: ViewFile = { path: i.relativePath }
+  if (typeof i.rating === "number" && i.rating >= 1 && i.rating <= 5 && Number.isInteger(i.rating))
+    f.rating = i.rating as 1
+  if (str(i.colorLabel) && DB_LABELS.includes(i.colorLabel as DbLabel)) f.colorLabel = i.colorLabel as DbLabel
+  if (i.flag === "pick" || i.flag === "reject") f.flag = i.flag
+  if (Array.isArray(i.keywords) && i.keywords.some(str)) f.keywords = i.keywords.filter(str)
+  if (i.missing === true) f.missing = true
+  return f
+}
+
+/**
+ * The schema version of a RONA database (1 when it has none or a bad one).
+ * @param d - The parsed JSON object.
+ * @returns A whole number of at least 1.
+ */
+function ronaSchemaVersion(d: Obj): number {
+  const v = d.schemaVersion
+  return typeof v === "number" && Number.isInteger(v) && v >= 1 ? v : 1
+}
+
+/**
  * Reads a RONA database.
  * @param d - The parsed JSON object.
  * @returns The status and view.
  */
 function rona(d: Obj): ProjectDbResult {
-  const sv =
-    typeof d.schemaVersion === "number" && Number.isInteger(d.schemaVersion) && d.schemaVersion >= 1
-      ? d.schemaVersion
-      : 1
+  const sv = ronaSchemaVersion(d)
   const newer = sv > KNOWN_DB_VERSION.rona
   if (!str(d.version) || !Array.isArray(d.images) || !isObj(d.settings))
     return newer ? { status: "readonly" } : corrupt()
   const files: ViewFile[] = []
   for (const i of d.images) {
-    if (!isObj(i) || !str(i.relativePath)) continue
-    const f: ViewFile = { path: i.relativePath }
-    if (typeof i.rating === "number" && i.rating >= 1 && i.rating <= 5 && Number.isInteger(i.rating))
-      f.rating = i.rating as 1
-    if (str(i.colorLabel) && DB_LABELS.includes(i.colorLabel as DbLabel)) f.colorLabel = i.colorLabel as DbLabel
-    if (i.flag === "pick" || i.flag === "reject") f.flag = i.flag
-    if (Array.isArray(i.keywords) && i.keywords.some(str)) f.keywords = i.keywords.filter(str)
-    if (i.missing === true) f.missing = true
-    files.push(f)
+    const f = ronaFile(i)
+    if (f) files.push(f)
   }
   const view: ProjectDbView = { app: "rona", version: String(sv), folders: [], files }
   if (str(d.name)) view.name = d.name
@@ -120,7 +137,8 @@ export function readProjectDb(app: DbApp, text: string): ProjectDbResult {
   try {
     const d: unknown = JSON.parse(text)
     if (!isObj(d)) return corrupt()
-    return app === "nata" ? nata(d) : app === "rona" ? rona(d) : kala(d)
+    if (app === "nata") return nata(d)
+    return app === "rona" ? rona(d) : kala(d)
   } catch {
     return corrupt()
   }

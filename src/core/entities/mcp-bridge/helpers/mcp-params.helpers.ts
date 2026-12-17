@@ -66,7 +66,8 @@ function strings(p: Record<string, unknown>, key: string, max: number, maxLen: n
  */
 function flag(p: Record<string, unknown>, key: string): boolean | string {
   const v = p[key]
-  return v === undefined ? false : typeof v === "boolean" ? v : `${key} must be true or false`
+  if (v === undefined) return false
+  return typeof v === "boolean" ? v : `${key} must be true or false`
 }
 
 /**

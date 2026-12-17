@@ -68,7 +68,7 @@ async function readJSONFile<T>(segments: string[], fileName: string): Promise<T 
 async function writeProjectDBFile(projectId: string, data: unknown): Promise<boolean> {
   if (storageBackend() === "opfs") return opfs.atomicWriteJSON([projectId], PROJECT_DB_FILENAME, data)
   await idbFiles.write(idbKey([projectId], PROJECT_DB_FILENAME), JSON.stringify(data))
-  await idbKV.set(DB_VERSION_KEY + projectId, `${Date.now()}:${Math.random()}`) // no modified time to go by here
+  await idbKV.set(DB_VERSION_KEY + projectId, `${Date.now()}:${Math.random()}`) // NOSONAR: a change token, not a secret; no modified time to go by here
   return true // one IndexedDB put replaces the value whole or not at all
 }
 

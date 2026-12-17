@@ -36,7 +36,7 @@ function at(root: Record<string, unknown>, keys: readonly string[], fn: (v: numb
     if (!node || typeof node !== "object") return
     node = (node as Record<string, unknown>)[keys[i]]
   }
-  const leaf = keys[keys.length - 1]
+  const leaf = keys.at(-1)!
   if (node && typeof node === "object" && typeof (node as Record<string, unknown>)[leaf] === "number")
     (node as Record<string, number>)[leaf] = fn((node as Record<string, number>)[leaf])
 }

@@ -3,7 +3,7 @@
  * from `images[]`; on every save, rating/label/flag/keywords/collections go to the catalog as well as `images[]`.
  * A readonly or corrupt catalog is never written. Failing to write the catalog never fails the main save.
  */
-import { fingerprint, type CatalogStatus } from "@/core/entities/catalog"
+import { fingerprint, type Catalog, type CatalogStatus } from "@/core/entities/catalog"
 import type { ImageRecord } from "@/core/entities/image-record"
 import type { Collection } from "@/core/entities/project-db"
 import { serialQueue } from "@/core/helpers"
@@ -26,6 +26,72 @@ import type { CatalogHost, CatalogWrite, CollectionBase, FileInfo, SyncState } f
  */
 const baseOf = (collections: readonly Collection[]) =>
   new Map<string, CollectionBase>(collections.map(k => [k.id, { name: k.name, imageIds: [...k.imageIds] }]))
+
+/**
+ * Ids of the collections whose copy handed to a sync is older than the project's now (edited while the save waited).
+ * @param collections - The collections handed to the sync.
+ * @param live - The collections of the open project now.
+ * @returns The ids to leave alone this time.
+ */
+function outdatedCollections(collections: readonly Collection[], live: readonly Collection[]): Set<string> {
+  return new Set(
+    collections
+      .filter(k => {
+        const now = live.find(x => x.id === k.id)
+        return now !== undefined && collectionSignature(now) !== collectionSignature(k)
+      })
+      .map(k => k.id)
+  )
+}
+
+/**
+ * Whether a photo gets a new catalog entry now: it has none, is not missing, and its data changed or it is in a
+ * collection (its membership needs an entry).
+ * @param img - The photo.
+ * @param have - Relative paths the catalog lists.
+ * @param inCollection - Ids of photos that sit in a collection.
+ * @param changed - Whether an id's data changed since the last sync.
+ * @returns True when it needs a fingerprint.
+ */
+function needsEntry(
+  img: ImageRecord,
+  have: ReadonlySet<string>,
+  inCollection: ReadonlySet<string>,
+  changed: (id: string) => boolean
+): boolean {
+  if (img.enhanced || img.missing || have.has(img.relativePath)) return false
+  return inCollection.has(img.id) || (changed(img.id) && hasSharedData(img))
+}
+
+/**
+ * The fingerprint data of the photos that need a new catalog entry (only those: it reads three samples of each file).
+ * @param handle - The project folder.
+ * @param opfs - An OPFS project keeps its photos under `originals/`; the catalog path stays the project-relative one.
+ * @param data - The photos and collections.
+ * @param catalog - The catalog as read, if there is one.
+ * @param changed - Whether an id's data changed since the last sync.
+ * @returns Size, time and fingerprint by relative path.
+ */
+async function fingerprintsOf(
+  handle: FileSystemDirectoryHandle,
+  opfs: boolean,
+  data: { images: ImageRecord[]; collections: Collection[] },
+  catalog: Catalog | null,
+  changed: (id: string) => boolean
+): Promise<Map<string, FileInfo>> {
+  const have = new Set(Object.values(catalog?.files ?? {}).map(f => f.path))
+  const inCollection = new Set(data.collections.flatMap(k => k.imageIds))
+  const info = new Map<string, FileInfo>()
+  for (const img of data.images) {
+    if (!needsEntry(img, have, inCollection, changed)) continue
+    const file =
+      (await getFileFromPath(handle, img.relativePath)) ??
+      (opfs ? await getFileFromPath(handle, "originals/" + img.relativePath) : null)
+    if (file)
+      info.set(img.relativePath, { size: file.size, mtime: file.lastModified, fp: await fingerprint(file) })
+  }
+  return info
+}
 
 /**
  * Creates the catalog sync of one tab.
@@ -118,6 +184,121 @@ export function createCatalogSync(host: CatalogHost) {
   }
 
   /**
+   * Takes what another app changed in the catalog into the project (when it is the open one) and into the data this
+   * sync goes on with.
+   * @param catalog - The catalog as read.
+   * @param state - The project's sync state.
+   * @param images - The photos.
+   * @param collections - The collections.
+   * @param keep - Collections to leave alone this time.
+   * @param isOpen - Whether the project is still the one in the store.
+   * @returns The photos and collections with the catalog's changes.
+   */
+  function adoptCatalog(
+    catalog: Catalog,
+    state: SyncState,
+    images: ImageRecord[],
+    collections: Collection[],
+    keep: ReadonlySet<string>,
+    isOpen: () => boolean
+  ): { images: ImageRecord[]; collections: Collection[] } {
+    const adoption = adoptFromCatalog(catalog, images, collections, state.last, state.known, state.base, keep)
+    const removed = new Set(adoption.removed)
+    if (adoption.images.size + adoption.collections.size + adoption.added.length + removed.size === 0)
+      return { images, collections }
+    // A project that was just left takes these from the catalog when it opens again.
+    if (isOpen()) host.adopt(adoption)
+    return {
+      images: images.map(i => (adoption.images.has(i.id) ? { ...i, ...adoption.images.get(i.id) } : i)),
+      collections: [
+        ...collections.filter(k => !removed.has(k.id)).map(k => adoption.collections.get(k.id) ?? k),
+        ...adoption.added
+      ]
+    }
+  }
+
+  /**
+   * Remembers what is now in the catalog, after a write or when there was nothing to write.
+   * @param state - The project's sync state.
+   * @param sigs - The photo and collection signatures that were synced.
+   * @param collections - The collections that were synced.
+   * @param written - Ids of the collections the catalog holds now.
+   * @param keep - Collections that were left alone this time.
+   * @param isOpen - Whether the project is still the one in the store.
+   */
+  function remember(
+    state: SyncState,
+    sigs: Map<string, string>,
+    collections: Collection[],
+    written: ReadonlySet<string>,
+    keep: ReadonlySet<string>,
+    isOpen: () => boolean
+  ): void {
+    state.last = sigs
+    state.known = new Set(collections.map(k => k.id))
+    const synced = collections.filter(k => written.has(k.id) && !keep.has(k.id))
+    for (const [id, b] of baseOf(synced)) state.base.set(id, b)
+    // What is now in the catalog is remembered, so a later delete by another app is told from a new collection;
+    // a collection created while this sync ran is not in it yet and stays unflagged.
+    const flag = new Set(synced.map(k => k.id))
+    if (isOpen() && host.current().collections.some(k => flag.has(k.id) && !k.catalogSynced)) host.markSynced(flag)
+  }
+
+  /**
+   * Mirrors the (adopted) photos and collections into the catalog and remembers the outcome.
+   * @param state - The project's sync state.
+   * @param handle - The project folder.
+   * @param data - The photos and collections to mirror.
+   * @param catalog - The catalog as read, if there is one.
+   * @param keep - Collections to leave alone this time.
+   * @param isOpen - Whether the project is still the one in the store.
+   * @returns What happened to the catalog.
+   */
+  async function mirrorOnce(
+    state: SyncState,
+    handle: FileSystemDirectoryHandle,
+    data: { images: ImageRecord[]; collections: Collection[] },
+    catalog: Catalog | null,
+    keep: ReadonlySet<string>,
+    isOpen: () => boolean
+  ): Promise<CatalogWrite> {
+    const { images, collections } = data
+    const sigs = new Map<string, string>([
+      ...images.map(i => [i.id, sharedSignature(i)] as const),
+      ...collections.map(k => [k.id, collectionSignature(k)] as const)
+    ])
+    /**
+     * Whether an id's data changed since the last sync.
+     * @param id - A photo or collection id.
+     * @returns True when changed.
+     */
+    const changed = (id: string) => sigs.get(id) !== state.last.get(id)
+    const info = await fingerprintsOf(handle, state.opfs, data, catalog, changed)
+    let written = new Set<string>()
+    const result = await updateCatalog(
+      handle,
+      c => {
+        const dirty = mirrorToCatalog(c, {
+          images,
+          collections,
+          changed,
+          info,
+          newId: host.newId,
+          known: state.known,
+          base: state.base,
+          keep
+        })
+        written = new Set(c.collections.map(k => k.id))
+        return dirty
+      },
+      host.writer
+    )
+    if ((result === "readonly" || result === "corrupt") && isOpen()) host.setStatus(result)
+    if (result === "written" || result === "unchanged") remember(state, sigs, collections, written, keep, isOpen)
+    return result
+  }
+
+  /**
    * One sync (see `syncCatalog`).
    * @param state - The project's sync state.
    * @param handle - The project folder.
@@ -138,15 +319,7 @@ export function createCatalogSync(host: CatalogHost) {
     const isOpen = () => open === state && (!state.id || host.current().projectId === state.id)
     try {
       // Outdated copies: the project's collection differs from the one handed to this sync.
-      const live = isOpen() ? host.current().collections : collections
-      const keep = new Set(
-        collections
-          .filter(k => {
-            const now = live.find(x => x.id === k.id)
-            return now !== undefined && collectionSignature(now) !== collectionSignature(k)
-          })
-          .map(k => k.id)
-      )
+      const keep = outdatedCollections(collections, isOpen() ? host.current().collections : collections)
       const read = await readCatalog(handle)
       if (read.status === "readonly" || read.status === "corrupt") {
         if (isOpen()) host.setStatus(read.status)
@@ -156,85 +329,10 @@ export function createCatalogSync(host: CatalogHost) {
       if (read.status === "valid" && host.current().catalogStatus !== "valid" && isOpen()) host.setStatus("valid")
       if (read.catalog?.writer.app === host.writer.app) state.seen = read.catalog.revision
       // Catalog first: what RONA has not changed follows the catalog, so defaults never overwrite another app's data.
-      if (read.catalog) {
-        const adoption = adoptFromCatalog(
-          read.catalog,
-          images,
-          collections,
-          state.last,
-          state.known,
-          state.base,
-          keep
-        )
-        const removed = new Set(adoption.removed)
-        if (adoption.images.size + adoption.collections.size + adoption.added.length + removed.size > 0) {
-          // A project that was just left takes these from the catalog when it opens again.
-          if (isOpen()) host.adopt(adoption)
-          images = images.map(i => (adoption.images.has(i.id) ? { ...i, ...adoption.images.get(i.id) } : i))
-          collections = [
-            ...collections.filter(k => !removed.has(k.id)).map(k => adoption.collections.get(k.id) ?? k),
-            ...adoption.added
-          ]
-        }
-      }
-      const sigs = new Map<string, string>([
-        ...images.map(i => [i.id, sharedSignature(i)] as const),
-        ...collections.map(k => [k.id, collectionSignature(k)] as const)
-      ])
-      /**
-       * Whether an id's data changed since the last sync.
-       * @param id - A photo or collection id.
-       * @returns True when changed.
-       */
-      const changed = (id: string) => sigs.get(id) !== state.last.get(id)
-      // Photos that need a new entry get their fingerprint now (only those: it reads three samples of each file).
-      const have = new Set(Object.values(read.catalog?.files ?? {}).map(f => f.path))
-      const inCollection = new Set(collections.flatMap(k => k.imageIds))
-      const info = new Map<string, FileInfo>()
-      for (const img of images) {
-        if (img.enhanced || img.missing || have.has(img.relativePath)) continue
-        // A photo joins the catalog when its data changed or when it is in a collection (its membership needs an entry).
-        if (!inCollection.has(img.id) && (!changed(img.id) || !hasSharedData(img))) continue
-        // An OPFS project keeps its photos under `originals/`, the catalog path stays the project-relative one.
-        const file =
-          (await getFileFromPath(handle, img.relativePath)) ??
-          (state.opfs ? await getFileFromPath(handle, "originals/" + img.relativePath) : null)
-        if (file)
-          info.set(img.relativePath, { size: file.size, mtime: file.lastModified, fp: await fingerprint(file) })
-      }
-      let written = new Set<string>()
-      const result = await updateCatalog(
-        handle,
-        c => {
-          const dirty = mirrorToCatalog(
-            c,
-            images,
-            collections,
-            changed,
-            info,
-            host.newId,
-            state.known,
-            state.base,
-            keep
-          )
-          written = new Set(c.collections.map(k => k.id))
-          return dirty
-        },
-        host.writer
-      )
-      if ((result === "readonly" || result === "corrupt") && isOpen()) host.setStatus(result)
-      if (result === "written" || result === "unchanged") {
-        state.last = sigs
-        state.known = new Set(collections.map(k => k.id))
-        const synced = collections.filter(k => written.has(k.id) && !keep.has(k.id))
-        for (const [id, b] of baseOf(synced)) state.base.set(id, b)
-        // What is now in the catalog is remembered, so a later delete by another app is told from a new collection;
-        // a collection created while this sync ran is not in it yet and stays unflagged.
-        const flag = new Set(synced.map(k => k.id))
-        if (isOpen() && host.current().collections.some(k => flag.has(k.id) && !k.catalogSynced))
-          host.markSynced(flag)
-      }
-      return result
+      const data = read.catalog
+        ? adoptCatalog(read.catalog, state, images, collections, keep, isOpen)
+        : { images, collections }
+      return await mirrorOnce(state, handle, data, read.catalog, keep, isOpen)
     } catch (err) {
       console.warn("[Catalog] could not update the catalog:", err)
       return "failed"
@@ -268,7 +366,7 @@ export function createCatalogSync(host: CatalogHost) {
   async function refreshCatalog(): Promise<string | null> {
     const state = open
     const { projectId, images, collections, readOnly } = host.current()
-    if (!state || state.id !== projectId || readOnly) return null
+    if (state?.id !== projectId || readOnly) return null
     let by: string | null = null
     try {
       const read = await readCatalog(state.root)

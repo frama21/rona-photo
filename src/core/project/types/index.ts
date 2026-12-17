@@ -8,9 +8,19 @@ export type {
   CatalogWrite,
   CollectionBase,
   FileInfo,
+  MirrorInput,
   SyncState
 } from "./catalog-file.types"
-export type { DevelopChange, EditChange, PhotoChange, ProjectState, Replay, Trail, Was } from "./edit-change.types"
+export type {
+  DevelopChange,
+  EditChange,
+  JournalSummary,
+  PhotoChange,
+  ProjectState,
+  Replay,
+  Trail,
+  Was
+} from "./edit-change.types"
 export type { CatalogMirror, DbWatch, SaverHost } from "./project-save.types"
 export type {
   ImportRun,
@@ -20,4 +30,4 @@ export type {
   Processed,
   SidecarRules
 } from "./import.types"
-export type { ReconcileResult } from "./reconcile.types"
+export type { ReconcileCounts, ReconcileResult } from "./reconcile.types"

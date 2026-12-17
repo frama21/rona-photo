@@ -6,6 +6,7 @@ export type { Stats } from "./auto-enhance.types"
 export type { CachedCopy, ModelEntry } from "./model-manifest.types"
 export type { OperationReporter } from "./operation-reporter.types"
 export type {
+  BakedOutput,
   BatchEnhanceResult,
   BatchRunOptions,
   EnhanceJob,

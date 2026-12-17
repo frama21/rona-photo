@@ -119,6 +119,38 @@ export class EditSourceLoader {
   }
 
   /**
+   * Opens a cold RAW from its import-time preview: it shows at once, view-only (ADR-0050); the half-size decode makes
+   * it editable and the full decode (the same load as any other, so it is joined, aborted and prioritised like it)
+   * follows.
+   * @param image - The photo.
+   * @param projectId - The open project.
+   * @param signal - Aborted when the open is superseded.
+   * @param checkedLinear - The caller already found no linear cache.
+   * @returns The opened source, null when the open was superseded, or undefined when there is no preview to show.
+   */
+  private async openColdRaw(
+    image: ImageRecord,
+    projectId: string,
+    signal: AbortSignal | undefined,
+    checkedLinear: boolean
+  ): Promise<OpenedSource | null | undefined> {
+    const preview = await readImportPreview(projectId, image)
+    if (signal?.aborted) {
+      preview?.close()
+      return null
+    }
+    if (!preview) return undefined
+    // A decode already running for this photo (a read-ahead) is the final one: it was promoted, and a half-size
+    // decode would only queue behind it, so the photo stays view-only until it lands.
+    const interim = this.inflight.has(image.id) ? Promise.resolve(null) : this.decodeInterim(image, signal)
+    const complete = join(this.inflight, image, signal, async (abort, priority) => {
+      await interim // one LibRaw at a time: the half-size result first, so the photo is editable sooner
+      return this.resolveSource(image, { signal: abort, priority }, checkedLinear)
+    }).catch(() => null)
+    return { linear: null, bitmap: preview, preview: true, interim, complete }
+  }
+
+  /**
    * What Develop needs to start editing a photo. A RAW whose linear source is cached (or read ahead) opens from that
    * alone — the GPU renders from it — and its 8-bit rendering, only needed by the CPU fallback and 8-bit tools, follows
    * in `complete`. Anything else resolves once decoded, with the bitmap already in hand. Abort the signal when the
@@ -150,24 +182,9 @@ export class EditSourceLoader {
       }
       checkedLinear = true
     }
-    // A cold RAW: the import-time preview shows at once, view-only (ADR-0050); the half-size decode makes it editable
-    // and the full decode (the same load as below, so it is joined, aborted and prioritised like any other) follows.
     if (hasLinearSource(image)) {
-      const preview = await readImportPreview(projectId, image)
-      if (signal?.aborted) {
-        preview?.close()
-        return null
-      }
-      if (preview) {
-        // A decode already running for this photo (a read-ahead) is the final one: it was promoted, and a half-size
-        // decode would only queue behind it, so the photo stays view-only until it lands.
-        const interim = this.inflight.has(image.id) ? Promise.resolve(null) : this.decodeInterim(image, signal)
-        const complete = join(this.inflight, image, signal, async (abort, priority) => {
-          await interim // one LibRaw at a time: the half-size result first, so the photo is editable sooner
-          return this.resolveSource(image, { signal: abort, priority }, checkedLinear)
-        }).catch(() => null)
-        return { linear: null, bitmap: preview, preview: true, interim, complete }
-      }
+      const cold = await this.openColdRaw(image, projectId, signal, checkedLinear)
+      if (cold !== undefined) return cold
     }
     const source = await join(this.inflight, image, signal, (abort, priority) =>
       this.resolveSource(image, { signal: abort, priority }, checkedLinear)

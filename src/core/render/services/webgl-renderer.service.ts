@@ -6,7 +6,12 @@
  */
 
 import { coverScale, halfToFloat, readPixelsAsync, reupload } from "../helpers"
-import { createDefaultEditSettings, keepPhotoMatch, type EditSettings } from "@/core/entities/edit-settings"
+import {
+  createDefaultEditSettings,
+  keepPhotoMatch,
+  type EditSettings,
+  type PhotoMatch
+} from "@/core/entities/edit-settings"
 import { groupMasks, type Mask, type MaskGroup } from "@/core/entities/masks"
 import type { PoolEntry, Renderer, RenderOptions, RenderSet, Target } from "@/core/render/types"
 import {
@@ -79,6 +84,40 @@ export class RonaRenderer extends WebGLPasses implements Renderer {
   }
 
   /**
+   * Re-uploads the source texture when the photo's colour match changed (a PV2 RAW only).
+   * @param gl - The GL context.
+   * @param tex - The source texture.
+   * @param match - The photo's colour match now.
+   */
+  private syncDisplayMatch(gl: WebGL2RenderingContext, tex: WebGLTexture, match: PhotoMatch | undefined): void {
+    if (!this.displayLinear || match === this.displayMatch) return
+    reupload(gl, tex, this.displayLinear, match)
+    this.sourceVersion++
+    this.displayMatch = match
+  }
+
+  /**
+   * Applies each enabled mask group to the image, ping-ponging between two targets.
+   * @param groups - The mask groups.
+   * @param first - The target that holds the adjusted image.
+   * @param second - The spare target.
+   * @returns The target that holds the result, and the spare one.
+   */
+  private passGroups(groups: MaskGroup[], first: Target, second: Target): [Target, Target] {
+    let current = first
+    let spare = second
+    for (const group of groups) {
+      if (!group.base.enabled) continue
+      // AI masks render once their bitmap has been registered (Phase 3)
+      if (group.base.kind.startsWith("ai-") && !this.aiMaskTex.has(group.base.id)) continue
+      const coverage = this.buildGroupCoverage(group)
+      this.passMaskApply(group.base, coverage, current, spare, false)
+      ;[current, spare] = [spare, current]
+    }
+    return [current, spare]
+  }
+
+  /**
    * Renders to the bound canvas at its current width/height.
    * @param settings - The develop settings.
    * @param masks - The photo's masks.
@@ -90,12 +129,7 @@ export class RonaRenderer extends WebGLPasses implements Renderer {
     const width = this.canvas.width
     const height = this.canvas.height
     if (width === 0 || height === 0) return
-    const match = settings.cameraProfile.match
-    if (this.displayLinear && match !== this.displayMatch) {
-      reupload(gl, this.sourceTex, this.displayLinear, match)
-      this.sourceVersion++
-      this.displayMatch = match
-    }
+    this.syncDisplayMatch(gl, this.sourceTex, settings.cameraProfile.match)
     this.tu = tileUniforms(opts.tile ?? null, width, height, true, this.sourceWidth, this.sourceHeight)
     this.detailScale = opts.detailScale ?? 1
     this.outputSharpen = opts.outputSharpen ?? 0
@@ -135,16 +169,7 @@ export class RonaRenderer extends WebGLPasses implements Renderer {
     // Per-group passes with ping-pong between t1 and t2: each group folds its
     // components' coverage together, then applies its base adjustments once.
     const groups = groupMasks(masks)
-    let current = t1
-    let spare = t2
-    for (const group of groups) {
-      if (!group.base.enabled) continue
-      // AI masks render once their bitmap has been registered (Phase 3)
-      if (group.base.kind.startsWith("ai-") && !this.aiMaskTex.has(group.base.id)) continue
-      const coverage = this.buildGroupCoverage(group)
-      this.passMaskApply(group.base, coverage, current, spare, false)
-      ;[current, spare] = [spare, current]
-    }
+    const [current, spare] = this.passGroups(groups, t1, t2)
 
     const blur = this.passBlur(current)
     const grainSeed = opts.grainSeed ?? 42

@@ -30,6 +30,26 @@ export interface Ambiguity {
   candidates: CatalogCandidate[]
 }
 
+/** What mirroring RONA's data into the catalog works from. */
+export interface MirrorInput {
+  /** The project's photos. */
+  images: ImageRecord[]
+  /** The project's collections. */
+  collections: Collection[]
+  /** Whether a photo's data changed since the last sync, by id. */
+  changed: (id: string) => boolean
+  /** Fingerprint data for photos that need a new entry, by relative path. */
+  info: ReadonlyMap<string, FileInfo>
+  /** Names a new entry. */
+  newId: () => string
+  /** Ids of collections RONA has seen in the catalog (only those can be deleted by RONA). */
+  known: ReadonlySet<string>
+  /** Each collection as it was at the last sync. */
+  base?: ReadonlyMap<string, CollectionBase>
+  /** Collection ids to leave alone this time (RONA's copy is older than the project's). */
+  keep?: ReadonlySet<string>
+}
+
 /** What the catalog changes in the project before a sync: photos and collections to patch, add, or remove. */
 export interface Adoption {
   images: Map<string, Partial<Pick<ImageRecord, "rating" | "colorLabel" | "flag" | "keywords" | "source">>>

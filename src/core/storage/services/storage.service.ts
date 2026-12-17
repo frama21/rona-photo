@@ -6,10 +6,10 @@
 import { assetStorage } from "./asset-storage.service"
 import { idbKV } from "./idb-client.service"
 import { projectDbStorage } from "./project-db-storage.service"
-import { requestPersistentStorage } from "./persistent-storage.service"
 import { initStorage, opfs, storageBackend } from "./storage-backend.service"
 
-export { initStorage, requestPersistentStorage, storageBackend }
+export { requestPersistentStorage } from "./persistent-storage.service"
+export { initStorage, storageBackend }
 
 export const storage = {
   /**

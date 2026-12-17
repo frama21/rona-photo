@@ -68,6 +68,58 @@ export function meanError(
 }
 
 /**
+ * Shrinks every vertex but the best halfway towards it (the last resort of a Nelder–Mead step).
+ * @param f - The objective.
+ * @param sim - The simplex, best vertex first; updated in place.
+ * @param fs - The objective at each vertex; updated in place.
+ */
+function shrinkSimplex(f: (x: Params) => number, sim: Params[], fs: number[]): void {
+  for (let i = 1; i < sim.length; i++) {
+    sim[i] = sim[0].map((v, j) => v + 0.5 * (sim[i][j] - v))
+    fs[i] = f(sim[i])
+  }
+}
+
+/**
+ * One Nelder–Mead step: replaces the worst vertex by a reflection, expansion or contraction, or shrinks the simplex.
+ * @param f - The objective.
+ * @param sim - The simplex sorted best first; updated in place.
+ * @param fs - The objective at each vertex; updated in place.
+ */
+function simplexStep(f: (x: Params) => number, sim: Params[], fs: number[]): void {
+  const n = sim.length - 1
+  const centre = sim[0].map((_, j) => sim.slice(0, n).reduce((a, s) => a + s[j], 0) / n)
+  /**
+   * A point on the line from the centre through the worst vertex.
+   * @param t - Distance along it (negative = mirrored through the centre).
+   * @returns The point.
+   */
+  const along = (t: number): Params => centre.map((v, j) => v + t * (sim[n][j] - v))
+  const xr = along(-1)
+  const fr = f(xr)
+  if (fr < fs[0]) {
+    const xe = along(-2)
+    const fe = f(xe)
+    sim[n] = fe < fr ? xe : xr
+    fs[n] = Math.min(fe, fr)
+    return
+  }
+  if (fr < fs[n - 1]) {
+    sim[n] = xr
+    fs[n] = fr
+    return
+  }
+  const xc = along(fr < fs[n] ? -0.5 : 0.5)
+  const fc = f(xc)
+  if (fc < Math.min(fr, fs[n])) {
+    sim[n] = xc
+    fs[n] = fc
+  } else {
+    shrinkSimplex(f, sim, fs)
+  }
+}
+
+/**
  * Nelder–Mead minimisation that yields to the event loop as it goes.
  * @param f - The objective.
  * @param x0 - The start.
@@ -83,43 +135,13 @@ export async function minimise(
   iterations: number,
   tick: () => Promise<void>
 ): Promise<Params> {
-  const n = x0.length
   let sim: Params[] = [x0, ...x0.map((_, i) => x0.map((v, j) => (j === i ? v + step[i] : v)))]
   let fs = sim.map(f)
   for (let it = 0; it < iterations; it++) {
     const order = fs.map((_, i) => i).sort((a, b) => fs[a] - fs[b])
     sim = order.map(i => sim[i])
     fs = order.map(i => fs[i])
-    const centre = sim[0].map((_, j) => sim.slice(0, n).reduce((a, s) => a + s[j], 0) / n)
-    /**
-     * A point on the line from the centre through the worst vertex.
-     * @param t - Distance along it (negative = mirrored through the centre).
-     * @returns The point.
-     */
-    const along = (t: number): Params => centre.map((v, j) => v + t * (sim[n][j] - v))
-    const xr = along(-1)
-    const fr = f(xr)
-    if (fr < fs[0]) {
-      const xe = along(-2)
-      const fe = f(xe)
-      sim[n] = fe < fr ? xe : xr
-      fs[n] = Math.min(fe, fr)
-    } else if (fr < fs[n - 1]) {
-      sim[n] = xr
-      fs[n] = fr
-    } else {
-      const xc = along(fr < fs[n] ? -0.5 : 0.5)
-      const fc = f(xc)
-      if (fc < Math.min(fr, fs[n])) {
-        sim[n] = xc
-        fs[n] = fc
-      } else {
-        for (let i = 1; i <= n; i++) {
-          sim[i] = sim[0].map((v, j) => v + 0.5 * (sim[i][j] - v))
-          fs[i] = f(sim[i])
-        }
-      }
-    }
+    simplexStep(f, sim, fs)
     await tick()
   }
   return sim[fs.indexOf(Math.min(...fs))]
