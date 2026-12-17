@@ -22,9 +22,10 @@ Nothing you did is lost or ends up on the wrong photo when two things happen at 
 ### Changed
 
 - **`bun test` replaces Vitest, `happy-dom` replaces jsdom, `bun check` replaces `tsc`.** The unit and integration tests
-  (2,486 of them, the same ones as before plus the MCP server's) run on `bun test --parallel` in about a minute instead of
-  two to four; the type check takes under a second. Coverage now comes from bun's `lcov` and the coverage baseline was
-  recomputed. Every package script runs on bun (`[run] bun = true`), not on a Node found by shebang.
+  run on `bun test --parallel` in about a minute instead of two; the type check takes under a second. Coverage now comes
+  from bun's `lcov`: every line outside the screens (the engine, stores, hooks, shared helpers and each feature's
+  logic) is covered by a test, which took 460 new tests (2,883 in all). Every package script runs on bun
+  (`[run] bun = true`), not on a Node found by shebang.
 - **`bun fmt` replaces Prettier.** Its options and ignore list moved from `.prettierrc` and `.prettierignore` into `bunfig.toml`; the
   formatting is the same.
 - **bun replaces pnpm** (`bun install`, `bun run <script>`); dependency versions are unchanged. The production image
