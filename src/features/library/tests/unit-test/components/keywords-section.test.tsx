@@ -33,7 +33,7 @@ afterEach(cleanup)
 describe("KeywordsSection — assigned keywords", () => {
   it("lists nothing while the photo has no keywords", () => {
     mount()
-    expect(screen.queryByRole("list", { name: "Keywords" }) === null).toBe(true)
+    expect(screen.queryByRole("list", { name: "Keywords" })).toBeNull()
   })
 
   it("shows each keyword by its last path segment and removes one from this photo only", () => {
@@ -80,7 +80,7 @@ describe("KeywordsSection — adding", () => {
     act(() => catalog().addKeywords(["b"], ["Travel/Bali", "Travel/Bangkok", "Food"]))
     tag("Travel/Bali")
     mount()
-    expect(screen.queryByRole("list", { name: "Keyword suggestions" }) === null).toBe(true)
+    expect(screen.queryByRole("list", { name: "Keyword suggestions" })).toBeNull()
     type("ba")
     const list = screen.getByRole("list", { name: "Keyword suggestions" })
     expect(
@@ -112,7 +112,7 @@ describe("KeywordsSection — keyword sets", () => {
     expect(name.value).toBe("Set 1")
     fireEvent.change(name, { target: { value: "Holiday" } })
     fireEvent.click(within(dialog).getByRole("button", { name: "OK" }))
-    await waitFor(() => expect(catalog().keywordSets.length).toBe(1))
+    await waitFor(() => expect(catalog().keywordSets).toHaveLength(1))
     expect(catalog().keywordSets[0]).toMatchObject({ name: "Holiday", keywords: ["Sky", "Travel/Bali"] })
     expect(screen.getByRole("button", { name: "Holiday" })).toBeInTheDocument()
     expect(screen.getByLabelText("Keywords in Holiday")).toBeInTheDocument()
@@ -124,7 +124,7 @@ describe("KeywordsSection — keyword sets", () => {
     fireEvent.click(saveButton())
     const dialog = await screen.findByRole("dialog")
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }))
-    await waitFor(() => expect(screen.queryByRole("dialog") === null).toBe(true))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
     expect(catalog().keywordSets).toEqual([])
   })
 
@@ -139,7 +139,7 @@ describe("KeywordsSection — keyword sets", () => {
       expect(screen.getByLabelText("Keywords in Trip")).toBeInTheDocument()
       fireEvent.click(button("Food"))
       expect(screen.getByLabelText("Keywords in Food")).toBeInTheDocument()
-      expect(screen.queryByLabelText("Keywords in Trip") === null).toBe(true)
+      expect(screen.queryByLabelText("Keywords in Trip")).toBeNull()
     })
 
     it("applies one keyword of the set, or all of them, to the photo", () => {
@@ -164,8 +164,8 @@ describe("KeywordsSection — keyword sets", () => {
       let dialog = await screen.findByRole("dialog")
       expect(within(dialog).getByRole("heading").textContent).toBe("Delete keyword set “Trip”?")
       fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }))
-      await waitFor(() => expect(screen.queryByRole("dialog") === null).toBe(true))
-      expect(catalog().keywordSets.length).toBe(2)
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+      expect(catalog().keywordSets).toHaveLength(2)
 
       fireEvent.click(button("Delete keyword set Trip"))
       dialog = await screen.findByRole("dialog")

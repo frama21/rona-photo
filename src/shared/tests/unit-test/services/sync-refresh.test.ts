@@ -83,4 +83,19 @@ describe("sync-refresh (Library thumbnails follow a batch sync, SRS-LIB sync)", 
       vi.useRealTimers()
     }
   })
+
+  it("marks a photo failed when rendering its thumbnail throws, and goes on", async () => {
+    const { useSyncRefreshStore } = await import("@/shared/services/processing/stores/sync-refresh.store")
+    const { emit } = await import("@/shared/events")
+    catalog.projectId = "p"
+    useSyncRefreshStore.setState({ status: {} })
+    status.completeOperation.mockClear()
+    renderThumbnailNow.mockImplementationOnce(async () => {
+      throw new Error("render failed")
+    })
+
+    emit("images-changed", { ids: ["warm"] })
+    await waitUntil(() => expect(status.completeOperation).toHaveBeenCalled())
+    expect(useSyncRefreshStore.getState().status).toEqual({ warm: "failed" })
+  })
 })

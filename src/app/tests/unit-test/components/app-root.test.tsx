@@ -94,7 +94,7 @@ describe("App", () => {
     const first = screen.getByTestId("shell")
     act(() => ui().setView("library"))
     expect(screen.getByTestId("shell").getAttribute("data-view")).toBe("library")
-    expect(screen.getByTestId("shell") === first).toBe(false)
+    expect(screen.getByTestId("shell")).not.toBe(first)
   })
 
   it("a crashing screen shows its error state while the shell stays up", async () => {

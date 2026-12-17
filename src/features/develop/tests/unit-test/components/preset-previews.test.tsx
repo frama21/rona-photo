@@ -163,7 +163,7 @@ describe("HoverPreview", () => {
     const { container, rerender } = render(<HoverPreview image={image} hovered={hovered} idleText="Idle" />)
     await answer("blob:hover")
     rerender(<HoverPreview image={image} hovered={null} idleText="Idle" />)
-    expect(container.querySelector("img") === null).toBe(true)
+    expect(container.querySelector("img")).toBeNull()
     expect(screen.getByText("Idle")).toBeTruthy()
     rerender(<HoverPreview image={image} hovered={hovered} idleText="Idle" />)
     expect(container.querySelector("img")?.getAttribute("src")).toBe("blob:hover")
@@ -177,7 +177,7 @@ describe("HoverPreview", () => {
     rerender(<HoverPreview image={image} hovered={{ ...hovered, id: "h2", name: "Other" }} idleText="Idle" />)
     expect(first.signal?.aborted).toBe(true)
     await act(async () => first.done("blob:stale"))
-    expect(container.querySelector("img") === null).toBe(true)
+    expect(container.querySelector("img")).toBeNull()
     await waitUntil(() => expect(calls).toHaveLength(2))
     calls.shift() // the aborted render is answered already
     await answer("blob:fresh")
@@ -187,7 +187,7 @@ describe("HoverPreview", () => {
   it("keeps the message when the render gives nothing", async () => {
     const { container } = render(<HoverPreview image={image} hovered={hovered} idleText="Idle" />)
     await answer(null)
-    expect(container.querySelector("img") === null).toBe(true)
+    expect(container.querySelector("img")).toBeNull()
     expect(screen.getByText("Rendering preview…")).toBeTruthy()
   })
 })

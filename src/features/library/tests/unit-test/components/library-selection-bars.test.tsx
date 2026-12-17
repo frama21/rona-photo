@@ -26,7 +26,7 @@ async function removeAndAnswer(answer: "Remove" | "Cancel") {
   const dialog = await screen.findByRole("dialog")
   const title = within(dialog).getByRole("heading").textContent
   fireEvent.click(within(dialog).getByRole("button", { name: answer }))
-  await waitFor(() => expect(screen.queryByRole("dialog") === null).toBe(true))
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
   return title
 }
 

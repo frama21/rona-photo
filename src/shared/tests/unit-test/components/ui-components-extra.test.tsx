@@ -192,7 +192,7 @@ describe("Dialog", () => {
     fireEvent.click(opener)
     expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true)
     fireEvent.click(screen.getByText("done"))
-    await waitFor(() => expect(document.activeElement === opener).toBe(true))
+    await waitFor(() => expect(document.activeElement).toBe(opener))
   })
 })
 

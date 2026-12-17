@@ -50,7 +50,7 @@ describe("CurveFrame", () => {
         <g />
       </CurveFrame>
     )
-    expect(ref.current === svg(container)).toBe(true)
+    expect(ref.current).toBe(svg(container))
     expect(svg(container).getAttribute("aria-label")).toBe("Tone curve")
     expect(svg(container).style.width).toBe("")
     expect(svg(container).style.opacity).toBe("0.3")

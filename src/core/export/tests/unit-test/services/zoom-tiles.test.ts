@@ -206,7 +206,7 @@ describe("ZoomSession.render", () => {
     m.decode.mockRejectedValueOnce(new Error("disk"))
     await expect(run([])).rejects.toThrow("disk")
     await run([spot("a")])
-    expect(m.decode.mock.calls.length).toBe(decodes + 2)
+    expect(m.decode.mock.calls).toHaveLength(decodes + 2)
   })
 
   it("bakes only the added spots, and decodes again when a spot changed", async () => {

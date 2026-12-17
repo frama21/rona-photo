@@ -35,9 +35,22 @@ test.use({
 test.skip(!process.env.COMPARE_OUT, "set COMPARE_OUT to the JSONL file that collects the samples")
 
 test("cold load", async ({ page }) => {
-  // Idle: the chunks the Welcome screen asks for after its first paint belong to the initial load too.
-  await page.goto(BASE, { waitUntil: "networkidle" })
-  await page.getByRole("button", { name: /new project/i }).waitFor()
+  // Idle: the chunks the Welcome screen asks for after its first paint belong to the initial load too, so wait until
+  // the resource list stops growing between two samples.
+  await page.goto(BASE)
+  await expect(page.getByRole("button", { name: /new project/i })).toBeVisible()
+  let seen = -1
+  await expect
+    .poll(
+      async () => {
+        const n = await page.evaluate(() => performance.getEntriesByType("resource").length)
+        const quiet = n === seen
+        seen = n
+        return quiet
+      },
+      { intervals: [500], timeout: 30_000 }
+    )
+    .toBe(true)
   record(
     await page.evaluate(() => {
       const res = performance.getEntriesByType("resource") as PerformanceResourceTiming[]
@@ -263,5 +276,6 @@ test("project with 10,000 photos", async ({ page }) => {
   await page.goto(BASE)
   const open10kAgainMs = await openBig(page) // now in the format this build writes
   const save10kReopenMs = await saveRating(page, 5)
+  expect(open10kMs + open10kAgainMs + save10kFirstMs + save10kMs + save10kReopenMs + heap10kMB).toBeGreaterThan(0)
   record({ open10kMs, open10kAgainMs, save10kFirstMs, save10kMs, save10kReopenMs, heap10kMB })
 })

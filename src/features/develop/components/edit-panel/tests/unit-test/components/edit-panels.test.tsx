@@ -389,9 +389,9 @@ describe("OpticsPanel", () => {
   it("keeps the Lens sliders out of reach until the profile is on", () => {
     const { container } = render(<OpticsPanel />)
     // Lens and Defringe are both off: both slider groups are out of reach.
-    expect(container.querySelectorAll("[inert]").length).toBe(2)
+    expect(container.querySelectorAll("[inert]")).toHaveLength(2)
     fireEvent.click(screen.getByRole("switch", { name: "Lens profile" }))
-    expect(container.querySelectorAll("[inert]").length).toBe(1)
+    expect(container.querySelectorAll("[inert]")).toHaveLength(1)
   })
 
   it("Remove CA warns when the photo cannot be read", async () => {

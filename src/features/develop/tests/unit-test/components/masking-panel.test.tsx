@@ -446,7 +446,7 @@ describe("SliderRow and BrushSlider", () => {
         onCommit={() => {}}
       />
     )
-    expect(screen.queryByRole("button", { name: "Reset Amount" }) === null).toBe(true)
+    expect(screen.queryByRole("button", { name: "Reset Amount" })).toBeNull()
     fireEvent.mouseEnter(screen.getByText("Amount", { selector: "span.cursor-help" }))
     fireEvent.focus(screen.getByText("Amount", { selector: "span.cursor-help" }))
     expect((await screen.findAllByText("Strength of it")).length).toBeGreaterThan(0)

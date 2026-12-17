@@ -81,7 +81,7 @@ for (const [profile, rate] of [
     // RAW on demand (ADR-0033): after the import nothing decodes in the background. Ten quiet seconds: no linear
     // source is written, and the main thread stays free.
     const quietStart = await page.evaluate(() => performance.now())
-    await page.waitForTimeout(10_000)
+    await page.waitForTimeout(10_000) // NOSONAR: a negative check over ten quiet seconds
     const linearFiles = await page.evaluate(async () => {
       const root = await navigator.storage.getDirectory()
       let n = 0

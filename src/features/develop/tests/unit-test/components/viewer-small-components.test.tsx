@@ -70,7 +70,7 @@ describe("ZoomTilesOverlay", () => {
     const ref = { current: null as HTMLCanvasElement | null }
     const { container, rerender } = render(<ZoomTilesOverlay {...view(false)} overlayRef={ref} />)
     expect(container.querySelector("canvas")!.style.opacity).toBe("0")
-    expect(ref.current === container.querySelector("canvas")).toBe(true)
+    expect(ref.current).toBe(container.querySelector("canvas"))
     rerender(<ZoomTilesOverlay {...view(true)} overlayRef={ref} />)
     expect(container.querySelector("canvas")!.style.opacity).toBe("1")
   })

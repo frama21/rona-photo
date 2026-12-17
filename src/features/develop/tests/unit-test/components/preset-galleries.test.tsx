@@ -74,7 +74,7 @@ describe("LookTile", () => {
     const { container, rerender } = render(
       <LookTile name="Warm" url={undefined} applied={false} onApply={() => {}} />
     )
-    expect(container.querySelector("img") === null).toBe(true)
+    expect(container.querySelector("img")).toBeNull()
     expect(tile("Warm").getAttribute("aria-pressed")).toBe("false")
     rerender(<LookTile name="Warm" url="blob:x" applied onApply={() => {}} />)
     expect(container.querySelector("img")?.getAttribute("src")).toBe("blob:x")
@@ -152,7 +152,7 @@ describe("PresetGallery", () => {
     useAppStore.getState().catalog.addPreset(userPreset("u1", "Mine"))
     render(<PresetsOfPhoto />)
     await longPress(tile(BUILT_IN_PRESETS[0].name))
-    expect(currentDialog() === null).toBe(true)
+    expect(currentDialog()).toBeNull()
     await longPress(tile("Mine u1"))
     expect(currentDialog()?.title).toBe('Delete preset "Mine u1"?')
     settleDialog(true)
@@ -177,10 +177,10 @@ describe("LutGallery", () => {
     const { rerender } = render(<LutGallery />)
     expect(screen.getByText("No LUT imported.")).toBeTruthy()
     expect(tile("None").getAttribute("aria-pressed")).toBe("true")
-    expect(screen.queryByRole("slider") === null).toBe(true)
+    expect(screen.queryByRole("slider")).toBeNull()
     addLuts("film.cube", "Teal.3DL")
     rerender(<LutGallery />)
-    expect(screen.queryByText("No LUT imported.") === null).toBe(true)
+    expect(screen.queryByText("No LUT imported.")).toBeNull()
     expect(screen.getByRole("group", { name: "LUT" }).textContent).toBe("NonefilmTealImport")
   })
 
@@ -196,7 +196,7 @@ describe("LutGallery", () => {
     fireEvent.click(tile("None"))
     expect(ed().editSettings.lut.enabled).toBe(false)
     expect(labels().at(-1)).toBe("Removed LUT")
-    expect(screen.queryByRole("slider") === null).toBe(true)
+    expect(screen.queryByRole("slider")).toBeNull()
   })
 
   it("the Intensity slider edits the applied LUT and commits one history step on release", () => {
@@ -267,7 +267,7 @@ describe("LutGallery", () => {
     addLuts("film.cube")
     render(<LutGallery />)
     await longPress(tile("None"))
-    expect(currentDialog() === null).toBe(true)
+    expect(currentDialog()).toBeNull()
   })
 })
 
@@ -282,7 +282,7 @@ describe("ProfileGallery", () => {
     useAppStore.getState().catalog.updateImage("a", { isRaw: false })
     render(<ProfileGallery />)
     expect(screen.getByText("Profiles apply to RAW photos only.")).toBeTruthy()
-    expect(screen.queryByRole("group") === null).toBe(true)
+    expect(screen.queryByRole("group")).toBeNull()
   })
 
   it("shows a tile per camera profile with the current one marked, and an Amount slider", () => {

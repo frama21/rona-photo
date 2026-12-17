@@ -44,7 +44,7 @@ describe("middle", () => {
     expect(middle("a/b.jpg")).toBe("a/b.jpg")
     const cut = middle(LONG)
     expect(cut).toContain("…")
-    expect(cut.length).toBe(MAX_PATH - 13 + 12 + 1)
+    expect(cut).toHaveLength(MAX_PATH - 13 + 12 + 1)
     expect(cut.startsWith(LONG.slice(0, 12))).toBe(true)
     expect(cut.endsWith("IMG_0001.jpg")).toBe(true)
   })
@@ -70,28 +70,28 @@ describe("CatalogAmbiguityDialog", () => {
     expect(screen.getByRole("button", { name: "Use this file" }).hasAttribute("disabled")).toBe(true)
   })
 
-  it("only selects on click; Use this file answers with the chosen path and the next question comes up", async () => {
+  it("only selects on click; Use this file answers with the chosen path and the next question comes up", () => {
     render(<CatalogAmbiguityDialog />)
     act(() => setAmbiguities(folder, [ambiguity("e1", "gone.jpg"), ambiguity("e2", "next.jpg")]))
     fireEvent.click(screen.getAllByRole("radio")[1])
     expect(screen.getAllByRole("radio").map(r => r.getAttribute("aria-checked"))).toEqual(["false", "true"])
     expect(screen.getAllByRole("radio").map(r => r.tabIndex)).toEqual([-1, 0])
     expect(resolveAmbiguity).not.toHaveBeenCalled()
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Use this file" })))
+    fireEvent.click(screen.getByRole("button", { name: "Use this file" }))
     expect(resolveAmbiguity).toHaveBeenCalledWith(folder, "e1", LONG)
     expect(screen.getByRole("dialog").textContent).toContain("Which file is next.jpg?")
     // the choice belonged to the earlier entry
     expect(screen.getAllByRole("radio").map(r => r.getAttribute("aria-checked"))).toEqual(["false", "false"])
   })
 
-  it("Enter on the chosen row answers, Enter on another row does not", async () => {
+  it("Enter on the chosen row answers, Enter on another row does not", () => {
     render(<CatalogAmbiguityDialog />)
     act(() => setAmbiguities(folder, [ambiguity("e1")]))
     const [first, second] = screen.getAllByRole("radio")
     fireEvent.click(second)
     fireEvent.keyDown(first, { key: "Enter" })
     expect(resolveAmbiguity).not.toHaveBeenCalled()
-    await act(async () => fireEvent.keyDown(second, { key: "Enter" }))
+    fireEvent.keyDown(second, { key: "Enter" })
     expect(resolveAmbiguity).toHaveBeenCalledWith(folder, "e1", LONG)
   })
 
@@ -111,10 +111,10 @@ describe("CatalogAmbiguityDialog", () => {
     expect(other.defaultPrevented).toBe(false)
   })
 
-  it("None of these answers with no path", async () => {
+  it("None of these answers with no path", () => {
     render(<CatalogAmbiguityDialog />)
     act(() => setAmbiguities(folder, [ambiguity("e1")]))
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "None of these" })))
+    fireEvent.click(screen.getByRole("button", { name: "None of these" }))
     expect(resolveAmbiguity).toHaveBeenCalledWith(folder, "e1", null)
     expect(screen.queryByRole("dialog")).toBeNull()
   })
@@ -140,7 +140,7 @@ describe("CatalogAmbiguityDialog", () => {
     render(<CatalogAmbiguityDialog />)
     act(() => setAmbiguities(folder, [ambiguity("e1")]))
     fireEvent.click(screen.getAllByRole("radio")[1])
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Use this file" })))
+    fireEvent.click(screen.getByRole("button", { name: "Use this file" }))
     await waitFor(() => expect(useAppStore.getState().catalog.images[0].rating).toBe(4))
     const image = useAppStore.getState().catalog.images[0]
     expect([image.colorLabel, image.flag, image.keywords]).toEqual(["red", "pick", ["sea"]])

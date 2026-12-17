@@ -25,7 +25,7 @@ afterEach(cleanup)
 describe("FiltersSection", () => {
   it("starts with nothing to reset", () => {
     render(<FiltersSection />)
-    expect(reset() === null).toBe(true)
+    expect(reset()).toBeNull()
     expect(screen.getByRole("switch", { name: "Hide rejected" }).getAttribute("aria-checked")).toBe("false")
   })
 
@@ -66,10 +66,8 @@ describe("FiltersSection", () => {
     expect(trigger.textContent).toContain("All")
     await act(async () => void fireEvent.click(trigger))
     const option = await screen.findByRole("option", { name: "RAW" })
-    await act(async () => {
-      fireEvent.pointerDown(option) // the item commits on a click that follows a pointer press
-      fireEvent.click(option)
-    })
+    fireEvent.pointerDown(option) // the item commits on a click that follows a pointer press
+    fireEvent.click(option)
     expect(filter().fileType).toBe("raw")
     await waitFor(() =>
       expect(screen.getByRole("combobox", { name: "File type filter" }).textContent).toContain("RAW")
@@ -87,20 +85,20 @@ describe("FiltersSection", () => {
     act(() => catalog().setFilter({ minRating: 2, labels: ["red"], hideRejected: true }))
     fireEvent.click(reset()!)
     expect(filter()).toMatchObject({ minRating: 0, labels: [], flags: [], fileType: "all", hideRejected: false })
-    expect(reset() === null).toBe(true)
+    expect(reset()).toBeNull()
   })
 
   it("does not count the search text or a collection as a sidebar filter", () => {
     render(<FiltersSection />)
     act(() => catalog().setFilter({ search: "dune" }))
-    expect(reset() === null).toBe(true)
+    expect(reset()).toBeNull()
   })
 })
 
 describe("DeleteRejectedButton", () => {
   it("is absent while nothing is rejected", () => {
     render(<DeleteRejectedButton />)
-    expect(screen.queryByRole("button") === null).toBe(true)
+    expect(screen.queryByRole("button")).toBeNull()
   })
 
   it("counts the rejected photos and follows the count", () => {

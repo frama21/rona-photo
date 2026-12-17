@@ -36,7 +36,7 @@ describe("ExportDialog", () => {
   it("names the photo and puts focus on the title, not on a button", () => {
     render(<ExportDialog />)
     const title = screen.getByRole("heading", { name: "Export" })
-    expect(document.activeElement === title).toBe(true)
+    expect(document.activeElement).toBe(title)
     expect(screen.getByText("1 photo, a.jpg")).toBeInTheDocument()
   })
 
@@ -110,7 +110,7 @@ describe("ExportDialog", () => {
     expect(screen.queryByRole("button", { name: "Preset" })).toBeNull()
     fireEvent.click(back)
     const edit = await screen.findByRole("button", { name: "Edit the watermark" })
-    expect(document.activeElement === edit).toBe(true)
+    expect(document.activeElement).toBe(edit)
   })
 
   it("edits the file name template from the main view and shows the new preview", () => {

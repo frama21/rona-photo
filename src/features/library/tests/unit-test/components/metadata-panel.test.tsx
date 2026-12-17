@@ -30,7 +30,7 @@ describe("MetadataPanel — collapsed", () => {
   it("leaves a rail with a button that reopens the panel", () => {
     setUi(false)
     render(<MetadataPanel />)
-    expect(screen.queryByRole("complementary") === null).toBe(true)
+    expect(screen.queryByRole("complementary")).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Show metadata panel" }))
     expect(ui().panelOpen).toBe(true)
   })
@@ -39,7 +39,7 @@ describe("MetadataPanel — collapsed", () => {
     setUi(false, true)
     render(<MetadataPanel />)
     expect(screen.getByRole("complementary", { name: "Metadata panel" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Show metadata panel" }) === null).toBe(true)
+    expect(screen.queryByRole("button", { name: "Show metadata panel" })).toBeNull()
   })
 })
 
@@ -49,7 +49,7 @@ describe("MetadataPanel — open", () => {
     act(() => useAppStore.setState(s => void (s.catalog.activeImageId = null)))
     render(<MetadataPanel />)
     expect(screen.getByText("No image selected")).toBeInTheDocument()
-    expect(screen.queryByText("EXIF") === null).toBe(true)
+    expect(screen.queryByText("EXIF")).toBeNull()
   })
 
   it("shows every section for the active photo", () => {

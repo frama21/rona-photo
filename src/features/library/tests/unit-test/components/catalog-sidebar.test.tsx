@@ -44,7 +44,7 @@ describe("CatalogSidebar — desktop column", () => {
     expect(within(aside).getByText("Catalog")).toBeInTheDocument()
     expect(within(aside).getByText("Trips")).toBeInTheDocument()
     expect(within(aside).getByText("Filters")).toBeInTheDocument()
-    expect(drawer() === null).toBe(true)
+    expect(drawer()).toBeNull()
   })
 
   it("shows a collection as the active filter, and All photos clears it", () => {

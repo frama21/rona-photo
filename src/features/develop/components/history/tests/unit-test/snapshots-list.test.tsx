@@ -112,7 +112,7 @@ describe("restoring and deleting", () => {
     render(<SnapshotsList />)
     expect(screen.getByText("Bright")).toBeTruthy()
     expect(screen.getByText("Dark")).toBeTruthy()
-    expect(screen.getAllByText(/2026/).length).toBe(2)
+    expect(screen.getAllByText(/2026/)).toHaveLength(2)
   })
 
   it("restores the snapshot's settings as one history step", () => {

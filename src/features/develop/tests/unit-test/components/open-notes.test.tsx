@@ -119,7 +119,7 @@ describe("OpenPlaceholder", () => {
     const { container } = render(<OpenPlaceholder image={image} loading />)
     await waitFor(() => expect(resolvers.size).toBeGreaterThan(0))
     resolvers.forEach(r => r("blob:thumb"))
-    await waitFor(() => expect(container.querySelector("img") !== null).toBe(true))
+    await waitFor(() => expect(container.querySelector("img")).not.toBeNull())
     expect(container.querySelector("img")?.getAttribute("style")).toContain("photo")
   })
 })

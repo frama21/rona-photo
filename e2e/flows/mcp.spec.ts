@@ -263,7 +263,7 @@ test("the folder database changed outside RONA: reloads in place, or asks when s
 }) => {
   test.setTimeout(240_000)
   await openFolderProject(page, 2)
-  await page.waitForTimeout(3000) // the saves after the import have run
+  await page.waitForTimeout(3000) // NOSONAR: no observable end for the saves after the import
 
   // 1. Nothing unsaved: reloaded quietly, the screen stays (here Develop), info toast.
   await page.getByRole("gridcell").first().dblclick()
@@ -278,14 +278,14 @@ test("the folder database changed outside RONA: reloads in place, or asks when s
   await expect(side.getByRole("button", { name: /^Outside one/ })).toBeVisible()
 
   // 2. Unsaved change here: the banner, and nothing is saved until Reload or Keep mine.
-  await page.waitForTimeout(3000)
+  await page.waitForTimeout(3000) // NOSONAR: no observable end for the saves before the next edit
   await page.getByRole("gridcell", { name: /a\.jpg/ }).click()
   await page.keyboard.press("2") // a rating, saved after a one second debounce
   await editDb(page, `db.collections.push({ id: "o2", name: "Outside two", imageIds: [], createdAt: "t" })`)
   await comeBack(page)
   const banner = page.getByText("Project changed outside RONA")
   await expect(banner).toBeVisible({ timeout: 10_000 })
-  await page.waitForTimeout(2500) // longer than the autosave debounce
+  await page.waitForTimeout(2500) // NOSONAR: a negative check, nothing may be saved for longer than the autosave debounce
   expect(await dbRating(page, "a.jpg")).toBe(0)
   await page.getByRole("button", { name: "Keep mine" }).click()
   await expect(banner).toHaveCount(0)

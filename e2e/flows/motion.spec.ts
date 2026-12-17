@@ -5,6 +5,20 @@
 import { test, expect, type Page } from "@playwright/test"
 import { createProjectWithPhoto } from "./helpers"
 
+/** Resolves once no finite animation or transition is running (a scroll-driven one never settles, so it is skipped). */
+const settle = (page: Page) =>
+  page.waitForFunction(async () => {
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))) // let a just-started animation begin
+    return document
+      .getAnimations()
+      .every(
+        a =>
+          a.timeline !== document.timeline ||
+          a.effect?.getComputedTiming().iterations === Infinity ||
+          a.playState !== "running"
+      )
+  })
+
 const REDUCE_KEY = "rona-store"
 
 /**
@@ -154,7 +168,7 @@ test("on a screen change the navbar and the side panels are held out of the page
     const { preloadRoutes } = await import("/src/app/router/services/route-preload.service.ts")
     await preloadRoutes()
   })
-  await page.waitForTimeout(1200)
+  await settle(page)
 
   const seen = page.evaluate(
     () =>

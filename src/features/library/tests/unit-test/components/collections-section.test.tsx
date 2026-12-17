@@ -41,7 +41,7 @@ describe("CollectionsSection — listing", () => {
     const id = catalog().collections[0].id
     act(() => catalog().addToCollection(["a", "b"], id))
     mount()
-    expect(screen.queryByText("No collections yet") === null).toBe(true)
+    expect(screen.queryByText("No collections yet")).toBeNull()
     expect(row("Trips").textContent).toBe("Trips2")
     expect(row("Food").textContent).toBe("Food0")
   })
@@ -68,7 +68,7 @@ describe("CollectionsSection — creating", () => {
     fireEvent.keyDown(nameBox(), { key: "Enter" })
     expect(names()).toEqual(["Trips"])
     expect(catalog().filter.collectionId).toBe(catalog().collections[0].id)
-    expect(screen.queryByRole("textbox") === null).toBe(true)
+    expect(screen.queryByRole("textbox")).toBeNull()
   })
 
   it("commits when the box loses focus, and creates nothing from an empty name", () => {
@@ -88,7 +88,7 @@ describe("CollectionsSection — creating", () => {
     fireEvent.click(screen.getByRole("button", { name: "New collection" }))
     fireEvent.change(nameBox(), { target: { value: "Nope" } })
     fireEvent.keyDown(nameBox(), { key: "Escape" })
-    expect(screen.queryByRole("textbox") === null).toBe(true)
+    expect(screen.queryByRole("textbox")).toBeNull()
     expect(names()).toEqual([])
   })
 })
@@ -104,7 +104,7 @@ describe("CollectionsSection — row menu", () => {
     fireEvent.change(box, { target: { value: "  Journeys " } })
     fireEvent.keyDown(box, { key: "Enter" })
     expect(names()).toEqual(["Journeys", "Food"])
-    expect(screen.queryByRole("textbox") === null).toBe(true)
+    expect(screen.queryByRole("textbox")).toBeNull()
   })
 
   it("keeps the old name when the rename is emptied, escaped or lost to a blur with no change", async () => {
@@ -121,7 +121,7 @@ describe("CollectionsSection — row menu", () => {
         fireEvent.change(box, { target: { value: "Changed" } })
         fireEvent.keyDown(box, { key: "Escape" })
       }
-      await waitFor(() => expect(screen.queryByRole("textbox") === null).toBe(true))
+      await waitFor(() => expect(screen.queryByRole("textbox")).toBeNull())
       expect(names()).toEqual(["Trips"])
     }
   })
@@ -140,7 +140,7 @@ describe("CollectionsSection — row menu", () => {
     add("Trips")
     mount()
     await openMenu("Trips")
-    expect(screen.queryByRole("menuitem", { name: /Add .* selected/ }) === null).toBe(true)
+    expect(screen.queryByRole("menuitem", { name: /Add .* selected/ })).toBeNull()
   })
 
   it("adds the selected photos with 'Add n selected'", async () => {
@@ -160,10 +160,10 @@ describe("CollectionsSection — row menu", () => {
     let dialog = await screen.findByRole("dialog")
     expect(within(dialog).getByRole("heading").textContent).toBe("Delete collection “Trips”?")
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }))
-    await waitFor(() => expect(screen.queryByRole("dialog") === null).toBe(true))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
     expect(names()).toEqual(["Trips"])
 
-    await waitFor(() => expect(screen.queryByRole("menu") === null).toBe(true))
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull())
     await openMenu("Trips")
     choose("Delete")
     dialog = await screen.findByRole("dialog")

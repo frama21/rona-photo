@@ -76,7 +76,7 @@ describe("PresetsPanel list", () => {
     const row = screen.getByRole("button", { name: first.name }).closest("li")!
     fireEvent.mouseEnter(row)
     expect(screen.getAllByText(first.name).length).toBeGreaterThan(1) // row and the preview's caption
-    await waitUntil(() => expect(document.querySelector("img[src='blob:hover']") === null).toBe(false))
+    await waitUntil(() => expect(document.querySelector("img[src='blob:hover']")).not.toBeNull())
     expect(renders).toEqual([first.settings.exposure ?? 0])
     fireEvent.mouseLeave(row)
     await settle()
@@ -94,10 +94,10 @@ describe("PresetsPanel list", () => {
     catalog.addPreset(userPreset("u1"))
     catalog.addPreset(userPreset("u2", "Other"))
     render(<PresetsPanel />)
-    expect(screen.queryByText("No user presets yet. Click Save to create one.") === null).toBe(true)
+    expect(screen.queryByText("No user presets yet. Click Save to create one.")).toBeNull()
     expect(screen.getByRole("group", { name: "Mine" }).textContent).toContain("Mine u1")
     expect(screen.getByRole("group", { name: "Other" }).textContent).toContain("Mine u2")
-    expect(screen.queryByRole("button", { name: `Delete preset ${BUILT_IN_PRESETS[0].name}` }) === null).toBe(true)
+    expect(screen.queryByRole("button", { name: `Delete preset ${BUILT_IN_PRESETS[0].name}` })).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Delete preset Mine u1" }))
     expect(currentDialog()?.title).toBe('Delete preset "Mine u1"?')
     settleDialog(false)
@@ -113,14 +113,14 @@ describe("PresetsPanel list", () => {
   it("the compact panel swaps the list for the preview gallery and has no LUT list", () => {
     render(<PresetsPanel compact />)
     expect(screen.getByRole("group", { name: "Presets" })).toBeTruthy()
-    expect(screen.queryByText("Built-in") === null).toBe(true)
-    expect(screen.queryByRole("region", { name: "LUT" }) === null).toBe(true)
+    expect(screen.queryByText("Built-in")).toBeNull()
+    expect(screen.queryByRole("region", { name: "LUT" })).toBeNull()
   })
 
   it("shows no gallery or preview while no photo is open", () => {
     ed().closeEditor()
     render(<PresetsPanel compact />)
-    expect(screen.queryByRole("group", { name: "Presets" }) === null).toBe(true)
+    expect(screen.queryByRole("group", { name: "Presets" })).toBeNull()
   })
 })
 
@@ -189,7 +189,7 @@ describe("PresetsPanel save", () => {
     expect(saved.settings.contrast).toBe(20)
     expect(saved.settings.temp).toBeUndefined() // Color was left out
     expect(toasts()).toEqual(['success:Preset "Moody" saved'])
-    await waitUntil(() => expect(screen.queryByRole("dialog") === null).toBe(true))
+    await waitUntil(() => expect(screen.queryByRole("dialog")).toBeNull())
     // The list shows it right away, in its folder.
     expect(screen.getByRole("group", { name: "My Presets" }).textContent).toContain("Moody")
   })
@@ -206,7 +206,7 @@ describe("PresetsPanel save", () => {
     fireEvent.change(nameField(), { target: { value: "Draft" } })
     fireEvent.change(screen.getByRole("textbox", { name: "Folder" }), { target: { value: "Elsewhere" } })
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }))
-    await waitUntil(() => expect(screen.queryByRole("dialog") === null).toBe(true))
+    await waitUntil(() => expect(screen.queryByRole("dialog")).toBeNull())
     expect(useAppStore.getState().catalog.presets).toHaveLength(0)
     await open()
     expect(nameField()).toHaveProperty("value", "")
@@ -341,7 +341,7 @@ describe("ProfilePanel", () => {
     render(<ProfilePanel />)
     const row = screen.getByRole("button", { name: "Linear" }).closest("li")!
     fireEvent.mouseEnter(row)
-    await waitUntil(() => expect(document.querySelector("img[src='blob:hover']") === null).toBe(false))
+    await waitUntil(() => expect(document.querySelector("img[src='blob:hover']")).not.toBeNull())
     fireEvent.mouseLeave(row)
     await waitUntil(() => expect(screen.getByText("Hover a profile to preview it")).toBeTruthy())
   })

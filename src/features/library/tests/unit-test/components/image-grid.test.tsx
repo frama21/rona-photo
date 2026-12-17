@@ -92,7 +92,7 @@ describe("ImageGrid — empty states", () => {
     resetStore([])
     render(<ImageGrid />)
     expect(screen.getByText("Import photos to get started")).toBeInTheDocument()
-    expect(screen.queryByRole("grid") === null).toBe(true)
+    expect(screen.queryByRole("grid")).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Import photos" }))
     expect(useAppStore.getState().ui.importDialogOpen).toBe(true)
   })
@@ -112,7 +112,7 @@ describe("ImageGrid — empty states", () => {
     render(<ImageGrid />)
     expect(screen.getByText("This collection is empty")).toBeInTheDocument()
     expect(screen.getByText("Drag photos here or use Add to collection.")).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Reset filters" }) === null).toBe(true)
+    expect(screen.queryByRole("button", { name: "Reset filters" })).toBeNull()
   })
 })
 

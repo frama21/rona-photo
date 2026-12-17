@@ -120,7 +120,7 @@ describe("AdjustmentPanel on desktop", () => {
       expect(screen.getByRole("heading", { name: "Crop" })).toBeTruthy()
       expect(screen.getByText("registry crop/false")).toBeTruthy()
       expect(screen.getByText("reset panel crop")).toBeTruthy()
-      expect(screen.queryByText("tool rail")).not.toBeNull()
+      expect(screen.getByText("tool rail")).toBeTruthy()
       expect(screen.queryByRole("button", { name: "Light" })).toBeNull()
     })
 

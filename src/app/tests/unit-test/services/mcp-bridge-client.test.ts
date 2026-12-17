@@ -104,7 +104,7 @@ describe("bridge client", () => {
     expect(toast).not.toHaveBeenCalled()
     const n = FakeSocket.all.length
     await advanceTimers(1500)
-    expect(FakeSocket.all.length).toBe(n + 1)
+    expect(FakeSocket.all).toHaveLength(n + 1)
   })
 
   it("retries quietly while the server is not running (no toast per attempt)", async () => {
@@ -113,7 +113,7 @@ describe("bridge client", () => {
     await advanceTimers(1100)
     last().drop()
     await advanceTimers(2100)
-    expect(FakeSocket.all.length).toBe(3)
+    expect(FakeSocket.all).toHaveLength(3)
     expect(toast).not.toHaveBeenCalled()
     expect(status()).toBe("waiting")
   })
@@ -209,7 +209,7 @@ describe("bridge client", () => {
     expect(status()).toBe("off")
     const n = FakeSocket.all.length
     await advanceTimers(60_000)
-    expect(FakeSocket.all.length).toBe(n)
+    expect(FakeSocket.all).toHaveLength(n)
   })
 })
 

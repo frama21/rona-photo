@@ -41,27 +41,15 @@ describe("DevelopEffects", () => {
     for (const h of Object.values(hooks)) expect(h).toHaveBeenCalledTimes(1)
   })
 
-  it("an edge swipe on a phone opens the sidebar drawer when it is closed", () => {
-    media(false)
-    act(() => useAppStore.setState(s => ({ ui: { ...s.ui, sidebarOpen: false } })))
+  it.each([
+    ["an edge swipe on a phone opens the sidebar drawer when it is closed", false, false, true],
+    ["an edge swipe leaves an already open drawer open", false, true, true],
+    ["an edge swipe does nothing on a desktop", true, false, false]
+  ])("%s", (_name, desktop, wasOpen, isOpen) => {
+    media(desktop)
+    act(() => useAppStore.setState(s => ({ ui: { ...s.ui, sidebarOpen: wasOpen } })))
     render(<DevelopEffects />)
     act(() => onEdgeSwipe())
-    expect(sidebar()).toBe(true)
-  })
-
-  it("an edge swipe leaves an already open drawer open", () => {
-    media(false)
-    act(() => useAppStore.setState(s => ({ ui: { ...s.ui, sidebarOpen: true } })))
-    render(<DevelopEffects />)
-    act(() => onEdgeSwipe())
-    expect(sidebar()).toBe(true)
-  })
-
-  it("an edge swipe does nothing on a desktop", () => {
-    media(true)
-    act(() => useAppStore.setState(s => ({ ui: { ...s.ui, sidebarOpen: false } })))
-    render(<DevelopEffects />)
-    act(() => onEdgeSwipe())
-    expect(sidebar()).toBe(false)
+    expect(sidebar()).toBe(isOpen)
   })
 })

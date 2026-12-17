@@ -115,7 +115,7 @@ describe("NewProjectForm", () => {
     render(<NewProjectForm onCancel={() => undefined} />)
     const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Project name" })
     expect(input.value).toBe("My Photos")
-    expect(document.activeElement === input).toBe(true)
+    expect(document.activeElement).toBe(input)
     fireEvent.change(input, { target: { value: "Holiday" } })
     fireEvent.click(screen.getByRole("button", { name: "Create" }))
     expect(createBrowserProject).toHaveBeenCalledWith("Holiday")

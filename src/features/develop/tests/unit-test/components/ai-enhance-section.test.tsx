@@ -117,10 +117,10 @@ describe("AiEnhanceSection", () => {
   it("switching the choice swaps the option controls", async () => {
     await mount()
     fireEvent.click(card(/AI Denoise/))
-    expect(screen.queryByRole("slider")).not.toBeNull()
+    expect(screen.getByRole("slider")).toBeTruthy()
     fireEvent.click(card(/AI Super-Resolution/))
     expect(screen.queryByRole("slider")).toBeNull()
-    expect(screen.queryByRole("button", { name: /^4×$/ })).not.toBeNull()
+    expect(screen.getByRole("button", { name: /^4×$/ })).toBeTruthy()
   })
 
   it("disables a card whose model is not installed and says so", async () => {

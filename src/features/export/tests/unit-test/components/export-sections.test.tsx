@@ -339,7 +339,7 @@ describe("WatermarkEditorView", () => {
     const form = formOf(settingsWith({}, { text: "hi" }))
     render(<WatermarkEditorView form={form as never} />)
     const back = screen.getByRole("button", { name: "Back" })
-    expect(document.activeElement === back).toBe(true)
+    expect(document.activeElement).toBe(back)
     fireEvent.click(back)
     expect(form.setView).toHaveBeenCalledWith("main")
   })

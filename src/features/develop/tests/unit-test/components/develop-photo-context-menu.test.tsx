@@ -77,7 +77,7 @@ describe("DevelopPhotoContextMenu", () => {
     expect(listeners).toHaveLength(1)
     act(() => listeners[0]({ matches: true }))
     openMenu()
-    expect(screen.queryByRole("menuitem", { name: /Enhancement/ })).not.toBeNull()
+    expect(screen.getByRole("menuitem", { name: /Enhancement/ })).toBeTruthy()
     unmount()
     expect(removed).toBe(1)
     expect(listeners).toHaveLength(0)

@@ -15,7 +15,7 @@ const { HistogramWidget } = await import("../../components/HistogramWidget")
 const { HistogramZones } = await import("../../components/HistogramZones")
 const { ExifReadout } = await import("../../components/ExifReadout")
 const { MobileHistogramOverlay } = await import("../../components/MobileHistogramOverlay")
-const { clippedChannelNames, draw, zoneAt } = await import("../../helpers/histogram-widget.helpers")
+const { clippedChannelNames, draw, zoneAt, zoneJustify } = await import("../../helpers/histogram-widget.helpers")
 const { setHistogram } = await import("../../../../services")
 const { useEditorStore } = await import("../../../../stores")
 const { t } = await import("@/shared/i18n")
@@ -125,6 +125,18 @@ describe("zoneAt and clippedChannelNames", () => {
     expect(clippedChannelNames({ r: true, g: false, b: true }, t)).toBe("Red, Blue")
     expect(clippedChannelNames({ r: true, g: true, b: true }, t)).toBe("Red, Green, Blue")
     expect(clippedChannelNames(none, t)).toBe("")
+  })
+})
+
+describe("zoneJustify", () => {
+  it("pins the end zones to the box edges and centres the rest", () => {
+    expect([0, 1, 2, 3, 4].map(i => zoneJustify(i, 5))).toEqual([
+      "justify-start",
+      "justify-center",
+      "justify-center",
+      "justify-center",
+      "justify-end"
+    ])
   })
 })
 

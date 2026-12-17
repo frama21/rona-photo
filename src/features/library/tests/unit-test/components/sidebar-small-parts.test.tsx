@@ -33,7 +33,7 @@ describe("focusOnMount", () => {
     const input = document.createElement("input")
     document.body.append(input)
     focusOnMount(input)
-    expect(document.activeElement === input).toBe(true)
+    expect(document.activeElement).toBe(input)
     expect(() => focusOnMount(null)).not.toThrow()
     input.remove()
   })

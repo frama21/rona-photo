@@ -139,7 +139,7 @@ describe("FileNameSection", () => {
     fireEvent.click(screen.getByRole("button", { name: "Insert {Date}" }))
     expect(input.value).toBe("a{Date}b")
     act(() => frames.forEach(f => f(0)))
-    expect(document.activeElement === input).toBe(true)
+    expect(document.activeElement).toBe(input)
     expect(input.selectionStart).toBe(7)
   })
 })

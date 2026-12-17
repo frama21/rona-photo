@@ -75,7 +75,7 @@ test("an import decodes no RAW; opening one fits the camera look, and the Librar
   await expect(page.getByText(/Importing/)).toHaveCount(0, { timeout: 120_000 })
 
   // Library: the camera JPEG, and nothing decoded behind it.
-  await page.waitForTimeout(4000)
+  await page.waitForTimeout(4000) // NOSONAR: a negative check, nothing may decode in the background meanwhile
   expect(await state(page)).toEqual({ tried: false, thumbCurrent: false, linearCached: false })
 
   // Develop decodes this photo, fits its match, and caches its linear source.

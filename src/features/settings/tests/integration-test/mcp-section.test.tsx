@@ -112,7 +112,7 @@ describe("Settings > MCP", () => {
       </>
     )
     fireEvent.click(screen.getByRole("button", { name: /^Copy config for Claude Code/ }))
-    await screen.findByText("Could not copy. Select the text and copy it manually.")
+    expect(await screen.findByText("Could not copy. Select the text and copy it manually.")).toBeTruthy()
   })
 
   it("always builds npx from the app's own /mcp, in dev too (no repo path)", () => {

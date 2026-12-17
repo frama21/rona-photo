@@ -204,7 +204,7 @@ describe("point curve graph", () => {
       [1, 1]
     ])
     const again = render(<ToneCurveEditor />)
-    expect(again.container.querySelectorAll("svg path").length).toBe(plain + 1)
+    expect(again.container.querySelectorAll("svg path")).toHaveLength(plain + 1)
   })
 
   it("lets go of the interaction when the pointer capture is lost", () => {
@@ -461,7 +461,7 @@ describe("phone Curve overlay and bar", () => {
     ])
     const { rerender } = render(<CurveModeBar mode="rgb" onModeChange={onModeChange} onDone={onDone} />)
     const group = screen.getByRole("group", { name: "Curve" })
-    expect(group.querySelectorAll("button").length).toBe(5)
+    expect(group.querySelectorAll("button")).toHaveLength(5)
     expect(screen.getByRole("button", { name: "RGB" })).toHaveAttribute("aria-pressed", "true")
     expect(screen.getByRole("button", { name: "Green" })).toHaveAttribute("aria-pressed", "false")
     expect(screen.getByRole("button", { name: "Reset RGB" })).toBeDisabled()
@@ -479,10 +479,10 @@ describe("phone Curve overlay and bar", () => {
 
   it("a mode icon is a ring with a dot only when chosen, and Parametric is an icon", () => {
     const off = render(<CurveModeIcon mode="red" on={false} size="small" />)
-    expect(off.container.querySelectorAll("span span").length).toBe(0)
+    expect(off.container.querySelectorAll("span span")).toHaveLength(0)
     off.unmount()
     const on = render(<CurveModeIcon mode="red" on size="large" />)
-    expect(on.container.querySelectorAll("span span").length).toBe(1)
+    expect(on.container.querySelectorAll("span span")).toHaveLength(1)
     on.unmount()
     const param = render(<CurveModeIcon mode="parametric" on={false} size="large" />)
     expect(param.container.querySelector("svg")).not.toBeNull()

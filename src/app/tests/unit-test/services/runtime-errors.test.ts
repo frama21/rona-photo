@@ -38,6 +38,14 @@ describe("runtime error watcher", () => {
     expect(getSnapshot().map(i => i.description)).toEqual(["first", "third"])
   })
 
+  it("reports an uncaught error from its error object, else from its message", () => {
+    window.dispatchEvent(new ErrorEvent("error", { error: new Error("boom"), message: "ignored" }))
+    expect(getSnapshot().map(i => i.description)).toEqual(["boom"])
+    vi.advanceTimersByTime(6000)
+    window.dispatchEvent(new ErrorEvent("error", { message: "only message" }))
+    expect(getSnapshot().map(i => i.description)).toEqual(["boom", "only message"])
+  })
+
   it("does not toast an aborted request", () => {
     reject(new DOMException("aborted", "AbortError"))
     expect(getSnapshot()).toHaveLength(0)

@@ -94,15 +94,15 @@ describe("useRenderPipeline — the canvas and the controller", () => {
     expect(c.requestRender.mock.calls[0]![0]()).toMatchObject({ settings: photo.editSettings })
 
     await act(async () => useEditorStore.setState({ beforeAfter: true }))
-    expect(c.requestRender.mock.calls.length).toBe(base + 1)
+    expect(c.requestRender.mock.calls).toHaveLength(base + 1)
     await act(async () => useEditorStore.setState({ editSettings: { ...photo.editSettings } }))
-    expect(c.requestRender.mock.calls.length).toBe(base + 1) // not an input of a frame
+    expect(c.requestRender.mock.calls).toHaveLength(base + 1) // not an input of a frame
 
     const ui = useAppStore.getState().ui
     await act(async () => useAppStore.setState({ ui: { ...ui, openPanels: ["masking"] } } as never))
-    expect(c.requestRender.mock.calls.length).toBe(base + 2)
+    expect(c.requestRender.mock.calls).toHaveLength(base + 2)
     await act(async () => useDevelopUiStore.setState({ mobileBottomSheet: "masks" }))
-    expect(c.requestRender.mock.calls.length).toBe(base + 3)
+    expect(c.requestRender.mock.calls).toHaveLength(base + 3)
 
     hook.unmount()
     expect(c.cancelPending).toHaveBeenCalled()

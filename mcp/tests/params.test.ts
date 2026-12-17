@@ -105,7 +105,7 @@ describe("photo helpers", () => {
       o: { a: 1, b: 2 },
       n: 3
     })
-    expect((c.photos as unknown[]).length).toBe(6)
+    expect(c.photos as unknown[]).toHaveLength(6)
     expect((c.s as string).length).toBeLessThan(300)
     expect(c.o).toBe("{a,b}")
     expect(c.n).toBe(3)

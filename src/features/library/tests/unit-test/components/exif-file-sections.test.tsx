@@ -91,8 +91,8 @@ describe("FileSection", () => {
     expect(screen.getByText("trip.jpg").getAttribute("title")).toBe("trip.jpg")
     expect(screen.getByText("JPEG")).toBeInTheDocument()
     expect(screen.getByText("2026/trip.jpg").getAttribute("title")).toBe("2026/trip.jpg")
-    expect(screen.queryByText("Source file is missing") === null).toBe(true)
-    expect(screen.queryByText("From") === null).toBe(true)
+    expect(screen.queryByText("Source file is missing")).toBeNull()
+    expect(screen.queryByText("From")).toBeNull()
   })
 
   it("badges a RAW file as RAW", () => {
