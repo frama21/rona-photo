@@ -78,4 +78,28 @@ describe("aspect-locked resize", () => {
     expect(r.x + r.width).toBeCloseTo(0.7, 5)
     expect(r.y + r.height).toBeCloseTo(0.7, 5)
   })
+
+  it("a horizontal edge stretched past the frame width re-fits to the full width, keeping the ratio", () => {
+    // 2:1 lock on a 3:2 photo: a 0.9-high rect would need a 1.2-wide frame.
+    const start: CropRect = { x: 0.1, y: 0.4, width: 0.5, height: 0.5 }
+    const up = applyDrag("n", start, 0, -0.4, 2, IMG)
+    expect(up.width).toBeCloseTo(1, 5)
+    expect(ratioOf(up)).toBeCloseTo(2, 5)
+    expect(up.y + up.height).toBeCloseTo(0.9, 5) // the south edge stays
+    const down = applyDrag("s", { ...start, y: 0.05 }, 0, 0.4, 2, IMG)
+    expect(down.width).toBeCloseTo(1, 5)
+    expect(down.y).toBeCloseTo(0.05, 5) // the north edge stays
+  })
+
+  it("a vertical edge stretched past the frame height re-fits to the full height, keeping the ratio", () => {
+    // 1:1 lock on a 3:2 photo: a 0.8-wide rect would need a 1.2-high frame.
+    const start: CropRect = { x: 0.1, y: 0, width: 0.5, height: 0.5 }
+    const east = applyDrag("e", start, 0.3, 0, 1, IMG)
+    expect(east.height).toBeCloseTo(1, 5)
+    expect(ratioOf(east)).toBeCloseTo(1, 5)
+    expect(east.x).toBeCloseTo(0.1, 5) // the west edge stays
+    const west = applyDrag("w", { ...start, x: 0.5 }, -0.4, 0, 1, IMG)
+    expect(west.height).toBeCloseTo(1, 5)
+    expect(west.x + west.width).toBeCloseTo(1, 5) // the east edge stays
+  })
 })

@@ -53,3 +53,13 @@ it("stores the bitmap in the project the mask was started in", async () => {
   await done
   expect(writeAsset).toHaveBeenCalledWith("p1", "masks", expect.any(String), expect.anything())
 })
+
+it("marks the status operation as failed with the reason and passes the error on when detection fails", async () => {
+  vi.spyOn(aiSessions, "createTensor").mockResolvedValue({} as never)
+  vi.spyOn(aiSessions, "loadModel").mockRejectedValue(new Error("model missing"))
+  await expect(generateSubjectMask({ width: 8, height: 8 } as ImageBitmap, 0, true)).rejects.toThrow(
+    "model missing"
+  )
+  const [op] = useAppStore.getState().status.operations
+  expect(op).toMatchObject({ state: "error", error: "model missing" })
+})

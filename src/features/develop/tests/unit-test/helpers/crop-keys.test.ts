@@ -63,4 +63,10 @@ describe("crop by numbers (SRS-CTL-011)", () => {
     expect(huge.height).toBeLessThanOrEqual(1)
     expect(setCropField(rect, "x", NaN, source, null)).toBe(rect)
   })
+
+  it("derives the width from a typed height when the aspect is locked", () => {
+    const locked = setCropField(rect, "height", 1000, source, 3 / 2)
+    expect(locked.height * source.height).toBeCloseTo(1000)
+    expect((locked.width * source.width) / (locked.height * source.height)).toBeCloseTo(1.5)
+  })
 })

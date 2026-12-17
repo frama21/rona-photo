@@ -67,4 +67,58 @@ describe("ColorWheel", () => {
     fireEvent.keyDown(hue, { key: "Enter" })
     expect(onCommit).toHaveBeenCalledTimes(1)
   })
+
+  it("ArrowDown lowers saturation (never below 0) and unrelated keys are ignored", () => {
+    const onCommit = vi.fn()
+    render(<Harness onCommit={onCommit} />)
+    fireEvent.keyDown(wheel(), { key: "ArrowDown", shiftKey: true })
+    fireEvent.keyUp(wheel(), { key: "ArrowDown" })
+    expect(wheel()).toHaveAttribute("aria-valuetext", "Hue 100 degrees, saturation 40")
+    expect(onCommit).toHaveBeenCalledTimes(1)
+    fireEvent.keyDown(wheel(), { key: "a" })
+    fireEvent.keyUp(wheel(), { key: "a" })
+    expect(wheel()).toHaveAttribute("aria-valuetext", "Hue 100 degrees, saturation 40")
+    expect(onCommit).toHaveBeenCalledTimes(1)
+    for (let i = 0; i < 5; i++) fireEvent.keyDown(wheel(), { key: "ArrowDown", shiftKey: true })
+    expect(wheel()).toHaveAttribute("aria-valuetext", "Hue 100 degrees, saturation 0")
+  })
+
+  it("a pointer drag follows the pointer's hue and saturation and commits once on release", () => {
+    // The wheel is a 100 px square at the origin: its centre is (50, 50).
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 100,
+      bottom: 100,
+      width: 100,
+      height: 100,
+      x: 0,
+      y: 0,
+      toJSON: () => ({})
+    })
+    HTMLElement.prototype.setPointerCapture = () => {}
+    HTMLElement.prototype.releasePointerCapture = () => {}
+    const onCommit = vi.fn()
+    render(<Harness onCommit={onCommit} />)
+    // Straight right of the centre, halfway to the edge: hue 90, saturation 50.
+    fireEvent.pointerDown(wheel(), { clientX: 75, clientY: 50, pointerId: 1 })
+    expect(wheel()).toHaveAttribute("aria-valuetext", "Hue 90 degrees, saturation 50")
+    // Straight below the centre, at the edge: hue 180, saturation 100.
+    fireEvent.pointerMove(wheel(), { clientX: 50, clientY: 100, pointerId: 1 })
+    expect(wheel()).toHaveAttribute("aria-valuetext", "Hue 180 degrees, saturation 100")
+    expect(onCommit).not.toHaveBeenCalled()
+    fireEvent.pointerUp(wheel(), { pointerId: 1 })
+    expect(onCommit).toHaveBeenCalledTimes(1)
+    // Moving after the release changes nothing.
+    fireEvent.pointerMove(wheel(), { clientX: 0, clientY: 50, pointerId: 1 })
+    expect(wheel()).toHaveAttribute("aria-valuetext", "Hue 180 degrees, saturation 100")
+  })
+
+  it("double-clicking the wheel resets it to neutral in one commit", () => {
+    const onCommit = vi.fn()
+    render(<Harness onCommit={onCommit} />)
+    fireEvent.doubleClick(wheel())
+    expect(wheel()).toHaveAttribute("aria-valuetext", "Hue 0 degrees, saturation 0")
+    expect(onCommit).toHaveBeenCalledTimes(1)
+  })
 })
