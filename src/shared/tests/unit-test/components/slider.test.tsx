@@ -300,3 +300,69 @@ describe("NumberField (SRS-CTL-004)", () => {
     expect(onCommit).toHaveBeenLastCalledWith(-4)
   })
 })
+
+describe("Slider wheel and touch scroll", () => {
+  const wheel = (init: WheelEventInit) => {
+    const event = new WheelEvent("wheel", { bubbles: true, cancelable: true, ...init })
+    // The fake DOM's wheel event drops the modifier from its init.
+    if (init.shiftKey) Object.defineProperty(event, "shiftKey", { value: true })
+    act(() => void slider().dispatchEvent(event))
+    return event
+  }
+
+  it("a focused slider takes the wheel: one step per 50 px, ten with Shift, committed once it settles", () => {
+    const onLive = vi.fn()
+    const onCommit = vi.fn()
+    render(<Harness onLive={onLive} onCommit={onCommit} />)
+    slider().focus()
+    const up = wheel({ deltaY: -50 })
+    expect(up.defaultPrevented).toBe(true)
+    expect(slider().getAttribute("aria-valuenow")).toBe("1")
+    wheel({ deltaY: -20 }) // under one step: nothing yet
+    expect(slider().getAttribute("aria-valuenow")).toBe("1")
+    wheel({ deltaY: -30 }) // the leftovers add up to one more
+    expect(slider().getAttribute("aria-valuenow")).toBe("2")
+    wheel({ deltaY: 50, shiftKey: true })
+    expect(slider().getAttribute("aria-valuenow")).toBe("-8")
+    expect(onCommit).not.toHaveBeenCalled()
+    act(() => void vi.advanceTimersByTime(300))
+    expect(onCommit).toHaveBeenCalledTimes(1)
+    expect(onCommit).toHaveBeenCalledWith(-8)
+  })
+
+  it("reads line-mode wheels as 50 px per line, and a sideways wheel as the same", () => {
+    render(<Harness />)
+    slider().focus()
+    wheel({ deltaY: -1, deltaMode: 1 })
+    expect(slider().getAttribute("aria-valuenow")).toBe("1")
+    wheel({ deltaX: -50 })
+    expect(slider().getAttribute("aria-valuenow")).toBe("2")
+  })
+
+  it("an unfocused or disabled slider lets the panel scroll past it", () => {
+    render(<Harness />)
+    expect(wheel({ deltaY: -50 }).defaultPrevented).toBe(false)
+    expect(slider().getAttribute("aria-valuenow")).toBe("0")
+    cleanup()
+    render(<Slider aria-label="Off" disabled value={[0]} onValueChange={vi.fn()} />)
+    const off = screen.getByRole("slider", { name: "Off" })
+    off.focus()
+    const event = new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: -50 })
+    act(() => void off.dispatchEvent(event))
+    expect(event.defaultPrevented).toBe(false)
+  })
+
+  it("keeps the panel from scrolling while a drag is on, and not otherwise", () => {
+    render(<Harness />)
+    const move = () => {
+      const event = new Event("touchmove", { bubbles: true, cancelable: true })
+      act(() => void slider().dispatchEvent(event))
+      return event.defaultPrevented
+    }
+    expect(move()).toBe(false)
+    fireEvent.pointerDown(slider(), { clientX: 100, pointerId: 1, button: 0 })
+    expect(move()).toBe(true)
+    fireEvent.pointerUp(slider(), { clientX: 100, pointerId: 1 })
+    expect(move()).toBe(false)
+  })
+})

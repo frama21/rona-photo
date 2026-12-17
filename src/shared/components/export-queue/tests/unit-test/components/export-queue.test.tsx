@@ -12,7 +12,10 @@ import {
   updateExportQueue
 } from "@/shared/components/export-queue"
 
+let restoreUrl = () => {}
 afterEach(() => {
+  restoreUrl()
+  restoreUrl = () => {}
   act(() => dismissExportQueue())
   cleanup()
   unstubAllGlobals()
@@ -99,5 +102,91 @@ describe("ExportQueueSheet", () => {
     act(() => setExportRetry(retry))
     act(() => screen.getByRole("button", { name: "Retry failed" }).click())
     expect(retry).toHaveBeenCalledTimes(1)
+  })
+
+  it("warns when the browser's storage is nearly full once the batch is done", async () => {
+    const MB = 1048576
+    stubGlobal("navigator", {
+      ...navigator,
+      storage: { estimate: async () => ({ usage: 900 * MB, quota: 1000 * MB }) }
+    })
+    render(<ExportQueueSheet />)
+    act(() => {
+      beginExportQueue(1, "Exporting", () => undefined)
+      addReadyExport("job", file("a.jpg"))
+      finishExportQueue()
+    })
+    await waitFor(() => expect(document.body.textContent).toContain("900 MB"))
+  })
+
+  it("says nothing about storage when the estimate has no quota", async () => {
+    stubGlobal("navigator", { ...navigator, storage: { estimate: async () => ({ usage: 5 }) } })
+    render(<ExportQueueSheet />)
+    act(() => {
+      beginExportQueue(1, "Exporting", () => undefined)
+      addReadyExport("job", file("a.jpg"))
+      finishExportQueue()
+    })
+    await act(async () => {})
+    expect(document.body.textContent).not.toContain("MB")
+  })
+
+  it("deletes the shared file from the browser's storage after it was delivered", async () => {
+    const removeEntry = vi.fn(async () => undefined)
+    const jobDir = { removeEntry }
+    const outDir = { getDirectoryHandle: vi.fn(async () => jobDir) }
+    const getDirectory = vi.fn(async () => ({ getDirectoryHandle: vi.fn(async () => outDir) }))
+    stubGlobal("navigator", {
+      ...navigator,
+      canShare: () => true,
+      share: vi.fn(async () => undefined),
+      storage: { getDirectory }
+    })
+    render(<ExportQueueSheet />)
+    act(() => {
+      beginExportQueue(1, "Exporting", () => undefined)
+      addReadyExport("job", file("a.jpg"))
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Share next (1 left)" }))
+    await waitFor(() => expect(removeEntry).toHaveBeenCalledWith("a.jpg"))
+    expect(outDir.getDirectoryHandle).toHaveBeenCalledWith("job")
+  })
+
+  it("downloads the file when the share sheet refuses it", async () => {
+    const refused = Object.assign(new Error("denied"), { name: "NotAllowedError" })
+    stubGlobal("navigator", { ...navigator, canShare: () => true, share: vi.fn().mockRejectedValue(refused) })
+    const createObjectURL = vi.fn(() => "blob:a")
+    const realCreate = URL.createObjectURL
+    URL.createObjectURL = createObjectURL
+    restoreUrl = () => (URL.createObjectURL = realCreate)
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined)
+    render(<ExportQueueSheet />)
+    act(() => {
+      beginExportQueue(1, "Exporting", () => undefined)
+      addReadyExport("job", file("a.jpg"))
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Share next (1 left)" }))
+    await waitFor(() => expect(screen.getByText("Saved")).toBeInTheDocument())
+    expect(createObjectURL).toHaveBeenCalledTimes(1)
+    expect(click).toHaveBeenCalledTimes(1)
+    click.mockRestore()
+  })
+
+  it("downloads the file when this browser cannot share files", async () => {
+    stubGlobal("navigator", { ...navigator, canShare: undefined })
+    const createObjectURL = vi.fn(() => "blob:b")
+    const realCreate = URL.createObjectURL
+    URL.createObjectURL = createObjectURL
+    restoreUrl = () => (URL.createObjectURL = realCreate)
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined)
+    render(<ExportQueueSheet />)
+    act(() => {
+      beginExportQueue(1, "Exporting", () => undefined)
+      addReadyExport("job", file("b.jpg"))
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Share b.jpg" }))
+    await waitFor(() => expect(screen.getByText("Saved")).toBeInTheDocument())
+    expect(createObjectURL).toHaveBeenCalledTimes(1)
+    click.mockRestore()
   })
 })

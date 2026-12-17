@@ -20,6 +20,10 @@ describe("describeMark", () => {
     expect(describeMark({ kind: "flag", ids: ["a"], value: "pick" }, t)).toBe("Picked")
     expect(describeMark({ kind: "label", ids: ["a", "b"], value: "red" }, t)).toBe("Red label, 2 photos")
   })
+
+  it("words a removed colour label as cleared", () => {
+    expect(describeMark({ kind: "label", ids: ["a"], value: "none" }, t)).toBe("Label cleared")
+  })
 })
 
 describe("ActionHud", () => {

@@ -63,3 +63,25 @@ describe("useRovingFocus", () => {
     expect(btn("D")).toHaveFocus()
   })
 })
+
+describe("useRovingFocus defaults", () => {
+  it("is horizontal and wraps when called without options", () => {
+    function Default() {
+      const roving = useRovingFocus<HTMLDivElement>()
+      return (
+        <div role="toolbar" aria-label="Plain" {...roving}>
+          <button data-roving-item>X</button>
+          <button data-roving-item>Y</button>
+        </div>
+      )
+    }
+    render(<Default />)
+    btn("X").focus()
+    fireEvent.keyDown(btn("X"), { key: "ArrowRight" })
+    expect(btn("Y")).toHaveFocus()
+    fireEvent.keyDown(btn("Y"), { key: "ArrowRight" })
+    expect(btn("X")).toHaveFocus()
+    fireEvent.keyDown(btn("X"), { key: "ArrowDown" })
+    expect(btn("X")).toHaveFocus()
+  })
+})
