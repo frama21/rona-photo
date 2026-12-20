@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   and `scripts/ts-parse.ts` parses with `createSourceFile` instead of a virtual project. Bun 1.5 names snapshot keys
   `describe > test`, so `persisted-store.test.ts.snap` was renamed (same values). No change to the app.
 
+### Security
+
+- **`bun audit` clean again.** Two `overrides` in `package.json`: `cross-spawn` `>=7.1.1` (7.1.2; Windows command and argument injection, reached through `@modelcontextprotocol/sdk`) and `minimatch` `>=11.0.10` (11.0.19; cache-key weighting bypass, reached through `vite-plugin-pwa`).
+
 ## [2.15.0] - 2026-12-20
 
 ### Added
