@@ -2,6 +2,7 @@
 export type { BadgeProps } from "./badge.types"
 export type { ButtonProps } from "./button.types"
 export type { ChipTabsProps } from "./chip-tabs.types"
+export type { ColorPickerProps, EyeDropperCtor, SliderKey } from "./color-picker.types"
 export type { ConfirmOptions, DialogRequest, PromptOptions } from "./confirm-dialog.types"
 export type { DialogLayout } from "./dialog.types"
 export type { FieldAddonProps, FieldSize } from "./field-addons.types"

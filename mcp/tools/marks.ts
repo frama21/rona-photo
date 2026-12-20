@@ -4,7 +4,15 @@ import { z } from "zod"
 import { readProject, writeMarks } from "../disk.ts"
 import { parseSetMarks, resolvePhotos } from "../../src/core/entities/mcp-bridge/index.ts"
 import { BridgeError } from "../bridge.ts"
-import { placeOf, run, viaTab, withoutProjectPath, type ToolContext, type ToolExtra } from "./shared.ts"
+import {
+  labelSchema,
+  placeOf,
+  run,
+  viaTab,
+  withoutProjectPath,
+  type ToolContext,
+  type ToolExtra
+} from "./shared.ts"
 
 /**
  * Registers `set_marks`.
@@ -15,12 +23,12 @@ export function registerMarksTool(ctx: ToolContext): void {
     "set_marks",
     {
       description:
-        "Sets rating (0-5), color label, flag and keywords on photos. Works with a RONA tab, or on a project folder (project_path) by writing the shared catalog. dry_run previews.",
+        "Sets rating (0-5), color label (a preset, none, or a custom lowercase hex like #14b8a6), flag and keywords on photos. Works with a RONA tab, or on a project folder (project_path) by writing the shared catalog. dry_run previews.",
       inputSchema: {
         project_path: z.string().optional().describe("Absolute project folder, used when no tab is connected"),
         photos: z.array(z.string()).min(1).max(5000).describe("Photo ids or paths relative to the project folder"),
         rating: z.number().int().min(0).max(5).optional(),
-        label: z.enum(["red", "yellow", "green", "blue", "purple", "none"]).optional(),
+        label: labelSchema.optional(),
         flag: z.enum(["pick", "reject", "none"]).optional(),
         add_keywords: z.array(z.string()).optional(),
         remove_keywords: z.array(z.string()).optional(),

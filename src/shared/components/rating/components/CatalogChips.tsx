@@ -2,6 +2,7 @@ import { Flag as FlagIconSvg, Star, X } from "lucide-react"
 import type { Flag, ColorLabel, Rating } from "@/core/entities/image-record"
 import { useT } from "@/shared/i18n"
 import { CHIP } from "../constants"
+import { labelCss, labelName } from "../helpers"
 
 /**
  * The catalog marks on a thumbnail (design-system/components/MediaThumbnail): rating, label and flag as dark chips in
@@ -31,9 +32,9 @@ export function CatalogChips({
         <span
           className={CHIP}
           role="img"
-          aria-label={t("metadata.describe-photo.label", { color: t(`metadata.color-label.${colorLabel}`) })}
+          aria-label={t("metadata.describe-photo.label", { color: labelName(colorLabel, t) })}
         >
-          <span className="size-2.5 rounded-full" style={{ background: `var(--label-${colorLabel})` }} />
+          <span className="size-2.5 rounded-full" style={{ background: labelCss(colorLabel) }} />
         </span>
       )}
       {flag !== "none" && (

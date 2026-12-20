@@ -5,6 +5,7 @@ export const id: Record<keyof typeof en, string> = {
   "catalog.batch-undo.synced": "{count} foto disamakan dari {name}",
   "library.reorder.in-collection": "Urutan dalam koleksi",
   "metadata.color-label.blue": "Biru",
+  "metadata.color-label.custom": "Kustom",
   "metadata.color-label.green": "Hijau",
   "metadata.color-label.none": "Tanpa",
   "metadata.color-label.purple": "Ungu",

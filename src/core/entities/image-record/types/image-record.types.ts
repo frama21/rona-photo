@@ -1,5 +1,6 @@
 import type { EditSettings } from "@/core/entities/edit-settings"
 import type { Mask } from "@/core/entities/masks"
+import type { HexColor, PresetLabel } from "@/core/entities/label-color"
 
 export interface ExifData {
   camera?: string
@@ -17,7 +18,10 @@ export interface ExifData {
   ppi?: number
 }
 
-export type ColorLabel = "none" | "red" | "yellow" | "green" | "blue" | "purple"
+/** A photo's colour label: none, one of the five presets, or a custom colour as canonical hex (`#rrggbb`, lowercase). */
+export type ColorLabel = "none" | PresetLabel | HexColor
+/** What the label filter and a smart rule match: a preset, none, or `custom` for any hex colour. */
+export type LabelFilter = "none" | PresetLabel | "custom"
 export type Flag = "none" | "pick" | "reject"
 export type Rating = 0 | 1 | 2 | 3 | 4 | 5
 

@@ -30,7 +30,8 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#232323" />
     <title>RONA — Photo Editor</title>
-    <script src="/theme-init.js"></script>
+    <!-- Classic on purpose (see src/app/theme-init.ts); `vite-ignore` tells Vite it is served by the classicScript plugin, not bundled. -->
+    <script vite-ignore src="/theme-init.js"></script>
     <!--
       Boot preloader (Design.md §5). No inline <script> — the shipped CSP has no
       'unsafe-inline' for script-src — but style-src allows 'unsafe-inline', so a

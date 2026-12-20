@@ -1,11 +1,12 @@
 /** Pure filter/sort pipeline for grid & filmstrip (PRD FR-CAT-004, FR-META). */
-import type { ImageRecord } from "@/core/entities/image-record"
+import { labelFilterKey, type ImageRecord } from "@/core/entities/image-record"
 import { evaluateSmartCollection } from "@/core/entities/project-db"
 import type { Collection, SmartCollection } from "@/core/entities/project-db"
 import type { FilterState, SortState } from "@/app/stores"
 
 /**
  * Applies the Library filter: collection or smart collection, rating, label, flag, file type, keywords and search.
+ * A label filter holds presets, "none" and `custom` (which matches every hex colour).
  * @param images - All photos.
  * @param filter - The filter state.
  * @param collections - The collections.
@@ -40,7 +41,7 @@ export function filterImages(
     result = result.filter(img => img.rating >= filter.minRating)
   }
   if (filter.labels.length > 0) {
-    result = result.filter(img => filter.labels.includes(img.colorLabel))
+    result = result.filter(img => filter.labels.includes(labelFilterKey(img.colorLabel)))
   }
   if (filter.flags.length > 0) {
     result = result.filter(img => filter.flags.includes(img.flag))

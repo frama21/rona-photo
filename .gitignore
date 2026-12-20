@@ -2,6 +2,7 @@
 .claude
 CLAUDE.md
 graphify-out
+.harness
 
 # --- Dependencies ---
 node_modules/

@@ -106,6 +106,13 @@ describe("organisation", () => {
     expect(by("c").flag).toBe("reject")
   })
 
+  it("a hex label is kept, and a value that is not a label clears it", () => {
+    cat().setColorLabel(["a"], "#14b8a6")
+    expect(cat().images.find(i => i.id === "a")!.colorLabel).toBe("#14b8a6")
+    cat().setColorLabel(["a"], "#14B8A6" as never)
+    expect(cat().images.find(i => i.id === "a")!.colorLabel).toBe("none")
+  })
+
   it("keywords are trimmed, de-duplicated and removable", () => {
     cat().addKeywords(["a"], [" sea ", "sea", "", "sky"])
     expect(cat().images[0].keywords).toEqual(["sea", "sky"])

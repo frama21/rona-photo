@@ -1,13 +1,14 @@
 import { Flag, X } from "lucide-react"
 import type { ImageRecord, Rating } from "@/core/entities/image-record"
-import { COLOR_LABELS } from "@/core/entities/image-record"
+import { COLOR_LABELS, toColorLabel } from "@/core/entities/image-record"
 import { SegmentedControl, SwatchPicker } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
+import { labelCss } from "../helpers"
 import { RatingStars } from "./RatingStars"
 
 /**
  * The "Catalog" group of the metadata panel (design-system/components/MetadataPanel): three stacked fields, Rating
- * (editable stars), Label (swatches) and Flag (segmented). The caller saves a change at once; a readonly or corrupt
+ * (editable stars), Label (swatches and a custom colour) and Flag (segmented). The caller saves a change at once; a readonly or corrupt
  * shared catalog disables all three and still shows the values.
  * @param props - The photo and what to do on a change.
  * @param props.image - The photo.
@@ -46,13 +47,15 @@ export function CatalogControls({
           label={t("common.label")}
           disabled={locked}
           value={image.colorLabel}
-          onChange={v => onLabel(v as ImageRecord["colorLabel"])}
+          custom
+          compact
+          onChange={v => onLabel(toColorLabel(v))}
           options={[
             { value: "none", label: t("catalog.no-label") },
             ...COLOR_LABELS.map(l => ({
               value: l,
               label: t(`metadata.color-label.${l}`),
-              color: `var(--label-${l})`
+              color: labelCss(l)
             }))
           ]}
         />

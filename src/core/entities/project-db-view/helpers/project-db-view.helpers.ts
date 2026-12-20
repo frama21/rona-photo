@@ -1,3 +1,4 @@
+import { isHexColor } from "@/core/entities/label-color"
 import { DB_LABELS, KNOWN_DB_VERSION } from "../constants"
 import type { DbApp, DbLabel, Obj, ProjectDbResult, ProjectDbView, ViewFile, ViewFolder } from "../types"
 
@@ -70,7 +71,9 @@ function ronaFile(i: unknown): ViewFile | null {
   const f: ViewFile = { path: i.relativePath }
   if (typeof i.rating === "number" && i.rating >= 1 && i.rating <= 5 && Number.isInteger(i.rating))
     f.rating = i.rating as 1
-  if (str(i.colorLabel) && DB_LABELS.includes(i.colorLabel as DbLabel)) f.colorLabel = i.colorLabel as DbLabel
+  // A preset or a canonical hex; anything else (uppercase, 3 digits, alpha, text) is dropped and the file stays valid.
+  if (str(i.colorLabel) && (DB_LABELS.includes(i.colorLabel as never) || isHexColor(i.colorLabel)))
+    f.colorLabel = i.colorLabel as DbLabel
   if (i.flag === "pick" || i.flag === "reject") f.flag = i.flag
   if (Array.isArray(i.keywords) && i.keywords.some(str)) f.keywords = i.keywords.filter(str)
   if (i.missing === true) f.missing = true

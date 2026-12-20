@@ -24,7 +24,6 @@ export {
   recoverFromBanner,
   refreshCatalog,
   refreshRecentCount,
-  rejectedImageIds,
   reloadFromDisk,
   stopImport,
   subscribeAmbiguities,

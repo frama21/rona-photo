@@ -17,7 +17,7 @@ export {
   syncCatalog
 } from "./catalog-sync.service"
 export { projectDbChanged, stampProjectDb } from "./db-watch.service"
-export { deleteImagesFromDisk, rejectedImageIds } from "./delete-images.service"
+export { deleteImagesFromDisk } from "./delete-images.service"
 export { recordExportedFile } from "./export-source.service"
 export { checkExternalChange, keepMine, reloadFromDisk } from "./external-change.service"
 export { keepLosingVersion, warnBackupFailed } from "./keep-version.service"

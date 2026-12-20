@@ -1,6 +1,6 @@
-import type { ColorLabel } from "@/core/entities/image-record"
+import type { PresetLabel } from "@/core/entities/label-color"
 
-export const LABEL_DOT_CLASSES: Record<Exclude<ColorLabel, "none">, string> = {
+export const LABEL_DOT_CLASSES: Record<PresetLabel, string> = {
   red: "bg-label-red",
   yellow: "bg-label-yellow",
   green: "bg-label-green",

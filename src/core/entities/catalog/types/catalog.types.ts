@@ -1,6 +1,9 @@
-/** Shared catalogue `.creative-suite.json` v1 (E2): the types of the contract kept in design-system/lib/catalog-schema.ts. */
+import type { HexColor, PresetLabel } from "../../label-color"
+
+/** Shared catalogue `.creative-suite.json` v2 (E2): the types of the contract kept in design-system/lib/catalog-schema.ts. */
 type CatalogRating = 0 | 1 | 2 | 3 | 4 | 5
-export type CatalogLabel = "red" | "yellow" | "green" | "blue" | "purple"
+/** A preset name, or a custom colour as canonical hex (v2). */
+export type CatalogLabel = PresetLabel | HexColor
 type CatalogFlag = "pick" | "reject" | null
 export type CatalogStatus = "valid" | "readonly" | "corrupt"
 

@@ -1,7 +1,6 @@
 // The door of this engine (ADR-0058): code outside core imports from here only.
 export {
   CATALOG_BACKUP_FILENAME,
-  CATALOG_COLORS,
   CATALOG_FILENAME,
   DELETE_REFUSED,
   DEVELOP,

@@ -89,6 +89,23 @@ describe("QuickRatingMenu", () => {
     expect(image().flag).toBe("none")
   })
 
+  it("shows a custom colour label as one more pressed dot, painted with the hex, and clears it on a press", () => {
+    useAppStore.getState().catalog.setColorLabel(["b"], "#14b8a6")
+    render(<QuickRatingMenu image={image()} point={{ x: 300, y: 400 }} onClose={() => {}} />)
+    const custom = screen.getByRole("button", { name: "#14b8a6 label", hidden: true })
+    expect(custom.getAttribute("aria-pressed")).toBe("true")
+    expect((custom.firstElementChild as HTMLElement).style.background).toBe("#14b8a6")
+    expect(screen.getByRole("button", { name: /Red/, hidden: true }).getAttribute("aria-pressed")).toBe("false")
+    fireEvent.click(custom)
+    expect(image().colorLabel).toBe("none")
+  })
+
+  it("offers only the five presets while the photo has no custom colour", () => {
+    render(<QuickRatingMenu image={image()} point={{ x: 300, y: 400 }} onClose={() => {}} />)
+    const labels = screen.getByRole("group", { name: "Color label", hidden: true })
+    expect(labels.querySelectorAll("button")).toHaveLength(5)
+  })
+
   it("keeps the panel on screen: clamped to the window edges", () => {
     window.innerWidth = 1000
     window.innerHeight = 800

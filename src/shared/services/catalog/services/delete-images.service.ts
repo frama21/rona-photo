@@ -69,14 +69,3 @@ export async function deleteImagesFromDisk(ids: string[]): Promise<DeleteFromDis
   useAppStore.getState().status.completeOperation(opId)
   return result
 }
-
-/**
- * Ids of every photo currently flagged as a reject.
- * @returns The rejected photos' ids.
- */
-export function rejectedImageIds(): string[] {
-  return useAppStore
-    .getState()
-    .catalog.images.filter(img => img.flag === "reject")
-    .map(img => img.id)
-}

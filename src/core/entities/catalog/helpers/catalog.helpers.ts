@@ -1,4 +1,5 @@
 import { CATALOG_LABELS, CATALOG_SCHEMA_VERSION, CATALOG_SHARED_FIELDS, CATALOG_WRITERS } from "../constants"
+import { isHexColor } from "../../label-color"
 import type { Catalog, CatalogFile, CatalogStatus } from "../types"
 
 /**
@@ -58,7 +59,7 @@ function fileOk(f: unknown): boolean {
     (f.fp as string).length > 0 &&
     isInt(f.rating) &&
     (f.rating as number) <= 5 &&
-    (f.colorLabel === null || CATALOG_LABELS.includes(f.colorLabel as never)) &&
+    (f.colorLabel === null || CATALOG_LABELS.includes(f.colorLabel as never) || isHexColor(f.colorLabel)) &&
     (f.flag === null || f.flag === "pick" || f.flag === "reject") &&
     Array.isArray(f.keywords) &&
     f.keywords.every(isStr) &&
@@ -163,7 +164,8 @@ function mergeCollections(base: Catalog, mine: Catalog, disk: Catalog): Catalog[
 /**
  * Three-way merge before a write: my changes (mine against base, what I read) win per field; fields I did not change
  * come from disk. A file or collection I deleted stays deleted when disk did not change it. The result has
- * revision = disk.revision + 1, and disk's `ext` overwritten by my keys.
+ * revision = disk.revision + 1, `schemaVersion` of this app (a v1 catalogue I rewrite becomes v2: an older build then
+ * reads it as read-only instead of choking on a hex label), and disk's `ext` overwritten by my keys.
  * ponytail: per field, not per keyword; two apps adding different keywords to one file, the last wins.
  * @param base - The catalogue as I read it.
  * @param mine - The catalogue with my changes.
@@ -173,6 +175,7 @@ function mergeCollections(base: Catalog, mine: Catalog, disk: Catalog): Catalog[
 export function mergeCatalog(base: Catalog, mine: Catalog, disk: Catalog): Catalog {
   return {
     ...disk,
+    schemaVersion: CATALOG_SCHEMA_VERSION,
     revision: disk.revision + 1,
     updatedAt: mine.updatedAt,
     writer: mine.writer,

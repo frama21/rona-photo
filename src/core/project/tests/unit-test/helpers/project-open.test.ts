@@ -27,6 +27,25 @@ describe("toLoadedProject", () => {
     expect([loaded.images[1].snapshots, loaded.images[1].history, loaded.thumbSigs]).toEqual([[], [], {}])
   })
 
+  it("keeps a preset or canonical hex label and drops anything else to none", () => {
+    const stored = ["red", "#14b8a6", "none", "#14B8A6", "#abc", "teal", undefined, 3]
+    const loaded = toLoadedProject({
+      id: "p",
+      settings: { mode: "opfs" },
+      images: stored.map((v, i) => ({ ...makeImageRecord(String(i)), colorLabel: v }))
+    } as unknown as ProjectDB)
+    expect(loaded.images.map(i => i.colorLabel)).toEqual([
+      "red",
+      "#14b8a6",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none"
+    ])
+  })
+
   it("gives unedited photos the default settings without a copy of every nested part", () => {
     const photo = (id: string, editSettings: unknown) => ({ ...makeImageRecord(id), editSettings })
     const defaults = createDefaultEditSettings()

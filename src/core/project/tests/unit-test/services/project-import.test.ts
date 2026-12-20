@@ -158,6 +158,35 @@ describe("what a record brings along", () => {
     expect([record.colorLabel, record.metadata]).toEqual(["blue", { title: "T" }])
   })
 
+  it("keeps a hex label of a RONA sidecar and drops one that is not canonical", async () => {
+    for (const [stored, want] of [
+      ["#14b8a6", "#14b8a6"],
+      ["#14B8A6", "none"],
+      ["teal", "none"]
+    ]) {
+      const record = makeImageRecord("a")
+      const json = JSON.stringify({ app: "RONA", colorLabel: stored })
+      await applySidecarFiles(record, { rona: new File([json], "a.rona.json") }, rules)
+      expect(record.colorLabel).toBe(want as never)
+    }
+  })
+
+  it("reads only the five standard names from xmp:Label; any other text stays none", async () => {
+    const xmp = (
+      label: string
+    ) => `<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+      <rdf:Description xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:Rating="3" xmp:Label="${label}"/></rdf:RDF></x:xmpmeta>`
+    for (const [label, want] of [
+      ["Blue", "blue"],
+      ["#14b8a6", "none"],
+      ["Approved", "none"]
+    ]) {
+      const record = makeImageRecord("a")
+      await applySidecarFiles(record, { xmp: new File([xmp(label)], "a.xmp") }, rules)
+      expect([record.rating, record.colorLabel]).toEqual([3, want as never])
+    }
+  })
+
   it("reads an XMP white balance of a RAW as the shift from its own as-shot white", async () => {
     const record = {
       ...makeImageRecord("a"),

@@ -74,6 +74,16 @@ describe("editSettingsToXmpString / parseXmpString round-trip", () => {
     expect(p.monochrome).toBe(false)
   })
 
+  it("writes xmp:Label only for the five standard names; a hex label writes none", () => {
+    expect(editSettingsToXmpString(makeImage({ colorLabel: "purple" }))).toContain('xmp:Label="Purple"')
+    for (const colorLabel of ["#14b8a6", "none"] as const) {
+      const xmp = editSettingsToXmpString(makeImage({ colorLabel, rating: 2 }))
+      expect(xmp).not.toContain("xmp:Label")
+      expect(xmp).toContain('xmp:Rating="2"')
+      expect(parseXmpString(xmp).label).toBeUndefined()
+    }
+  })
+
   it("parses element-form crs values and tolerates missing keys", () => {
     const xmp = `<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/">

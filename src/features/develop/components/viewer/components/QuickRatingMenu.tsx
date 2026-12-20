@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Flag as FlagPickIcon, FlagOff } from "lucide-react"
 import { COLOR_LABELS, type ImageRecord } from "@/core/entities/image-record"
-import { LABEL_DOT_CLASSES, RatingStars } from "@/shared/components/rating"
+import { isHexColor } from "@/core/entities/label-color"
+import { labelCss, labelName, RatingStars } from "@/shared/components/rating"
 import { cn, clamp } from "@/shared/helpers"
 import { Button } from "@/shared/components/ui"
 import { useAppStore } from "@/app/stores"
@@ -81,22 +82,23 @@ export function QuickRatingMenu({
       </div>
 
       <fieldset className="min-w-0 flex items-center justify-center" aria-label={t("common.color-label-2")}>
-        {COLOR_LABELS.map(label => {
+        {/* A custom colour is not on offer here (the metadata panel has the picker), but one that is set shows and clears. */}
+        {(isHexColor(image.colorLabel) ? [...COLOR_LABELS, image.colorLabel] : COLOR_LABELS).map(label => {
           const active = image.colorLabel === label
           return (
             <button
               key={label}
               type="button"
-              aria-label={t("metadata.describe-photo.label", { color: t(`metadata.color-label.${label}`) })}
+              aria-label={t("metadata.describe-photo.label", { color: labelName(label, t) })}
               aria-pressed={active}
               className="flex h-11 w-11 items-center justify-center rounded-md transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               onClick={() => catalog().setColorLabel([image.id], active ? "none" : label)}
             >
               <span
                 aria-hidden="true"
+                style={{ background: labelCss(label) }}
                 className={cn(
                   "h-4 w-4 rounded-full",
-                  LABEL_DOT_CLASSES[label],
                   active && "ring-2 ring-ring ring-offset-2 ring-offset-toolbar"
                 )}
               />

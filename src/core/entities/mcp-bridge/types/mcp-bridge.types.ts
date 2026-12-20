@@ -2,6 +2,7 @@
  * The MCP bridge contract (design-system/foundations/Mcp.mdx, design-system/lib/mcp-bridge.ts): messages between the
  * local MCP server (`mcp/server.ts`, Node) and the open RONA tab. Shared by both sides; no DOM, no Node, no app imports.
  */
+import type { HexColor, PresetLabel } from "../../label-color"
 
 export type McpApp = "nata-sort" | "rona-photo" | "kala-video"
 
@@ -50,7 +51,8 @@ export type McpServerMessage = McpCall
 /** The outcome of checking untrusted tool parameters. */
 export type McpParsed<T> = { ok: true; value: T } | { ok: false; message: string }
 
-export type McpLabel = "red" | "yellow" | "green" | "blue" | "purple" | "none"
+/** A label a tool names: a preset, "none", or a custom colour as canonical hex (`#rrggbb`, lowercase). */
+export type McpLabel = PresetLabel | HexColor | "none"
 export type McpFlag = "pick" | "reject" | "none"
 
 export interface McpListPhotosParams {

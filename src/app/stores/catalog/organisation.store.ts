@@ -1,3 +1,4 @@
+import { toColorLabel } from "@/core/entities/image-record"
 import { emit } from "@/shared/events"
 import type { CatalogPart } from "../types"
 
@@ -19,12 +20,14 @@ export const createOrganisationPart: CatalogPart<
   },
 
   setColorLabel: (ids, label) => {
+    // Only a preset or a canonical hex is stored; anything else clears the label.
+    const value = toColorLabel(label)
     set(s => {
       for (const img of s.catalog.images) {
-        if (ids.includes(img.id)) img.colorLabel = label
+        if (ids.includes(img.id)) img.colorLabel = value
       }
     })
-    emit("photo-marked", { kind: "label", ids, value: label })
+    emit("photo-marked", { kind: "label", ids, value })
   },
 
   setFlag: (ids, flag) => {

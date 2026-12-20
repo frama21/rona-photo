@@ -122,6 +122,19 @@ describe("without a tab", () => {
     expect((await call("set_marks", { project_path: dir, photos: ["nope"], rating: 4 })).body.code).toBe(
       "NOT_FOUND"
     )
+    // A custom colour is accepted as lowercase #rrggbb only.
+    expect((await call("set_marks", { project_path: dir, photos: ["a"], label: "#14b8a6" })).body).toMatchObject({
+      changed: 1
+    })
+    expect((await call("list_photos", { project_path: dir, label: "#14b8a6" })).body).toMatchObject({ total: 1 })
+    // The input schema refuses the rest before the tool runs (a protocol error, not the tool's JSON).
+    for (const label of ["#14B8A6", "#abc", "teal"]) {
+      const r = await client.callTool({
+        name: "set_marks",
+        arguments: { project_path: dir, photos: ["a"], label }
+      })
+      expect(r.isError).toBe(true)
+    }
     const log = (await readFile(join(dir, ".rona-mcp-log.jsonl"), "utf8"))
       .trim()
       .split("\n")

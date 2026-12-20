@@ -1,4 +1,6 @@
+import { isHexColor } from "../../label-color"
 import {
+  MCP_BAD_LABEL,
   MCP_EXPORT_FORMATS,
   MCP_FLAGS,
   MCP_LABELS,
@@ -25,6 +27,14 @@ import { isObj } from "./mcp-bridge.helpers"
  * @returns The failure.
  */
 const bad = <T>(message: string): McpParsed<T> => ({ ok: false, message })
+
+/**
+ * Whether a value names a label: a preset, "none", or a canonical hex colour.
+ * @param v - The param.
+ * @returns True for a label a tool accepts.
+ */
+export const isMcpLabel = (v: unknown): v is McpLabel =>
+  (typeof v === "string" && MCP_LABELS.includes(v)) || isHexColor(v)
 
 /**
  * An optional integer in a range.
@@ -109,7 +119,7 @@ export function parseListPhotos(p: Record<string, unknown>): McpParsed<McpListPh
   for (const v of [limit, offset, minRating]) if (typeof v === "string") return bad(v)
   if (p.flag !== undefined && !MCP_FLAGS.includes(p.flag as string))
     return bad("flag must be pick, reject or none")
-  if (p.label !== undefined && !MCP_LABELS.includes(p.label as string)) return bad("label is not a known color")
+  if (p.label !== undefined && !isMcpLabel(p.label)) return bad(MCP_BAD_LABEL)
   if (p.keyword !== undefined && (typeof p.keyword !== "string" || p.keyword.length > 200))
     return bad("keyword must be a string")
   if (p.has_edits !== undefined && typeof p.has_edits !== "boolean") return bad("has_edits must be true or false")
@@ -152,7 +162,7 @@ export function parseSetMarks(p: Record<string, unknown>): McpParsed<McpSetMarks
   for (const v of [photos, rating, add, remove, dry]) if (typeof v === "string") return bad(v)
   if (p.flag !== undefined && !MCP_FLAGS.includes(p.flag as string))
     return bad("flag must be pick, reject or none")
-  if (p.label !== undefined && !MCP_LABELS.includes(p.label as string)) return bad("label is not a known color")
+  if (p.label !== undefined && !isMcpLabel(p.label)) return bad(MCP_BAD_LABEL)
   const value: McpSetMarksParams = {
     photos: photos as string[],
     rating: rating as McpSetMarksParams["rating"],
