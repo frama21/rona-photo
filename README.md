@@ -116,7 +116,7 @@ Projects save automatically with atomic writes and backup recovery, and every fi
 
 ### Prerequisites
 
-- **Node.js ≥ 22.23.4** and **bun ≥ 1.4.5** (the exact version is pinned in `package.json`)
+- **Node.js ≥ 22.23.4** and **bun ≥ 1.5.0** (the exact version is pinned in `package.json`)
 - **Chrome/Edge 120+** is recommended for development (folder binding). Firefox and Safari use browser-storage projects.
 
 ### Run

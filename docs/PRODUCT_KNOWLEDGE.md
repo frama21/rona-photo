@@ -736,7 +736,7 @@ guard that silently finds nothing passes everything.
 
 ### 11.1 Setup
 
-- **Tools.** Node.js 22.23.4 or newer (`engines`) and bun 1.4.5 or newer (`packageManager`). The Docker images use bun only. Chrome or Edge
+- **Tools.** Node.js 22.23.4 or newer (`engines`) and bun 1.5.0 or newer (`packageManager`). The Docker images use bun only. Chrome or Edge
   120+ is recommended for development (folder binding).
 - **Run it.** `bun install`, then `bun run dev` (http://localhost:5173, with COOP/COEP already configured).
 - **Environment.** `.env.example` lists the `VITE_*` variables (models base URL, maximum catalog size); the

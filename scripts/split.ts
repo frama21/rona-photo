@@ -8,7 +8,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { dirname, join, posix, resolve } from "node:path"
-import * as ts from "typescript/unstable/ast"
+import * as ts from "typescript/ast"
 import { kindsOf, ROLES, roleOf } from "./separation-rules.ts"
 import { hasModifier, isTypeOnlyClause, parseSources } from "./ts-parse.ts"
 
