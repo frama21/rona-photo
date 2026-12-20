@@ -4,6 +4,23 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.15.0] - 2026-12-20
+
+### Added
+
+- **Custom label colours.** The Label field of the metadata panel ends with a rainbow cell that opens a colour picker
+  (saturation and brightness area, hue slider, hex field, eyedropper where the browser has one). The label is stored as
+  `#rrggbb`, shown on the grid, the filmstrip and the quick menu, and the Library filter has a "Custom" chip that matches
+  any custom label. A custom label is not written to `xmp:Label`, which only knows the five standard names.
+
+### Changed
+
+- **The Label row of the metadata panel is one line.** Its circles are 22 px, 8 px apart and spread across the panel, so the seven cells (no label, five colours, custom) no longer wrap onto a second row. In the Library filters the Labels dots sit on their own line under the title, spread across the sidebar, instead of crowding next to it.
+- **The "Delete N rejected from disk…" button is gone from the Library filters.** Rejected photos are still deleted from disk through the photo menu (Remove, Delete from disk).
+- **The shared catalog `.creative-suite.json` is `schemaVersion` 2** (labels may be a hex colour). A version 1 file is
+  still read and is rewritten as version 2; builds that only know version 1 open a version 2 file read-only.
+- The MCP tools `set_marks` and `list_photos` accept a lowercase `#rrggbb` as a label, and `custom` as a label filter.
+
 ## [2.14.0] - 2026-12-17
 
 Nothing you did is lost or ends up on the wrong photo when two things happen at once: edits survive a tab that dies,
