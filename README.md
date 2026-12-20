@@ -11,7 +11,7 @@
 
 A fully client-side photo editor: a RAW-aware catalog, a non-destructive Develop pipeline on WebGL2 (or WebGPU), on-device AI, and an installable, offline-first PWA. No uploads, no cloud, no subscription.
 
-`v2.15.0` · `React 19` · `TypeScript 7` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
+`v2.15.1` · `React 19` · `TypeScript 7` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
 
 </div>
 
@@ -116,7 +116,7 @@ Projects save automatically with atomic writes and backup recovery, and every fi
 
 ### Prerequisites
 
-- **Node.js ≥ 22.23.4** and **bun ≥ 1.4.5** (the exact version is pinned in `package.json`)
+- **Node.js ≥ 22.23.4** and **bun ≥ 1.5.0** (the exact version is pinned in `package.json`)
 - **Chrome/Edge 120+** is recommended for development (folder binding). Firefox and Safari use browser-storage projects.
 
 ### Run
@@ -424,7 +424,7 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 ## Status
 
-**v2.15.0.** Everything above is live, including:
+**v2.15.1.** Everything above is live, including:
 
 - RAW (LibRaw) and HEIC (libheif) decoding
 - AI Subject/Background masking, Auto Upright, XMP interop, AI Denoise and Super-Resolution

@@ -27,7 +27,7 @@ alone (SRS-ARC-016). It's kept in sync with the code in the same change that cha
 ### 1.1 Prerequisites
 
 - **Node.js ≥ 22.23.4** (`engines` in `package.json`): the tools and scripts run on it on your machine
-- **bun ≥ 1.4.5** (`packageManager` in `package.json` pins the exact version). Its settings live in `package.json`:
+- **bun ≥ 1.5.0** (`packageManager` in `package.json` pins the exact version). Its settings live in `package.json`:
   `overrides` for security pins, and `trustedDependencies`, the only dependencies whose install script runs (just
   `lefthook`, which installs the git hook). A new dependency that needs its script stays blocked until someone decides
   and lists it there (`bun pm untrusted` shows what was blocked).

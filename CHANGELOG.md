@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.15.1] - 2026-12-20
+
+### Changed
+
+- **Toolchain: Bun 1.5.0 and TypeScript 7.1.** `package.json` (`packageManager`, `engines`, `@types/bun`, `typescript` `~7.1.2`)
+  and the `Dockerfile` follow: the `deps` stage is now `oven/bun:1.5.0-alpine` (the version written in the `FROM` line, `git` from `apk`), the same base as NATA and 34 MB smaller than `slim`. TypeScript 7.1 made its
+  compiler API public: the guard scripts import `typescript/ast` and `typescript/async` (it was `typescript/unstable/*`),
+  and `scripts/ts-parse.ts` parses with `createSourceFile` instead of a virtual project. Bun 1.5 names snapshot keys
+  `describe > test`, so `persisted-store.test.ts.snap` was renamed (same values). No change to the app.
+
+### Security
+
+- **`bun audit` clean again.** Two `overrides` in `package.json`: `cross-spawn` `>=7.1.1` (7.1.2; Windows command and argument injection, reached through `@modelcontextprotocol/sdk`) and `minimatch` `>=11.0.10` (11.0.19; cache-key weighting bypass, reached through `vite-plugin-pwa`).
+
 ## [2.15.0] - 2026-12-20
 
 ### Added

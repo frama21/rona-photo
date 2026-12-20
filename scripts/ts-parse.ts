@@ -1,9 +1,9 @@
-// Parsing for the guard scripts with TypeScript 7's API. It lives under `typescript/unstable/`, so a TypeScript upgrade
-// may change it. The compiler runs as a child process: give it many files in one call, not one call per file in a loop.
-import { SyntaxKind, type ImportClause, type Node, type SourceFile } from "typescript/unstable/ast"
+// Parsing for the guard scripts with TypeScript 7's API (`typescript/ast`, `/async`; TypeScript 7.1 made it public, it was
+// `typescript/unstable/*` before). The compiler runs as a child process: give it many files in one call, not one call per file
+// in a loop.
+import { SyntaxKind, type ImportClause, type Node, type SourceFile } from "typescript/ast"
 // The async client: the sync one reads the child's pipe handles directly, which bun does not have.
-import { API } from "typescript/unstable/async"
-import { createVirtualFileSystem } from "typescript/unstable/fs"
+import { API } from "typescript/async"
 
 /** A text to parse; the name only picks the syntax (`.ts`, `.d.ts`, anything else is TSX). */
 export interface Source {
@@ -18,22 +18,17 @@ export interface Source {
  */
 export async function parseSources(sources: readonly Source[]): Promise<SourceFile[]> {
   if (!sources.length) return []
-  const names = sources.map((s, i) => `/p/${i}${/(\.d)?\.ts$/.exec(s.file)?.[0] ?? ".tsx"}`)
-  const files: Record<string, string> = Object.fromEntries(sources.map((s, i) => [names[i], s.text]))
-  files["/p/tsconfig.json"] = JSON.stringify({
-    compilerOptions: { jsx: "preserve", noLib: true, noResolve: true, types: [] },
-    files: names
-  })
-  const api = new API({ fs: createVirtualFileSystem(files), cwd: "/p" })
+  const api = new API({ cwd: "/p" })
   try {
-    const [project] = (await api.updateSnapshot({ openProjects: ["/p/tsconfig.json"] })).getProjects()
     return await Promise.all(
       sources.map(async (s, i) => {
-        const sf = await project.program.getSourceFile(names[i])
+        // The extension picks the syntax; the name need not exist on disk.
+        const name = `/p/${i}${/(\.d)?\.ts$/.exec(s.file)?.[0] ?? ".tsx"}`
+        const { sourceFile: sf } = await api.createSourceFile(name, s.text)
         // Callers cut and splice their own text by node positions, so a different text must not pass. The API's decoder
         // drops a leading byte order mark from `text` although positions count it, so that one is put back.
         const bom = s.text.startsWith("\uFEFF")
-        if (sf?.text !== (bom ? s.text.slice(1) : s.text))
+        if (sf.text !== (bom ? s.text.slice(1) : s.text))
           throw new Error(`ts-parse: ${s.file} was not parsed as given`)
         if (bom) Object.defineProperty(sf, "text", { value: s.text })
         return sf

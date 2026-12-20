@@ -4,19 +4,16 @@
 #   docker compose --profile development up app-dev         dev server on http://localhost:5173
 # The WASM toolchains (Emscripten) and SonarQube are separate Compose services (profile `development`).
 
-ARG BUN_VERSION=1.4.5
-
 # The repository's .git, for the commit shown in Copy diagnostics. docker-compose.yml passes the real one as an extra
 # build context (`additional_contexts: git: ./.git`); a plain `docker build` gets this empty stage and says "unknown".
 FROM scratch AS git
 
 # ---- dependencies ---------------------------------------------------------------------------------------------------
 # No Node anywhere: bun installs the packages and `--bun` runs every script and tool (`node …`, vite) on bun.
-FROM oven/bun:${BUN_VERSION}-slim AS deps
+FROM oven/bun:1.5.0-alpine AS deps
 WORKDIR /app
 # git lets vite stamp the commit when the checkout is mounted (dev).
-RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates >/dev/null \
-  && rm -rf /var/lib/apt/lists/* \
+RUN apk add --no-cache git ca-certificates \
   && git config --global --add safe.directory /app
 COPY package.json bun.lock bunfig.toml ./
 # LEFTHOOK=0: there is no git checkout here, so the only trusted install script (the git hook) has nothing to do.

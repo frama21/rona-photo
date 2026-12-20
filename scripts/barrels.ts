@@ -17,7 +17,7 @@
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs"
 import { join, posix, resolve } from "node:path"
 import { execFileSync } from "node:child_process"
-import * as ts from "typescript/unstable/ast"
+import * as ts from "typescript/ast"
 import { hasModifier, isTypeOnlyClause, parseSources } from "./ts-parse.ts"
 
 // ---------------------------------------------------------------------------------------------------------------

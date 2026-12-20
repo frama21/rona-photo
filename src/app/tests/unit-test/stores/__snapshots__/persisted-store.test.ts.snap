@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`persisted rona-store compatibility first visit (nothing stored) 1`] = `
+exports[`persisted rona-store compatibility > first visit (nothing stored) 1`] = `
 {
   "gridThumbSize": "medium",
   "state": {
@@ -19,7 +19,7 @@ exports[`persisted rona-store compatibility first visit (nothing stored) 1`] = `
 }
 `;
 
-exports[`persisted rona-store compatibility v1.3.0 blob (unversioned) 1`] = `
+exports[`persisted rona-store compatibility > v1.3.0 blob (unversioned) 1`] = `
 {
   "gridThumbSize": "large",
   "state": {
@@ -40,7 +40,7 @@ exports[`persisted rona-store compatibility v1.3.0 blob (unversioned) 1`] = `
 }
 `;
 
-exports[`persisted rona-store compatibility v2 blob (version 4) 1`] = `
+exports[`persisted rona-store compatibility > v2 blob (version 4) 1`] = `
 {
   "gridThumbSize": "small",
   "state": {
@@ -61,3 +61,4 @@ exports[`persisted rona-store compatibility v2 blob (version 4) 1`] = `
   "written": "{"state":{"ui":{"theme":"light","accentColor":"teal","locale":"id","defaultExportQuality":80,"cropGuide":"golden","gpuBackend":"webgl2","notifyOnExport":false,"sidebarOpen":true,"panelOpen":false,"filmstripVisible":false,"openPanels":["light","color"],"shortcutOverrides":{"redo":"ctrl+shift+y"},"singleKeyShortcuts":false,"reduceMotion":true,"showShortcutHints":true,"mobileHistogram":true},"catalog":{"gridThumbSize":"small"},"mcp":{"enabled":false,"port":41173}},"version":4}",
 }
 `;
+

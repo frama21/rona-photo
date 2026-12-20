@@ -4,7 +4,7 @@
 // extracted (WP-2.8) and reaches zero before R2 ships. `--update` may only lower it.
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import * as ts from "typescript/unstable/ast"
+import * as ts from "typescript/ast"
 import { parse, parseSources } from "./ts-parse.ts"
 
 /**
