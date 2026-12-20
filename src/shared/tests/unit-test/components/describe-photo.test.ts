@@ -19,6 +19,12 @@ describe("describePhoto", () => {
     expect(describePhoto({ ...base, enhanced: { mode: "x" } as never }, t)).toBe("IMG_1.jpg, AI enhanced")
   })
 
+  it("announces a custom colour as its hex", async () => {
+    expect(describePhoto({ ...base, colorLabel: "#14b8a6" }, t)).toBe("IMG_1.jpg, #14b8a6 label")
+    await setLocale("id")
+    expect(describePhoto({ ...base, colorLabel: "#14b8a6" }, t)).toBe("IMG_1.jpg, label #14b8a6")
+  })
+
   it("follows the language", async () => {
     await setLocale("id")
     expect(describePhoto({ ...base, rating: 3, colorLabel: "green", flag: "pick" }, t)).toBe(

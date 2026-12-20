@@ -14,7 +14,7 @@ await mockModule("@/shared/services/catalog/services/project-registry.service", 
 }))
 
 import { useAppStore } from "@/app/stores"
-import { deleteImagesFromDisk, rejectedImageIds } from "@/shared/services/catalog/services/delete-images.service"
+import { deleteImagesFromDisk } from "@/shared/services/catalog/services/delete-images.service"
 
 const catalog = () => useAppStore.getState().catalog
 const operations = () => useAppStore.getState().status.operations
@@ -105,17 +105,5 @@ describe("deleteImagesFromDisk", () => {
     expect(eraseImage).toHaveBeenCalledTimes(1)
     expect(catalog().images.map(i => i.id)).toEqual(["b", "c"])
     expect(operations()[0]).toMatchObject({ state: "error", error: "progress broke" })
-  })
-})
-
-describe("rejectedImageIds", () => {
-  it("lists the photos flagged as rejects", () => {
-    catalog().updateImage("b", { flag: "reject" })
-    catalog().updateImage("c", { flag: "pick" })
-    expect(rejectedImageIds()).toEqual(["b"])
-  })
-
-  it("is empty when nothing is rejected", () => {
-    expect(rejectedImageIds()).toEqual([])
   })
 })

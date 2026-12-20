@@ -1,24 +1,16 @@
-/** The sidebar's FILTERS block (rating, labels, flags, file type, hide rejected, reset) and the delete-rejected button. */
-import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test"
+/** The sidebar's FILTERS block (rating, labels, flags, file type, hide rejected, reset). */
+import { afterEach, beforeEach, describe, expect, it } from "bun:test"
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { mockModule, mocked } from "@/test/mock-module"
-
-await mockModule("@/shared/services/catalog", () => ({ confirmDeleteFromDisk: vi.fn(async () => 0) }))
-
 import { resetStore } from "@/test/store-test-utils"
 import { useAppStore } from "@/app/stores"
-import { confirmDeleteFromDisk } from "@/shared/services/catalog"
 import { FiltersSection } from "../../../components/sidebar/FiltersSection"
-import { DeleteRejectedButton } from "../../../components/sidebar/DeleteRejectedButton"
 
 const catalog = () => useAppStore.getState().catalog
 const filter = () => catalog().filter
-const reject = (...ids: string[]) => act(() => catalog().setFlag(ids, "reject"))
 const reset = () => screen.queryByRole("button", { name: "Reset filters" })
 
 beforeEach(() => {
   resetStore(["a", "b", "c"])
-  mocked(confirmDeleteFromDisk).mockClear()
 })
 afterEach(cleanup)
 
@@ -47,6 +39,18 @@ describe("FiltersSection", () => {
     fireEvent.click(red())
     expect(filter().labels).toEqual(["blue"])
     expect(red().getAttribute("aria-pressed")).toBe("false")
+  })
+
+  it("has a chip for custom colours that filters every hex label as one", () => {
+    render(<FiltersSection />)
+    const custom = () => screen.getByRole("button", { name: "Filter custom color labels" })
+    expect(custom().getAttribute("aria-pressed")).toBe("false")
+    fireEvent.click(custom())
+    expect(filter().labels).toEqual(["custom"])
+    expect(custom().getAttribute("aria-pressed")).toBe("true")
+    expect(reset()).not.toBeNull()
+    fireEvent.click(custom())
+    expect(filter().labels).toEqual([])
   })
 
   it("offers every flag as a toggle and allows several at once", () => {
@@ -92,38 +96,5 @@ describe("FiltersSection", () => {
     render(<FiltersSection />)
     act(() => catalog().setFilter({ search: "dune" }))
     expect(reset()).toBeNull()
-  })
-})
-
-describe("DeleteRejectedButton", () => {
-  it("is absent while nothing is rejected", () => {
-    render(<DeleteRejectedButton />)
-    expect(screen.queryByRole("button")).toBeNull()
-  })
-
-  it("counts the rejected photos and follows the count", () => {
-    reject("a")
-    render(<DeleteRejectedButton />)
-    expect(screen.getByRole("button", { name: "Delete 1 rejected from disk…" })).toBeInTheDocument()
-    reject("b")
-    expect(screen.getByRole("button", { name: "Delete 2 rejected from disk…" })).toBeInTheDocument()
-  })
-
-  it("hands the rejected photos to the confirmation and shows it is busy until that finishes", async () => {
-    reject("a", "c")
-    let finish: (n: number) => void = () => {}
-    mocked(confirmDeleteFromDisk).mockReturnValueOnce(new Promise<number>(res => (finish = res)))
-    render(<DeleteRejectedButton />)
-    fireEvent.click(screen.getByRole("button", { name: "Delete 2 rejected from disk…" }))
-    expect(confirmDeleteFromDisk).toHaveBeenCalledWith(["a", "c"], "2 rejected photos")
-    expect(screen.getByRole("button").getAttribute("aria-busy")).toBe("true")
-    await act(async () => finish(2))
-    expect(screen.getByRole("button").getAttribute("aria-busy")).not.toBe("true")
-  })
-
-  it("is shown inside the filters once a photo is rejected", () => {
-    reject("b")
-    render(<FiltersSection />)
-    expect(screen.getByRole("button", { name: "Delete 1 rejected from disk…" })).toBeInTheDocument()
   })
 })

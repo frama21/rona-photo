@@ -45,3 +45,32 @@ test("metadata panel edits title, location and keywords and shows file info", as
   if ((await file.getAttribute("aria-expanded")) === "false") await file.click()
   await expect(panel.getByText("flow.jpg").first()).toBeVisible()
 })
+
+test("a custom colour label is picked in the metadata panel, shown on the photo and matched by the custom filter", async ({
+  page
+}) => {
+  test.setTimeout(90_000)
+  await createProjectWithPhoto(page, "custom-label")
+  await page.getByRole("gridcell").first().click()
+  const panel = page.getByRole("complementary", { name: "Metadata panel" })
+  const side = page.getByRole("complementary", { name: "Catalog sidebar" })
+
+  // The rainbow ring opens the picker; a typed hex commits on Enter and the ring shows the colour.
+  await panel.getByRole("button", { name: "Custom color" }).click()
+  const hex = page.getByRole("dialog", { name: "Custom color" }).getByRole("textbox", { name: "Hex" })
+  await hex.fill("#ff8800")
+  await hex.press("Enter")
+  const ring = panel.getByRole("button", { name: "Custom color #ff8800" })
+  await expect(ring).toBeVisible()
+  await page.keyboard.press("Escape") // closes the popover; a committed colour stays
+  await expect(panel).toBeVisible()
+  await expect(page.getByRole("dialog", { name: "Custom color" })).toHaveCount(0)
+  await expect(page.getByRole("img", { name: "#ff8800 label" })).toBeVisible()
+
+  // The "custom" filter chip matches any hex label; red does not.
+  await side.getByRole("button", { name: "Filter custom color labels" }).click()
+  await expect(page.getByRole("gridcell")).toHaveCount(1)
+  await side.getByRole("button", { name: "Filter custom color labels" }).click()
+  await side.getByRole("button", { name: "Filter red label" }).click()
+  await expect(page.getByRole("gridcell")).toHaveCount(0)
+})

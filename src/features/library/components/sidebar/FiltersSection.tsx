@@ -1,12 +1,12 @@
 import { RotateCcw } from "lucide-react"
 import type { Flag, Rating } from "@/core/entities/image-record"
-import { COLOR_LABELS } from "@/core/entities/image-record"
 import { ColorLabelDot, RatingStars } from "@/shared/components/rating"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers"
 import {
   Button,
   IconTooltip,
+  RAINBOW_RING,
   Label,
   Select,
   SelectContent,
@@ -17,11 +17,10 @@ import {
   ToggleGroup,
   ToggleGroupItem
 } from "@/shared/components/ui"
-import { DeleteRejectedButton } from "./DeleteRejectedButton"
 import { hasSidebarFilters } from "./helpers"
 import { SectionHeader } from "./Parts"
 import { useT } from "@/shared/i18n"
-import { FLAG_OPTIONS } from "./constants"
+import { FLAG_OPTIONS, LABEL_CHIPS } from "./constants"
 
 export function FiltersSection() {
   const t = useT()
@@ -57,24 +56,24 @@ export function FiltersSection() {
           <RatingStars rating={filter.minRating as Rating} size="sm" onChange={r => setFilter({ minRating: r })} />
         </div>
 
-        <div className="flex items-center justify-between">
-          <span className="whitespace-nowrap text-xs text-muted-foreground">
-            {t("library.filters-section.labels")}
-          </span>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs text-muted-foreground">{t("library.filters-section.labels")}</span>
           <div // NOSONAR: an inline row of toggle dots; <fieldset> brings its own border and padding
-            className="flex items-center gap-1.5"
+            className="flex items-center justify-between"
             role="group"
             aria-label={t("library.filters-section.filter-by-color-label")}
           >
-            {COLOR_LABELS.map(label => {
+            {LABEL_CHIPS.map(label => {
               const active = filter.labels.includes(label)
               return (
                 <button
                   key={label}
                   type="button"
-                  aria-label={t("library.filters-section.filter-color", {
-                    color: t(`metadata.color-label.${label}`)
-                  })}
+                  aria-label={
+                    label === "custom"
+                      ? t("library.filters-section.filter-custom")
+                      : t("library.filters-section.filter-color", { color: t(`metadata.color-label.${label}`) })
+                  }
                   aria-pressed={active}
                   className={cn(
                     "relative flex size-6 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
@@ -88,7 +87,13 @@ export function FiltersSection() {
                     })
                   }
                 >
-                  <ColorLabelDot label={label} size={10} />
+                  {label === "custom" ? (
+                    <span aria-hidden className="relative size-3 [--ring:2px]">
+                      <span className={RAINBOW_RING} />
+                    </span>
+                  ) : (
+                    <ColorLabelDot label={label} size={10} />
+                  )}
                 </button>
               )
             })}
@@ -145,8 +150,6 @@ export function FiltersSection() {
             onCheckedChange={v => setFilter({ hideRejected: v })}
           />
         </div>
-
-        <DeleteRejectedButton />
       </div>
     </section>
   )

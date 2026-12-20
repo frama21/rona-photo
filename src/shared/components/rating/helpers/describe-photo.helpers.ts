@@ -1,5 +1,6 @@
 import type { ImageRecord } from "@/core/entities/image-record"
 import type { t as Translate } from "@/shared/i18n"
+import { labelName } from "./label-color.helpers"
 
 /**
  * The accessible name of a photo: file name plus everything the thumbnail shows only visually — rating, colour label,
@@ -17,7 +18,7 @@ export function describePhoto(
   const parts: string[] = [image.fileName]
   if (image.rating > 0) parts.push(t("metadata.describe-photo.stars", { count: image.rating }))
   if (image.colorLabel && image.colorLabel !== "none")
-    parts.push(t("metadata.describe-photo.label", { color: t(`metadata.color-label.${image.colorLabel}`) }))
+    parts.push(t("metadata.describe-photo.label", { color: labelName(image.colorLabel, t) }))
   if (image.flag === "pick") parts.push(t("metadata.describe-photo.picked"))
   else if (image.flag === "reject") parts.push(t("metadata.describe-photo.rejected"))
   if (image.enhanced) parts.push(t("metadata.describe-photo.ai-enhanced"))

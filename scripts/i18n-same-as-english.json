@@ -75,6 +75,10 @@
     "suite.workflow-dialog.kala-title",
     "suite.workflow-dialog.nata-title",
     "suite.workflow-dialog.rona-title",
+    "ui.color-picker.hex",
+    "ui.color-picker.hex-placeholder",
+    "ui.color-picker.hue",
+    "ui.color-picker.hue-value",
     "welcome.welcome-page.rona"
   ]
 }

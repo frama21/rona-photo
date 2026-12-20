@@ -73,6 +73,24 @@
     --label-blue: #1d63e0;
     --label-purple: #7a3fd0;
 
+    /* Colour picker (design-system ColorPicker): the picking surface itself, the same in both themes so any chosen
+       colour stays readable on it. The ring of the "custom" swatch and the hue rail are the only rainbows. */
+    --picker-white: #ffffff;
+    --picker-black: #000000;
+    --picker-thumb-outer: rgb(0 0 0 / 0.45);
+    --picker-thumb-inner: rgb(0 0 0 / 0.25);
+    --picker-rainbow: conic-gradient(#ff3b30, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff3b30);
+    --picker-hue-rail: linear-gradient(
+      to right,
+      hsl(0 100% 50%),
+      hsl(60 100% 50%),
+      hsl(120 100% 50%),
+      hsl(180 100% 50%),
+      hsl(240 100% 50%),
+      hsl(300 100% 50%),
+      hsl(360 100% 50%)
+    );
+
     /* ---- Shape, elevation, motion (doc §3.5, §3.7) ---- */
     --mark-piece: 10px;
     --radius-xs: 4px;

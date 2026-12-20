@@ -74,6 +74,13 @@ describe("ColorLabelDot", () => {
     expect([dot.style.width, dot.style.height]).toEqual(["12px", "12px"])
   })
 
+  it("paints a custom colour inline, named by its hex", () => {
+    render(<ColorLabelDot label="#14b8a6" />)
+    const dot = screen.getByRole("img", { name: "#14b8a6 label" })
+    expect(dot.style.backgroundColor).toBe("#14b8a6")
+    expect(dot.getAttribute("class")).not.toContain("bg-label")
+  })
+
   it("defaults to 8 px", () => {
     render(<ColorLabelDot label="blue" />)
     expect(screen.getByRole("img", { name: "Blue label" }).style.width).toBe("8px")
@@ -113,6 +120,12 @@ describe("CatalogChips", () => {
     expect(screen.getByRole("img", { name: "Picked" })).toBeInTheDocument()
   })
 
+  it("shows a custom colour chip painted with the hex", () => {
+    const { container } = render(<CatalogChips rating={0} colorLabel="#ff00aa" flag="none" />)
+    expect(screen.getByRole("img", { name: "#ff00aa label" })).toBeInTheDocument()
+    expect((container.querySelector(".rounded-full") as HTMLElement).style.background).toBe("#ff00aa")
+  })
+
   it("shows a rejected flag and skips the marks that are not set", () => {
     render(<CatalogChips rating={0} colorLabel="none" flag="reject" />)
     expect(screen.getAllByRole("img").map(i => i.getAttribute("aria-label"))).toEqual(["Rejected"])
@@ -146,10 +159,34 @@ describe("CatalogControls", () => {
     expect(onFlag).toHaveBeenCalledWith("reject")
   })
 
+  it("offers a custom colour: the ring opens the picker and a committed colour is reported as a hex label", async () => {
+    const { onLabel } = setup()
+    fireEvent.click(screen.getByRole("button", { name: "Custom color" }))
+    fireEvent.change(await screen.findByRole("textbox", { name: "Hex" }), { target: { value: "#ff8800" } })
+    expect(onLabel).not.toHaveBeenCalled()
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Hex" }), { key: "Enter" })
+    expect(onLabel).toHaveBeenCalledWith("#ff8800")
+  })
+
+  it("shows a photo's custom colour in the ring, with no preset checked", () => {
+    render(
+      <CatalogControls
+        image={makeImageRecord("a", { colorLabel: "#14b8a6" })}
+        locked={false}
+        onRating={vi.fn()}
+        onLabel={vi.fn()}
+        onFlag={vi.fn()}
+      />
+    )
+    expect(screen.getByRole("button", { name: "Custom color #14b8a6" })).toBeInTheDocument()
+    expect(screen.getAllByRole("radio").filter(r => (r as HTMLInputElement).checked)).toHaveLength(0)
+  })
+
   it("keeps showing the values but disables every field when the catalog is locked", () => {
     setup(true)
     expect(screen.getByRole("img", { name: "2 of 5 stars" })).toBeInTheDocument()
     expect(screen.getAllByRole("radio").every(r => (r as HTMLInputElement).disabled)).toBe(true)
+    expect((screen.getByRole("button", { name: "Custom color" }) as HTMLButtonElement).disabled).toBe(true)
     expect(screen.getByRole("button", { name: "Rejected" }).hasAttribute("disabled")).toBe(true)
   })
 })

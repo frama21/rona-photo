@@ -6,6 +6,7 @@ export const en = {
   "catalog.batch-undo.synced": "Synced {count, plural, one {# photo} other {# photos}} from {name}",
   "library.reorder.in-collection": "Order in collection",
   "metadata.color-label.blue": "Blue",
+  "metadata.color-label.custom": "Custom",
   "metadata.color-label.green": "Green",
   "metadata.color-label.none": "None",
   "metadata.color-label.purple": "Purple",
