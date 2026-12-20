@@ -1,5 +1,5 @@
 /** Serialises develop settings as a camera-raw (`crs:`) XMP sidecar. */
-import { isPv2Raw, type ImageRecord } from "@/core/entities/image-record"
+import { isPresetLabel, isPv2Raw, type ImageRecord } from "@/core/entities/image-record"
 import { pv2WhiteBalanceToCrs } from "./white-balance.helpers"
 import { capitalize } from "@/core/helpers"
 import {
@@ -111,9 +111,9 @@ export function editSettingsToXmpString(image: ImageRecord): string {
   }
 
   add("xmp", "Rating", String(image.rating))
-  if (image.colorLabel !== "none") {
-    add("xmp", "Label", capitalize(image.colorLabel))
-  }
+  // `xmp:Label` is a standard text with five names that other tools read; a custom (hex) colour has no name there, so
+  // it writes no `xmp:Label` (the colour stays in the catalog and the RONA sidecar).
+  if (isPresetLabel(image.colorLabel)) add("xmp", "Label", capitalize(image.colorLabel))
 
   // PV2 RAW: absolute Kelvin/tint around the file's as-shot white, plus the XMP WB mode and process version.
   const wb = isPv2Raw(image) && image.asShot ? pv2WhiteBalanceToCrs(s.temp, s.tint, image.asShot) : null

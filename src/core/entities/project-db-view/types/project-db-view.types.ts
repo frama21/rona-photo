@@ -1,6 +1,10 @@
+import type { HexColor, PresetLabel } from "@/core/entities/label-color"
+
 /** Read-only view of another app's project database (E3-1; contract: design-system/foundations/ProjectDb.mdx). */
 export type DbApp = "nata" | "rona" | "kala"
-export type DbLabel = "red" | "yellow" | "green" | "blue" | "purple"
+
+/** A label as a database holds it: a preset name, or a custom colour as canonical hex. */
+export type DbLabel = PresetLabel | HexColor
 
 /** valid = readable; readonly = written by a newer version (a view is given when it is still readable); corrupt = unusable. */
 type DbStatus = "valid" | "readonly" | "corrupt"

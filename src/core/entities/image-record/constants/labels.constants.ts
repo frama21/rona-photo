@@ -1,4 +1,7 @@
-import type { ColorLabel } from "@/core/entities/image-record/types"
+import type { PresetLabel } from "@/core/entities/label-color"
 
-/** The five assignable colour labels ("none" is the absence of one). The single list: import, seeding and UI derive from it. */
-export const COLOR_LABELS: readonly Exclude<ColorLabel, "none">[] = ["red", "yellow", "green", "blue", "purple"]
+/**
+ * The five named colour labels ("none" is the absence of one; a custom hex colour is not in the list). The single
+ * list: import, seeding and the swatches in the UI derive from it.
+ */
+export const COLOR_LABELS: readonly PresetLabel[] = ["red", "yellow", "green", "blue", "purple"]

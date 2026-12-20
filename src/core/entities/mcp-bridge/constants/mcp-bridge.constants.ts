@@ -51,6 +51,10 @@ export const MCP_MAX_PHOTOS = 5000
 export const MCP_LIST_LIMIT_DEFAULT = 200
 export const MCP_LIST_LIMIT_MAX = 1000
 
+/** The names a label may take besides a canonical hex colour. */
 export const MCP_LABELS: readonly string[] = ["red", "yellow", "green", "blue", "purple", "none"]
+/** What a bad label says: the names, and the one accepted form of a custom colour. */
+export const MCP_BAD_LABEL =
+  "label must be red, yellow, green, blue, purple, none, or a hex colour like #14b8a6 (lowercase, 6 digits)"
 export const MCP_FLAGS: readonly string[] = ["pick", "reject", "none"]
 export const MCP_EXPORT_FORMATS: readonly string[] = ["jpeg", "png", "tiff"]

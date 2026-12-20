@@ -1,5 +1,6 @@
 export {
   compactParams,
+  isMcpLabel,
   isObj,
   isSafeRelativePath,
   matchesPhotoFilter,

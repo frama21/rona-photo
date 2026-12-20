@@ -1,18 +1,17 @@
 import type { Catalog, CatalogFile } from "@/core/entities/catalog"
-import type { ImageRecord } from "@/core/entities/image-record"
+import { isColorLabel, toColorLabel, type ImageRecord } from "@/core/entities/image-record"
 import type { Collection } from "@/core/entities/project-db"
-import { CATALOG_COLORS as COLORS } from "../constants"
 import type { Adoption, CollectionBase, MirrorInput } from "../types"
 
 /**
- * The shared fields of a photo as the catalog stores them ("none" is null there).
+ * The shared fields of a photo as the catalog stores them ("none" is null there; a preset or a canonical hex is kept).
  * @param img - The photo.
  * @returns The rating, label, flag and keywords.
  */
 export function shared(img: ImageRecord): Pick<CatalogFile, "rating" | "colorLabel" | "flag" | "keywords"> {
   return {
     rating: img.rating,
-    colorLabel: COLORS.has(img.colorLabel) ? (img.colorLabel as CatalogFile["colorLabel"]) : null,
+    colorLabel: isColorLabel(img.colorLabel) ? img.colorLabel : null,
     flag: img.flag === "none" ? null : img.flag,
     keywords: img.keywords
   }
@@ -58,7 +57,7 @@ export function applyCatalog(images: ImageRecord[], collections: Collection[], c
     if (!fid || !e) continue
     imageByFile.set(fid, img.id)
     img.rating = e.rating
-    img.colorLabel = e.colorLabel ?? "none"
+    img.colorLabel = toColorLabel(e.colorLabel)
     img.flag = e.flag ?? "none"
     img.keywords = [...e.keywords]
     img.source = e.source ? { ...e.source } : undefined
@@ -242,7 +241,7 @@ function adoptImage(img: ImageRecord, e: CatalogFile, last: ReadonlyMap<string, 
   if (!same)
     out.images.set(img.id, {
       rating: e.rating,
-      colorLabel: e.colorLabel ?? "none",
+      colorLabel: toColorLabel(e.colorLabel),
       flag: e.flag ?? "none",
       keywords: [...e.keywords],
       ...source

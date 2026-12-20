@@ -8,6 +8,7 @@ export type {
   Flag,
   HistoryState,
   ImageRecord,
+  LabelFilter,
   Rating,
   Snapshot
 } from "./image-record.types"

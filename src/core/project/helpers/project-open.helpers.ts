@@ -1,6 +1,6 @@
 /** What a project database is when it is made or opened: pure rules, nothing is read or written here. */
 import { hydrateEditSettings } from "@/core/entities/edit-settings"
-import { hydrateProcessVersion } from "@/core/entities/image-record"
+import { hydrateProcessVersion, toColorLabel } from "@/core/entities/image-record"
 import { DB_VERSION } from "@/core/entities/project-db/constants"
 import { defaultSmartCollections, migrateProjectDB, type ProjectDB } from "@/core/entities/project-db"
 
@@ -115,6 +115,8 @@ export function toLoadedProject(db: ProjectDB) {
       deepFreeze(
         hydrateProcessVersion({
           ...img,
+          // A label that is not a preset or a canonical hex (a hand-edited file) is dropped, never painted.
+          colorLabel: toColorLabel(img.colorLabel),
           editSettings: loadedSettings(img.editSettings, unedited),
           // Undo and snapshots restore these verbatim, so they need the same fill-in as the live settings.
           history: (img.history ?? []).map(h => ({ ...h, settings: hydrateEditSettings(h.settings) })),

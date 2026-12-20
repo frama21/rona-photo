@@ -38,6 +38,19 @@ describe("tool params (untrusted)", () => {
     expect(parseListPhotos({ label: "pink" }).ok).toBe(false)
   })
 
+  it("a label is a preset, none, or a lowercase #rrggbb", () => {
+    for (const label of ["red", "none", "#14b8a6"]) {
+      expect(parseListPhotos({ label })).toMatchObject({ ok: true, value: { label } })
+      expect(parseSetMarks({ photos: ["a"], label })).toMatchObject({ ok: true, value: { label } })
+    }
+    for (const label of ["#14B8A6", "#abc", "#14b8a6ff", "14b8a6", "#14b8a", 7, null]) {
+      expect(parseListPhotos({ label }).ok).toBe(false)
+      expect(parseSetMarks({ photos: ["a"], label }).ok).toBe(false)
+    }
+    const r = parseSetMarks({ photos: ["a"], label: "teal" })
+    expect(r.ok === false && r.message).toContain("#14b8a6")
+  })
+
   it("set_marks needs photos and at least one change", () => {
     expect(parseSetMarks({ photos: ["a"] }).ok).toBe(false)
     expect(parseSetMarks({ photos: [], rating: 3 }).ok).toBe(false)

@@ -147,10 +147,34 @@ describe("disk.ts without a tab", () => {
     await writeMarks(p, [p.photos[0]], marks({ rating: 4 }))
     const c = JSON.parse(await readFile(join(dir, ".creative-suite.json"), "utf8"))
     expect(c.revision).toBe(8)
+    expect(c.schemaVersion).toBe(2) // a v1 catalogue another app wrote is rewritten as v2
     expect(c.ext).toEqual({ nata: { x: 1 } })
     expect(c.files.f1.rating).toBe(3)
     expect(Object.keys(c.files)).toHaveLength(2)
     expect(JSON.parse(await readFile(join(dir, ".creative-suite.json.bak"), "utf8")).revision).toBe(7)
+  })
+
+  it("writes a custom hex label into a v2 catalog and reads it back; the database label is checked on read", async () => {
+    const p = await readProject(dir)
+    await writeMarks(p, [p.photos[0]], marks({ label: "#14b8a6" }))
+    const text = await readFile(join(dir, ".creative-suite.json"), "utf8")
+    expect(catalogStatus(text)).toBe("valid")
+    const c = JSON.parse(text)
+    expect([c.schemaVersion, Object.values(c.files)[0]]).toMatchObject([2, { colorLabel: "#14b8a6" }])
+    expect((await readProject(dir)).photos[0].colorLabel).toBe("#14b8a6")
+    // no catalog entry: the database says it, but only a preset or a canonical hex counts
+    await rm(join(dir, ".creative-suite.json"))
+    await writeFile(
+      join(dir, ".rona-db.json"),
+      JSON.stringify({
+        images: [
+          image("a", "one.jpg", { colorLabel: "#ff00aa" }),
+          image("b", "Venue/two.jpg", { colorLabel: "#FF00AA" }),
+          image("c", "gone.jpg", { colorLabel: "blue" })
+        ]
+      })
+    )
+    expect((await readProject(dir)).photos.map(i => i.colorLabel)).toEqual(["#ff00aa", "none", "blue"])
   })
 
   it("updates an existing entry in place and removes keywords", async () => {

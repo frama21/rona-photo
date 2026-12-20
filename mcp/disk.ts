@@ -16,6 +16,7 @@ import {
   MCP_LOG_FILENAME,
   MCP_LOG_MAX_LINES,
   compactParams,
+  isMcpLabel,
   type McpPhotoLike,
   type McpSetMarksParams
 } from "../src/core/entities/mcp-bridge/index.ts"
@@ -45,6 +46,8 @@ export interface DiskProject {
 }
 
 const str = (v: unknown, fallback = ""): string => (typeof v === "string" ? v : fallback)
+/** A label from the untrusted database: a preset or a canonical hex, else "none". */
+const labelOf = (v: unknown): string => (isMcpLabel(v) ? v : "none")
 const num = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) ? v : undefined)
 const obj = (v: unknown): Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {}
@@ -106,7 +109,7 @@ export async function readProject(projectPath: string): Promise<DiskProject> {
       fileName: str(i.fileName, path.split("/").at(-1)),
       relativePath: path,
       rating: entry?.rating ?? num(i.rating) ?? 0,
-      colorLabel: entry ? (entry.colorLabel ?? "none") : str(i.colorLabel, "none"),
+      colorLabel: entry ? (entry.colorLabel ?? "none") : labelOf(i.colorLabel),
       flag: entry ? (entry.flag ?? "none") : str(i.flag, "none"),
       keywords: entry ? [...entry.keywords] : kw,
       dimensions: { width: num(d.width) ?? 0, height: num(d.height) ?? 0 },

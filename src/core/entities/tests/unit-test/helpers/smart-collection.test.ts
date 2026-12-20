@@ -111,6 +111,8 @@ describe("the other fields and comparisons", () => {
   it.each([
     [{ field: "colorLabel", op: "eq", value: "RED" }, true],
     [{ field: "colorLabel", op: "neq", value: "red" }, false],
+    [{ field: "colorLabel", op: "eq", value: "custom" }, false],
+    [{ field: "colorLabel", op: "neq", value: "custom" }, true],
     [{ field: "flag", op: "neq", value: "reject" }, true],
     [{ field: "aperture", op: "lt", value: 4 }, true],
     [{ field: "aperture", op: "lt", value: 2.8 }, false],
@@ -119,6 +121,16 @@ describe("the other fields and comparisons", () => {
     [{ field: "fileName", op: "contains", value: "img_" }, true]
   ] as const)("%j is %s", (rule, expected) => {
     expect(matchesRule(img, rule)).toBe(expected)
+  })
+
+  it("a rule on `custom` matches any hex label and an old preset value still matches", () => {
+    const hex = makeImage({ colorLabel: "#14b8a6" })
+    expect(matchesRule(hex, { field: "colorLabel", op: "eq", value: "custom" })).toBe(true)
+    expect(matchesRule(hex, { field: "colorLabel", op: "eq", value: "red" })).toBe(false)
+    expect(matchesRule(hex, { field: "colorLabel", op: "neq", value: "custom" })).toBe(false)
+    expect(matchesRule(img, { field: "colorLabel", op: "eq", value: "red" })).toBe(true)
+    // a value this version does not know matches nothing, and does not throw
+    expect(matchesRule(hex, { field: "colorLabel", op: "eq", value: "pink" })).toBe(false)
   })
 
   it("reads missing EXIF as zero or empty", () => {

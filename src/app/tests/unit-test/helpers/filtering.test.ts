@@ -52,6 +52,22 @@ describe("filterImages", () => {
     expect(ids(filterImages(imgs, f({ fileType: "non-raw", minRating: 3 }), [], []))).toEqual(["c"])
   })
 
+  it("`custom` matches every hex label, beside presets and none", () => {
+    const withHex = [
+      ...imgs,
+      makeImageRecord("d", { colorLabel: "#14b8a6" }),
+      makeImageRecord("e", { colorLabel: "#ff00aa" })
+    ]
+    expect(ids(filterImages(withHex, f({ labels: ["custom"] }), [], []))).toEqual(["d", "e"])
+    expect(ids(filterImages(withHex, f({ labels: ["custom", "red", "none"] }), [], []))).toEqual([
+      "a",
+      "c",
+      "d",
+      "e"
+    ])
+    expect(ids(filterImages(withHex, f({ labels: ["blue"] }), [], []))).toEqual([])
+  })
+
   it("search is case-insensitive over name, keywords, camera, lens, title and caption; blank is ignored", () => {
     for (const [q, want] of [
       ["img_10", "a"],

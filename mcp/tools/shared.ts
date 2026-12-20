@@ -1,5 +1,6 @@
 // What every tool needs: where it runs (the open tab, or the project folder on disk), how results and errors look, and
 // the one-line stderr log.
+import { z } from "zod"
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { BridgeError, type Bridge } from "../bridge.ts"
 import { auditDisk, projectRoot } from "../disk.ts"
@@ -12,6 +13,14 @@ export interface ToolContext {
   /** The last project a tool read or the tab reported, for the `rona://project` resource. */
   remember: (project: Record<string, unknown>) => void
 }
+
+/** A colour label a tool names: a preset, "none", or a custom colour as canonical hex (lowercase `#rrggbb`). */
+export const labelSchema = z
+  .union([
+    z.enum(["red", "yellow", "green", "blue", "purple", "none"]),
+    z.string().regex(/^#[0-9a-f]{6}$/, "a custom colour is lowercase #rrggbb")
+  ])
+  .describe("red, yellow, green, blue, purple, none, or a custom colour as lowercase hex like #14b8a6")
 
 /** The extra argument of a tool callback, as far as progress reporting needs it. */
 export interface ToolExtra {

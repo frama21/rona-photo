@@ -2,8 +2,9 @@
 import { commit } from "@/core/edit/helpers"
 import { hydrateEditSettings } from "@/core/entities/edit-settings"
 import {
-  isColorLabel,
+  isPresetLabel,
   isPv2Raw,
+  toColorLabel,
   type ColorLabel,
   type Flag,
   type ImageRecord,
@@ -24,13 +25,14 @@ function clampRating(value: unknown): Rating {
 }
 
 /**
- * XMP Label ("Blue"/localized) → RONA ColorLabel, else "none".
+ * XMP Label ("Blue") → RONA ColorLabel. Only the five standard names are read: any other `xmp:Label` (a custom or
+ * localised text from another tool) stays "none", and RONA never writes a hex colour into `xmp:Label`.
  * @param label - The XMP label text.
  * @returns The colour label.
  */
-function toColorLabel(label: string | undefined): ColorLabel {
+function xmpLabel(label: string | undefined): ColorLabel {
   const l = label?.trim().toLowerCase() ?? ""
-  return (isColorLabel(l) ? l : "none") as ColorLabel
+  return isPresetLabel(l) ? l : "none"
 }
 
 /**
@@ -50,9 +52,7 @@ function markEdited(record: ImageRecord): void {
  */
 function applyRonaData(record: ImageRecord, data: Record<string, unknown>, newId: () => string): void {
   record.rating = clampRating(data.rating)
-  if (isColorLabel(data.colorLabel)) {
-    record.colorLabel = data.colorLabel as ColorLabel
-  }
+  record.colorLabel = toColorLabel(data.colorLabel)
   if (typeof data.flag === "string" && SIDECAR_FLAGS.has(data.flag)) record.flag = data.flag as Flag
   if (Array.isArray(data.keywords)) record.keywords = data.keywords.filter(k => typeof k === "string")
   if (data.metadata && typeof data.metadata === "object" && !Array.isArray(data.metadata)) {
@@ -105,7 +105,7 @@ async function applyXmpSidecar(record: ImageRecord, file: File, rules: SidecarRu
     if (profile) settings.cameraProfile = { id: profile, amount: 100 }
     record.editSettings = hydrateEditSettings(settings)
     if (rating !== undefined) record.rating = clampRating(rating)
-    const color = toColorLabel(label)
+    const color = xmpLabel(label)
     if (color !== "none") record.colorLabel = color
     if (unmapped) record.xmpExtra = unmapped
     markEdited(record)

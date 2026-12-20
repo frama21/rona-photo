@@ -2,7 +2,7 @@ import type { GpuPreference } from "@/core/render"
 import type { CropGuide, EditSettings, PanelKey } from "@/core/entities/edit-settings"
 import type { ShortcutAction, ShortcutBinding, ShortcutOverrides } from "@/app/config"
 import type { CatalogStatus } from "@/core/entities/catalog"
-import type { ColorLabel, Flag, ImageRecord, Rating } from "@/core/entities/image-record"
+import type { ColorLabel, Flag, ImageRecord, LabelFilter, Rating } from "@/core/entities/image-record"
 import type { ExportPreset, Preset } from "@/core/entities/preset"
 import type {
   Collection,
@@ -26,7 +26,8 @@ export type ThumbSizeSetting = "small" | "medium" | "large"
 
 export interface FilterState {
   minRating: number
-  labels: ColorLabel[]
+  /** Label filter: presets, "none", and "custom" for any hex colour. */
+  labels: LabelFilter[]
   flags: Flag[]
   search: string
   fileType: "all" | "raw" | "non-raw"

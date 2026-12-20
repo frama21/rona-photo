@@ -1,4 +1,4 @@
-import type { ImageRecord } from "@/core/entities/image-record"
+import { labelFilterKey, type ImageRecord } from "@/core/entities/image-record"
 import type { SmartCollection, SmartRule } from "../types"
 import type { BuiltinSmartKey } from "@/core/entities/project-db/types"
 import { BUILTIN_SMART } from "@/core/entities/project-db/constants"
@@ -14,7 +14,8 @@ function fieldValue(image: ImageRecord, field: SmartRule["field"]): string | num
     case "rating":
       return image.rating
     case "colorLabel":
-      return image.colorLabel
+      // A preset, "none", or "custom" for any hex colour: the rule value `custom` matches every custom label.
+      return labelFilterKey(image.colorLabel)
     case "flag":
       return image.flag
     case "iso":

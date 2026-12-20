@@ -146,6 +146,42 @@ describe("catalog + mirror", () => {
     expect(dir.files.get(".creative-suite.json.bak")).toBeTruthy()
   })
 
+  it("carries a hex label both ways and writes the catalog as v2", async () => {
+    const dir = mockDir({ "a.jpg": "aaaa", "b.jpg": "bbbb" })
+    const images = [photo("1", "a.jpg", { colorLabel: "#14b8a6" }), photo("2", "b.jpg", { rating: 1 })]
+    const db = { images, collections: [] as Collection[] }
+    await applyCatalogOnOpen(dir, db)
+    expect(await syncCatalog(dir, db.images, db.collections)).toBe("written")
+    const c = cat(dir)
+    expect(c.schemaVersion).toBe(2)
+    expect(Object.values(c.files).find(f => f.path === "a.jpg")!.colorLabel).toBe("#14b8a6")
+    // another app sets a hex on b.jpg: it reaches the photo at the next sync
+    const bId = Object.keys(c.files).find(k => c.files[k].path === "b.jpg")!
+    c.files[bId].colorLabel = "#ff00aa"
+    c.revision += 1
+    dir.files.set(CATALOG, JSON.stringify(c))
+    await syncCatalog(dir, db.images, db.collections)
+    expect(cat(dir).files[bId].colorLabel).toBe("#ff00aa")
+  })
+
+  it("reads a v1 catalogue and rewrites it as v2; a hex label from valid-hex-label shows on the photo", async () => {
+    const v1 = JSON.parse(fixture("valid-v1-legacy.json")) as Catalog
+    expect(v1.schemaVersion).toBe(1)
+    const first = Object.values(v1.files)[0]
+    const dir = mockDir({ [CATALOG]: JSON.stringify(v1), [first.path]: "aaaa" })
+    const images = [photo("1", first.path)]
+    expect(await applyCatalogOnOpen(dir, { images, collections: [] })).toBe("valid")
+    images[0] = { ...images[0], colorLabel: "#14b8a6" }
+    expect(await syncCatalog(dir, images, [])).toBe("written")
+    expect(cat(dir).schemaVersion).toBe(2)
+    const hex = JSON.parse(fixture("valid-hex-label.json")) as Catalog
+    const hexFile = Object.values(hex.files).find(f => f.colorLabel?.startsWith("#"))!
+    const other = mockDir({ [CATALOG]: JSON.stringify(hex) })
+    const shown = [photo("2", hexFile.path)]
+    expect(await applyCatalogOnOpen(other, { images: shown, collections: [] })).toBe("valid")
+    expect(shown[0].colorLabel).toBe(hexFile.colorLabel!)
+  })
+
   it("never writes a corrupt or readonly catalog", async () => {
     for (const f of ["corrupt-truncated.json", "readonly-future-version.json"]) {
       const text = fixture(f)

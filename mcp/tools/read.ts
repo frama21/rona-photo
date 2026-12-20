@@ -10,7 +10,15 @@ import {
 } from "../../src/core/entities/mcp-bridge/index.ts"
 import { BridgeError } from "../bridge.ts"
 import { VERSION } from "../version.ts"
-import { placeOf, run, viaTab, withoutProjectPath, type ToolContext, type ToolExtra } from "./shared.ts"
+import {
+  labelSchema,
+  placeOf,
+  run,
+  viaTab,
+  withoutProjectPath,
+  type ToolContext,
+  type ToolExtra
+} from "./shared.ts"
 
 const projectPath = z
   .string()
@@ -71,14 +79,14 @@ export function registerReadTools(ctx: ToolContext): void {
     "list_photos",
     {
       description:
-        "Lists the photos of the project with rating, color label, flag, keywords, short EXIF and whether they have edits. Long lists are paged with limit and offset.",
+        "Lists the photos of the project with rating, color label (a preset or a custom hex), flag, keywords, short EXIF and whether they have edits. Long lists are paged with limit and offset.",
       inputSchema: {
         project_path: projectPath,
         limit: z.number().int().min(1).max(1000).optional().describe("Page size, default 200"),
         offset: z.number().int().min(0).optional(),
         min_rating: z.number().int().min(0).max(5).optional(),
         flag: z.enum(["pick", "reject", "none"]).optional(),
-        label: z.enum(["red", "yellow", "green", "blue", "purple", "none"]).optional(),
+        label: labelSchema.optional(),
         keyword: z.string().optional(),
         has_edits: z.boolean().optional()
       }
