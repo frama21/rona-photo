@@ -14,12 +14,12 @@
 #
 # Playwright suites (golden, flows, e2e) still run on the host: they need real browsers with GPU/SwiftShader flags.
 
-name: rona
+name: rona-photo
 
 services:
   # ---- production ------------------------------------------------------------------------------------------------
   app:
-    container_name: rona-app
+    container_name: rona-photo
     build:
       context: .
       target: runtime
@@ -28,14 +28,14 @@ services:
         git: ./.git
       args:
         APP_COMMIT: ${APP_COMMIT:-}
-    image: rona:latest
+    image: rona-photo:latest
     ports:
       - "${APP_PORT:-8080}:8080"
     restart: unless-stopped
 
   # ---- development -----------------------------------------------------------------------------------------------
   app-dev:
-    container_name: rona-app-dev
+    container_name: rona-photo-dev
     profiles: [development]
     build:
       context: .
