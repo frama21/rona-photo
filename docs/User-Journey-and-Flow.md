@@ -219,8 +219,8 @@ While it runs, one activity card (ActivityPanel, every screen size) shows the jo
 photos for editing), a progress bar, the photo being read, why the step exists, the time left, a message when it waits
 behind other work, and a cancel (ADR-0028). The Import dialog closes when the import starts so the Library fills up
 behind it. A second import waits for the first, and closing or switching the project during an import asks before stopping it
-(imported photos stay). A folder that cannot be written to refuses a photo from outside it. A project opened from a folder moved from another device rebuilds its missing thumbnails first (same card:
-Rebuilding previews → Preparing photos for editing; ADR-0027).
+(imported photos stay). A folder that cannot be written to refuses a photo from outside it. A project opened from a folder moved from another device rebuilds its missing thumbnails first, those on
+screen before the rest, each tile filling in as its picture is ready (same card: Rebuilding previews → Preparing photos for editing; ADR-0027).
 
 ### FL-03 — Edit, render and persist (interaction loop)
 

@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **Library tiles no longer stay blank after a project is opened without its previews** (a folder from another device or
+  browser, or cleared browser storage). The previews were rebuilt, but a tile already on screen only noticed after it was
+  mounted again, for example by opening Develop and coming back. Every tile, filmstrip cell and compare view now shows its
+  picture as soon as the file is written.
+
+### Changed
+
+- **Rebuilding previews starts with the photos you are looking at.** The photos on screen come first, and the order follows
+  when you scroll or open another collection; before, a small collection waited for the whole project. Each photo's sizes
+  are written side by side (imports too), and looking for missing previews checks 32 photos at a time.
+
 ## [2.15.1] - 2026-12-20
 
 ### Changed
