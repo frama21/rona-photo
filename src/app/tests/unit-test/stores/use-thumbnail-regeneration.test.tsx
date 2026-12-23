@@ -10,7 +10,7 @@ const requestThumbnail = vi.fn<(image: ImageRecord) => void>()
 const releaseThumbnail = vi.fn<(id: string) => void>()
 const isThumbnailCurrent = vi.fn<(image: ImageRecord, onDisk?: string) => boolean>()
 await mockModule("@/core/storage/services/storage.service", () => ({
-  storage: { assetUrl: async () => null }
+  storage: { assetUrl: async () => null, watchAsset: () => () => undefined }
 }))
 await mockModule("@/shared/services/processing", () => ({
   requestThumbnail,

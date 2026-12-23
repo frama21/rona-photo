@@ -30,8 +30,10 @@ export function useThumbnail(image: ImageRecord, size: DisplaySize): string | nu
   const desiredSig = renderSignature(image)
   const resolvedSig = onDiskSig ?? SOURCE_SIG
 
-  // Resolve whatever generation is on disk now. Showing the old generation until the new one is ready means a tile
-  // never goes blank while the regenerator (or the warm-up after an import) swaps generations under it.
+  // Resolve whatever generation is on disk now, and again whenever that file is written: a rebuilt project gets its
+  // files under the generation the cells already ask for, so nothing else would tell them. Showing the old generation
+  // until the new one is ready means a tile never goes blank while the regenerator (or the warm-up after an import)
+  // swaps generations under it.
   useEffect(() => {
     let cancelled = false
     if (shownFor.current.id !== image.id || shownFor.current.size !== size) {
@@ -40,11 +42,17 @@ export function useThumbnail(image: ImageRecord, size: DisplaySize): string | nu
     }
     if (!projectId) return
     const fileName = displayThumbName(image.id, resolvedSig)
-    storage.assetUrl(projectId, "thumbnails", fileName, size).then(resolved => {
-      if (!cancelled && resolved) setUrl(resolved)
-    })
+    /** Shows the file as it is on disk now, if it is there. */
+    const load = () => {
+      void storage.assetUrl(projectId, "thumbnails", fileName, size).then(resolved => {
+        if (!cancelled && resolved) setUrl(resolved)
+      })
+    }
+    load()
+    const unwatch = storage.watchAsset(projectId, "thumbnails", fileName, size, load)
     return () => {
       cancelled = true
+      unwatch()
     }
   }, [projectId, image.id, size, resolvedSig])
 

@@ -20,6 +20,7 @@ import { requestStaleThumbnails } from "@/shared/services/processing/services/th
 import { trimLinearCache } from "@/shared/services/processing/services/linear-cache.service"
 import { importProfile, sizesFor } from "@/shared/services/catalog/helpers"
 import { t } from "@/shared/i18n"
+import { REBUILD_LOOKUPS } from "../constants"
 import { getOriginalBlob } from "./project.service"
 
 /**
@@ -41,27 +42,57 @@ async function hasThumbnail(projectId: string, id: string, sig: string): Promise
 }
 
 /**
- * The photos of the open project that have no thumbnail here. A photo whose recorded generation is missing but whose
- * unedited one exists is pointed at the unedited one on the way (the edited look regenerates lazily).
+ * The thumbnail generation recorded for a photo.
+ * @param id - The photo id.
+ * @returns Its signature.
+ */
+const recordedSig = (id: string): string => useAppStore.getState().catalog.thumbSigs[id] ?? SOURCE_SIG
+
+/**
+ * Whether a photo has no thumbnail here. One whose recorded generation is missing but whose unedited one exists is
+ * pointed at the unedited one on the way (the edited look regenerates lazily).
+ * @param projectId - The project.
+ * @param image - The photo.
+ * @returns True when it is to be rebuilt.
+ */
+async function lacksThumbnail(projectId: string, image: ImageRecord): Promise<boolean> {
+  if (image.missing || image.unsupported || image.enhanced) return false
+  const sig = recordedSig(image.id)
+  if (await hasThumbnail(projectId, image.id, sig)) return false
+  if (sig === SOURCE_SIG || !(await hasThumbnail(projectId, image.id, SOURCE_SIG))) return true
+  if (isOpen(projectId)) useAppStore.getState().catalog.setThumbSig(image.id, SOURCE_SIG)
+  return false
+}
+
+/**
+ * The photos of the open project that have no thumbnail here, in catalog order.
  * @param projectId - The project.
  * @param signal - Aborted to stop looking.
  * @returns The photos to rebuild.
  */
 async function findMissing(projectId: string, signal: AbortSignal): Promise<ImageRecord[]> {
+  const { images } = useAppStore.getState().catalog
   const missing: ImageRecord[] = []
-  for (const image of useAppStore.getState().catalog.images) {
-    if (signal.aborted || !isOpen(projectId)) break
-    if (image.missing || image.unsupported || image.enhanced) continue
-    const sig = useAppStore.getState().catalog.thumbSigs[image.id] ?? SOURCE_SIG
-    if (await hasThumbnail(projectId, image.id, sig)) continue
-    if (sig !== SOURCE_SIG && (await hasThumbnail(projectId, image.id, SOURCE_SIG))) {
-      if (!isOpen(projectId)) break
-      useAppStore.getState().catalog.setThumbSig(image.id, SOURCE_SIG)
-      continue
-    }
-    missing.push(image)
+  for (let i = 0; i < images.length && !signal.aborted && isOpen(projectId); i += REBUILD_LOOKUPS) {
+    const chunk = images.slice(i, i + REBUILD_LOOKUPS)
+    const lacks = await Promise.all(chunk.map(image => lacksThumbnail(projectId, image)))
+    missing.push(...chunk.filter((_, n) => lacks[n]))
   }
   return missing
+}
+
+/**
+ * Takes the next photo to rebuild: one whose cell is on screen (grid, filmstrip) before the rest in catalog order. Asked
+ * again for every photo, so scrolling or opening another collection moves the order.
+ * @param projectId - The project.
+ * @param todo - The photos left, by the thumbnail file their cells wait for (the taken one is removed).
+ * @returns The photo, or undefined when none is left.
+ */
+function takeNext(projectId: string, todo: Map<string, ImageRecord>): ImageRecord | undefined {
+  const onScreen = storage.watchedAssets(projectId, "thumbnails").find(name => todo.has(name))
+  const [name, image] = onScreen ? [onScreen, todo.get(onScreen)] : (todo.entries().next().value ?? [])
+  if (name) todo.delete(name)
+  return image
 }
 
 /**
@@ -88,7 +119,7 @@ async function rebuildOne(projectId: string, image: ImageRecord, previewResoluti
 /**
  * Rebuilds the thumbnails and previews the open project is missing on this device, then warms the RAWs' linear caches
  * in the background. Cheap when nothing is missing (one file lookup per photo). Progress and a cancel are in the status
- * bar; photos already rebuilt stay.
+ * bar; photos already rebuilt stay. The photos on screen come first ({@link takeNext}).
  * @returns How many photos were rebuilt.
  */
 export async function rebuildMissingAssets(): Promise<number> {
@@ -119,24 +150,30 @@ export async function rebuildMissingAssets(): Promise<number> {
   })
   const previewResolution = state.catalog.projectSettings.previewResolution || DEFAULT_PREVIEW_RESOLUTION
   const { concurrency } = importProfile()
+  const todo = new Map(missing.map(image => [displayThumbName(image.id, recordedSig(image.id)), image]))
   let done = 0
   let rebuilt = 0
-  try {
-    for (let i = 0; i < missing.length && !controller.signal.aborted && isOpen(projectId); i += concurrency) {
-      const batch = missing.slice(i, i + concurrency)
-      const results = await Promise.all(batch.map(image => rebuildOne(projectId, image, previewResolution)))
-      rebuilt += results.filter(Boolean).length
-      done += batch.length
+  /** Rebuilds photos one after the other until none is left or the job is stopped. */
+  const work = async (): Promise<void> => {
+    while (!controller.signal.aborted && isOpen(projectId)) {
+      const image = takeNext(projectId, todo)
+      if (!image) return
+      if (await rebuildOne(projectId, image, previewResolution)) rebuilt++
+      done++
       useAppStore
         .getState()
         .status.updateOperation(
           opId,
           Math.round((done / missing.length) * 100),
           t("import.import-dialog.rebuilding-progress", { done, total: missing.length }),
-          t("import.import-dialog.import-now", { name: batch.at(-1)?.fileName ?? "" })
+          t("import.import-dialog.import-now", { name: image.fileName })
         )
     }
+  }
+  try {
+    await Promise.all(Array.from({ length: concurrency }, work))
   } catch (err) {
+    controller.abort() // the other workers end with the photo they are on
     unregisterOperationCancel(opId)
     useAppStore.getState().status.completeOperation(opId)
     throw err

@@ -12,7 +12,7 @@ import { ImageViewer } from "../../../components/viewer/components/ImageViewer"
 
 // The placeholder asks the storage for the photo's thumbnail: none is stored here.
 await mockModule("@/core/storage/services/storage.service", (real: { storage: object }) => ({
-  storage: { ...real.storage, assetUrl: async () => null }
+  storage: { ...real.storage, assetUrl: async () => null, watchAsset: () => () => undefined }
 }))
 
 /** A ResizeObserver the test fires by hand with a real width and height. */

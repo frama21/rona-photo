@@ -6,7 +6,8 @@ import { mockModule } from "@/test/mock-module"
 const resolvers = new Map<string, (url: string | null) => void>()
 await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
-    assetUrl: (_p: string, _k: string, name: string) => new Promise(res => resolvers.set(name, res))
+    assetUrl: (_p: string, _k: string, name: string) => new Promise(res => resolvers.set(name, res)),
+    watchAsset: () => () => undefined
   }
 }))
 await mockModule("@/shared/services/processing", () => ({
