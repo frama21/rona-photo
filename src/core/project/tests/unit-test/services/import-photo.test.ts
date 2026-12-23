@@ -7,6 +7,8 @@ import { makeImageRecord } from "../../../../../test/factories"
 
 const decode = vi.fn()
 const bitmap = { close: vi.fn() }
+/** Called by every write, so a test can hold it back or fail it. */
+const write = vi.fn(async () => undefined)
 const written = [] as Array<[string, string, string, string | undefined]>
 await mockModule("@/core/codecs/decode/services", () => ({
   decodeImageFile: decode,
@@ -31,8 +33,10 @@ await mockModule("@/core/codecs/exif/helpers", () => ({
 }))
 await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
-    writeAsset: async (projectId: string, kind: string, name: string, _blob: Blob, size?: string) =>
-      void written.push([projectId, kind, name, size])
+    writeAsset: async (projectId: string, kind: string, name: string, _blob: Blob, size?: string) => {
+      written.push([projectId, kind, name, size])
+      await write()
+    }
   }
 }))
 
@@ -51,6 +55,7 @@ const opts = { projectId: "p1", copyOriginal: true, previewResolution: 1920, siz
 beforeEach(() => {
   written.length = 0
   bitmap.close.mockClear()
+  write.mockReset().mockResolvedValue(undefined)
   decode.mockReset().mockResolvedValue({ bitmap, width: 40, height: 30 })
 })
 
@@ -127,5 +132,22 @@ describe("rebuildThumbnails", () => {
       ["p1", "previews", "a.jpg", "preview"]
     ])
     expect(bitmap.close).toHaveBeenCalledTimes(1)
+  })
+
+  it("writes the sizes side by side", async () => {
+    let startedBeforeFirstEnd = 0
+    write.mockImplementationOnce(async () => {
+      await new Promise(resolve => setTimeout(resolve, 5))
+      startedBeforeFirstEnd = written.length
+    })
+    const image = { ...makeImageRecord("a"), fileName: "a.jpg", mimeType: "image/jpeg" }
+    await rebuildThumbnails("p1", image, new Blob(["x"]), 1920, sizes)
+    expect(startedBeforeFirstEnd).toBe(sizes.length)
+  })
+
+  it("fails when one size cannot be written", async () => {
+    write.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("no space left"))
+    const image = { ...makeImageRecord("a"), fileName: "a.jpg", mimeType: "image/jpeg" }
+    await expect(rebuildThumbnails("p1", image, new Blob(["x"]), 1920, sizes)).rejects.toThrow("no space left")
   })
 })

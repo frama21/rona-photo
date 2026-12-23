@@ -21,16 +21,17 @@ async function writeThumbnails(
   id: string,
   thumbs: Awaited<ReturnType<typeof generateThumbnails>>
 ): Promise<void> {
-  for (const thumb of thumbs) {
-    const kind = thumb.name === "preview" ? "previews" : "thumbnails"
-    await storage.writeAsset(
-      projectId,
-      kind,
-      `${id}.jpg`,
-      thumb.blob,
-      thumb.name as "sm" | "md" | "lg" | "preview"
+  await Promise.all(
+    thumbs.map(thumb =>
+      storage.writeAsset(
+        projectId,
+        thumb.name === "preview" ? "previews" : "thumbnails",
+        `${id}.jpg`,
+        thumb.blob,
+        thumb.name as "sm" | "md" | "lg" | "preview"
+      )
     )
-  }
+  )
 }
 
 /**
