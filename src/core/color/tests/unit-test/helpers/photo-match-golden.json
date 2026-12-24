@@ -1,0 +1,166 @@
+{
+  "tone look": {
+    "match": {
+      "curve": {
+        "contrast": 1.700000001541985,
+        "pivot": 0.4499999992665307,
+        "white": 1.349999999795429
+      },
+      "saturation": 1.3000000007606638,
+      "sectors": [
+        {
+          "center": 130.59173887259988,
+          "width": 43.042474971161056,
+          "hueShift": 7.878488757663938e-7,
+          "saturation": 1.0000000002003637
+        },
+        {
+          "center": 242.22723857416804,
+          "width": 38.61391070710832,
+          "hueShift": -0.0000012403154977652886,
+          "saturation": 1.0000000311173236
+        }
+      ]
+    },
+    "monochrome": false,
+    "before": 7.53513819885496,
+    "after": 1.1508233106022793e-7,
+    "histogramBefore": 16.768213989279854,
+    "histogramAfter": 3.313776788126127
+  },
+  "bundled look": null,
+  "black and white preview": {
+    "match": {
+      "curve": {
+        "contrast": 1.7154767600224137,
+        "pivot": 0.4718520822235833,
+        "white": 1.3444924599919919
+      },
+      "saturation": 0.962,
+      "sectors": []
+    },
+    "monochrome": true,
+    "before": 13.051415808223403,
+    "after": 10.768883672038399,
+    "histogramBefore": 16.76821398927985,
+    "histogramAfter": 0.5979609546699323
+  },
+  "grey scene": null,
+  "shuffled blocks": null,
+  "hue sectors": {
+    "match": {
+      "curve": {
+        "contrast": 1.5446002746945742,
+        "pivot": 0.5040063817144642,
+        "white": 1.2057008966264013
+      },
+      "saturation": 1.1114337040203157,
+      "sectors": [
+        {
+          "center": 134.62326799657075,
+          "width": 42.56535215898056,
+          "hueShift": 12.024021597469593,
+          "saturation": 1.3843938261383997
+        },
+        {
+          "center": 246.13828317531681,
+          "width": 38.92809909364544,
+          "hueShift": -14.312413312556194,
+          "saturation": 0.6839321829342864
+        }
+      ]
+    },
+    "monochrome": false,
+    "before": 3.9253079941540343,
+    "after": 0.10821228680680538,
+    "histogramBefore": 8.177611465862284,
+    "histogramAfter": 1.4294862480744153
+  },
+  "hue sectors with noise": {
+    "match": {
+      "curve": {
+        "contrast": 1.5537386840862135,
+        "pivot": 0.5008248244219224,
+        "white": 1.1737059162910657
+      },
+      "saturation": 1.0506728896391104,
+      "sectors": [
+        {
+          "center": 130.32786260969033,
+          "width": 40.26661964269729,
+          "hueShift": 12.04376133519316,
+          "saturation": 1.4606391802282044
+        },
+        {
+          "center": 245.33472056321511,
+          "width": 38.62709316093367,
+          "hueShift": -16.891482826982013,
+          "saturation": 0.7341656854131047
+        }
+      ]
+    },
+    "monochrome": false,
+    "before": 6.262541640898018,
+    "after": 4.842317399729724,
+    "histogramBefore": 7.895785969058777,
+    "histogramAfter": 0.801067477770242
+  },
+  "clipped preview": {
+    "match": {
+      "curve": {
+        "contrast": 2.028689267076162,
+        "pivot": 0.2,
+        "white": 1.4021425637708365
+      },
+      "saturation": 1.2947666441520473,
+      "sectors": [
+        {
+          "center": 216.09820109580198,
+          "width": 77.52038830513145,
+          "hueShift": 0.12056871439670028,
+          "saturation": 1.0153864610535224
+        },
+        {
+          "center": 184.08558341173307,
+          "width": 15,
+          "hueShift": 0.6102140186425888,
+          "saturation": 1.2131049014418358
+        }
+      ]
+    },
+    "monochrome": false,
+    "before": 16.72828387800378,
+    "after": 1.4247029194106249,
+    "histogramBefore": 48.863071481229895,
+    "histogramAfter": 5.37317953420231
+  },
+  "linear image": {
+    "match": {
+      "curve": {
+        "contrast": 1.7076677155976727,
+        "pivot": 0.4502240355913054,
+        "white": 1.3552923009566702
+      },
+      "saturation": 1.2590267863101783,
+      "sectors": [
+        {
+          "center": 139.18386691441822,
+          "width": 15,
+          "hueShift": 5.935870239213628,
+          "saturation": 0.8406545764377459
+        },
+        {
+          "center": 259.9558760259812,
+          "width": 44.90512733449816,
+          "hueShift": -0.23488536154098077,
+          "saturation": 1.0257757352012933
+        }
+      ]
+    },
+    "monochrome": false,
+    "before": 8.571626299187857,
+    "after": 2.909093745111846,
+    "histogramBefore": 19.9967712443015,
+    "histogramAfter": 8.975542952076903
+  }
+}

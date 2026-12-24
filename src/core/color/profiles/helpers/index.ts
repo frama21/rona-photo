@@ -8,5 +8,6 @@ export {
   profileUniforms,
   srgbToWorking
 } from "./camera-profile.helpers"
-export { fitPhotoMatch, matchPhotoLook } from "./photo-match.helpers"
+export { matchPhotoLook } from "./photo-match.helpers"
+export { fitPhotoMatch } from "./photo-solve.helpers"
 export { histogramDistance, toneTargets } from "./photo-tone.helpers"

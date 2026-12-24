@@ -48,7 +48,7 @@ export function profileCurve(x: number, c: ProfileCurve): number {
  * @param width - Width in degrees (0 = no weight).
  * @returns Weight 0-1.
  */
-function hueWeight(hue: number, center: number, width: number): number {
+export function hueWeight(hue: number, center: number, width: number): number {
   if (width <= 0) return 0
   const d = Math.abs(((hue - center + 540) % 360) - 180)
   return Math.exp(-(d * d) / (2 * width * width))
@@ -129,7 +129,7 @@ export function finishPv2(
  * @param c - Linear value.
  * @returns The encoded value.
  */
-function encodeUnclamped(c: number): number {
+export function encodeUnclamped(c: number): number {
   if (!(c > 0)) return 0 // NOSONAR: !(x > 0) also rejects NaN, x <= 0 would not
   return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055
 }

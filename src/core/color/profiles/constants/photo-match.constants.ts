@@ -38,3 +38,6 @@ export const TONE_PREFERENCE = 0.05
 export const MONO_PREVIEW_CHROMA = 2
 
 export const MONO_RAW_CHROMA = 8
+
+/** How long the photo-match worker may take before the fit moves to the main thread. */
+export const PHOTO_FIT_TIMEOUT_MS = 60_000
