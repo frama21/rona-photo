@@ -6,7 +6,7 @@
 import { isLinearImage, rasterizeBrushMask, setLinearClamp, uploadSourceTexture } from "../helpers"
 import type { PhotoMatch } from "@/core/entities/edit-settings"
 import type { BrushMask, Mask } from "@/core/entities/masks"
-import type { LinearImage, RawColor } from "@/core/color/types"
+import type { DisplayImage, LinearImage, RawColor } from "@/core/color/types"
 import type { ParsedLUT } from "@/core/render/types"
 import { QUAD, SCRATCH_UNIT } from "@/core/render/constants"
 import { brushVersion, tileUniforms } from "@/core/render/helpers"
@@ -71,7 +71,9 @@ export class WebGLResources {
    * Uploads the photo as the source texture.
    * @param source - The decoded photo.
    */
-  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | ImageData | LinearImage): void {
+  setImage(
+    source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | ImageData | LinearImage | DisplayImage
+  ): void {
     const gl = this.gl
     if (!gl) return
     if (this.sourceTex) gl.deleteTexture(this.sourceTex)

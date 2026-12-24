@@ -6,6 +6,7 @@ import type { ExportSettings } from "../../../../entities/preset/types/preset.ty
 import type { ExportRun, ExportRunHooks } from "../../../types/export-run.types"
 import type { PhotoExportJob } from "../../../types/export-job.types"
 import { buildFileName } from "../../../helpers/export-file-name.helpers"
+import { rawDecodeFailed } from "../../../../codecs/decode/services/raw-failures.service"
 import { ExportPhotoError } from "../../../services/export-photo-error.service"
 import { exportAhead, inExportTurn, runExportBatch } from "../../../services/export-run.service"
 import { openExportSite } from "../../../services/export-target.service"
@@ -130,6 +131,7 @@ describe("runExportBatch", () => {
       [0, 1]
     ])
     expect(batch.result.embeddedPreview).toBe(1)
+    expect(["a", "b"].filter(rawDecodeFailed)).toHaveLength(1) // not decoded again this session
     expect(batch.result.cpuFallback).toBeUndefined()
     expect(traced).toContainEqual(expect.objectContaining({ warning: "embedded-preview-source" }))
   })

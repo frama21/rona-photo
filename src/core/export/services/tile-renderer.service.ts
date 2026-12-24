@@ -1,7 +1,7 @@
 import { createRenderer } from "@/core/render/services/renderer.service"
 import { hasGeometry, readTilePixels, warpTile } from "@/core/export/helpers"
 import { applyAdjustmentsCPU, detailScaleFor } from "@/core/render/helpers"
-import { linearToDisplayRgba } from "@/core/color/helpers"
+import { displayToRgba8, linearToDisplayRgba } from "@/core/color/helpers"
 import type { EditSettings } from "@/core/entities/edit-settings"
 import type { Mask } from "@/core/entities/masks"
 import type { Renderer, TileDetail, TileRect, TileSpec } from "@/core/render/types"
@@ -34,15 +34,14 @@ class GpuTileRenderer implements TileRenderer {
    * @param rect - Its size.
    */
   setSource(pixels: Uint8Array, rect: TileRect): void {
-    if (this.setup.sourceKind === "linear") {
+    if (this.setup.sourceKind !== "rgba8") {
       const data = new Uint16Array(pixels.buffer, pixels.byteOffset, pixels.byteLength / 2)
-      this.renderer.setImage({
-        kind: "linear",
-        width: rect.width,
-        height: rect.height,
-        data,
-        color: this.setup.color!
-      })
+      const size = { width: rect.width, height: rect.height, data }
+      this.renderer.setImage(
+        this.setup.sourceKind === "linear"
+          ? { kind: "linear", ...size, color: this.setup.color! }
+          : { kind: "display", ...size }
+      )
       return
     }
     const clamped = new Uint8ClampedArray(
@@ -143,7 +142,7 @@ class CpuTileRenderer implements TileRenderer {
             },
             this.setup.match
           )
-        : new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, rect.width * rect.height * 4)
+        : this.eightBit(pixels, rect)
     this.pixels = rgba as Uint8ClampedArray<ArrayBuffer>
     this.region.width = rect.width
     this.region.height = rect.height
@@ -152,6 +151,18 @@ class CpuTileRenderer implements TileRenderer {
       0,
       0
     )
+  }
+
+  /**
+   * A region of a non-linear source as RGBA8 (display half floats are rounded: the CPU path is 8-bit).
+   * @param pixels - The region's bytes.
+   * @param rect - Its size.
+   * @returns RGBA8 pixels.
+   */
+  private eightBit(pixels: Uint8Array, rect: TileRect): Uint8ClampedArray {
+    if (this.setup.sourceKind === "display")
+      return displayToRgba8({ data: new Uint16Array(pixels.buffer, pixels.byteOffset, pixels.byteLength / 2) })
+    return new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, rect.width * rect.height * 4)
   }
 
   /**

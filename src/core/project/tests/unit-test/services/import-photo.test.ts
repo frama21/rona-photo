@@ -60,6 +60,12 @@ beforeEach(() => {
 })
 
 describe("importPhoto", () => {
+  it("records that a RAW is shown from its embedded preview, and nothing otherwise", async () => {
+    expect(await importPhoto(scanned("a.cr3"), opts)).not.toHaveProperty("fromEmbeddedPreview")
+    decode.mockResolvedValue({ bitmap, width: 40, height: 30, fromEmbeddedPreview: true })
+    expect((await importPhoto(scanned("a.cr3"), opts)).fromEmbeddedPreview).toBe(true)
+  })
+
   it("writes thumbnails, preview and the original copy, and frees the bitmap", async () => {
     const record = await importPhoto(scanned("a.jpg"), opts)
     expect(record).toMatchObject({
@@ -118,6 +124,14 @@ describe("importPhoto", () => {
     decode.mockRejectedValue(new Error("out of memory"))
     await expect(importPhoto(scanned("a.jpg"), opts)).rejects.toThrow("out of memory")
     expect(written).toEqual([])
+  })
+})
+
+describe("a TIFF", () => {
+  it("is recorded as imported with its orientation and profile applied", async () => {
+    decode.mockResolvedValue({ bitmap, width: 40, height: 30 })
+    expect((await importPhoto(scanned("a.tif"), opts)).tiffManaged).toBe(true)
+    expect(await importPhoto(scanned("a.jpg"), opts)).not.toHaveProperty("tiffManaged")
   })
 })
 

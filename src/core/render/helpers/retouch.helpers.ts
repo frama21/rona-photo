@@ -88,7 +88,7 @@ export function applyRetouch(
   const frame = frameArg ?? { x: 0, y: 0, width: source.width, height: source.height }
 
   const out = makeCanvas(source.width, source.height)
-  const ctx = out.getContext("2d") as Ctx2D
+  const ctx = out.getContext("2d", { alpha: false }) as Ctx2D // transparency over black, as the GPU shows it
   ctx.drawImage(source, 0, 0)
   const { width, height } = frame
 

@@ -1,4 +1,4 @@
-import type { LinearImage } from "@/core/color/types"
+import type { DisplayImage, LinearImage } from "@/core/color/types"
 import type { ParsedLUT } from "./lut.types"
 import type { EditSettings } from "@/core/entities/edit-settings"
 import type { Mask } from "@/core/entities/masks"
@@ -38,7 +38,9 @@ export interface Renderer {
   /** False when the GPU context could not be created — caller uses the CPU path. */
   readonly isAvailable: boolean
   /** A `LinearImage` is a PV2 RAW (linear camera RGB, ADR-0022); anything else is display-referred sRGB. */
-  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | ImageData | LinearImage): void
+  setImage(
+    source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | ImageData | LinearImage | DisplayImage
+  ): void
   setMaskBitmap(maskId: string, source: ImageBitmap | OffscreenCanvas | null): void
   hasMaskBitmap(maskId: string): boolean
   setLUT(lut: ParsedLUT | null): void

@@ -23,7 +23,7 @@ export interface SourceTileCacheInit {
   imageId: string
   width: number
   height: number
-  /** Bytes per pixel: 8 for half-float RGBA (RAW), 4 for RGBA8. */
+  /** Bytes per pixel: 8 for half-float RGBA (RAW, high-precision), 4 for RGBA8. */
   bytesPerPixel: number
   /** Memory budget: the in-memory fallback is only used when the whole cache fits in it. */
   memoryBudgetBytes: number

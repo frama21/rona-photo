@@ -6,7 +6,7 @@ import type { ExportBackend } from "./export-profile.types"
 import type { SourceTileCache } from "@/core/export/services"
 
 /** Pixel format of a photo's source cache. */
-export type SourceKind = "linear" | "rgba8"
+export type SourceKind = "linear" | "display" | "rgba8"
 
 /** One backend able to render export tiles. */
 export interface TileRenderer {

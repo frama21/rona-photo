@@ -1,6 +1,6 @@
-import type { LinearImage, RawColor } from "@/core/color/types"
+import type { DisplayImage, LinearImage, RawColor } from "@/core/color/types"
 import type { EditSettings, PhotoMatch } from "@/core/entities/edit-settings"
-import { linearToDisplayRgba } from "@/core/color/helpers"
+import { isDisplayImage, linearToDisplayRgba } from "@/core/color/helpers"
 import { SCRATCH_UNIT } from "@/core/render/constants"
 import { isLinearImage, packProfile, pv2AdjustInputs, pv2Tone } from "./pv2-input.helpers"
 import type { Mask } from "@/core/entities/masks"
@@ -20,7 +20,8 @@ export function setLinearClamp(gl: WebGL2RenderingContext): void {
 
 /**
  * Uploads a renderer source into the bound 2D texture: a bitmap/canvas as RGBA8 sRGB; a PV2 linear RAW as RGBA16F
- * when half-float targets exist, else as its as-shot display rendering (RGBA8).
+ * when half-float targets exist, else as its as-shot display rendering (RGBA8); a display image as RGBA16F (sampling
+ * half floats needs no extension).
  * @param gl - The WebGL2 context, with the texture bound to TEXTURE_2D.
  * @param source - The photo.
  * @param floatOk - Whether half-float render targets are available.
@@ -29,14 +30,14 @@ export function setLinearClamp(gl: WebGL2RenderingContext): void {
  */
 export function uploadSourceTexture(
   gl: WebGL2RenderingContext,
-  source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | ImageData | LinearImage,
+  source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | ImageData | LinearImage | DisplayImage,
   floatOk: boolean,
   match?: PhotoMatch
 ): RawColor | null {
   const { RGBA, RGBA8, UNSIGNED_BYTE, TEXTURE_2D } = gl
-  if (!isLinearImage(source)) gl.texImage2D(TEXTURE_2D, 0, RGBA8, RGBA, UNSIGNED_BYTE, source)
-  else if (floatOk)
+  if (isDisplayImage(source) || (isLinearImage(source) && floatOk))
     gl.texImage2D(TEXTURE_2D, 0, gl.RGBA16F, source.width, source.height, 0, RGBA, gl.HALF_FLOAT, source.data)
+  else if (!isLinearImage(source)) gl.texImage2D(TEXTURE_2D, 0, RGBA8, RGBA, UNSIGNED_BYTE, source)
   else {
     const display = new ImageData(linearToDisplayRgba(source, match), source.width, source.height)
     gl.texImage2D(TEXTURE_2D, 0, RGBA8, RGBA, UNSIGNED_BYTE, display)

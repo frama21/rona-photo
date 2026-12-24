@@ -25,7 +25,15 @@ export interface ZoomSetup {
 /** Opens a zoom session: the photo's full-resolution source goes into the worker's tile cache. */
 export interface ZoomOpenJob extends Pick<
   PhotoExportJob,
-  "source" | "sourceName" | "sourceFormat" | "sourceWidth" | "sourceHeight" | "gpuBackend" | "hints"
+  | "source"
+  | "sourceName"
+  | "sourceFormat"
+  | "skipRawDecode"
+  | "asStored"
+  | "sourceWidth"
+  | "sourceHeight"
+  | "gpuBackend"
+  | "hints"
 > {
   imageId: string
   /** Retouch spots baked into the source (more spots later are baked on top). */

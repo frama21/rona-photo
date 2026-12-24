@@ -15,7 +15,7 @@ import {
 import type { EditSettings } from "@/core/entities/edit-settings"
 import type { Mask } from "@/core/entities/masks"
 import type { ParsedLUT } from "@/core/render/types"
-import type { LinearImage, RawColor } from "@/core/color/types"
+import type { DisplayImage, LinearImage, RawColor } from "@/core/color/types"
 import { brushVersion, tileUniforms } from "@/core/render/helpers"
 import { U8 } from "@/core/render/constants"
 
@@ -115,7 +115,9 @@ export class WebGPUResources {
    * Uploads the photo as the source texture.
    * @param source - The decoded photo.
    */
-  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | ImageData | LinearImage): void {
+  setImage(
+    source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | ImageData | LinearImage | DisplayImage
+  ): void {
     const device = this.device
     if (!device) return
     if (this.sourceTex) this.sourceTex.destroy()

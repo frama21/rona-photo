@@ -1,6 +1,7 @@
 /** One file becomes one photo of a project: decode, EXIF, thumbnails and preview, hash, sidecar, original. */
 import { generateThumbnails, computePHash } from "@/core/codecs/decode/helpers"
 import { decodeImageFile, isRawFile, UnsupportedFormatError } from "@/core/codecs/decode/services"
+import { rasterFormat } from "@/core/codecs/decode/helpers"
 import { extractExif } from "@/core/codecs/exif/helpers"
 import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 import { RAW_PROCESS_VERSION, type ImageRecord } from "@/core/entities/image-record"
@@ -50,7 +51,7 @@ export async function rebuildThumbnails(
   sizes: PhotoImport["sizes"]
 ): Promise<void> {
   const file = new File([original], image.fileName, { type: image.mimeType })
-  const { bitmap } = await decodeImageFile(file, "import", previewResolution)
+  const { bitmap } = await decodeImageFile(file, "import", previewResolution, { asStored: !image.tiffManaged })
   const thumbs = await generateThumbnails(bitmap, sizes)
   bitmap.close()
   await writeThumbnails(projectId, image.id, thumbs)
@@ -99,7 +100,9 @@ export async function importPhoto(scanned: ScannedFile, opts: PhotoImport): Prom
   }
 
   try {
-    const decoded = await timedStage(file.name, "decode", () => decodeImageFile(file, "import", previewResolution))
+    const decoded = await timedStage(file.name, "decode", () =>
+      decodeImageFile(file, "import", previewResolution, { photoId: id })
+    )
     const { bitmap } = decoded
     void timedStage(file.name, `bitmap:${decoded.width}x${decoded.height}`, () => 0)
     // RAW previews may be smaller than the sensor output — record full dims
@@ -107,6 +110,8 @@ export async function importPhoto(scanned: ScannedFile, opts: PhotoImport): Prom
       width: decoded.fullWidth ?? decoded.width,
       height: decoded.fullHeight ?? decoded.height
     }
+    if (decoded.fromEmbeddedPreview) record.fromEmbeddedPreview = true
+    if (rasterFormat(file.name) === "tiff") record.tiffManaged = true
     // LibRaw metadata is more reliable than exifreader for RAW files
     if (decoded.exif) {
       record.exif = { ...record.exif, ...decoded.exif }

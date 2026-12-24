@@ -55,6 +55,19 @@ describe("bakeRetouchIntoCache", () => {
     expect(Array.from(whole.data)).not.toEqual(Array.from(data))
   })
 
+  it("bakes a display cache (half floats, no camera colour)", async () => {
+    const data = new Uint16Array(40 * 40 * 4)
+    for (let i = 0; i < data.length; i++) data[i] = 0x3000 + (i % 1024)
+    const spots = [spot({ mode: "clone" })]
+    const whole = applyRetouchLinear({ kind: "display", width: 40, height: 40, data: data.slice() }, spots)
+    const cache = new SourceTileCache(40, 40, 8, memoryTileBacking())
+    await cache.writeImage(new Uint8Array(data.slice().buffer))
+    await bakeRetouchIntoCache(cache, spots)
+    const got = await cache.readRegion(full)
+    expect(Array.from(new Uint16Array(got.slice().buffer))).toEqual(Array.from(whole.data))
+    expect(Array.from(whole.data)).not.toEqual(Array.from(data))
+  })
+
   it("skips a spot that lies outside the photo", async () => {
     const cache = new SourceTileCache(40, 40, 4, memoryTileBacking())
     const write = vi.spyOn(cache, "writeRegion")

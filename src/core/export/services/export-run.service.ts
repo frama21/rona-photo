@@ -1,5 +1,6 @@
 /** The export batch (PRD FR-EXP-003): one export at a time, one photo at a time. */
 
+import { markRawDecodeFailed } from "@/core/codecs/decode/services"
 import { serialQueue } from "@/core/helpers"
 import { buildFileName } from "@/core/export/helpers"
 import type { ExportRun, ExportRunHooks } from "@/core/export/types"
@@ -91,6 +92,7 @@ async function exportOnePhoto(run: ExportRun, hooks: ExportRunHooks, i: number):
     result.written.push({ imageId: image.id, path: place.path, inProject: place.inProject })
     trace.record({ phase: "deliver", at: 0, durationMs: performance.now() - deliverStart })
     if (out.fromEmbeddedPreview) {
+      markRawDecodeFailed(image.id)
       result.embeddedPreview = (result.embeddedPreview ?? 0) + 1
       trace.record({ phase: "decode", at: 0, durationMs: 0, warning: "embedded-preview-source" })
     }

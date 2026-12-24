@@ -19,6 +19,8 @@ await mockModule("@/core/codecs/decode/services/linear-worker-client.service", (
   encodeLinearCacheOffThread: async () => new Blob(["lin"])
 }))
 
+import { displayImageOf } from "../../../services/display-registry.service"
+import { markRawDecodeFailed } from "../../../../codecs/decode/services/raw-failures.service"
 import { cachePreview, decodeAndCache, readStoredPreview } from "../../../services/edit-source-decode.service"
 import type { EditSourceDeps } from "../../../types/edit-source.types"
 import { FakeCanvas } from "../../../../../test/render-fake-canvas"
@@ -28,6 +30,7 @@ const bitmap = (width: number, height: number) =>
 const photo = (over: object = {}) =>
   ({ id: "a", isRaw: false, fileName: "a.jpg", mimeType: "image/jpeg", ...over }) as never
 const linear = { kind: "linear", width: 1, height: 1 }
+const COLOR = { camToSrgb: [1, 0, 0, 0, 1, 0, 0, 0, 1], asShotKelvin: 5500, asShotTint: 0, baselineExposure: 0 }
 
 const deps = (over: Partial<EditSourceDeps> = {}) =>
   ({
@@ -35,6 +38,7 @@ const deps = (over: Partial<EditSourceDeps> = {}) =>
     record: () => undefined,
     originalBlob: async () => new Blob(["raw"]),
     loadLinear: async () => null,
+    setEmbeddedPreview: vi.fn(),
     trimLinear: vi.fn(async () => undefined),
     thumbnails: () => null,
     ...over
@@ -97,6 +101,36 @@ describe("decodeAndCache", () => {
   })
 })
 
+describe("a decoded high-precision photo", () => {
+  it("keeps the bitmap at its size, tied to its display image", async () => {
+    const big = bitmap(400, 200)
+    const display = { kind: "display", width: 400, height: 200 }
+    decodeImageFile.mockResolvedValue({ bitmap: big, display })
+    const out = await decodeAndCache(deps(), "p", photo())
+    expect(out!.bitmap).toBe(big)
+    expect(displayImageOf(big)).toBe(display as never)
+  })
+})
+
+describe("the embedded-preview flag", () => {
+  it.each([
+    [true, true],
+    [undefined, false]
+  ])("records for a RAW whether its original fell back (%s)", async (fromEmbeddedPreview, recorded) => {
+    decodeImageFile.mockResolvedValue({ bitmap: bitmap(80, 40), fromEmbeddedPreview })
+    const d = deps()
+    await decodeAndCache(d, "p", photo({ isRaw: true }))
+    expect(d.setEmbeddedPreview).toHaveBeenCalledWith("a", recorded)
+  })
+
+  it("is not recorded for other photos", async () => {
+    decodeImageFile.mockResolvedValue({ bitmap: bitmap(80, 40) })
+    const d = deps()
+    await decodeAndCache(d, "p", photo())
+    expect(d.setEmbeddedPreview).not.toHaveBeenCalled()
+  })
+})
+
 describe("cachePreview", () => {
   it("tells the thumbnails, about the latest record, unless asked not to", async () => {
     const latest = { id: "a", latest: true }
@@ -115,6 +149,38 @@ describe("cachePreview", () => {
 })
 
 describe("readStoredPreview", () => {
+  it("passes over a preview left by an earlier session's fallback, so the RAW is decoded again", async () => {
+    storage.readAsset.mockResolvedValue(new Blob(["jpg"]))
+    const record = photo({ id: "old", isRaw: true, fromEmbeddedPreview: true })
+    expect(await readStoredPreview(deps(), new Map(), "p", record)).toBeNull()
+    // Without the original there is nothing to retry with.
+    const offline = deps({ originalBlob: async () => null })
+    expect(await readStoredPreview(offline, new Map(), "p", record)).not.toBeNull()
+    markRawDecodeFailed("old")
+    expect(await readStoredPreview(deps(), new Map(), "p", record)).not.toBeNull()
+  })
+
+  it("tells the decoder which photo it is, and that a TIFF keeps the look it was imported with", async () => {
+    decodeImageFile.mockResolvedValue({ bitmap: bitmap(8, 4) })
+    await decodeAndCache(deps(), "p", photo({ id: "r", isRaw: true }))
+    expect(decodeImageFile.mock.calls[0][3]).toMatchObject({ photoId: "r", asStored: true })
+    await decodeAndCache(deps(), "p", photo({ tiffManaged: true }))
+    expect(decodeImageFile.mock.calls[1][3]).toMatchObject({ photoId: undefined, asStored: false })
+  })
+
+  it("uses a RAW's cached linear source with its display rendering", async () => {
+    stubGlobal(
+      "ImageData",
+      class {
+        constructor(public data: Uint8ClampedArray) {}
+      }
+    )
+    const cached = { kind: "linear", width: 1, height: 1, data: new Uint16Array(4), color: COLOR }
+    const d = deps({ loadLinear: async () => cached as never })
+    const source = await readStoredPreview(d, new Map(), "p", photo({ isRaw: true }))
+    expect(source!.linear).toBe(cached as never)
+  })
+
   it("is null without a stored preview, or with one that does not decode", async () => {
     expect(await readStoredPreview(deps(), new Map(), "p", photo())).toBeNull()
     storage.readAsset.mockResolvedValue(new Blob(["x"]))

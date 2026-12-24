@@ -18,9 +18,10 @@ await mockModule("@/core/codecs/decode/helpers/embedded-preview.helpers", () => 
 await mockModule("@/core/codecs/exif/helpers/extract-exif.helpers", () => exif)
 await mockModule("@/core/export/services/jpeg-source.service", () => stream)
 
+let photos = 0
 const job = (sourceFormat: "raw" | "image" | "enhanced-dng", sourceName = "a.png", type = "") => ({
   jobId: "j",
-  imageId: "i",
+  imageId: `i${++photos}`, // a RAW that failed is remembered by id
   source: new Blob(["x"], { type }),
   sourceName,
   sourceFormat
@@ -45,6 +46,24 @@ beforeEach(() => {
   exif.extractExif.mockResolvedValue({ orientation: 6 })
 })
 afterEach(() => unstubAllGlobals())
+
+describe("decodeIntoCache: flags of the job", () => {
+  it("goes straight to the embedded preview for a RAW that already failed", async () => {
+    raw.canDecodeRaw.mockReturnValue(true)
+    preview.decodeEmbeddedPreview.mockResolvedValue(bitmap(2, 2))
+    const out = await decode({ ...job("raw", "a.dng"), skipRawDecode: true } as never)
+    expect(out.fromEmbeddedPreview).toBe(true)
+    expect(raw.decodeRawStrips).not.toHaveBeenCalled()
+  })
+
+  it("copies the photo through an opaque canvas, so transparency is black as in Develop", async () => {
+    image.decodeImageFile.mockResolvedValue({ bitmap: bitmap(1, 1) })
+    const context = vi.spyOn(OffscreenCanvas.prototype, "getContext")
+    await decode(job("image"))
+    expect((context.mock.calls[0] as unknown[])[1]).toMatchObject({ alpha: false })
+    context.mockRestore()
+  })
+})
 
 describe("decodeIntoCache: images", () => {
   it("copies the browser's bitmap strip by strip, then closes it", async () => {
