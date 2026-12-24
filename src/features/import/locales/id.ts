@@ -36,6 +36,6 @@ export const id: Record<keyof typeof en, string> = {
   "import.import-dialog.select-from-computer": "Pilih dari komputer",
   "import.import-dialog.select-from-device": "Pilih dari perangkat",
   "import.import-dialog.supported-jpeg-png-webp":
-    "Didukung: JPEG, PNG, WebP, TIFF, HEIC, AVIF, RAW (CR2/CR3, NEF, ARW, RAF, ORF, RW2, DNG…)",
+    "Didukung: JPEG, PNG, WebP, TIFF, HEIC, AVIF, JPEG XL, JPEG 2000, RAW (CR2/CR3, NEF, ARW, RAF, ORF, RW2, DNG…)",
   "import.import-dialog.unsupported-files": "{count, plural, other {# file tidak didukung}}"
 }

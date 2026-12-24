@@ -39,6 +39,7 @@ await mockModule("@/core/codecs/decode/vendor/libraw/index.js", () => ({
     }
     async runFn(name: string, ...args: number[]) {
       if (name === "process") return lib.info
+      if (name === "develop") return this.imageData()
       lib.rowCalls.push(args)
       return lib.strips.shift()
     }

@@ -3,6 +3,9 @@ export const IMPORT_TIMEOUT_MS = 45_000
 
 export const FULL_TIMEOUT_MS = 120_000
 
+/** How long a file opened for the half-size decode stays open for the full decode that follows it. */
+export const PARKED_RAW_MS = 10_000
+
 /**
  * LibRaw settings of the PV2 decode (ADR-0022): camera RGB (`outputColor` 0, the matrix is applied on the GPU),
  * as-shot white balance, 16 bits and no auto-brightening. RONA's own LibRaw build does honour `gamm` (a linear

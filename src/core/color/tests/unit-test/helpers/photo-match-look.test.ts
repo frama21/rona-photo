@@ -55,6 +55,7 @@ const sizes: number[][] = []
 beforeEach(() => {
   hasContext = true
   sizes.length = 0
+  stubGlobal("Worker", undefined)
   stubGlobal(
     "OffscreenCanvas",
     class {

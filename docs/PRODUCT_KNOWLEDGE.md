@@ -96,9 +96,11 @@ inside Presets.
 - **Two project kinds.** A real folder (originals stay where they are), or browser storage (OPFS, with an
   IndexedDB fallback).
 - **Formats.**
-  - RAW: CR2/CR3, NEF/NRW, ARW, RAF, ORF, RW2, DNG (including iPhone DNG), PEF and more.
-  - HEIC/HEIF, JPEG, PNG, WebP, AVIF, GIF, BMP and TIFF.
-  - A device that cannot run LibRaw falls back to the camera's embedded JPEG preview.
+  - RAW: CR2/CR3, NEF/NRW, ARW, RAF, ORF, RW2, DNG (including iPhone DNG and DNG with JPEG XL data), PEF, X3F, GPR
+    and older formats (CRW, SR2, SRF, ERF, MRW, MEF, MOS, DCR, KDC).
+  - HEIC/HEIF/HIF, JPEG XL, JPEG 2000, JPEG, PNG, WebP, AVIF, GIF, BMP and TIFF. More than 8 bits are kept (ADR-0059).
+  - When a RAW's data cannot be read on the device, RONA uses the camera's embedded JPEG preview and says so in Develop
+    and the info panel; edits and export use that JPEG.
 - **Scale.** Virtualised grid and filmstrip, stress-tested with a 10,000-photo catalog.
 - **Organising.** Star ratings (0–5), colour labels, pick/reject flags, collections and smart collections (for
   example `ISO ≥ 3200`, `Rating ≥ 4`).
@@ -204,19 +206,19 @@ Without WebGPU or WebGL2, the app falls back to a CPU preview of the core adjust
 
 ## 2. Technology
 
-| Area      | Choice                                                                                                    |
-| --------- | --------------------------------------------------------------------------------------------------------- |
-| UI        | React 19 with the React Compiler, TypeScript (strict), Tailwind CSS 4 (token-first `@theme`)              |
-| UI kit    | Components owned in-repo, generated with the shadcn CLI in its Base UI flavour (`@base-ui/react`)         |
-| State     | Zustand 5 `vanilla` stores with immer, persist and devtools middleware, bound to React in one place       |
-| Routing   | wouter (about 2 KB) with one typed path builder                                                           |
-| Build     | Vite 8 (Rolldown), vite-plugin-pwa (Workbox)                                                              |
-| Rendering | WebGL2 and WebGPU behind one `Renderer` interface, with a CPU fallback                                    |
-| Decoding  | Native `createImageBitmap`, vendored LibRaw WASM (RAW), libheif-js (HEIC), UTIF (TIFF), exifreader (EXIF) |
-| AI        | ONNX Runtime Web; five bundled models, each SHA-256 verified before use                                   |
-| Storage   | OPFS, IndexedDB (`idb-keyval`), File System Access API                                                    |
-| Tests     | `bun test`, Testing Library, happy-dom, Playwright                                                        |
-| Tooling   | bun (package manager; runtime in Docker), oxlint, `bun fmt`, lefthook pre-commit                          |
+| Area      | Choice                                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------------------------- |
+| UI        | React 19 with the React Compiler, TypeScript (strict), Tailwind CSS 4 (token-first `@theme`)                |
+| UI kit    | Components owned in-repo, generated with the shadcn CLI in its Base UI flavour (`@base-ui/react`)           |
+| State     | Zustand 5 `vanilla` stores with immer, persist and devtools middleware, bound to React in one place         |
+| Routing   | wouter (about 2 KB) with one typed path builder                                                             |
+| Build     | Vite 8 (Rolldown), vite-plugin-pwa (Workbox)                                                                |
+| Rendering | WebGL2 and WebGPU behind one `Renderer` interface, with a CPU fallback                                      |
+| Decoding  | Native `createImageBitmap`, vendored LibRaw, JPEG XL, JPEG 2000 and VC-5 WASM, libheif-js, UTIF, exifreader |
+| AI        | ONNX Runtime Web; five bundled models, each SHA-256 verified before use                                     |
+| Storage   | OPFS, IndexedDB (`idb-keyval`), File System Access API                                                      |
+| Tests     | `bun test`, Testing Library, happy-dom, Playwright                                                          |
+| Tooling   | bun (package manager; runtime in Docker), oxlint, `bun fmt`, lefthook pre-commit                            |
 
 **Deliberately forbidden dependencies:** Radix (and its forks), TanStack (Router, Query, Form, Table, Store,
 Virtual), and the `asChild` prop. A guard fails the build if any of them returns. Virtualisation is an in-repo core
@@ -297,10 +299,10 @@ rona/
   Without a door:
   - `entities/`: the data model and the trust-boundary guards (edit settings, masks, image record, project database
     and its migrations, presets, XMP).
-  - `codecs/`: decode (RAW, HEIC, TIFF, browser formats, thumbnails, perceptual hash), encode (PNG16, TIFF16, DNG,
+  - `codecs/`: decode (RAW, HEIC, TIFF, JPEG XL, JPEG 2000, browser formats, thumbnails, perceptual hash), encode (PNG16, TIFF16, DNG,
     ICC), EXIF.
-  - `color/`, and `workers/`: `export.worker.ts` and `linear.worker.ts` (RAW linear conversion and the Smart Preview
-    cache codec).
+  - `color/`, and `workers/`: `export.worker.ts`, `codec.worker.ts` (JPEG XL, JPEG 2000, 16-bit files, DNG expansion), `linear.worker.ts` (RAW linear conversion and the Smart Preview
+    cache codec) and `photo-match.worker.ts` (the colour match to the camera's JPEG).
   - `storage/`: the OPFS, IndexedDB and File System Access clients behind one `storage` facade, and the edit journal.
   - `stores/` (stage timing), `constants/`, `types/`, and `helpers/` (clamp, deepClone, serial queue, error messages;
     the app reaches them through `shared/helpers`).
@@ -585,6 +587,15 @@ source ─▶ GEOMETRY (crop · rotate · keystone · distortion · CA)
    Blacks and Contrast are exposure gains in linear light before the profile, calibrated to behave like on a JPEG,
    with a per-maker baseline exposure (ADR-0024, ADR-0025);
 4. libheif for HEIC outside Safari (up to 512 MP).
+5. RONA's own decoders for JPEG XL and JPEG 2000 (up to 512 MP). A DNG or GPR whose raw data is JPEG XL or VC-5 is first
+   rewritten in memory as an uncompressed DNG, all other bytes unchanged, and then read by LibRaw like any RAW. CMYK JPEG
+   2000 becomes sRGB through its embedded profile, or a plain conversion without one; CMYK with alpha is not converted.
+
+RONA's LibRaw build runs its slow steps on up to four threads, with the same pixels as on one. Opening a RAW for the
+first time opens the file once: the half-size decode leaves it open for the full one.
+
+TIFF, HEIF, JPEG XL and JPEG 2000 files with more than 8 bits also give a half-float display image: the edit maths of
+an 8-bit photo at the precision of the file (about 11 significant bits, like the RAW path).
 
 The large WebAssembly decoders load only when a file needs them. LibRaw needs shared WebAssembly memory, so the app
 runs cross-origin isolated (COOP/COEP).

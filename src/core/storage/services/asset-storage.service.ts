@@ -12,6 +12,11 @@ import { MAX_URL_CACHE } from "@/core/storage/constants"
 const urlCache = new Map<string, string>()
 /** In-flight assetUrl resolutions, keyed like urlCache, to dedup concurrent reads. */
 const pendingUrls = new Map<string, Promise<string | null>>()
+/** Who wants to know when an asset is written, keyed like urlCache, first watched first. */
+const watchers = new Map<
+  string,
+  { projectId: string; kind: AssetKind; fileName: string; listeners: Set<() => void> }
+>()
 
 /** Drops the least-recently-used URLs once the cache exceeds MAX_URL_CACHE. */
 function evictUrlCache(): void {
@@ -52,6 +57,44 @@ export const assetStorage = {
     if (storageBackend() === "opfs") await opfs.writeFile(segments, name, blob)
     else await idbFiles.write(idbKey(segments, name), blob)
     this.revokeAsset(projectId, kind, fileName, size)
+    for (const onWrite of watchers.get(idbKey(segments, name))?.listeners ?? []) onWrite()
+  },
+
+  /**
+   * Calls back each time an asset is written: one that was missing may now be there, and the URL of one that was
+   * rewritten is revoked.
+   * @param projectId - The project id.
+   * @param kind - The asset kind.
+   * @param fileName - The file name.
+   * @param size - The size bucket.
+   * @param onWrite - Called after every write, a function of its own per watcher.
+   * @returns Stops watching.
+   */
+  watchAsset(
+    projectId: string,
+    kind: AssetKind,
+    fileName: string,
+    size: ThumbSize,
+    onWrite: () => void
+  ): () => void {
+    const key = idbKey(...assetPath(projectId, kind, fileName, size))
+    const watched = watchers.get(key) ?? { projectId, kind, fileName, listeners: new Set() }
+    watchers.set(key, watched)
+    watched.listeners.add(onWrite)
+    return () => {
+      if (watched.listeners.delete(onWrite) && watched.listeners.size === 0) watchers.delete(key)
+    }
+  },
+
+  /**
+   * The files being watched, i.e. the ones on screen, first watched first.
+   * @param projectId - The project id.
+   * @param kind - The asset kind.
+   * @returns The file names, once each whatever the sizes.
+   */
+  watchedAssets(projectId: string, kind: AssetKind): string[] {
+    const mine = [...watchers.values()].filter(w => w.projectId === projectId && w.kind === kind)
+    return [...new Set(mine.map(w => w.fileName))]
   },
 
   async readAsset(projectId: string, kind: AssetKind, fileName: string, size?: ThumbSize): Promise<Blob | null> {

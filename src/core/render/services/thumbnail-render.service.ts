@@ -12,7 +12,9 @@ import {
 } from "@/core/entities/image-record"
 import { storage } from "@/core/storage/services"
 import { generateThumbnails } from "@/core/codecs/decode/helpers"
+import { rawDecodeFailed } from "@/core/codecs/decode/services"
 import type { LinearImage } from "@/core/color/types"
+import { readCachedDisplay } from "./display-source.service"
 import { previewAssetName, shouldMatch } from "../helpers"
 import { renderRecordToCanvas } from "./record-render.service"
 import { createRendererLease } from "./renderer-lease.service"
@@ -91,7 +93,8 @@ export class ThumbnailRenderer {
   ): Promise<{ image: ImageRecord; linear: LinearImage | null } | typeof NEEDS_LINEAR> {
     let image = this.latestOf(requested)
     let linear: LinearImage | null = null
-    if (shouldMatch(image)) {
+    // A RAW that cannot be decoded is never fitted: its preview is all there is.
+    if (shouldMatch(image) && !rawDecodeFailed(image.id)) {
       linear = await this.deps.loadLinear(projectId, image)
       if (linear) await this.deps.storeLook(image, linear, projectId)
       image = this.latestOf(requested) // the fit may have just changed it
@@ -160,7 +163,7 @@ export class ThumbnailRenderer {
       linear ??= await this.deps.loadLinear(projectId, image)
       // Its linear source was dropped by the cache limit (ADR-0033): the 8-bit preview would draw the edits with
       // the display-referred maths, not Develop's. The thumbnail on disk stays until the RAW is decoded again.
-      if (!linear) return NEEDS_LINEAR
+      if (!linear && !rawDecodeFailed(image.id)) return NEEDS_LINEAR
     }
     await renderRecordToCanvas(r, canvas, source, image, {
       applyCrop: true,
@@ -198,14 +201,16 @@ export class ThumbnailRenderer {
 
     // Source is the SAME preview Develop renders from — never decodeRawFull, so a
     // never-opened RAW does not pay a multi-second demosaic just for a thumbnail.
-    const previewBlob = await storage.readAsset(projectId, "previews", previewAssetName(image), "preview")
-    if (!previewBlob) return false
-
-    let source: ImageBitmap
-    try {
-      source = await createImageBitmap(previewBlob)
-    } catch {
-      return false
+    // A photo with more than 8 bits renders from the display image Develop cached, else from the stored preview.
+    let source = await readCachedDisplay(projectId, image).catch(() => null)
+    if (!source) {
+      const previewBlob = await storage.readAsset(projectId, "previews", previewAssetName(image), "preview")
+      if (!previewBlob) return false
+      try {
+        source = await createImageBitmap(previewBlob)
+      } catch {
+        return false
+      }
     }
 
     try {

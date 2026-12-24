@@ -232,6 +232,24 @@ describe("useRenderPipeline — a cold RAW's decode", () => {
     expect(controller().setSource).toHaveBeenLastCalledWith(final.bitmap, linear)
   })
 
+  it("waits for the fit already running on the half-size source instead of fitting the final one too", async () => {
+    let fit!: (l: unknown) => void
+    matchFor.mockReturnValue(
+      new Promise(resolve => {
+        fit = resolve
+      })
+    )
+    const final = { bitmap: bitmap(), linear: { ...linear } }
+    const { preview } = await open(Promise.resolve(linear), Promise.resolve(final))
+    await flush()
+    expect(controller().setSource).toHaveBeenLastCalledWith(preview, null) // no colour jump: still the preview
+    await act(async () => fit(look))
+    expect(matchFor).toHaveBeenCalledTimes(1)
+    expect(applyPhotoMatch).toHaveBeenCalledTimes(1)
+    expect(controller().setSource).toHaveBeenLastCalledWith(final.bitmap, final.linear)
+    expect(useDevelopUiStore.getState().rawPreview).toBe("none")
+  })
+
   it("drops a match that finished after another photo was opened", async () => {
     let fit!: (l: unknown) => void
     matchFor.mockReturnValue(

@@ -8,6 +8,9 @@
 #     docker compose --profile development run --rm tools                 lint, typecheck, tests, guards, build
 #     docker compose --profile development run --rm wasm-jpeg              rebuild libjpeg-turbo WASM (vendor/)
 #     docker compose --profile development run --rm wasm-libraw            rebuild LibRaw WASM (vendor/)
+#     docker compose --profile development run --rm wasm-jxl               rebuild the JPEG XL decoder (vendor/)
+#     docker compose --profile development run --rm wasm-jp2               rebuild the JPEG 2000 decoder (vendor/)
+#     docker compose --profile development run --rm wasm-vc5               rebuild the GoPro VC-5 decoder (vendor/)
 #     bun run sonar:setup                                                  SonarQube + its MCP server, admin password and token (once; sonarqube/README.md)
 #     bun run sonar                                                        tests with coverage, then the scan
 #     docker compose --profile development up -d sonarqube                 SonarQube on http://localhost:9000
@@ -82,6 +85,39 @@ services:
     image: emscripten/emsdk:5.0.7
     working_dir: /work
     command: ["bash", "scripts/libraw-wasm/build.sh"]
+    volumes:
+      - .:/work
+
+  # jxl-rs → WASM (JPEG XL decoder), same image as scripts/build-jxl-wasm.sh.
+  wasm-jxl:
+    container_name: rona-wasm-jxl
+    profiles: [development]
+    image: rust:1.100-slim-trixie@sha256:bdf548b9314415469f081d13981d641e7720fb716ca288af2006993cdf8fd819
+    platform: linux/amd64
+    working_dir: /work
+    command: ["bash", "scripts/jxl-wasm/build.sh"]
+    volumes:
+      - .:/work
+
+  # hayro-jpeg2000 → WASM (JPEG 2000 decoder), same image as scripts/build-jp2-wasm.sh.
+  wasm-jp2:
+    container_name: rona-wasm-jp2
+    profiles: [development]
+    image: rust:1.100-slim-trixie@sha256:bdf548b9314415469f081d13981d641e7720fb716ca288af2006993cdf8fd819
+    platform: linux/amd64
+    working_dir: /work
+    command: ["bash", "scripts/jp2-wasm/build.sh"]
+    volumes:
+      - .:/work
+
+  # GoPro's VC-5 decoder → WASM (.gpr), same image as scripts/build-vc5-wasm.sh.
+  wasm-vc5:
+    container_name: rona-wasm-vc5
+    profiles: [development]
+    image: emscripten/emsdk:5.0.7
+    platform: linux/amd64
+    working_dir: /work
+    command: ["bash", "scripts/vc5-wasm/build.sh"]
     volumes:
       - .:/work
 

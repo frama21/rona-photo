@@ -38,7 +38,7 @@ export const en = {
   "import.import-dialog.select-from-computer": "Select from computer",
   "import.import-dialog.select-from-device": "Select from device",
   "import.import-dialog.supported-jpeg-png-webp":
-    "Supported: JPEG, PNG, WebP, TIFF, HEIC, AVIF, RAW (CR2/CR3, NEF, ARW, RAF, ORF, RW2, DNG…)",
+    "Supported: JPEG, PNG, WebP, TIFF, HEIC, AVIF, JPEG XL, JPEG 2000, RAW (CR2/CR3, NEF, ARW, RAF, ORF, RW2, DNG…)",
   "import.import-dialog.unsupported-files": "{count, plural, one {# unsupported file} other {# unsupported files}}"
 } as const
 

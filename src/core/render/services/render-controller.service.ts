@@ -12,14 +12,13 @@ import type { Mask } from "@/core/entities/masks"
 import { throttle } from "@/core/helpers"
 import {
   applyAdjustmentsCPU,
-  applyRetouch,
-  applyRetouchLinear,
   computeHistogram,
   croppedDimensions,
   detailScaleFor,
   draftDimensions,
   samplePixels
 } from "../helpers"
+import { retouchedSource } from "./display-registry.service"
 import { createRenderer } from "./renderer.service"
 import type { GpuPreference, RenderControllerDeps, Renderer, RenderFrame } from "@/core/render/types"
 import type { LinearImage } from "@/core/color/types"
@@ -226,10 +225,7 @@ export class RenderController {
     const retouchKey = JSON.stringify(settings.retouch)
     if (retouchKey === this.retouchKey) return
     this.retouchKey = retouchKey
-    const linear = this.linear
-    renderer.setImage(
-      linear ? applyRetouchLinear(linear, settings.retouch) : applyRetouch(bitmap!, settings.retouch)
-    )
+    renderer.setImage(retouchedSource(bitmap, this.linear, settings.retouch))
   }
 
   /**
@@ -296,7 +292,7 @@ export class RenderController {
     showOriginal: boolean,
     dims: { width: number; height: number }
   ): void {
-    const ctx = canvas.getContext("2d")
+    const ctx = canvas.getContext("2d", { alpha: false })
     if (!ctx) return
     const rect = applyCrop && settings.crop.enabled ? settings.crop.rect : { x: 0, y: 0, width: 1, height: 1 }
     ctx.drawImage(

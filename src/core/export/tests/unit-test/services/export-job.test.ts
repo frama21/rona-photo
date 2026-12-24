@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "bun:test"
 import { mockModule } from "@/test/mock-module"
+import { markRawDecodeFailed } from "../../../../codecs/decode/services/raw-failures.service"
 import { buildPhotoJob } from "../../../services/export-job.service"
 import type { ExportJobContext, PhotoSources } from "../../../types/export-run.types"
 import type { Mask } from "../../../../entities/masks/types/masks.types"
@@ -32,6 +33,15 @@ const target = { kind: "opfs", fileName: "a.jpg" } as const
 beforeEach(() => readAsset.mockReset())
 
 describe("buildPhotoJob", () => {
+  it("says how the file is to be decoded", async () => {
+    readAsset.mockResolvedValue(new Blob(["p"]))
+    markRawDecodeFailed("broken")
+    const broken = await buildPhotoJob(makeImageRecord("broken", { isRaw: true }), context(), target)
+    expect(broken.job).toMatchObject({ skipRawDecode: true, asStored: true })
+    const managed = await buildPhotoJob(makeImageRecord("t", { tiffManaged: true }), context(), target)
+    expect(managed.job).toMatchObject({ skipRawDecode: false, asStored: false })
+  })
+
   it("falls back to the RAW's demosaiced preview, decoded as an image without the original's Exif", async () => {
     const preview = new Blob(["p"])
     readAsset.mockResolvedValue(preview)

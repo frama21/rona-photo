@@ -7,5 +7,9 @@ export const id: Record<keyof typeof en, string> = {
   "metadata.photo-info.imported": "Diimpor",
   "metadata.photo-info.from": "Dari",
   "metadata.photo-info.path": "Lokasi file",
-  "metadata.photo-info.type": "Jenis"
+  "metadata.photo-info.type": "Jenis",
+  "metadata.photo-info.note": "Catatan",
+  "metadata.embedded-preview.title": "Ditampilkan dari pratinjau kamera",
+  "metadata.embedded-preview.body":
+    "Data RAW tidak bisa dibaca di perangkat ini. Editan dan ekspor memakai JPEG tersebut."
 }

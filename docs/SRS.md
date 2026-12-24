@@ -460,7 +460,7 @@ Measured on Chromium with the low-end profile (A-13) unless stated. P0 baselines
 
 ### 15.2 File formats
 
-Input: JPEG, PNG, WebP, GIF, BMP, AVIF, TIFF, HEIC/HEIF (native in Safari, libheif elsewhere), RAW (CR2, CR3, NEF, NRW, ARW, RAF, ORF, RW2, DNG, PEF, RWL, 3FR, FFF, IIQ), `.xmp`, `.lrtemplate`, `.cube`, `.3dl`, preset JSON. Output: JPEG, PNG, TIFF (8/16-bit), best-effort enhancement `.dng`, `.rona.json`, `.xmp`.
+Input: JPEG, PNG, WebP, GIF, BMP, AVIF, TIFF, JFIF, HEIC/HEIF/HIF (native in Safari, libheif elsewhere), JPEG XL (JXL), JPEG 2000 (JP2, J2K, J2C), RAW (CR2, CR3, CRW, NEF, NRW, ARW, SR2, SRF, RAF, ORF, RW2, DNG, PEF, RWL, 3FR, FFF, IIQ, ERF, MRW, MEF, MOS, DCR, KDC, X3F, GPR), `.xmp`, `.lrtemplate`, `.cube`, `.3dl`, preset JSON. Output: JPEG, PNG, TIFF (8/16-bit), best-effort enhancement `.dng`, `.rona.json`, `.xmp`.
 
 ### 15.3 HTTP response headers (production)
 

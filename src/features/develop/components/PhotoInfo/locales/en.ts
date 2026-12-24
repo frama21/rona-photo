@@ -8,7 +8,11 @@ export const en = {
   "metadata.photo-info.imported": "Imported",
   "metadata.photo-info.from": "From",
   "metadata.photo-info.path": "Path",
-  "metadata.photo-info.type": "Type"
+  "metadata.photo-info.type": "Type",
+  "metadata.photo-info.note": "Note",
+  "metadata.embedded-preview.title": "Shown from the camera's preview",
+  "metadata.embedded-preview.body":
+    "The RAW data could not be read on this device. Edits and export use that JPEG."
 } as const
 
 declare module "@/shared/i18n/types/i18n.types" {

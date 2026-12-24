@@ -6,6 +6,7 @@
 import type { LinearImage, RawColor } from "@/core/color/types"
 import { HALF_ONE, MAX_LINEAR_PIXELS, MAX_LINEAR_SIDE } from "@/core/color/constants"
 import { createSlicer } from "@/core/helpers"
+import { averageRows, packedRowAverage } from "./area-average.helpers"
 import { buildHalfToFloatTable, createHalfEncoder } from "./raw-transfer.helpers"
 import { cameraToWorking } from "./raw-color.helpers"
 import { cameraProfileFor, createDisplayFinisher } from "@/core/color/profiles/helpers/camera-profile.helpers"
@@ -61,17 +62,16 @@ function averageSourceRow(
 }
 
 /**
- * Streams the source one row at a time into per-output-pixel area sums (separable area average, un-normalised),
- * pausing after every source row so a caller can either run it straight through or hand the main thread back in
- * between.
+ * {@link averageRows} for a source read through a function.
  * @param at - Linear value of channel `ch` of source pixel `p`.
  * @param width - Source width.
  * @param height - Source height.
  * @param ow - Output width.
  * @param oh - Output height.
  * @param acc - Receives the RGB sums per output pixel (`ow * oh * 3`); multiply by `1 / (sx * sy)` to normalise.
+ * @returns The steps, one per source row.
  */
-function* areaAverageRows(
+export function areaAverageRows(
   at: (p: number, ch: number) => number,
   width: number,
   height: number,
@@ -79,19 +79,7 @@ function* areaAverageRows(
   oh: number,
   acc: Float32Array
 ): Generator<void> {
-  const sx = width / ow
-  const sy = height / oh
-  const row = new Float32Array(ow * 3)
-  for (let y = 0; y < height; y++) {
-    averageSourceRow(at, y, width, sx, row)
-    for (let oy = Math.floor(y / sy); oy < oh && oy * sy < y + 1; oy++) {
-      const w = Math.min(y + 1, (oy + 1) * sy) - Math.max(y, oy * sy)
-      if (w <= 0) continue
-      const base = oy * ow * 3
-      for (let i = 0; i < ow * 3; i++) acc[base + i] += row[i] * w
-    }
-    yield
-  }
+  return averageRows((y, row) => averageSourceRow(at, y, width, width / ow, row), height, ow, oh, acc)
 }
 
 /**
@@ -160,7 +148,7 @@ export function buildLinearImage(
   const sx = width / ow
   const sy = height / oh
   const acc = new Float32Array(ow * oh * 3)
-  const rows = areaAverageRows(at, width, height, ow, oh, acc)
+  const rows = averageRows(packedRowAverage(src, width, colors, lut, ow), height, ow, oh, acc)
   while (!rows.next().done) {
     // Run it straight through: each row's sums land in `acc`.
   }
@@ -200,16 +188,9 @@ export async function buildLinearImageAsync(
   if (ow === width && oh === height) return buildLinearImage(src, width, height, colors, lut, color, maxDim)
   const data = new Uint16Array(ow * oh * 4)
   const toHalf = createHalfEncoder()
-  /**
-   * Linear value of channel `ch` of source pixel `p`.
-   * @param p - Pixel index.
-   * @param ch - Channel.
-   * @returns The linear value.
-   */
-  const at = (p: number, ch: number): number => lut[src[p * colors + (colors === 3 ? ch : 0)]]
   const tick = createSlicer()
   const acc = new Float32Array(ow * oh * 3)
-  const rows = areaAverageRows(at, width, height, ow, oh, acc)
+  const rows = averageRows(packedRowAverage(src, width, colors, lut, ow), height, ow, oh, acc)
   while (!rows.next().done) await tick()
   const norm = 1 / ((width / ow) * (height / oh))
   for (let p = 0; p < ow * oh; p++) {

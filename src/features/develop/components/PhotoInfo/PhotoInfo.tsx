@@ -1,4 +1,4 @@
-import { isPv2Raw, type ImageRecord } from "@/core/entities/image-record"
+import { fileTypeName, isPv2Raw, type ImageRecord } from "@/core/entities/image-record"
 import {
   formatAperture,
   formatBytes,
@@ -51,8 +51,14 @@ export function PhotoInfo({ image }: Readonly<{ image: ImageRecord }>): React.JS
         <KeyValueRow label={t("metadata.photo-info.path")} value={image.relativePath} />
         <KeyValueRow
           label={t("metadata.photo-info.type")}
-          value={`${image.mimeType || "—"}${image.isRaw ? ", RAW" : ""}`}
+          value={`${fileTypeName(image) || "—"}${image.isRaw ? ", RAW" : ""}`}
         />
+        {image.fromEmbeddedPreview && (
+          <KeyValueRow
+            label={t("metadata.photo-info.note")}
+            value={`${t("metadata.embedded-preview.title")}. ${t("metadata.embedded-preview.body")}`}
+          />
+        )}
         <KeyValueRow label={t("common.size")} value={formatBytes(image.fileSize, locale)} />
         <KeyValueRow label={t("common.dimensions")} value={`${dimensions.width} × ${dimensions.height}`} />
         <KeyValueRow

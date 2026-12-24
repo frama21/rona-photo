@@ -66,10 +66,16 @@ describe("PhotoInfo", () => {
     expect(dd("Camera")).toBe("None")
     expect(dd("ISO")).toBe("None")
     expect(dd("GPS")).toBe("None")
-    expect(dd("Type")).toBe("None")
+    expect(dd("Type")).toBe("JPG")
+    expect(screen.queryByText("Note", { selector: "dt" })).toBeNull()
     // No description block and no "From" row without data.
     expect(screen.queryByText("Description")).toBeNull()
     expect(screen.queryByText("From", { selector: "dt" })).toBeNull()
+  })
+
+  it("notes a RAW shown from the camera's preview", () => {
+    render(<PhotoInfo image={makeImageRecord("a", { fromEmbeddedPreview: true })} />)
+    expect(dd("Note")).toContain("Shown from the camera's preview")
   })
 
   it("lists keywords, EXIF values, the source app, the description and a RAW type", () => {

@@ -38,10 +38,8 @@
     "../../exif/helpers/extract-exif.helpers",
     "../helpers/embedded-preview.helpers"
   ],
-  "src/core/codecs/decode/services/raw-decoder.service.ts": [
-    "@/core/codecs/decode/vendor/libraw/index.js",
-    "@/core/render/services/display-render.service"
-  ],
+  "src/core/codecs/decode/services/raw-decoder.service.ts": ["@/core/render/services/display-render.service"],
+  "src/core/codecs/decode/services/raw-instance.service.ts": ["@/core/codecs/decode/vendor/libraw/index.js"],
   "src/core/codecs/encode/services/streaming-jpeg.service.ts": [
     "@/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.mjs"
   ],

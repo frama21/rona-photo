@@ -1,5 +1,5 @@
 import type { RetouchSpot } from "@/core/entities/edit-settings"
-import type { RawColor } from "@/core/color/types"
+import type { HalfImage, RawColor } from "@/core/color/types"
 import { applyRetouch, applyRetouchLinear } from "@/core/render/helpers"
 import { spotRegion } from "@/core/export/helpers"
 import type { SourceTileCache } from "./source-tile-cache.service"
@@ -10,7 +10,7 @@ import type { SourceTileCache } from "./source-tile-cache.service"
  * size, not the photo.
  * @param cache - The photo's source cache (8-bit RGBA or half-float RGBA).
  * @param spots - The spots, in edit order.
- * @param color - The RAW colour data for half-float sources; omit for 8-bit sources.
+ * @param color - The RAW colour data for half-float sources; omit for 8-bit and display sources.
  */
 export async function bakeRetouchIntoCache(
   cache: SourceTileCache,
@@ -23,10 +23,11 @@ export async function bakeRetouchIntoCache(
     if (!rect) continue
     const frame = { x: rect.x, y: rect.y, width, height }
     const bytes = (await cache.readRegion(rect)).slice()
-    if (color) {
+    if (cache.bytesPerPixel === 8) {
       const data = new Uint16Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 2)
-      const out = applyRetouchLinear(
-        { kind: "linear", width: rect.width, height: rect.height, data, color },
+      const size = { width: rect.width, height: rect.height, data }
+      const out = applyRetouchLinear<HalfImage>(
+        color ? { kind: "linear", ...size, color } : { kind: "display", ...size },
         [spot],
         frame
       )

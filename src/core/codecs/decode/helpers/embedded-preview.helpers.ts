@@ -92,6 +92,34 @@ export function findEmbeddedJpegs(b: Uint8Array): JpegRange[] {
 }
 
 /**
+ * Reads a JPEG's own EXIF orientation and sets the tag to 1 in these bytes. Browsers turn such a picture while
+ * decoding it, even when asked not to, so the tag has to go for the picture to be turned exactly once.
+ * @param jpeg - A copy of the JPEG's bytes; changed in place.
+ * @returns The orientation it carried, or undefined.
+ */
+function takeOrientation(jpeg: Uint8Array): number | undefined {
+  const view = new DataView(jpeg.buffer, jpeg.byteOffset, jpeg.byteLength)
+  const end = view.byteLength
+  // The header segments, up to the scan.
+  for (let p = 2; p + 4 <= end && view.getUint8(p) === 0xff; p += 2 + view.getUint16(p + 2)) {
+    if (view.getUint8(p + 1) === 0xda) break
+    const tiff = p + 10
+    if (view.getUint8(p + 1) !== 0xe1 || tiff + 8 > end || view.getUint32(p + 4) !== 0x45786966) continue // "Exif"
+    const le = view.getUint16(tiff) === 0x4949
+    const ifd = tiff + view.getUint32(tiff + 4, le)
+    if (ifd + 2 > end) continue
+    let entry = ifd + 2
+    for (let n = view.getUint16(ifd, le); n > 0 && entry + 12 <= end; n--, entry += 12) {
+      if (view.getUint16(entry, le) !== 0x112) continue
+      const orientation = view.getUint16(entry + 8, le)
+      view.setUint16(entry + 8, 1, le)
+      return orientation
+    }
+  }
+  return undefined
+}
+
+/**
  * Applies an EXIF orientation (1-8) to a bitmap. Camera previews are stored as the
  * sensor saw them; LibRaw rotates its output, so the fallback has to as well.
  * @param bitmap - The bitmap as stored.
@@ -126,7 +154,7 @@ function applyExifOrientation(
 
 /**
  * Decodes the largest embedded JPEG that the browser accepts, turned upright with the
- * RAW file's EXIF `orientation`. Throws if there is none.
+ * RAW file's EXIF `orientation` (the JPEG's own when the RAW has none). Throws if there is none.
  * @param buffer - The RAW file's bytes.
  * @param orientation - The RAW's EXIF orientation.
  * @returns The upright preview.
@@ -134,17 +162,17 @@ function applyExifOrientation(
 export async function decodeEmbeddedPreview(buffer: ArrayBuffer, orientation?: number): Promise<ImageBitmap> {
   const bytes = new Uint8Array(buffer)
   for (const r of findEmbeddedJpegs(bytes).slice(0, 4)) {
+    const jpeg = bytes.slice(r.start, r.end)
+    const own = takeOrientation(jpeg)
     let bitmap: ImageBitmap
     try {
-      // "none": the RAW's own orientation is applied below; a stray tag inside the
-      // preview must not rotate it a second time.
-      bitmap = await createImageBitmap(new Blob([bytes.subarray(r.start, r.end)], { type: "image/jpeg" }), {
+      bitmap = await createImageBitmap(new Blob([jpeg], { type: "image/jpeg" }), {
         imageOrientation: "none"
       })
     } catch {
       continue // a truncated or exotic stream - try the next one
     }
-    const upright = applyExifOrientation(bitmap, orientation)
+    const upright = applyExifOrientation(bitmap, orientation ?? own)
     return upright instanceof OffscreenCanvas ? createImageBitmap(upright) : upright
   }
   throw new Error("no decodable embedded JPEG preview")

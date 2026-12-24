@@ -1,6 +1,6 @@
 /** The file picker offers what the decoder can open: browser images, every RAW format, TIFF and HEIC. */
 import { describe, expect, it } from "bun:test"
-import { RAW_EXTENSIONS } from "@/core/codecs/decode/constants"
+import { IMPORTABLE_EXTENSIONS } from "@/core/codecs/decode/constants"
 import { ACCEPT } from "../../../constants/import.constants"
 
 describe("import file picker filter", () => {
@@ -11,11 +11,11 @@ describe("import file picker filter", () => {
     expect(entries).not.toContain("")
   })
 
-  it("lists every RAW extension of the decoder's format table as a dotted suffix", () => {
-    for (const ext of RAW_EXTENSIONS) expect(entries).toContain(`.${ext}`)
+  it("lists exactly the extensions of the decoder's format table as dotted suffixes", () => {
+    expect(entries.slice(1)).toEqual([...IMPORTABLE_EXTENSIONS].map(ext => `.${ext}`))
   })
 
-  it("also offers TIFF and HEIC, which the browser does not always report as images", () => {
+  it("still offers TIFF and HEIC, which the browser does not always report as images", () => {
     expect(entries).toEqual(expect.arrayContaining([".tif", ".tiff", ".heic", ".heif"]))
   })
 })

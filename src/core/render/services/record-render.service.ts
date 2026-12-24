@@ -11,15 +11,8 @@
 
 import type { ImageRecord } from "@/core/entities/image-record"
 import type { Mask } from "@/core/entities/masks"
-import {
-  applyAdjustmentsCPU,
-  applyRetouch,
-  applyRetouchLinear,
-  boostedSettings,
-  detailScaleFor,
-  grainSeedFor,
-  renderOutputSize
-} from "../helpers"
+import { applyAdjustmentsCPU, boostedSettings, detailScaleFor, grainSeedFor, renderOutputSize } from "../helpers"
+import { retouchedSource } from "./display-registry.service"
 import { readLutForSettings } from "./lut-store.service"
 import { readMaskBitmap } from "./mask-bitmap.service"
 import type { AnyCanvas, Renderer, RenderRecordOptions } from "@/core/render/types"
@@ -70,9 +63,7 @@ export async function renderRecordToCanvas(
 
   if (renderer.isAvailable) {
     await loadAiMaskBitmaps(renderer, masks, projectId)
-    renderer.setImage(
-      opts.linear ? applyRetouchLinear(opts.linear, settings.retouch) : applyRetouch(bitmap!, settings.retouch)
-    )
+    renderer.setImage(retouchedSource(bitmap, opts.linear, settings.retouch))
     renderer.setLUT(await readLutForSettings(settings, projectId))
     renderer.render(settings, masks, {
       applyCrop,
@@ -93,7 +84,8 @@ export async function renderRecordToCanvas(
 
   // CPU fallback (TDD §14.1): crop + core adjustments, no masks/detail. It needs the 8-bit source.
   if (!bitmap) return
-  const ctx = canvas.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null
+  const ctx = canvas.getContext("2d", { alpha: false }) as
+    CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null
   if (!ctx) return
   const rect = applyCrop && settings.crop.enabled ? settings.crop.rect : { x: 0, y: 0, width: 1, height: 1 }
   ctx.drawImage(

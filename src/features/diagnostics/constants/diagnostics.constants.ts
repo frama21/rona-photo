@@ -1,27 +1,4 @@
+import { IMPORTABLE_EXTENSIONS } from "@/core/codecs/decode/constants"
+
 /** Photo, sidecar and app file extensions whose file names are redacted. */
-export const REDACTED_EXTENSIONS = [
-  "jpg",
-  "jpeg",
-  "png",
-  "gif",
-  "webp",
-  "tif",
-  "tiff",
-  "heic",
-  "heif",
-  "avif",
-  "raw",
-  "cr2",
-  "cr3",
-  "nef",
-  "arw",
-  "raf",
-  "orf",
-  "rw2",
-  "dng",
-  "xmp",
-  "json",
-  "onnx",
-  "wasm",
-  "rona"
-]
+export const REDACTED_EXTENSIONS = [...IMPORTABLE_EXTENSIONS, "xmp", "json", "onnx", "wasm", "rona"]

@@ -10,6 +10,10 @@ export interface DecodeOptions {
   signal?: AbortSignal
   /** Ranks the decode in the queue (foreground when omitted). */
   priority?: DecodePriority
+  /** The catalog photo, so a RAW that fails is not decoded again this session. */
+  photoId?: string
+  /** A TIFF imported before its orientation and profile were applied: show it as it has looked since then. */
+  asStored?: boolean
 }
 
 /** A decode waiting for its turn in the queue. */

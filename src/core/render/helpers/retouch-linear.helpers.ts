@@ -1,10 +1,11 @@
 /**
- * Spot removal on a PV2 linear RAW (ADR-0022): the same clone / heal / red-eye spots as `applyRetouch`, baked into a
- * copy of the linear camera image so healing keeps its float precision and highlight headroom.
+ * Spot removal on a half-float source, a PV2 linear RAW (ADR-0022) or a display image: the same clone / heal / red-eye
+ * spots as `applyRetouch`, baked into a copy so healing keeps its float precision and highlight headroom.
  */
 
 import type { RetouchSpot } from "@/core/entities/edit-settings"
-import type { LinearImage } from "@/core/color/types"
+import type { HalfImage, RawColor } from "@/core/color/types"
+import type { RedEyeCodec } from "@/core/render/types"
 import type { PatchPlacement, RetouchFrame } from "@/core/render/types"
 import { fromHalf, linearToSrgb, toHalf } from "@/core/color/helpers/raw-transfer.helpers"
 import { applyMat3, invertMat3 } from "@/core/color/helpers"
@@ -18,7 +19,7 @@ import { correctRedEyePixels, poissonBlend } from "./retouch-pixels.helpers"
  * @param size - Side length.
  * @returns The block.
  */
-function readBlock(img: LinearImage, x0: number, y0: number, size: number): Float32Array {
+function readBlock(img: HalfImage, x0: number, y0: number, size: number): Float32Array {
   const out = new Float32Array(size * size * 4)
   for (let y = 0; y < size; y++) {
     const sy = Math.min(Math.max(y0 + y, 0), img.height - 1)
@@ -54,14 +55,56 @@ function meanOf(block: Float32Array): [number, number, number] {
 }
 
 /**
- * Red-eye on linear data: the pupil is detected on the as-shot display rendering (the thresholds are tuned in
- * display sRGB); only pixels the correction changes are written back, converted to linear camera RGB.
+ * A display image already holds sRGB-encoded values.
+ * @returns The codec.
+ */
+function displayCodec(): RedEyeCodec {
+  return {
+    toByte: (r, g, b) => [r * 255, g * 255, b * 255],
+    fromByte: (r, g, b) => [r / 255, g / 255, b / 255]
+  }
+}
+
+/**
+ * sRGB byte → linear.
+ * @param v - The byte.
+ * @returns The linear value.
+ */
+const byteToLinear = (v: number): number => {
+  const c = v / 255
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+}
+
+/**
+ * Linear camera RGB to the as-shot display rendering and back.
+ * @param color - The camera colour.
+ * @returns The codec, or null when the matrix cannot be inverted.
+ */
+function cameraCodec(color: RawColor): RedEyeCodec | null {
+  const toCam = invertMat3(color.camToSrgb)
+  if (!toCam) return null
+  const gain = 2 ** color.baselineExposure
+  return {
+    toByte: (r, g, b) => {
+      const rgb = applyMat3(color.camToSrgb, r * gain, g * gain, b * gain)
+      return [linearToSrgb(rgb[0]) * 255, linearToSrgb(rgb[1]) * 255, linearToSrgb(rgb[2]) * 255]
+    },
+    fromByte: (r, g, b) => {
+      const cam = applyMat3(toCam, byteToLinear(r) / gain, byteToLinear(g) / gain, byteToLinear(b) / gain)
+      return [Math.max(cam[0], 0), Math.max(cam[1], 0), Math.max(cam[2], 0)]
+    }
+  }
+}
+
+/**
+ * Red-eye on half data: the pupil is detected on the display rendering (the thresholds are tuned in display sRGB);
+ * only pixels the correction changes are written back.
  * @param out - The image being retouched (mutated).
  * @param spot - The red-eye spot.
  * @param frame - Where `out` sits in the full image.
  */
-function redEyeLinear(out: LinearImage, spot: RetouchSpot, frame: RetouchFrame): void {
-  const { width, height, data, color } = out
+function redEyeHalf(out: HalfImage, spot: RetouchSpot, frame: RetouchFrame): void {
+  const { width, height, data } = out
   const radius = Math.max(spot.radius * frame.width, 2)
   const cx = spot.dstX * frame.width - frame.x
   const cy = spot.dstY * frame.height - frame.y
@@ -69,21 +112,15 @@ function redEyeLinear(out: LinearImage, spot: RetouchSpot, frame: RetouchFrame):
   const y0 = Math.max(0, Math.floor(cy - radius))
   const w = Math.min(width, Math.ceil(cx + radius)) - x0
   const h = Math.min(height, Math.ceil(cy + radius)) - y0
-  const toCam = invertMat3(color.camToSrgb)
-  if (w <= 0 || h <= 0 || !toCam) return
-  const gain = 2 ** color.baselineExposure
+  const codec = out.kind === "linear" ? cameraCodec(out.color) : displayCodec()
+  if (w <= 0 || h <= 0 || !codec) return
   const img = { data: new Uint8ClampedArray(w * h * 4), width: w, height: h }
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const s = ((y0 + y) * width + x0 + x) * 4
-      const rgb = applyMat3(
-        color.camToSrgb,
-        fromHalf(data[s]) * gain,
-        fromHalf(data[s + 1]) * gain,
-        fromHalf(data[s + 2]) * gain
-      )
+      const rgb = codec.toByte(fromHalf(data[s]), fromHalf(data[s + 1]), fromHalf(data[s + 2]))
       const d = (y * w + x) * 4
-      for (let ch = 0; ch < 3; ch++) img.data[d + ch] = Math.round(linearToSrgb(rgb[ch]) * 255)
+      for (let ch = 0; ch < 3; ch++) img.data[d + ch] = Math.round(rgb[ch])
       img.data[d + 3] = 255
     }
   const before = new Uint8ClampedArray(img.data)
@@ -94,22 +131,13 @@ function redEyeLinear(out: LinearImage, spot: RetouchSpot, frame: RetouchFrame):
     feather: spot.feather,
     opacity: spot.opacity
   })
-  /**
-   * sRGB byte → linear.
-   * @param v - The byte.
-   * @returns The linear value.
-   */
-  const lin = (v: number): number => {
-    const c = v / 255
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-  }
   for (let i = 0; i < w * h; i++) {
     const d = i * 4
     if (img.data[d] === before[d] && img.data[d + 1] === before[d + 1] && img.data[d + 2] === before[d + 2])
       continue
-    const cam = applyMat3(toCam, lin(img.data[d]) / gain, lin(img.data[d + 1]) / gain, lin(img.data[d + 2]) / gain)
+    const value = codec.fromByte(img.data[d], img.data[d + 1], img.data[d + 2])
     const s = ((y0 + Math.floor(i / w)) * width + x0 + (i % w)) * 4
-    for (let ch = 0; ch < 3; ch++) data[s + ch] = toHalf(Math.max(cam[ch], 0))
+    for (let ch = 0; ch < 3; ch++) data[s + ch] = toHalf(value[ch])
   }
 }
 
@@ -121,7 +149,7 @@ function redEyeLinear(out: LinearImage, spot: RetouchSpot, frame: RetouchFrame):
  * @param g - The frame and the source/destination corners, size and radius.
  */
 function healPatch(
-  out: LinearImage,
+  out: HalfImage,
   patch: Float32Array,
   g: PatchPlacement & { frame: RetouchFrame; sx0: number; sy0: number }
 ): void {
@@ -172,7 +200,7 @@ function featherEdge(dist: number, inner: number, radius: number): number {
  * @param spot - The spot (feather, opacity).
  * @param g - Destination corner, size and radius.
  */
-function compositePatch(out: LinearImage, patch: Float32Array, spot: RetouchSpot, g: PatchPlacement): void {
+function compositePatch(out: HalfImage, patch: Float32Array, spot: RetouchSpot, g: PatchPlacement): void {
   const { dx0, dy0, size, radius } = g
   const { width, height } = out
   const inner = radius * (1 - Math.max(spot.feather / 100, 0.05))
@@ -198,18 +226,18 @@ function compositePatch(out: LinearImage, patch: Float32Array, spot: RetouchSpot
  * Bakes retouch spots into a copy of a linear image (the input is left untouched).
  * Spot geometry is always relative to the full image; `frame` says where `img` sits in it, so the export can bake
  * spots into a region holding everything the spot reads (see `spotRegion`) with the exact full-image result.
- * @param img - The linear RAW, or a region of it.
+ * @param img - The linear RAW or display image, or a region of it.
  * @param spots - Heal, clone and red-eye spots.
  * @param frame - The region's offset and the full image size (defaults to the whole image).
  * @returns The retouched copy, or the input when there are no spots.
  */
-export function applyRetouchLinear(img: LinearImage, spots: RetouchSpot[], frame?: RetouchFrame): LinearImage {
+export function applyRetouchLinear<T extends HalfImage>(img: T, spots: RetouchSpot[], frame?: RetouchFrame): T {
   if (spots.length === 0) return img
   const f = frame ?? { x: 0, y: 0, width: img.width, height: img.height }
-  const out: LinearImage = { ...img, data: new Uint16Array(img.data) }
+  const out: T = { ...img, data: new Uint16Array(img.data) }
   for (const spot of spots) {
     if (spot.mode === "redeye") {
-      redEyeLinear(out, spot, f)
+      redEyeHalf(out, spot, f)
       continue
     }
     const radius = Math.max(spot.radius * f.width, 2)

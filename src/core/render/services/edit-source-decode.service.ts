@@ -4,11 +4,18 @@
 
 import { storage } from "@/core/storage/services"
 import type { ImageRecord } from "@/core/entities/image-record"
-import { decodeEnhancedDng, decodeImageFile, encodeLinearCacheOffThread } from "@/core/codecs/decode/services"
+import {
+  decodeEnhancedDng,
+  decodeImageFile,
+  encodeLinearCacheOffThread,
+  rawDecodeFailed
+} from "@/core/codecs/decode/services"
 import { linearToDisplayRgbaAsync } from "@/core/color/helpers"
 import type { LinearImage } from "@/core/color/types"
 import type { DecodeOptions } from "@/core/codecs/decode/types"
 import { linearPreviewAssetName, previewAssetName } from "../helpers"
+import { attachDisplayImage } from "./display-registry.service"
+import { readDisplaySource } from "./display-source.service"
 import type { EditSource, EditSourceDeps } from "@/core/render/types"
 
 /**
@@ -119,18 +126,30 @@ async function decodeOriginal(
   }
   // 'full' forces the RAW demosaic path — matching the exporter
   const file = new File([original], image.fileName, { type: image.mimeType })
-  const decoded = await decodeImageFile(file, "full", deps.previewSize(), opts)
+  const decoded = await decodeImageFile(file, "full", deps.previewSize(), {
+    ...opts,
+    photoId: image.isRaw ? image.id : undefined,
+    asStored: !image.tiffManaged
+  })
+  if (image.isRaw) deps.setEmbeddedPreview(image.id, decoded.fromEmbeddedPreview === true)
   if (decoded.linear) return { bitmap: decoded.bitmap, linear: decoded.linear }
+  if (decoded.display) {
+    // Already at the preview size; scaling the bitmap would lose the half floats tied to it.
+    attachDisplayImage(decoded.bitmap, decoded.display)
+    return { bitmap: decoded.bitmap }
+  }
   return { bitmap: await downscale(deps, decoded.bitmap) }
 }
 
 /**
- * The edit source from the preview cache: a PV2 RAW's linear preview, else the display preview.
+ * The edit source from the preview cache: a PV2 RAW's linear preview, a high-precision photo's display image (decoded
+ * and cached on a miss), else the display preview.
  * @param deps - The loader's dependencies.
  * @param prefetched - Linear images read ahead, by photo id.
  * @param projectId - The project id.
  * @param image - The photo.
  * @param linearMissing - The caller already found no linear cache: skip looking again.
+ * @param opts - Cancellation and priority of a high-precision decode.
  * @returns The edit source, or null when nothing usable is cached.
  */
 export async function readStoredPreview(
@@ -138,12 +157,20 @@ export async function readStoredPreview(
   prefetched: Map<string, LinearImage>,
   projectId: string,
   image: ImageRecord,
-  linearMissing = false
+  linearMissing = false,
+  opts: DecodeOptions = {}
 ): Promise<EditSource | null> {
+  const display = await readDisplaySource(deps, projectId, image, { ...opts, asStored: !image.tiffManaged }).catch(
+    () => null
+  )
+  if (display) return display
   if (image.isRaw && !image.enhanced && !linearMissing) {
     const linear = await readCachedLinear(deps, prefetched, projectId, image).catch(() => null)
     if (linear) return linear
   }
+  // The stored preview of a RAW that fell back in an earlier session is only the camera's JPEG: decode it again.
+  if (image.isRaw && image.fromEmbeddedPreview && !rawDecodeFailed(image.id) && (await deps.originalBlob(image)))
+    return null
   const previewBlob = await storage.readAsset(projectId, "previews", previewAssetName(image), "preview")
   if (!previewBlob) return null
   return createImageBitmap(previewBlob).then(

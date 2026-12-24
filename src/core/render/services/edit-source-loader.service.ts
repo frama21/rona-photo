@@ -92,15 +92,14 @@ export class EditSourceLoader {
     const projectId = this.deps.projectId()
     if (!projectId) return null
     const source =
-      (await readStoredPreview(this.deps, this.prefetched, projectId, image, linearMissing)) ??
+      (await readStoredPreview(this.deps, this.prefetched, projectId, image, linearMissing, opts)) ??
       (await decodeAndCache(this.deps, projectId, image, opts))
     if (source) this.remember(image, source)
     return source
   }
 
   /**
-   * Decodes a RAW at half size to an editable linear image (ADR-0050); null when it can't (the photo stays view-only
-   * until the final decode).
+   * Decodes a RAW at half size to an editable linear image (ADR-0050); null when it can't (view-only until the full one).
    * @param image - The photo.
    * @param signal - Aborted when the open is superseded.
    * @returns The interim linear image, or null.
@@ -111,7 +110,8 @@ export class EditSourceLoader {
         const original = await this.deps.originalBlob(image)
         if (!original) return null
         const file = new File([original], image.fileName, { type: image.mimeType })
-        return (await decodeRawInterim(file, this.deps.previewSize(), { signal: abort, priority })).linear
+        const opts = { signal: abort, priority, photoId: image.id }
+        return (await decodeRawInterim(file, this.deps.previewSize(), opts))?.linear ?? null
       } catch {
         return null
       }

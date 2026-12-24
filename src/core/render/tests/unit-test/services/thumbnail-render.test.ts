@@ -37,6 +37,7 @@ await mockModule("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () 
 import { createDefaultEditSettings } from "../../../../entities/edit-settings/helpers/defaults.helpers"
 import { renderSignature } from "../../../../entities/image-record/services/render-signature.service"
 import type { ImageRecord } from "../../../../entities/image-record/types/image-record.types"
+import { markRawDecodeFailed } from "../../../../codecs/decode/services/raw-failures.service"
 import { ThumbnailRenderer } from "../../../services/thumbnail-render.service"
 import { NEEDS_LINEAR } from "../../../constants/thumbnail.constants"
 import { FakeCanvas } from "../../../../../test/render-fake-canvas"
@@ -164,6 +165,14 @@ describe("ThumbnailRenderer.regenerate", () => {
     deps.loadLinear.mockResolvedValue(linear)
     expect(await go()).toBe(true)
     expect(render.mock.calls[0][4]).toMatchObject({ linear })
+  })
+
+  it("renders a RAW that cannot be decoded from its preview, unfitted, instead of asking for a decode", async () => {
+    markRawDecodeFailed("broken")
+    const { go, deps } = setup(raw({ id: "broken", photoMatchVersion: 0 } as never))
+    expect(await go()).toBe(true)
+    expect(render.mock.calls[0][4]).toMatchObject({ linear: null })
+    expect(deps.storeLook).not.toHaveBeenCalled()
   })
 
   it("fits the camera look first, and needs the linear source while it is unfitted", async () => {

@@ -31,3 +31,9 @@ export interface PatchPlacement {
   size: number
   radius: number
 }
+
+/** Between a half-float source's own values and the display sRGB bytes the red-eye thresholds are tuned in. */
+export interface RedEyeCodec {
+  toByte(r: number, g: number, b: number): [number, number, number]
+  fromByte(r: number, g: number, b: number): [number, number, number]
+}

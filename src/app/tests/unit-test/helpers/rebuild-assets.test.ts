@@ -10,10 +10,17 @@ await mockModule("@/shared/services/processing/services/thumbnail-freshness.serv
   requestStaleThumbnails: vi.fn(),
   startThumbnailFreshness: vi.fn()
 }))
+/** The thumbnail files the mounted cells watch, in mount order. */
+let watched: string[] = []
+/** Called by every lookup, so a test can hold it back. */
+const lookup = vi.fn(async () => undefined)
 await mockModule("@/core/storage/services/storage.service", () => ({
   storage: {
-    readAsset: async (_p: string, kind: string, name: string, size?: string) =>
-      files.get(key(kind, size, name)) ?? null,
+    watchedAssets: (_p: string, kind: string) => (kind === "thumbnails" ? watched : []),
+    readAsset: async (_p: string, kind: string, name: string, size?: string) => {
+      await lookup()
+      return files.get(key(kind, size, name)) ?? null
+    },
     writeAsset: async (_p: string, kind: string, name: string, blob: Blob, size?: string) => {
       files.set(key(kind, size, name), blob)
     }
@@ -50,6 +57,7 @@ await mockModule("@/shared/services/processing/services/linear-cache.service", (
 
 import { useAppStore } from "@/app/stores"
 import { rebuildMissingAssets } from "@/shared/services/catalog"
+import { requestOperationCancel } from "@/shared/services/operation-cancel.service"
 
 const img = (id: string, over: Record<string, unknown> = {}) => ({
   id,
@@ -80,9 +88,16 @@ function open(images: Array<Record<string, unknown>>, thumbSigs: Record<string, 
   } as never)
 }
 
+/** The photos whose original was asked for, in order. */
+const asked = () => getOriginalBlob.mock.calls.map(([image]) => (image as { id: string }).id)
+
 beforeEach(() => {
   files.clear()
+  watched = []
   vi.clearAllMocks()
+  lookup.mockImplementation(async () => undefined)
+  getOriginalBlob.mockImplementation(async () => new Blob(["orig"]))
+  decode.mockImplementation(async () => ({ bitmap: { close: vi.fn(), width: 8, height: 8 } }))
 })
 
 describe("rebuildMissingAssets", () => {
@@ -177,6 +192,74 @@ describe("rebuildMissingAssets", () => {
     expect<unknown>(job?.steps).toEqual([t("import.import-dialog.step-prepare")])
     expect(warm).toHaveBeenCalledWith(["a"], job!.id)
     expect(useAppStore.getState().status.operations.some(o => o.id.startsWith("rebuild-"))).toBe(false)
+  })
+
+  it("makes the photos on screen first, whatever generation their cell asked for, then the rest in catalog order", async () => {
+    open([img("a"), img("b"), img("c"), img("d"), img("e")], { e: "abc123" })
+    watched = ["elsewhere.jpg", "e.abc123.jpg", "c.jpg"]
+    expect(await rebuildMissingAssets()).toBe(5)
+    expect(asked()).toEqual(["e", "c", "a", "b", "d"])
+  })
+
+  it("follows the screen: photos scrolled into view halfway are next", async () => {
+    open([img("a"), img("b"), img("c"), img("d"), img("e"), img("f")])
+    getOriginalBlob.mockImplementation(async image => {
+      if ((image as { id: string }).id === "b") watched = ["f.jpg", "e.jpg"]
+      return new Blob(["orig"])
+    })
+    expect(await rebuildMissingAssets()).toBe(6)
+    expect(asked()).toEqual(["a", "b", "f", "e", "c", "d"])
+  })
+
+  it("reports every photo, and a cancel keeps what is done and starts no other", async () => {
+    open([img("a"), img("b"), img("c"), img("d"), img("e")])
+    const reported = new Map<string, number>()
+    const stop = useAppStore.subscribe(s => {
+      const job = s.status.operations.find(o => o.id.startsWith("rebuild-"))
+      if (job) reported.set(job.label, job.progress)
+    })
+    getOriginalBlob.mockImplementation(async image => {
+      if ((image as { id: string }).id === "c") {
+        const job = useAppStore.getState().status.operations.find(o => o.id.startsWith("rebuild-"))
+        requestOperationCancel(job!.id)
+      }
+      return new Blob(["orig"])
+    })
+    const rebuilt = await rebuildMissingAssets()
+    stop()
+    expect(asked().slice(0, 3)).toEqual(["a", "b", "c"])
+    expect(asked().length).toBeLessThan(5)
+    expect(rebuilt).toBe(asked().length)
+    expect(files.has(key("thumbnails", "md", "a.jpg"))).toBe(true)
+    expect(reported.get(t("import.import-dialog.rebuilding-progress", { done: 1, total: 5 }))).toBe(20)
+  })
+
+  it("looks thumbnails up side by side and keeps the catalog order", async () => {
+    const ids = Array.from({ length: 70 }, (_, i) => `p${i}`)
+    open(ids.map(id => img(id)))
+    let running = 0
+    let most = 0
+    lookup.mockImplementation(async () => {
+      most = Math.max(most, ++running)
+      await new Promise(resolve => setTimeout(resolve, 1))
+      running--
+    })
+    expect(await rebuildMissingAssets()).toBe(70)
+    expect(most).toBeGreaterThan(8)
+    expect(most).toBeLessThanOrEqual(32)
+    expect(asked()).toEqual(ids)
+  })
+
+  it("an error stops the other worker after the photo it is on", async () => {
+    open(["a", "b", "c", "d", "e", "f"].map(id => img(id)))
+    getOriginalBlob.mockImplementation(async image => {
+      if ((image as { id: string }).id === "a") throw new Error("storage went away")
+      return new Blob(["orig"])
+    })
+    await expect(rebuildMissingAssets()).rejects.toThrow("storage went away")
+    await new Promise(resolve => setTimeout(resolve, 20)) // the other worker ends its photo
+    expect(asked()).toEqual(["a", "b"])
+    expect(useAppStore.getState().status.operations.some(o => o.state === "running")).toBe(false)
   })
 
   it("ends the job and passes the error on when something unexpected stops the rebuild", async () => {

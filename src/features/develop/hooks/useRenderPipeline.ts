@@ -115,14 +115,15 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
         useDevelopUiStore.getState().setRawPreview("jpeg")
         const previewBitmap = opened.bitmap
         if (previewBitmap) closeBitmap(previewBitmap) // freed once the controller shows something else
-        let fitted = false // the colour match was fitted on the half-size source: the final one keeps it
+        // The colour match fitted on the half-size source, running or done: the final source keeps it.
+        let fit: ReturnType<typeof matchFor> | undefined
         let finished = false
         void opened.interim?.then(async linear => {
           if (disposed || finished || !linear) return
           // The match is fitted before editing starts, so the final decode brings no colour change.
-          const look = await matchFor(image, linear, previewBitmap)
+          fit = matchFor(image, linear, previewBitmap)
+          const look = await fit
           if (disposed || finished) return
-          fitted = true
           if (look !== undefined) useEditorStore.getState().applyPhotoMatch(image.id, look)
           controller.setSource(previewBitmap, linear)
           useDevelopUiStore.getState().setRawPreview("interim")
@@ -134,11 +135,14 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
             setFailed(true)
             return
           }
-          if (source.linear && !fitted) {
+          if (fit)
+            await Promise.allSettled([fit]) // applied above; a failed fit does not hold back the photo
+          else if (source.linear) {
             const look = await matchFor(image, source.linear, previewBitmap)
             if (disposed) return
             if (look !== undefined) useEditorStore.getState().applyPhotoMatch(image.id, look)
           }
+          if (disposed) return
           finished = true
           controller.setSource(source.bitmap, source.linear ?? null)
           useDevelopUiStore.getState().setRawPreview("none")

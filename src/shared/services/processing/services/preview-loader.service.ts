@@ -5,6 +5,7 @@ import type { ImageRecord } from "@/core/entities/image-record"
 import { EditSourceLoader, type EditSource, type OpenedSource } from "@/core/render"
 import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helpers"
 import { getOriginalBlob } from "../../catalog/services/project.service"
+import { setEmbeddedPreview } from "./embedded-preview.service"
 import { loadCachedLinear, trimLinearCache } from "./linear-cache.service"
 import { storePhotoLook } from "./photo-match.service"
 import { thumbnailPort } from "./thumbnail-port.service"
@@ -18,6 +19,7 @@ const loader = new EditSourceLoader({
   constrained: () => importProfile().concurrency === 1,
   originalBlob: image => getOriginalBlob(image),
   setAsShot: (id, asShot) => useAppStore.getState().catalog.updateImage(id, { asShot }),
+  setEmbeddedPreview,
   loadLinear: (projectId, image) => loadCachedLinear(projectId, image),
   trimLinear: (projectId, imageId) => trimLinearCache(projectId, imageId),
   storeLook: (image, linear, projectId) => storePhotoLook(image, linear, projectId),

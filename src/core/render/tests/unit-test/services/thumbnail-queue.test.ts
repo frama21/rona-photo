@@ -29,6 +29,7 @@ await mockModule("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () 
   generateThumbnails: async () => [{ name: "sm", blob: new Blob(["t"]) }]
 }))
 
+import { markRawDecodeFailed } from "../../../../codecs/decode/services/raw-failures.service"
 import { ThumbnailQueue } from "../../../services/thumbnail-queue.service"
 import { createDefaultEditSettings } from "../../../../entities/edit-settings/helpers/defaults.helpers"
 import { renderSignature } from "../../../../entities/image-record/services/render-signature.service"
@@ -78,6 +79,14 @@ describe("ThumbnailQueue", () => {
     const { record, deps, queue } = setup()
     queue.request(record)
     await waitUntil(() => expect(deps.setGeneration).toHaveBeenCalledTimes(1))
+  })
+
+  it("stops waiting for the camera look of a RAW that cannot be decoded", () => {
+    const { queue } = setup()
+    const record = { ...image(), id: "gone", isRaw: true, processVersion: 2 } as ImageRecord
+    expect(queue.isCurrent(record, renderSignature(record))).toBe(false)
+    markRawDecodeFailed("gone")
+    expect(queue.isCurrent(record, renderSignature(record))).toBe(true)
   })
 
   it("is current when the signature on disk is the record's", () => {

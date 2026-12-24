@@ -20,6 +20,10 @@ export interface PhotoExportJob {
   source: Blob
   sourceName: string
   sourceFormat: SourceFormat
+  /** The RAW already failed to decode this session: go straight to its embedded preview. */
+  skipRawDecode?: boolean
+  /** A TIFF imported before its orientation and profile were applied keeps that look. */
+  asStored?: boolean
   /** Source size as catalogued (used for the preflight estimate before decoding). */
   sourceWidth: number
   sourceHeight: number

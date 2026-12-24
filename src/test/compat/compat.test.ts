@@ -16,7 +16,7 @@ import { atomicWriteJSONInDirectory, readJSONFromDirectory } from "@/core/storag
 import { hydrateEditSettings as frozenSettings, hydrateMasks as frozenMasks } from "./frozen"
 import { CURRENT_SCHEMA, migrateProjectDB } from "@/core/entities/project-db"
 import * as C from "./corpus"
-import { liveSettingsV130 } from "./additive"
+import { liveSettingsV130, POST_V130_RECORD_FIELDS } from "./additive"
 
 // ---- in-memory stand-ins for browser storage (no OPFS/IndexedDB in jsdom) --------------------
 const idbFiles = new Map<string, Blob | string>()
@@ -259,6 +259,17 @@ describe("settings fields added after v1.3.0 (rollback guarantee)", () => {
       [0, 0],
       [1, 1]
     ])
+  })
+})
+
+describe("record fields added after v1.3.0 (rollback guarantee)", () => {
+  it("leave what v1.3.0 hydrates unchanged and survive a round trip through JSON", () => {
+    const images = (C.makeDb(3) as unknown as { images: Img[] }).images
+    const withNew = images.map(i => ({ ...i, ...Object.fromEntries(POST_V130_RECORD_FIELDS.map(f => [f, true])) }))
+    expect(hydrateAll({ images: withNew }, frozenSettings).map(i => i.editSettings)).toEqual(
+      hydrateAll({ images }, frozenSettings).map(i => i.editSettings)
+    )
+    expect(JSON.parse(JSON.stringify(withNew))).toEqual(withNew)
   })
 })
 

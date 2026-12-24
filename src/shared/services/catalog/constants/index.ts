@@ -2,3 +2,4 @@
 export { REMOVE_UNDO_MS } from "./batch-undo.constants"
 export { CATALOG_WRITER } from "./catalog-identity.constants"
 export { ETA_MIN_DONE } from "./import-images.constants"
+export { REBUILD_LOOKUPS } from "./rebuild-assets.constants"

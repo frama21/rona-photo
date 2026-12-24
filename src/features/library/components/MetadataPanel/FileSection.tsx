@@ -1,20 +1,18 @@
-import { AlertTriangle } from "lucide-react"
-import type { ImageRecord } from "@/core/entities/image-record"
+import { AlertTriangle, Info } from "lucide-react"
+import { formatBadge, type ImageRecord } from "@/core/entities/image-record"
 import { Badge, KeyValueList, KeyValueRow } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { APP_SHORT_NAMES } from "@/shared/constants"
 
 export function FileSection({ image }: Readonly<{ image: ImageRecord }>) {
   const t = useT()
-
-  const format = image.isRaw ? "RAW" : (image.mimeType.split("/")[1] ?? "image").toUpperCase()
   return (
     <div className="flex flex-col gap-1.5 text-xs">
       <div className="flex items-center justify-between gap-2">
         <span className="min-w-0 truncate text-foreground" title={image.fileName}>
           {image.fileName}
         </span>
-        <Badge variant={image.isRaw ? "secondary" : "default"}>{format}</Badge>
+        <Badge variant={image.isRaw ? "secondary" : "default"}>{formatBadge(image)}</Badge>
       </div>
       <p className="truncate text-muted-foreground" title={image.relativePath}>
         {image.relativePath}
@@ -23,6 +21,14 @@ export function FileSection({ image }: Readonly<{ image: ImageRecord }>) {
         <p className="flex items-center gap-1.5 text-status-warning">
           <AlertTriangle aria-hidden className="h-3.5 w-3.5 shrink-0" />
           {t("metadata.file-section.source-file-is-missing")}
+        </p>
+      )}
+      {image.fromEmbeddedPreview && (
+        <p className="flex items-start gap-1.5 text-muted-foreground">
+          <Info aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span className="min-w-0">
+            {t("metadata.embedded-preview.title")}. {t("metadata.embedded-preview.body")}
+          </span>
         </p>
       )}
       {image.source && (

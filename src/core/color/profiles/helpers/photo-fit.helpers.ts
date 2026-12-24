@@ -1,10 +1,7 @@
-/** The optimiser behind the photo match (ADR-0032): parameter ranges, the block error and the minimiser. React-free. */
+/** The optimiser behind the photo match (ADR-0032): parameter ranges and the minimiser. React-free. */
 
 import type { PhotoMatch } from "@/core/entities/edit-settings"
-import { RONA_COLOR } from "@/core/color/profiles/constants"
-import { cameraProfileFor, finishPv2 } from "./camera-profile.helpers"
-import { deltaE2000, srgbToLab } from "@/core/color/helpers"
-import type { Lab, Params } from "@/core/color/profiles/types"
+import type { Params } from "@/core/color/profiles/types"
 
 /**
  * Keeps parameters in the ranges `readPhotoMatch` accepts.
@@ -42,29 +39,6 @@ export function toMatch(v: Params): PhotoMatch {
   for (let i = 4; i + 3 < v.length; i += 4)
     sectors.push({ center: v[i], width: v[i + 1], hueShift: v[i + 2], saturation: v[i + 3] })
   return { curve: { contrast: v[0], pivot: v[1], white: v[2] }, saturation: v[3], sectors }
-}
-
-/**
- * Mean ΔE2000 between the profile's rendering of some blocks and the preview's colour there.
- * @param ids - The blocks.
- * @param work - Working-space colour per block.
- * @param target - Preview colour per block, in Lab.
- * @param match - The profile refinement, or undefined for the bundled profile.
- * @returns The mean error.
- */
-export function meanError(
-  ids: number[],
-  work: Float64Array,
-  target: Lab[],
-  match: PhotoMatch | undefined
-): number {
-  const profile = cameraProfileFor(RONA_COLOR.id, match)
-  let sum = 0
-  for (const k of ids) {
-    const o = finishPv2([work[k * 3], work[k * 3 + 1], work[k * 3 + 2]], profile, 1)
-    sum += deltaE2000(srgbToLab(o[0] * 255, o[1] * 255, o[2] * 255), target[k])
-  }
-  return sum / Math.max(1, ids.length)
 }
 
 /**

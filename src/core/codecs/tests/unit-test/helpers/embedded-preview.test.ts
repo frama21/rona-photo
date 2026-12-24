@@ -116,6 +116,43 @@ describe("decodeEmbeddedPreview", () => {
     expect(stored.close).toHaveBeenCalledTimes(1)
   })
 
+  /** A JPEG carrying its own EXIF orientation, as some cameras write their previews. */
+  const tagged = (orientation: number, le = true) => {
+    const n = (v: number, size: 2 | 4) => {
+      const out = Array.from({ length: size }, (_, i) => (v >>> (i * 8)) & 255)
+      return le ? out : out.reverse()
+    }
+    const tiff = [...(le ? [0x49, 0x49] : [0x4d, 0x4d]), ...n(42, 2), ...n(8, 4), ...n(1, 2)]
+    const entry = [...n(0x112, 2), ...n(3, 2), ...n(1, 4), ...n(orientation, 2), 0, 0]
+    const body = [0x45, 0x78, 0x69, 0x66, 0, 0, ...tiff, ...entry, 0, 0, 0, 0]
+    const [soi0, soi1, ...rest] = jpeg(30_000)
+    return [soi0, soi1, 0xff, 0xe1, 0, body.length + 2, ...body, ...rest]
+  }
+  /** The orientation left in the bytes handed to the browser. */
+  const handed = async () => {
+    const bytes = new Uint8Array(await (decode.mock.calls[0][0] as Blob).arrayBuffer())
+    const at = 2 + 4 + 6 + 8 + 2 + 8
+    return bytes[at] + bytes[at + 1]
+  }
+
+  it.each([true, false])(
+    "turns a preview with its own orientation tag exactly once (little-endian: %s)",
+    async le => {
+      const input = raw(tagged(6, le))
+      await decodeEmbeddedPreview(input, 6)
+      expect(await handed()).toBe(1) // the browser must not turn it: it applies the tag whatever it is told
+      expect(canvasSize).toEqual([H, W])
+      expect(at(0, 0)).toEqual([H, 0])
+      expect(new Uint8Array(input)).toEqual(new Uint8Array(raw(tagged(6, le)))) // the file's bytes stay as they were
+    }
+  )
+
+  it("uses the preview's own tag when the RAW's orientation is unknown", async () => {
+    await decodeEmbeddedPreview(raw(tagged(8)))
+    expect(await handed()).toBe(1)
+    expect(at(0, 0)).toEqual([0, W])
+  })
+
   it("keeps the unturned preview when there is no 2D context", async () => {
     hasContext = false
     expect(await decodeEmbeddedPreview(raw(jpeg(30_000)), 6)).toBe(stored)

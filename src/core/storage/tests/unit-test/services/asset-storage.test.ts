@@ -142,6 +142,45 @@ describe.each(["opfs", "idb"])("assetStorage on %s", backend => {
     expect(revoked).toEqual(["blob:0", "blob:1", "blob:2"])
   })
 
+  it("tells whoever watches an asset when it is written, after the old URL is gone, until they stop watching", async () => {
+    const seen: Array<Promise<string | null>> = []
+    const other = vi.fn()
+    const unwatch = assets.watchAsset("p", "thumbnails", "a.jpg", "sm", () => void seen.push(url("a.jpg")))
+    const unwatchOther = assets.watchAsset("p", "thumbnails", "a.jpg", "sm", other)
+    assets.watchAsset("p", "thumbnails", "a.jpg", "md", () => seen.push(Promise.resolve("wrong size")))
+    expect(await url("a.jpg")).toBeNull()
+    await put("a.jpg", "v1")
+    await seen[0]
+    await put("a.jpg", "v2")
+    expect(await Promise.all(seen)).toEqual(["blob:0", "blob:1"])
+    unwatch()
+    await put("a.jpg", "v3")
+    expect(seen).toHaveLength(2)
+    expect(other).toHaveBeenCalledTimes(3)
+    unwatchOther()
+    unwatchOther() // a second time does nothing
+    await put("a.jpg", "v4")
+    expect(other).toHaveBeenCalledTimes(3)
+  })
+
+  it("lists the watched files of a project and kind, first watched first, once whatever the sizes", () => {
+    const watch = (project: string, kind: "thumbnails" | "previews", name: string, size: "sm" | "md") =>
+      assets.watchAsset(project, kind, name, size, () => undefined)
+    const stop = [
+      watch("p", "thumbnails", "b.jpg", "sm"),
+      watch("p", "thumbnails", "a.jpg", "md"),
+      watch("p", "thumbnails", "b.jpg", "md")
+    ]
+    watch("other", "thumbnails", "c.jpg", "sm")
+    watch("p", "previews", "d.jpg", "sm")
+    expect(assets.watchedAssets("p", "thumbnails")).toEqual(["b.jpg", "a.jpg"])
+    stop[0]()
+    expect(assets.watchedAssets("p", "thumbnails")).toEqual(["a.jpg", "b.jpg"])
+    stop[1]()
+    stop[2]()
+    expect(assets.watchedAssets("p", "thumbnails")).toEqual([])
+  })
+
   it("deleteAssetsFor removes every size, the named generations and the RAW previews of that photo only", async () => {
     for (const size of ["sm", "md", "lg"] as const)
       for (const name of ["a.jpg", "a-g1.jpg", "b.jpg"])

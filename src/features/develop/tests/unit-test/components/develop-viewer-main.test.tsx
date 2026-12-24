@@ -79,10 +79,20 @@ describe("DevelopViewerMain", () => {
     expect(main().textContent).toContain("PNG")
   })
 
-  it("falls back to a generic format name for a mime type without a subtype", () => {
-    open({ mimeType: "unknown" })
+  it("shows the extension, never octet-stream, when the browser gave no type", () => {
+    open({ fileName: "a.jxl", mimeType: "application/octet-stream" })
     render(<DevelopViewerMain />)
-    expect(main().textContent).toContain("IMAGE")
+    expect(main().textContent).toContain("JXL")
+    expect(main().textContent).not.toContain("OCTET")
+  })
+
+  it("says that a RAW is shown from the camera's preview", () => {
+    const { unmount } = render(<DevelopViewerMain />)
+    expect(screen.queryByRole("status")).toBeNull()
+    unmount()
+    open({ isRaw: true, fromEmbeddedPreview: true })
+    render(<DevelopViewerMain />)
+    expect(screen.getByRole("status").textContent).toContain("Shown from the camera's preview")
   })
 
   it("insets the photo while cropping", () => {

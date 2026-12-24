@@ -1,3 +1,4 @@
+import type { LinearImage } from "@/core/color/types"
 import type { PhotoMatch } from "@/core/entities/edit-settings"
 
 export type Lab = [number, number, number]
@@ -27,25 +28,35 @@ export interface PhotoMatchResult {
   histogramAfter: number
 }
 
-/** What one fit works on: the blocks, the split between fitting and judging them, and the errors to beat. */
+/** What one fit works on: the errors of the two halves of the blocks, and the errors to beat. */
 export interface FitInputs {
-  /** Working-space colour per block. */
-  work: Float64Array
-  /** The preview's colour per block, in Lab. */
-  target: Lab[]
   /** The tone targets (the preview's histogram). */
   tone: ToneTargets
-  /** Blocks that train the colour fit. */
-  train: number[]
-  /** Blocks that judge it. */
-  hold: number[]
+  /** Mean ΔE2000 on the blocks that train the colour fit. */
+  trainError: (match: PhotoMatch | undefined) => number
+  /** Mean ΔE2000 on the held-out blocks that judge it. */
+  holdError: (match: PhotoMatch | undefined) => number
   /** Mean ΔE2000 on the held-out blocks with the bundled profile. */
   before: number
   /** Histogram distance with the bundled profile. */
   histogramBefore: number
-  /** Hands the main thread back. */
+  /** Hands the thread back. */
   tick: () => Promise<void>
 }
+
+/** What the fit reads of a linear image. */
+export type FitLinear = Pick<LinearImage, "width" | "height" | "data" | "color">
+
+/** One photo-match job: the linear image, and the preview's RGBA8 pixels at the block and the histogram size. */
+export interface PhotoFitInput {
+  linear: FitLinear
+  blocks: Uint8ClampedArray
+  fine: Uint8ClampedArray
+}
+
+/** The photo-match worker's answer to its one job. */
+export type PhotoFitReply =
+  { type: "result"; result: PhotoMatchResult | null } | { type: "error"; message: string }
 
 /** One fitted candidate, scored on the held-out blocks. */
 export interface FitCandidate {

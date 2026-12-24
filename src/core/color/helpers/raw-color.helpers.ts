@@ -13,6 +13,7 @@ import {
   KELVIN_RANGE,
   MAKE_BASELINE_EV,
   MAX_MATRIX_COEFF,
+  NEW_FORMAT_BASELINE_EV,
   SRGB_TO_REC2020,
   TINT_PER_DUV
 } from "@/core/color/constants"
@@ -121,9 +122,16 @@ export function cctAndDuv(X: number, Y: number, Z: number): { kelvin: number; du
  * the maker's {@link MAKE_BASELINE_EV} and the file's DNG BaselineExposure.
  * @param color - LibRaw's `color_data` (untrusted).
  * @param make - The camera maker (LibRaw's `normalized_make`, untrusted), for its baseline exposure.
+ * @param model - The camera model (untrusted), for the newly supported formats.
+ * @param fileName - The file's name, for the newly supported formats.
  * @returns The camera colour.
  */
-export function parseRawColor(color: LibRawColorData | null | undefined, make?: unknown): RawColor {
+export function parseRawColor(
+  color: LibRawColorData | null | undefined,
+  make?: unknown,
+  model?: unknown,
+  fileName?: string
+): RawColor {
   const camToSrgb = readMat3(color?.rgb_cam) ?? IDENTITY_MAT3
   let asShotKelvin = DAYLIGHT_K
   let asShotTint = 0
@@ -144,7 +152,7 @@ export function parseRawColor(color: LibRawColorData | null | undefined, make?: 
   const baselineExposure =
     (typeof be === "number" && Number.isFinite(be) && Math.abs(be) <= 4
       ? DEFAULT_BASELINE_EV + be
-      : DEFAULT_BASELINE_EV) + makeBaselineEv(make)
+      : DEFAULT_BASELINE_EV) + makeBaselineEv(make, model, fileName)
   return { camToSrgb, asShotKelvin, asShotTint, baselineExposure }
 }
 
@@ -201,12 +209,21 @@ export function compressGamut(r: number, g: number, b: number): [number, number,
 
 /**
  * The baseline exposure of a camera maker (their raw white levels sit at different distances from middle grey).
+ * A newly supported format or body in {@link NEW_FORMAT_BASELINE_EV} takes the place of the maker's value.
  * Unknown or untrusted makers get 0 (the neutral global default).
  * @param make - The camera maker (untrusted).
+ * @param model - The camera model (untrusted).
+ * @param fileName - The file's name; its extension names the format.
  * @returns The EV.
  */
-export function makeBaselineEv(make: unknown): number {
+export function makeBaselineEv(make: unknown, model?: unknown, fileName?: string): number {
   if (typeof make !== "string") return 0
   const key = make.trim().toLowerCase()
+  const format = fileName?.match(/\.(\w+)$/)?.[1]
+  for (const part of [model, format]) {
+    if (typeof part !== "string") continue
+    const own = `${key} ${part.trim().toLowerCase()}`
+    if (Object.hasOwn(NEW_FORMAT_BASELINE_EV, own)) return NEW_FORMAT_BASELINE_EV[own]
+  }
   return Object.hasOwn(MAKE_BASELINE_EV, key) ? MAKE_BASELINE_EV[key] : 0
 }

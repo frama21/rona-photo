@@ -1,4 +1,4 @@
-/* Types of libraw-wasm 1.6.0 (ISC), plus the RONA wrapper's process()/imageRows() reached through runFn (ADR-0026). */
+/* Types of libraw-wasm 1.6.0 (ISC), plus the RONA wrapper's process()/imageRows()/develop() reached through runFn (ADR-0026). */
 export type RawPixelData = Uint8Array | Uint16Array;
 
 /**
@@ -21,6 +21,8 @@ export interface LibRawSettings {
   /** Preserve highlights when `expShift > 1` (`0..1`). */
   expPreser?: number;
 
+  /** At most this many decoding threads, 1 to 4 (RONA build; default 4, never above the device's cores). */
+  threads?: number;
   /** Output at half size, mapped to `-h`. */
   halfSize?: boolean;
   /** Separate interpolation for the two green channels, mapped to `-f`. */
@@ -768,6 +770,12 @@ export default class LibRaw {
    */
   runFn(fn: "process"): Promise<{ width: number; height: number; colors: number; bits: number }>
   runFn(fn: "imageRows", row0: number, rows: number): Promise<{ row0: number; rows: number; data: Uint16Array } | undefined>
+  /**
+   * RONA build: processes the opened file from one unpack, at half size or at full size with demosaic `userQual`
+   * (3 = AHD), in any order and any number of times. Same pixels as imageData() on a fresh open() with those two
+   * settings. Needs open() with `halfSize: false`.
+   */
+  runFn(fn: "develop", halfSize: boolean, userQual: number): Promise<RawImageData>
 
   /**
    * Terminate the underlying worker and reject any in-flight calls.

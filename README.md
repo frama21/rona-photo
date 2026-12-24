@@ -11,7 +11,7 @@
 
 A fully client-side photo editor: a RAW-aware catalog, a non-destructive Develop pipeline on WebGL2 (or WebGPU), on-device AI, and an installable, offline-first PWA. No uploads, no cloud, no subscription.
 
-`v2.15.1` · `React 19` · `TypeScript 7` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
+`v2.16.0` · `React 19` · `TypeScript 7` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
 
 </div>
 
@@ -19,7 +19,7 @@ A fully client-side photo editor: a RAW-aware catalog, a non-destructive Develop
 
 ## Welcome
 
-RONA is a photo editor that runs entirely in the browser, on desktop, tablet and phone. It imports RAW, HEIC, JPEG, PNG, WebP and TIFF photos, lets you rate and organise them, and edits them without ever touching the originals. When you're done it exports finished files, all on your own machine. The AI tools (subject masking, Auto, denoise, super-resolution) are bundled models that run on-device.
+RONA is a photo editor that runs entirely in the browser, on desktop, tablet and phone. It imports RAW, HEIC, JPEG XL, JPEG 2000, JPEG, PNG, WebP and TIFF photos, lets you rate and organise them, and edits them without ever touching the originals. When you're done it exports finished files, all on your own machine. The AI tools (subject masking, Auto, denoise, super-resolution) are bundled models that run on-device.
 
 ### If you're here to…
 
@@ -63,8 +63,8 @@ Projects save automatically with atomic writes and backup recovery, and every fi
 ### Library
 
 - Project-based catalog: bind a real folder (File System Access API), or import into browser storage (OPFS with IndexedDB fallback, works everywhere).
-- **RAW in the browser**: CR2/CR3, NEF/NRW, ARW, RAF, ORF, RW2, DNG (including iPhone DNG), PEF and more, decoded by LibRaw compiled to WebAssembly. Phones that can't run LibRaw fall back to the camera's embedded JPEG preview.
-- **HEIC/HEIF** in every browser: native in Safari, lazy-loaded libheif (WASM) elsewhere. Also JPEG, PNG, WebP, AVIF, GIF, BMP and TIFF.
+- **RAW in the browser**: CR2/CR3, NEF/NRW, ARW, RAF, ORF, RW2, DNG (including iPhone DNG and JPEG XL data), X3F, GPR, PEF and more, decoded by LibRaw compiled to WebAssembly. When a device can't read a RAW's data, RONA uses the camera's embedded JPEG preview and says so.
+- **HEIC/HEIF** in every browser: native in Safari, lazy-loaded libheif (WASM) elsewhere. **JPEG XL and JPEG 2000** in every browser, through RONA's own WASM decoders. Also JPEG, PNG, WebP, AVIF, GIF, BMP and TIFF. Files with more than 8 bits are edited in half floats.
 - Import with EXIF extraction, multi-size thumbnails, perceptual-hash duplicate detection, and **XMP read-back** (one "Imported from XMP" undo step).
 - Virtualised grid and filmstrip, **stress-tested with a 10,000-image catalog** (opens in ~0.3 s, sharded auto-save).
 - Star ratings, colour labels, pick/reject flags; collections and rule-based Smart Collections (`ISO ≥ 3200`, `Rating ≥ 4`, …).
@@ -175,7 +175,7 @@ src/
 │               # screen state, its locales/ and its tests, and can be deleted without editing the app
 ├── core/       # headless engine: edit, render (WebGL2/WebGPU/CPU), export, project (open, save, import,
 │               # shared catalog), ai (ONNX + bundled models), plus entities (data model and trust-boundary
-│               # guards), codecs (RAW/HEIC/TIFF, encoders, EXIF), color, storage (OPFS/IDB/File System
+│               # guards), codecs (RAW/HEIC/TIFF/JXL/JP2, encoders, EXIF), color, storage (OPFS/IDB/File System
 │               # Access), workers
 ├── shared/     # components (UI kit on Base UI + complex shared components), services (catalog, processing,
 │               # enhance), events (typed bus), constants, types, helpers, hooks, i18n runtime
@@ -206,6 +206,8 @@ source ─▶ GEOMETRY (crop·rotate·keystone·distortion·CA)
 - UTIF for TIFF, with the chain validated first
 - LibRaw in its own worker for RAW, with timeouts and the embedded-preview fallback
 - libheif for HEIC outside Safari
+- RONA's own decoders in `codec.worker`: JPEG XL (jxl-rs), JPEG 2000 (hayro-jpeg2000) and, for DNG and GPR files LibRaw
+  can't unpack, JPEG XL or VC-5 data rewritten as an uncompressed DNG in memory
 
 The large WASM decoders load only when a file needs them.
 
@@ -376,6 +378,9 @@ in the Dockerfile, no extra config file). [`docker-compose.yml`](docker-compose.
 | `docker compose --profile development run --rm tools`       | Any project command in the Linux dev image (lint, tests, guards, build)                                                               |
 | `docker compose --profile development run --rm wasm-jpeg`   | Rebuild the libjpeg-turbo WASM (emsdk 3.1.74) into `vendor/`                                                                          |
 | `docker compose --profile development run --rm wasm-libraw` | Rebuild RONA's LibRaw WASM (emsdk 5.0.7) into `vendor/`                                                                               |
+| `docker compose --profile development run --rm wasm-jxl`    | Rebuild the JPEG XL decoder (Rust) into `vendor/`                                                                                     |
+| `docker compose --profile development run --rm wasm-jp2`    | Rebuild the JPEG 2000 decoder (Rust) into `vendor/`                                                                                   |
+| `docker compose --profile development run --rm wasm-vc5`    | Rebuild the GoPro VC-5 decoder (emsdk 5.0.7) into `vendor/`                                                                           |
 | `docker compose --profile development up -d sonarqube`      | SonarQube on http://localhost:9000                                                                                                    |
 | `bun run sonar`                                             | Runs `bun run test:coverage`, starts SonarQube, then the scanner (token from `bun run sonar:setup`); results on http://localhost:9000 |
 
@@ -424,7 +429,7 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 ## Status
 
-**v2.15.1.** Everything above is live, including:
+**v2.16.0.** Everything above is live, including:
 
 - RAW (LibRaw) and HEIC (libheif) decoding
 - AI Subject/Background masking, Auto Upright, XMP interop, AI Denoise and Super-Resolution
@@ -440,4 +445,4 @@ RONA makes **zero network requests with your image data**. Decoding, editing, AI
 
 ## License
 
-Copyright 2026 Fajar Ramdani A. Licensed under the [Apache License, Version 2.0](LICENSE); third-party notices are in [NOTICE](NOTICE). Bundled third-party components keep their own licences: LibRaw 0.22.1 (LGPL-2.1/CDDL; built with libraw-wasm (ISC) and RONA's streaming wrapper by `scripts/build-libraw-wasm.sh` — the wrapper source is `scripts/libraw-wasm/libraw_wrapper.cpp`, licence texts in `src/core/codecs/decode/vendor/libraw/`), libheif (LGPL-3.0), libjpeg-turbo 3.0.4 (IJG + BSD-3-Clause + zlib; built by `scripts/build-jpeg-wasm.sh`, licence text in [src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md](src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md)), and the ONNX models listed in [src/core/ai/models/README.md](src/core/ai/models/README.md).
+Copyright 2026 Fajar Ramdani A. Licensed under the [Apache License, Version 2.0](LICENSE); third-party notices are in [NOTICE](NOTICE). Bundled third-party components keep their own licences: LibRaw 0.22.1 (LGPL-2.1/CDDL; built with libraw-wasm (ISC) and RONA's streaming wrapper by `scripts/build-libraw-wasm.sh` — the wrapper source is `scripts/libraw-wasm/libraw_wrapper.cpp`, licence texts in `src/core/codecs/decode/vendor/libraw/`), libheif (LGPL-3.0), libjpeg-turbo 3.0.4 (IJG + BSD-3-Clause + zlib; built by `scripts/build-jpeg-wasm.sh`, licence text in [src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md](src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md)), jxl-rs (BSD-3-Clause), hayro-jpeg2000 (Apache-2.0 or MIT) and GoPro's VC-5 decoder (Apache-2.0 or MIT), each with its licence text next to it in `src/core/codecs/decode/vendor/`, and the ONNX models listed in [src/core/ai/models/README.md](src/core/ai/models/README.md).

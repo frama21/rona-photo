@@ -7,6 +7,11 @@ import { hydrateEditSettings } from "@/core/entities/edit-settings"
 export const POST_V130_SETTINGS_FIELDS = ["cameraProfile", "toneCurve"] as const
 
 /**
+ * ImageRecord fields added after v1.3.0 (same amendment): optional, ignored by v1.3.0 and carried along by it.
+ */
+export const POST_V130_RECORD_FIELDS = ["fromEmbeddedPreview", "tiffManaged"] as const
+
+/**
  * The live hydrate restricted to the v1.3.0 fields.
  * @param stored - Stored settings (untrusted shape).
  * @returns The hydrated settings without the post-v1.3.0 fields.

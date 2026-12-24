@@ -18,6 +18,7 @@
  * the session; an edited PV2 RAW whose linear cache was evicted is decoded again at background priority.
  */
 
+import { rawDecodeFailed } from "@/core/codecs/decode/services"
 import { renderSignature, SOURCE_SIG, type ImageRecord } from "@/core/entities/image-record"
 import { serialQueue } from "@/core/helpers"
 import { shouldMatch } from "../helpers"
@@ -61,7 +62,7 @@ export class ThumbnailQueue {
    * @returns True when nothing is to be rendered.
    */
   isCurrent(image: ImageRecord, onDisk = this.deps.generation(image.id) ?? SOURCE_SIG): boolean {
-    return renderSignature(image) === onDisk && !shouldMatch(image)
+    return renderSignature(image) === onDisk && (!shouldMatch(image) || rawDecodeFailed(image.id))
   }
 
   /**

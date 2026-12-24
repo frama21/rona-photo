@@ -60,6 +60,8 @@ export interface EditSourceDeps {
   originalBlob(image: ImageRecord): Promise<Blob | null>
   /** Records a RAW's as-shot white, learned on its first PV2 decode. */
   setAsShot(id: string, asShot: NonNullable<ImageRecord["asShot"]>): void
+  /** Records whether the RAW original just decoded fell back to the camera's embedded preview. */
+  setEmbeddedPreview(id: string, fromPreview: boolean): void
   /** A RAW's cached linear preview, or null. */
   loadLinear(projectId: string, image: ImageRecord): Promise<LinearImage | null>
   /** Counts a linear file just written against the cache limit. */

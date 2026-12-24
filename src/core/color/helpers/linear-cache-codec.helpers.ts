@@ -22,7 +22,7 @@ import { readMat3 } from "./raw-color.helpers"
  * @param n - Pixel count.
  * @returns `n * 6` bytes: `n * 3` low bytes, then `n * 3` high bytes.
  */
-async function shuffleHalfRgb(data: Uint16Array, n: number): Promise<Uint8Array<ArrayBuffer>> {
+export async function shuffleHalfRgb(data: Uint16Array, n: number): Promise<Uint8Array<ArrayBuffer>> {
   const out = new Uint8Array(n * 6)
   const plane = n * 3
   const tick = createSlicer()
@@ -43,7 +43,7 @@ async function shuffleHalfRgb(data: Uint16Array, n: number): Promise<Uint8Array<
  * @param n - Pixel count.
  * @returns Half-float RGBA bits.
  */
-async function unshuffleHalfRgb(bytes: Uint8Array, n: number): Promise<Uint16Array> {
+export async function unshuffleHalfRgb(bytes: Uint8Array, n: number): Promise<Uint16Array> {
   const data = new Uint16Array(n * 4)
   const plane = n * 3
   const tick = createSlicer()
@@ -63,7 +63,7 @@ async function unshuffleHalfRgb(bytes: Uint8Array, n: number): Promise<Uint16Arr
  * @param limit - Largest output accepted.
  * @returns The output, or null when it exceeds the limit.
  */
-async function pipeBytes(
+export async function pipeBytes(
   input: Uint8Array<ArrayBuffer>,
   stream: CompressionStream | DecompressionStream,
   limit: number

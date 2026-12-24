@@ -93,6 +93,15 @@ describe("createTileRenderer on a GPU", () => {
     expect(Array.from(image.data)).toEqual([1, 2, 3, 4])
   })
 
+  it("uploads a display source as half floats", async () => {
+    const r = gpu()
+    createRenderer.mockResolvedValue(r)
+    const half = new Uint8Array(new Uint16Array([1, 2, 3, 4]).buffer)
+    const setup = { ...rgba8, sourceKind: "display" as const }
+    ;(await createTileRenderer("webgpu", setup))!.setSource(half, { x: 0, y: 0, width: 1, height: 1 })
+    expect(r.setImage.mock.lastCall![0]).toMatchObject({ kind: "display", width: 1, height: 1 })
+  })
+
   it("sizes the canvas to the tile, renders it with the export's detail scale, and frees everything", async () => {
     const r = gpu()
     createRenderer.mockResolvedValue(r)
@@ -172,6 +181,15 @@ describe("createTileRenderer on the CPU", () => {
     ["turned 270°", { rotate90: 270 }, [green, white, red, blue]]
   ])("applies the geometry: %s", async (_name, geometry, expected) => {
     expect(await turned(geometry)).toEqual(expected)
+  })
+
+  it("rounds a display source to 8 bits", async () => {
+    const t = (await createTileRenderer("cpu", { ...rgba8, sourceKind: "display" }))!
+    const data = new Uint16Array([0x3800, 0x3c00, 0, 0x3c00]) // half floats: 0.5, 1, 0, alpha 1
+    t.setSource(new Uint8Array(data.buffer), { x: 0, y: 0, width: 1, height: 1 })
+    t.resize(1, 1)
+    t.renderTile(createDefaultEditSettings(), [], 0, spec(1, 1, 1))
+    expect(Array.from((await t.readTile(8))!)).toEqual([128, 255, 0, 255])
   })
 
   it("shows a linear source as-shot", async () => {

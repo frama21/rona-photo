@@ -5,6 +5,7 @@
 
 import { storage } from "@/core/storage/services"
 import type { ImageRecord } from "@/core/entities/image-record"
+import { rawDecodeFailed } from "@/core/codecs/decode/services"
 import { canCopyOriginalExif, exifSourceFor, sourceFormatFor } from "@/core/export/helpers"
 import type { ExportJobContext, PhotoExportJob, PhotoSources } from "@/core/export/types"
 import { ExportPhotoError } from "./export-photo-error.service"
@@ -67,6 +68,8 @@ export async function buildPhotoJob(
     source,
     sourceName: original ? image.fileName : `${image.id}.jpg`,
     sourceFormat: sourceFormatFor(image, original !== null),
+    skipRawDecode: rawDecodeFailed(image.id),
+    asStored: !image.tiffManaged,
     sourceWidth: image.dimensions.width,
     sourceHeight: image.dimensions.height,
     editSettings: image.editSettings,

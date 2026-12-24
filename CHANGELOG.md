@@ -4,6 +4,54 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.16.0] - 2026-12-24
+
+### Added
+
+- **More photo formats open, edit and export.** JPEG XL (`.jxl`), JPEG 2000 (`.jp2`, `.j2k`, `.j2c`), `.jfif` and `.hif`;
+  Sigma `.x3f`, GoPro `.gpr` and older RAW files (`.crw`, `.sr2`, `.srf`, `.erf`, `.mrw`, `.mef`, `.mos`, `.dcr`, `.kdc`);
+  and DNGs whose raw data is JPEG XL (recent Samsung and iPhone files). RONA has its own decoders for them, compiled to
+  WebAssembly from open source (jxl-rs, hayro-jpeg2000, GoPro's VC-5 decoder; no Adobe code) and loaded only when a file
+  needs one. Their output matches the reference decoders sample for sample on lossless files (ADR-0059). Sigma files use
+  their own white balance, lens shading and as-shot temperature, Kodak `.dcr` files their own exposure level, and CMYK
+  JPEG 2000 is converted through its embedded profile.
+- **Photos with more than 8 bits keep their precision.** 16-bit TIFF, 10 and 12-bit HEIF, JPEG XL and JPEG 2000 are edited
+  and exported from half floats, as RAW already was, so a lifted shadow no longer shows steps. Edits of 8-bit photos do
+  not change.
+- **RONA says when it shows the camera's own JPEG.** If a RAW's data cannot be read on the device, Develop, the info panel
+  and the Library's metadata panel say that edits and export use the embedded JPEG. This was only in the console before.
+
+### Fixed
+
+- **Library tiles no longer stay blank after a project is opened without its previews** (a folder from another device or
+  browser, or cleared browser storage). The previews were rebuilt, but a tile already on screen only noticed after it was
+  mounted again, for example by opening Develop and coming back. Every tile, filmstrip cell and compare view now shows its
+  picture as soon as the file is written.
+- **Transparent photos export as Develop shows them**, over black; some formats exported over white or with raw edge
+  colours.
+- **8-bit TIFFs imported from now on follow their orientation tag and colour profile.** Photos imported before keep the
+  look they were edited with.
+- **The focus ring of the first rating star is no longer cut off** in Develop's info panel.
+- **A RAW that falls back to the camera's JPEG keeps its rotation**, and RONA tries its raw data once per session instead
+  of on every open, thumbnail and zoom.
+
+### Changed
+
+- **RAW files finish opening much sooner.** The slow decoding steps use up to four processor cores with the same pixels as
+  before, a file is opened once for its quick and its full decode instead of twice, and the colour match to the camera's
+  picture is about 1.8 times as fast, runs once and no longer holds up the page. On a Galaxy Note10 a Leaf `.mos` went
+  from 20.6 to 5.6 s, a Sony `.srf` from 11 or more to 3.9 s and a GoPro `.gpr` from 12.5 to 7.7 s.
+- **DNGs and Sigma files without a colour mosaic open in about half the time.** They were decoded twice, first at "half
+  size", which saves nothing on such files (a 43 MB Samsung DNG on a Galaxy Note10: 20.9 s to 11.4 s).
+- **Rebuilding previews starts with the photos you are looking at.** The photos on screen come first, and the order follows
+  when you scroll or open another collection; before, a small collection waited for the whole project. Each photo's sizes
+  are written side by side (imports too), and looking for missing previews checks 32 photos at a time.
+- **Rebuilding the previews of Canon CR2 and Panasonic RW2 files is faster on phones.** The camera's JPEG is read from the
+  start of the file and decoded by the browser, without starting LibRaw; the pictures are the same, pixel for pixel. On a
+  Galaxy Note10 an 18 MP CR2 went from 1.5 to 0.9 s and an LX7 RW2 from 0.8 to 0.3 s. A desktop that rebuilds two photos
+  at a time gains nothing. Other RAW formats, and files whose JPEG is missing, too small or of another shape, go through
+  LibRaw as before.
+
 ## [2.15.1] - 2026-12-20
 
 ### Changed
