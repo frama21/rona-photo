@@ -471,8 +471,13 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
   `bun run test:golden` compares every case tiled vs whole-frame.
 - **LibRaw is vendored WASM too.** `src/core/codecs/decode/vendor/libraw/` is built by `scripts/build-libraw-wasm.sh`
   (Docker, emsdk 5.0.7, libraw-wasm at a pinned commit plus `scripts/libraw-wasm/libraw_wrapper.cpp`, which adds
-  `process()`/`imageRows()` so export can read the demosaiced image in strips). There is no `libraw-wasm` npm
-  dependency any more.
+  `process()`/`imageRows()` so export can read the demosaiced image in strips and `develop()` so one opened file gives
+  its half and full size). `rona_libraw.h` holds the fixes per camera, `rona_threads.h` the multi-threaded loops, which
+  must stay bit-identical to LibRaw's. After a rebuild run `scripts/libraw-wasm/check.mjs` (its header says which sample
+  files it needs). There is no `libraw-wasm` npm dependency any more.
+- **So are the JPEG XL, JPEG 2000 and VC-5 decoders** (ADR-0059). `src/core/codecs/decode/vendor/{jxl,jp2,vc5}/` are built by
+  `scripts/build-{jxl,jp2,vc5}-wasm.sh` (Docker, pinned image and sources). Import a decoder through its folder's `index.ts`
+  and run it only in a worker: their heaps do not shrink, so the codec worker ends after each job. No Adobe SDK code.
 - **The JPEG encoder/decoder is vendored WASM.** `src/core/codecs/encode/vendor/jpeg-turbo/` is the output of
   `scripts/build-jpeg-wasm.sh` (Docker, pinned emsdk image, SHA-256-checked libjpeg-turbo source) plus
   `scripts/jpeg-wasm/rona_jpeg.c`. Change the C wrapper, re-run the script and commit both; lint and `bun fmt` skip the
