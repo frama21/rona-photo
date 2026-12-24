@@ -46,6 +46,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Rebuilding previews starts with the photos you are looking at.** The photos on screen come first, and the order follows
   when you scroll or open another collection; before, a small collection waited for the whole project. Each photo's sizes
   are written side by side (imports too), and looking for missing previews checks 32 photos at a time.
+- **Rebuilding the previews of Canon CR2 and Panasonic RW2 files is faster on phones.** The camera's JPEG is read from the
+  start of the file and decoded by the browser, without starting LibRaw; the pictures are the same, pixel for pixel. On a
+  Galaxy Note10 an 18 MP CR2 went from 1.5 to 0.9 s and an LX7 RW2 from 0.8 to 0.3 s. A desktop that rebuilds two photos
+  at a time gains nothing. Other RAW formats, and files whose JPEG is missing, too small or of another shape, go through
+  LibRaw as before.
 
 ## [2.15.1] - 2026-12-20
 
