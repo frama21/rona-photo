@@ -7,12 +7,14 @@ import { makeImageRecord } from "../../../../../test/factories"
 
 const decode = vi.fn()
 const bitmap = { close: vi.fn() }
+const headPreview = vi.fn()
 /** Called by every write, so a test can hold it back or fail it. */
 const write = vi.fn(async () => undefined)
 const written = [] as Array<[string, string, string, string | undefined]>
 await mockModule("@/core/codecs/decode/services", () => ({
+  decodeHeadPreview: headPreview,
   decodeImageFile: decode,
-  isRawFile: (name: string) => name.endsWith(".cr3"),
+  isRawFile: (name: string) => /\.cr[23]$/.test(name),
   UnsupportedFormatError: class extends Error {
     constructor(
       message: string,
@@ -57,6 +59,7 @@ beforeEach(() => {
   bitmap.close.mockClear()
   write.mockReset().mockResolvedValue(undefined)
   decode.mockReset().mockResolvedValue({ bitmap, width: 40, height: 30 })
+  headPreview.mockReset().mockResolvedValue(null)
 })
 
 describe("importPhoto", () => {
@@ -136,9 +139,30 @@ describe("a TIFF", () => {
 })
 
 describe("rebuildThumbnails", () => {
+  const rawImage = { ...makeImageRecord("a"), fileName: "a.cr2", dimensions: { width: 6000, height: 4000 } }
+
+  it("makes a RAW's sizes from the camera's JPEG, without the RAW decoder", async () => {
+    const head = { close: vi.fn() }
+    headPreview.mockResolvedValue(head)
+    await rebuildThumbnails("p1", rawImage, new Blob(["x"]), 1920, sizes)
+    expect(headPreview.mock.calls).toEqual([[expect.any(File), { width: 6000, height: 4000 }, 1920]])
+    expect((headPreview.mock.calls[0][0] as File).name).toBe("a.cr2")
+    expect(decode).not.toHaveBeenCalled()
+    expect(written.map(w => w[1])).toEqual(["thumbnails", "previews"])
+    expect(head.close).toHaveBeenCalledTimes(1)
+  })
+
+  it("decodes a RAW whose camera JPEG cannot be used", async () => {
+    await rebuildThumbnails("p1", rawImage, new Blob(["x"]), 1920, sizes)
+    expect(headPreview).toHaveBeenCalledTimes(1)
+    expect(decode).toHaveBeenCalledTimes(1)
+    expect(bitmap.close).toHaveBeenCalledTimes(1)
+  })
+
   it("decodes the original under the record's name and writes every size again", async () => {
     const image = { ...makeImageRecord("a"), fileName: "a.jpg", mimeType: "image/jpeg" }
     await rebuildThumbnails("p1", image, new Blob(["x"]), 1920, sizes)
+    expect(headPreview).not.toHaveBeenCalled()
     const [file] = decode.mock.calls[0] as [File]
     expect([file.name, file.type]).toEqual(["a.jpg", "image/jpeg"])
     expect(written).toEqual([

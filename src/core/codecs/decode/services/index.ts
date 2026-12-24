@@ -9,6 +9,7 @@ export {
 } from "./decode-image.service"
 export { decodeDisplayImage } from "./display-image.service"
 export { decodePriorityChanged, enqueueDecode } from "./decode-queue.service"
+export { decodeHeadPreview } from "./head-preview.service"
 export { decodeHeic, heifRaster } from "./heic-decoder.service"
 export { jp2Raster } from "./jp2-decoder.service"
 export { jxlRaster } from "./jxl-decoder.service"
