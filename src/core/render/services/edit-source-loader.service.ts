@@ -111,7 +111,7 @@ export class EditSourceLoader {
         const original = await this.deps.originalBlob(image)
         if (!original) return null
         const file = new File([original], image.fileName, { type: image.mimeType })
-        return (await decodeRawInterim(file, this.deps.previewSize(), { signal: abort, priority })).linear
+        return (await decodeRawInterim(file, this.deps.previewSize(), { signal: abort, priority }))?.linear ?? null
       } catch {
         return null
       }

@@ -27,3 +27,13 @@ export interface RawPixels {
   height: number
   colors: number
 }
+
+/** A file left open after a photo's half-size decode, for its full decode. */
+export interface ParkedRaw {
+  photoId: string
+  raw: LibRawInstance
+  /** The file's metadata, read before any processing. */
+  meta: Record<string, unknown> | undefined
+  /** Closes the file when no full decode comes. */
+  timer: ReturnType<typeof setTimeout>
+}

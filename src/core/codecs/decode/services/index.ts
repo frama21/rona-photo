@@ -7,8 +7,11 @@ export {
   isRawFile,
   validateTiffChain
 } from "./decode-image.service"
+export { decodeDisplayImage } from "./display-image.service"
 export { decodePriorityChanged, enqueueDecode } from "./decode-queue.service"
-export { decodeHeic } from "./heic-decoder.service"
+export { decodeHeic, heifRaster } from "./heic-decoder.service"
+export { jp2Raster } from "./jp2-decoder.service"
+export { jxlRaster } from "./jxl-decoder.service"
 export {
   decodeLinearCacheOffThread,
   encodeLinearCacheOffThread,
@@ -21,3 +24,6 @@ export {
   decodeRawHalfLinear,
   decodeRawStrips
 } from "./raw-decoder.service"
+export { markRawDecodeFailed, rawDecodeFailed } from "./raw-failures.service"
+export { decodeRaster } from "./raster-decode.service"
+export { decodeTiff, tiffNeedsRaster, tiffRaster } from "./tiff-decoder.service"

@@ -13,6 +13,9 @@ import { describe, it, expect } from "bun:test"
 import { parseXmpString, parseLrtemplate } from "@/core/entities/xmp"
 import { parse3dlLUT, parseCubeLUT } from "@/core/render/helpers"
 import { parsePresetFile } from "@/features/develop/components/presets"
+import { needsExpansion } from "@/core/codecs/decode/helpers"
+import { expandDng } from "@/core/codecs/decode/services/dng-expand.service"
+import { buildDng } from "@/core/codecs/tests/unit-test/helpers/dng-builder"
 
 /** Small seeded generator so a failure reproduces (same construction as the XMP round-trip test). */
 function rng(seed: number) {
@@ -86,5 +89,45 @@ describe("fuzz: pathological/random text stays within a tight time bound", () =>
   it("a deliberately catastrophic-looking XMP (many unterminated tags) still resolves fast", () => {
     const text = `<crs:${"a".repeat(5000)}="${"b".repeat(5000)}" `.repeat(50)
     timeBounded(() => parseXmpString(text), 500)
+  })
+})
+
+describe("fuzz: damaged DNG files are rejected cleanly, within a time bound", () => {
+  const rand = rng(2026122301)
+  const seeds = [true, false].map(
+    little =>
+      new Uint8Array(
+        buildDng({
+          little,
+          width: 8,
+          height: 8,
+          spp: 3,
+          sub: true,
+          tile: [4, 4],
+          blocks: Array.from({ length: 4 }, () => new Uint8Array(96))
+        })
+      )
+  )
+  /** A valid file with a few bytes overwritten or its end cut off. */
+  const mutant = (): ArrayBuffer => {
+    const bytes = seeds[Math.floor(rand() * seeds.length)].slice()
+    for (let n = 1 + Math.floor(rand() * 8); n > 0; n--)
+      bytes[Math.floor(rand() * bytes.length)] = Math.floor(rand() * 256)
+    return bytes.buffer.slice(0, rand() < 0.2 ? Math.floor(rand() * bytes.length) : bytes.length)
+  }
+
+  it("needsExpansion and expandDng survive mutated files (2000 cases)", async () => {
+    const load = async () => async (_bytes: Uint8Array, width: number, height: number) => ({
+      data: new Uint16Array(width * height * 3),
+      width,
+      height
+    })
+    for (let i = 0; i < 2000; i++) {
+      const buffer = mutant()
+      timeBounded(() => needsExpansion(buffer), 200)
+      const start = performance.now()
+      await expandDng(buffer, load).catch(e => expect(e).toBeInstanceOf(Error))
+      expect(performance.now() - start).toBeLessThan(2000)
+    }
   })
 })

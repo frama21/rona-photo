@@ -73,7 +73,7 @@ export async function extractExif(file: File): Promise<ExifData> {
       import("exifreader/tags/exif")
     ])
     const tags = await createReader({
-      formats: [formats.jpeg, formats.png, formats.tiff, formats.webp, formats.heic, formats.avif],
+      formats: [formats.jpeg, formats.png, formats.tiff, formats.webp, formats.heic, formats.avif, formats.jxl],
       tags: [
         T.Make,
         T.Model,

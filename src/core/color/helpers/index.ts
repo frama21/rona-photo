@@ -8,7 +8,11 @@ export {
   srgbToLinear,
   whiteBalanceGains
 } from "./conversions.helpers"
+export { cmykToRgbInPlace, iccCmykTransform, plainCmyk } from "./cmyk-transform.helpers"
+export { iccColorTransform, namedColorTransform } from "./color-transform.helpers"
 export { deltaE2000, imageDeltaE, srgbToLab } from "./delta-e.helpers"
+export { decodeDisplayCache, encodeDisplayCache } from "./display-cache-codec.helpers"
+export { displayToRgba8, isDisplayImage } from "./display-image.helpers"
 export {
   buildLinearImage,
   buildLinearImageAsync,
@@ -41,3 +45,4 @@ export {
   linearToLibRawCurve,
   toHalf
 } from "./raw-transfer.helpers"
+export { areaAverageRows } from "./linear-image.helpers"

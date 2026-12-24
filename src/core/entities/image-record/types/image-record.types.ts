@@ -131,4 +131,8 @@ export interface ImageRecord {
    * open. A record below `PHOTO_MATCH_VERSION` (or with the earlier `photoMatchTried` flag only) is fitted once more.
    */
   photoMatchVersion?: number
+  /** RAW whose data could not be decoded on the device: shown, edited and exported from the camera's embedded JPEG. */
+  fromEmbeddedPreview?: boolean
+  /** TIFF imported with its Orientation and ICC profile applied. Without it, an older import keeps its look. */
+  tiffManaged?: boolean
 }

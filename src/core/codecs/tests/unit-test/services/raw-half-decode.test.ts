@@ -1,10 +1,11 @@
-/** The interim half-size linear decode: half-size LibRaw settings, no display render, errors reject. */
+/** The interim half-size linear decode: developed at half size, no display render, errors reject. */
 import { describe, it, expect, vi, beforeEach } from "bun:test"
 import { mockModule } from "@/test/mock-module"
 import { stubGlobal } from "@/test/globals"
 import { resetModules } from "@/test/modules"
 
 const opened: Record<string, unknown>[] = []
+const developed: unknown[][] = []
 let failOpen = false
 
 await mockModule("@/core/codecs/decode/vendor/libraw/index.js", () => ({
@@ -16,7 +17,8 @@ await mockModule("@/core/codecs/decode/vendor/libraw/index.js", () => ({
     async metadata() {
       return { width: 100, height: 60, color_data: undefined }
     }
-    async imageData() {
+    async runFn(...args: unknown[]) {
+      developed.push(args)
       return { bits: 16, width: 50, height: 30, colors: 3, data: new Uint16Array(50 * 30 * 3).fill(20000) }
     }
     dispose() {}
@@ -27,7 +29,7 @@ await mockModule("@/core/render/services/display-render.service", () => ({ rende
 
 beforeEach(() => {
   resetModules()
-  opened.length = 0
+  opened.length = developed.length = 0
   failOpen = false
   render.mockClear()
   stubGlobal("Worker", class {})
@@ -39,8 +41,9 @@ describe("decodeRawHalfLinear", () => {
   it("decodes at half size to a linear image and never renders a display bitmap", async () => {
     const { decodeRawHalfLinear } = await import("../../../decode/services/raw-decoder.service")
     const out = await decodeRawHalfLinear(file(), 25)
-    expect(opened[0]).toMatchObject({ halfSize: true, outputColor: 0, outputBps: 16 })
-    expect(opened[0].userQual).toBeUndefined()
+    expect(opened[0]).toMatchObject({ outputColor: 0, outputBps: 16 })
+    expect(opened[0].halfSize).toBeUndefined() // the full decode may take the open file over
+    expect(developed).toEqual([["develop", true, 3]])
     expect(out.linear.width).toBe(25)
     expect(out.linear.height).toBe(15)
     expect([out.fullWidth, out.fullHeight]).toEqual([100, 60])
@@ -55,6 +58,6 @@ describe("decodeRawHalfLinear", () => {
 
   it("is exposed as decodeRawInterim", async () => {
     const { decodeRawInterim } = await import("../../../decode/services/decode-image.service")
-    expect((await decodeRawInterim(file(), 25)).linear.kind).toBe("linear")
+    expect((await decodeRawInterim(file(), 25))?.linear.kind).toBe("linear")
   })
 })

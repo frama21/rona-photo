@@ -1,3 +1,4 @@
+import { fileTypeName, formatBadge } from "@/core/entities/image-record"
 import { describe, it, expect } from "bun:test"
 import { isNearDuplicate, phashDistance } from "../../../image-record/helpers/image.helpers"
 
@@ -27,5 +28,28 @@ describe("isNearDuplicate", () => {
   })
   it("never matches an empty hash", () => {
     expect(isNearDuplicate("", new Set([""]), 64)).toBe(false)
+  })
+})
+
+describe("fileTypeName / formatBadge", () => {
+  const photo = (mimeType: string, fileName = "a.jxl", isRaw = false) => ({ mimeType, fileName, isRaw })
+
+  it("keeps a MIME type that says what the file is", () => {
+    expect(fileTypeName(photo("image/jpeg", "a.jfif"))).toBe("image/jpeg")
+    expect(formatBadge(photo("image/jpeg", "a.jfif"))).toBe("JPEG")
+  })
+
+  it.each(["", "application/octet-stream"])("shows the extension when the MIME type is %p", mimeType => {
+    expect(fileTypeName(photo(mimeType))).toBe("JXL")
+    expect(formatBadge(photo(mimeType))).toBe("JXL")
+  })
+
+  it("has a generic badge for a file with neither", () => {
+    expect(fileTypeName(photo("", "noext"))).toBe("")
+    expect(formatBadge(photo("", "noext"))).toBe("IMAGE")
+  })
+
+  it("names a RAW photo RAW", () => {
+    expect(formatBadge(photo("application/octet-stream", "a.cr2", true))).toBe("RAW")
   })
 })

@@ -6,11 +6,14 @@ import { stubGlobal } from "@/test/globals"
 import {
   decodeEnhancedDng,
   decodeImageFile,
+  decodeRawInterim,
   isRawFile,
   UnsupportedFormatError
 } from "../../../decode/services/decode-image.service"
+import { rawDecodeFailed } from "../../../decode/services/raw-failures.service"
+import { buildDng } from "../helpers/dng-builder"
 
-const raw = { decodeRawForImport: vi.fn(), decodeRawFull: vi.fn() }
+const raw = { decodeRawForImport: vi.fn(), decodeRawFull: vi.fn(), decodeRawHalfLinear: vi.fn() }
 const preview = { decodeEmbeddedPreview: vi.fn() }
 const exif = { extractExif: vi.fn() }
 const heic = { decodeHeic: vi.fn() }
@@ -90,6 +93,52 @@ function tiff(pages: Page[]): Uint8Array<ArrayBuffer> {
 
 const file = (name: string, bytes: Uint8Array<ArrayBuffer> = new Uint8Array(8)) => new File([bytes], name)
 const bitmap = (width: number, height: number) => ({ width, height }) as ImageBitmap
+
+describe("a RAW LibRaw cannot decode", () => {
+  const cut = () => new File([new Uint8Array(8)], "cut.dng")
+
+  it("is tried once per photo and session, then served from its embedded preview", async () => {
+    raw.decodeRawFull.mockRejectedValue(new Error("truncated"))
+    preview.decodeEmbeddedPreview.mockResolvedValue({ width: 4, height: 3 })
+    exif.extractExif.mockResolvedValue({})
+    vi.spyOn(console, "warn").mockImplementation(() => {})
+    for (let i = 0; i < 3; i++) {
+      const out = await decodeImageFile(cut(), "full", 100, { photoId: "cut" })
+      expect(out.fromEmbeddedPreview).toBe(true)
+    }
+    expect(raw.decodeRawFull).toHaveBeenCalledTimes(1)
+    await expect(decodeRawInterim(cut(), 100, { photoId: "cut" })).rejects.toThrow("already failed")
+    expect(rawDecodeFailed("cut")).toBe(true)
+    await decodeImageFile(cut(), "full", 100, { photoId: "another" })
+    expect(raw.decodeRawFull).toHaveBeenCalledTimes(2)
+  })
+
+  it("is remembered from a failed half-size decode, but not from a superseded one", async () => {
+    raw.decodeRawHalfLinear.mockRejectedValueOnce(new DOMException("gone", "AbortError"))
+    await expect(decodeRawInterim(cut(), 100, { photoId: "half" })).rejects.toThrow("gone")
+    expect(rawDecodeFailed("half")).toBe(false)
+    raw.decodeRawHalfLinear.mockRejectedValueOnce(new Error("oom"))
+    await expect(decodeRawInterim(cut(), 100, { photoId: "half" })).rejects.toThrow("oom")
+    expect(rawDecodeFailed("half")).toBe(true)
+  })
+})
+
+describe("decodeRawInterim", () => {
+  const dng = (photometric: number) =>
+    new File([buildDng({ width: 2, height: 1, blocks: [new Uint8Array(4)], photometric })], "a.DNG")
+
+  it("has nothing faster to offer for a linear DNG: there is no demosaic to save", async () => {
+    raw.decodeRawHalfLinear.mockResolvedValue({ linear: { kind: "linear" } })
+    expect(await decodeRawInterim(dng(34892), 100, { photoId: "linear" })).toBeNull()
+    // Nor for a Foveon file, which has all colours at every pixel too.
+    expect(await decodeRawInterim(new File([new Uint8Array(8)], "a.X3F"), 100)).toBeNull()
+    expect(raw.decodeRawHalfLinear).not.toHaveBeenCalled()
+    expect(rawDecodeFailed("linear")).toBe(false)
+    expect(await decodeRawInterim(dng(32803), 100, { photoId: "cfa" })).toEqual({
+      linear: { kind: "linear" }
+    } as never)
+  })
+})
 
 describe("isRawFile", () => {
   it("goes by the extension, whatever its case", () => {
@@ -202,7 +251,7 @@ describe("RAW files", () => {
     const out = await decodeImageFile(file("a.arw"))
     expect(preview.decodeEmbeddedPreview.mock.calls[0][1]).toBe(6)
     expect((preview.decodeEmbeddedPreview.mock.calls[0][0] as ArrayBuffer).byteLength).toBe(8)
-    expect(out).toEqual({ bitmap: bitmap(80, 120), width: 80, height: 120 })
+    expect(out).toEqual({ bitmap: bitmap(80, 120), width: 80, height: 120, fromEmbeddedPreview: true })
     expect(warn.mock.calls[0][0]).toContain("worker died")
   })
 

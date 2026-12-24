@@ -1,7 +1,8 @@
 /** What an import takes from an opened LibRaw file: the camera's JPEG only when it is announced large and is one. */
 import "@/test/node-env"
 import { describe, it, expect, vi } from "bun:test"
-import { readImportSource, readPixels } from "../../../decode/services/raw-pixels.service"
+import { readImportSource, readPixels, toLinear } from "../../../decode/services/raw-pixels.service"
+import { NEW_FORMAT_BASELINE_EV } from "@/core/color/constants"
 import type { LibRawInstance } from "../../../decode/types/raw-decoder.types"
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0, 0])
@@ -65,5 +66,13 @@ describe("readImportSource", () => {
     const out = await readImportSource(libraw(large, thumb).raw, "a.cr2")
     expect(out).not.toHaveProperty("jpeg")
     expect(out).toMatchObject({ pixels: { width: 2, height: 1 } })
+  })
+})
+
+describe("toLinear", () => {
+  it("gives a newly supported format its own baseline exposure, by the file's name", async () => {
+    const meta = { normalized_make: "Canon", camera_model: "EOS 10D" }
+    const linear = await toLinear({ ...PIXELS, data: new Uint16Array(6) }, meta, undefined, undefined, "a.crw")
+    expect(linear.color.baselineExposure).toBe(NEW_FORMAT_BASELINE_EV["canon crw"])
   })
 })

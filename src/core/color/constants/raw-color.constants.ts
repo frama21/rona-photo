@@ -81,3 +81,25 @@ export const LINEAR_CACHE_MAGIC_V2 = "RONALIN2"
 
 /** Largest header accepted from a cached linear preview, in bytes. */
 export const MAX_LINEAR_HEADER_BYTES = 4096
+
+/**
+ * Baseline exposure (EV) of the RAW formats added after {@link MAKE_BASELINE_EV} was fitted, keyed
+ * `"maker format"` or, to override a format for one body, `"maker model"` (lower case). These take the place of the
+ * maker's value, so files RONA already opened keep theirs and the edits made on them. Each is the median best baseline
+ * against the embedded camera JPEG over CC0 raw.pixls.us files; the count is after each line. CHDK dumps (.CRW, no
+ * JPEG to compare with) follow Canon's CRW.
+ *
+ * Deliberately absent (0): Mamiya MEF (no usable reference) and the DC120 (only an 80x60 reference). Sigma X3F and
+ * Kodak DCR carry their exposure in the decoder itself (`scripts/libraw-wasm/rona_libraw.h`): the X3F from its ISO
+ * gain plus `SIGMA_JPEG_EV`, the DCR from the raw value the file states for 18 % grey.
+ */
+export const NEW_FORMAT_BASELINE_EV: Readonly<Record<string, number>> = {
+  "canon crw": 0.5, // 10 files: EOS D30, D60, 10D, 300D, PowerShot G1, G5, G6 (-0.04 to 1.21)
+  "kodak kdc": 0.4, // 4 files: P880, P712, Z990, Z981 (0.26 to 0.53)
+  "kodak dc120": 0,
+  "epson erf": 0.35, // 3 files: R-D1, R-D1s, R-D1x (0.30 to 0.37)
+  "minolta mrw": 0.15, // 5 files: 5D, 7D, Maxxum 7D, A2, DiMAGE 5 (-0.14 to 0.30)
+  "leaf mos": 1.05, // 2 files of one scene: Aptus 22
+  "sony sr2": 0.75, // 1 file: DSC-R1
+  "sony srf": 0.75 // 1 file: DSC-F828
+}

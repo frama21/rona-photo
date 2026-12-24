@@ -29,6 +29,7 @@ import {
   DEFAULT_BASELINE_EV,
   IDENTITY_MAT3,
   MAKE_BASELINE_EV,
+  NEW_FORMAT_BASELINE_EV,
   REC2020_TO_SRGB,
   SRGB_TO_REC2020
 } from "../../../constants"
@@ -365,6 +366,35 @@ describe("baseline exposure: neutral global default + per-maker table", () => {
     expect(parseRawColor(CANON_550D, "Canon").baselineExposure).toBe(MAKE_BASELINE_EV.canon)
     expect(parseRawColor(CANON_550D, "Sony").baselineExposure).toBe(MAKE_BASELINE_EV.sony)
     expect(parseRawColor(CANON_550D).baselineExposure).toBe(0)
+  })
+})
+
+describe("baseline exposure of the newly supported RAW formats", () => {
+  const ev = (make: string, name: string, model?: string) => makeBaselineEv(make, model, name)
+
+  it("goes by maker and file format", () => {
+    for (const [key, value] of Object.entries(NEW_FORMAT_BASELINE_EV)) {
+      const [make, format] = key.split(" ")
+      if (format !== "dc120") expect(ev(make, `IMG.${format.toUpperCase()}`)).toBe(value)
+    }
+    expect(ev("Canon", "crw_1234.crw", "EOS 10D")).toBe(NEW_FORMAT_BASELINE_EV["canon crw"])
+  })
+
+  it("lets a model override its format", () => {
+    expect(ev("Kodak", "DC_0001.KDC", "DC120")).toBe(0)
+    expect(ev("Kodak", "DC_0001.KDC", "P880 ZOOM")).toBe(NEW_FORMAT_BASELINE_EV["kodak kdc"])
+  })
+
+  it("leaves the formats RONA already opened exactly as they were", () => {
+    for (const name of ["a.cr2", "a.cr3", "a.dng", "a.arw", "noextension", "crw"])
+      for (const make of ["Canon", "Sony", "Kodak", "Leaf", "Epson", "Minolta"])
+        expect(ev(make, name, "Some Body")).toBe(makeBaselineEv(make))
+  })
+
+  it("reaches the parsed colour", () => {
+    expect(parseRawColor(CANON_550D, "Canon", "EOS 10D", "a.crw").baselineExposure).toBe(
+      NEW_FORMAT_BASELINE_EV["canon crw"]
+    )
   })
 })
 
