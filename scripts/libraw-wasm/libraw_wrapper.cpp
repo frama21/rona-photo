@@ -6,6 +6,7 @@
  */
 #include <vector>
 #include <string>
+#include <memory>
 #include <stdexcept>
 #include <iostream>
 #include <cstring>
@@ -15,7 +16,15 @@
 #include <emscripten/bind.h>
 
 // LibRaw includes
+/* Declares LibRaw's internal members (the AHD tile helpers), with the class as the library itself was built. */
+#define LIBRAW_LIBRARY_BUILD
 #include "libraw/libraw.h"
+#include "LibRawSource/internal/x3f_tools.h"
+/* develop() runs dcraw_process() again, so it has to re-arm RonaLibRaw's 4-to-3 colour mix, a private flag. */
+#define private protected
+#include "rona_libraw.h"
+#undef private
+#include "rona_threads.h"
 
 using namespace emscripten;
 
@@ -23,8 +32,23 @@ using namespace emscripten;
  * LibRaw with a row-range version of copy_mem_image() (LibRaw 0.22.1, src/postprocessing/mem_image.cpp): same curve,
  * same flip walk, 16-bit RGB, but only rows [row0, row0 + rows) of the oriented output.
  */
-class StreamLibRaw : public LibRaw {
+class StreamLibRaw : public ThreadedLibRaw {
 public:
+	/* toThreeColors() that can run again after the next dcraw_process(). */
+	void mixToThree() {
+		bool mix = mixColors_;
+		toThreeColors();
+		mixColors_ = mix;
+	}
+
+	/* dcraw_process() on the unpacked data at half or full size; the raw data stays usable for another run. */
+	int develop(bool half) {
+		imgdata.params.half_size = half;
+		int ret = dcraw_process();
+		if (ret == LIBRAW_SUCCESS) mixToThree();
+		return ret;
+	}
+
 	/* Oriented output size and channel count, as get_mem_image_format() reports them. */
 	void outputFormat(int* width, int* height, int* colors) {
 		int bps = 0;
@@ -53,23 +77,43 @@ public:
 		imgdata.sizes.iheight = imgdata.sizes.height;
 		imgdata.sizes.iwidth = imgdata.sizes.width;
 		if (imgdata.sizes.flip & 4) std::swap(imgdata.sizes.height, imgdata.sizes.width);
-		int width = imgdata.sizes.width, colors = imgdata.idata.colors;
-		int soff = flip_index(0, 0);
-		int cstep = flip_index(0, 1) - soff;
+		int width = imgdata.sizes.width, height = imgdata.sizes.height, colors = imgdata.idata.colors;
+		int start = flip_index(0, 0);
+		int cstep = flip_index(0, 1) - start;
 		int rstep = flip_index(1, 0) - flip_index(0, width);
-		soff += row0 * (width * cstep + rstep);
-		int end = std::min<int>(row0 + rows, imgdata.sizes.height);
-		for (int row = row0; row < end; row++, soff += rstep) {
-			uint16_t* ppm2 = out + (size_t)(row - row0) * width * colors;
-			for (int col = 0; col < width; col++, soff += cstep)
-				for (int c = 0; c < colors; c++) *ppm2++ = imgdata.color.curve[imgdata.image[soff][c]];
-		}
 		imgdata.sizes.iheight = s_iheight;
 		imgdata.sizes.iwidth = s_iwidth;
 		imgdata.sizes.width = s_width;
 		imgdata.sizes.height = s_height;
+		const ushort* curve = imgdata.color.curve;
+		ushort(*image)[4] = imgdata.image;
+		rona::Pool::get().forRange(row0, std::min(row0 + rows, height), 1, [&](int first, int last) {
+			for (int row = first; row < last; row++) {
+				uint16_t* ppm2 = out + (size_t)(row - row0) * width * colors;
+				int soff = start + row * (width * cstep + rstep);
+				if (colors == 3)
+					for (int col = 0; col < width; col++, soff += cstep, ppm2 += 3) {
+						ppm2[0] = curve[image[soff][0]];
+						ppm2[1] = curve[image[soff][1]];
+						ppm2[2] = curve[image[soff][2]];
+					}
+				else
+					for (int col = 0; col < width; col++, soff += cstep)
+						for (int c = 0; c < colors; c++) *ppm2++ = curve[image[soff][c]];
+			}
+		});
 	}
 };
+
+/* A JS Error, so the reason reaches the caller: a C++ exception arrives in the worker without a message. */
+[[noreturn]] static void fail(const std::string &message) {
+	val::global("Error").new_(message).throw_();
+}
+
+static void check(int ret, const char *step) {
+	if (ret != LIBRAW_SUCCESS)
+		fail(std::string("LibRaw: ") + step + "() failed with code " + std::to_string(ret) + " (" + libraw_strerror(ret) + ")");
+}
 
 class WASMLibRaw {
 public:
@@ -88,19 +132,21 @@ public:
 
 	void open(val jsBuffer, val settings) {
 		if (!processor_) {
-			throw std::runtime_error("LibRaw not initialized");
+			fail("LibRaw not initialized");
 		}
         // Release previous values, if any
         processor_->recycle();
-        isUnpacked = false;
+        isUnpacked = isProcessed = false;
+		rona::Pool::get().limit = rona::Pool::MAX_THREADS;
 
 		applySettings(settings);
+		openedHalf = processor_->imgdata.params.half_size;
 
         buffer = toNativeVector(jsBuffer);
-		int ret = processor_->open_buffer((void*)buffer.data(), buffer.size());
-		if (ret != LIBRAW_SUCCESS) {
-			throw std::runtime_error("LibRaw: open_buffer() failed with code " + std::to_string(ret));
-		}
+		check(processor_->openBuffer(buffer.data(), buffer.size()), "open_buffer");
+		const libraw_image_sizes_t &sizes = processor_->imgdata.sizes;
+		oddBayer = !openedHalf && processor_->imgdata.idata.filters >= 1000 && ((sizes.width | sizes.height) & 1);
+		unpackedHalf = false;
 	}
 
 	val metadata(bool fullOutput=false) {
@@ -112,12 +158,9 @@ public:
 		// --------------------------------------------------------------------
 		// 1) Basic fields: sizes, camera info, etc.
 		// --------------------------------------------------------------------
-		unsigned orientedWidth  = processor_->imgdata.sizes.width;
-		unsigned orientedHeight = processor_->imgdata.sizes.height;
+		unsigned orientedWidth  = processor_->fullWidth;
+		unsigned orientedHeight = processor_->fullHeight;
 		int flipCode = processor_->imgdata.sizes.flip;  // 0..7
-		if (flipCode == 5 || flipCode == 6 || flipCode == 7) {// rotations of 90/270:
-			std::swap(orientedWidth, orientedHeight);
-		}
 		meta.set("width",       orientedWidth);
 		meta.set("height",      orientedHeight);
 		meta.set("raw_width",   processor_->imgdata.sizes.raw_width);
@@ -1156,18 +1199,80 @@ public:
 		}
 
 		// If not yet unpacked/processed, do it now
-		if (!isUnpacked) {
-			isUnpacked = true;
+		if (!isProcessed) {
+			unpackOnce();
+			isProcessed = true;
+			check(processor_->dcraw_process(), "dcraw_process");
+			processor_->mixToThree();
+		}
 
-			int ret = processor_->unpack();
-			if (ret != LIBRAW_SUCCESS) {
-				throw std::runtime_error("LibRaw: unpack() failed with code " + std::to_string(ret));
-			}
+		return processedImage();
+	}
 
-			ret = processor_->dcraw_process();
-			if (ret != LIBRAW_SUCCESS) {
-				throw std::runtime_error("LibRaw: dcraw_process() failed with code " + std::to_string(ret));
-			}
+	/*
+	 * The opened file processed again from the one unpacked raw data: at half size, or at full size with the given
+	 * demosaic (3 = AHD). The result is that of imageData() after an open() with those two settings. open() must have
+	 * had halfSize false.
+	 */
+	val develop(bool halfSize, int userQual) {
+		if (!processor_) return val::undefined();
+		if (openedHalf) fail("LibRaw: develop() needs a file opened with halfSize: false");
+		// At half size open_buffer() rounds an odd Bayer size down, and some decoders take their black level from the
+		// pixels that leaves outside: such a file is unpacked again, as a fresh open would.
+		if (oddBayer && halfSize != unpackedHalf) {
+			if (buffer.empty()) fail("LibRaw: develop() is not available after process()");
+			processor_->recycle();
+			isUnpacked = false;
+			processor_->imgdata.params.half_size = unpackedHalf = halfSize;
+			check(processor_->openBuffer(buffer.data(), buffer.size()), "open_buffer");
+		}
+		unpackOnce();
+		isProcessed = true;
+		processor_->imgdata.params.user_qual = userQual;
+		processor_->free_image();
+		check(processor_->develop(halfSize), "dcraw_process");
+		return processedImage();
+	}
+
+	/* Loads the Web Workers a decoding call will use: a promise of their number, or undefined when none is needed. */
+	val loadThreads(const std::string &fn, val arg) {
+		if (!processor_ || threadsAsked || (fn != "imageData" && fn != "process" && fn != "develop")) return val::undefined();
+		bool half = fn == "develop" ? arg.as<bool>() : processor_->imgdata.params.half_size;
+		// A half-size Bayer picture is small enough that starting threads costs more than they save.
+		if (half && processor_->imgdata.idata.filters) return val::undefined();
+		val cores = val::global("navigator")["hardwareConcurrency"];
+		int wanted = std::min(rona::Pool::get().limit, cores.isUndefined() ? 1 : cores.as<int>()) - 1;
+		if (wanted < 1) return val::undefined();
+		threadsAsked = true;
+		return val::take_ownership(rona_load_workers(wanted));
+	}
+
+	void addThreads(int count) { rona::Pool::get().addHelpers(count); }
+
+private:
+	void unpackOnce() {
+		if (isUnpacked) return;
+		isUnpacked = true;
+		check(processor_->unpack(), "unpack");
+	}
+
+	val processedImage() {
+		// The usual case, 16 bits: straight from LibRaw's own image, without dcraw_make_mem_image()'s extra pass.
+		if (processor_->imgdata.params.output_bps == 16 && processor_->imgdata.image) {
+			processor_->prepareCurve();
+			int width = 0, height = 0, colors = 0;
+			processor_->outputFormat(&width, &height, &colors);
+			size_t length = (size_t)width * height * colors;
+			std::unique_ptr<uint16_t[]> pixels(new uint16_t[length]);
+			processor_->copyRows(pixels.get(), 0, height);
+			val result = val::object();
+			result.set("height", height);
+			result.set("width", width);
+			result.set("colors", colors);
+			result.set("bits", 16);
+			result.set("dataSize", (unsigned int)(length * 2));
+			result.set("data", toJSTypedArray(16, length * 2, (uint8_t*)pixels.get()));
+			return result;
 		}
 
 		// Make a processed image in memory. Pass an errcode pointer so that a
@@ -1185,7 +1290,7 @@ public:
 				msg += " — the decoder for this file's compression format may be "
 				       "unavailable in this build";
 			}
-			throw std::runtime_error(msg);
+			fail(msg);
 		}
 
 		// Prepare a JS object to hold all the result fields
@@ -1204,25 +1309,24 @@ public:
 		return resultObj;
 	}
 
+public:
+
 	/*
 	 * Unpacks and demosaics (like imageData()) but keeps the result inside LibRaw, drops the input file's copy, and
 	 * returns the oriented output size. Rows are then read with imageRows().
 	 */
 	val process() {
 		if (!processor_) return val::undefined();
-		if (!isUnpacked) {
-			isUnpacked = true;
-			int ret = processor_->unpack();
-			if (ret != LIBRAW_SUCCESS)
-				throw std::runtime_error("LibRaw: unpack() failed with code " + std::to_string(ret));
+		if (!isProcessed) {
+			unpackOnce();
+			isProcessed = true;
 			// The datastream is not read again after unpack(): free the file's bytes before the demosaic allocates.
 			std::vector<uint8_t>().swap(buffer);
-			ret = processor_->dcraw_process();
-			if (ret != LIBRAW_SUCCESS)
-				throw std::runtime_error("LibRaw: dcraw_process() failed with code " + std::to_string(ret));
+			check(processor_->dcraw_process(), "dcraw_process");
+			processor_->mixToThree();
 		}
 		if (!processor_->imgdata.image)
-			throw std::runtime_error("LibRaw: no processed image — the decoder for this file's compression format may be unavailable in this build");
+			fail("LibRaw: no processed image — the decoder for this file's compression format may be unavailable in this build");
 		processor_->prepareCurve();
 		int width = 0, height = 0, colors = 0;
 		processor_->outputFormat(&width, &height, &colors);
@@ -1241,12 +1345,13 @@ public:
 		processor_->outputFormat(&width, &height, &colors);
 		if (row0 < 0 || row0 >= height) return val::undefined();
 		rows = std::min(rows, height - row0);
-		std::vector<uint16_t> strip((size_t)width * rows * colors);
-		processor_->copyRows(strip.data(), row0, rows);
+		size_t length = (size_t)width * rows * colors;
+		std::unique_ptr<uint16_t[]> strip(new uint16_t[length]);
+		processor_->copyRows(strip.get(), row0, rows);
 		val result = val::object();
 		result.set("row0", row0);
 		result.set("rows", rows);
-		result.set("data", toJSTypedArray(16, strip.size() * 2, (uint8_t*)strip.data()));
+		result.set("data", toJSTypedArray(16, length * 2, (uint8_t*)strip.get()));
 		return result;
 	}
 
@@ -1293,13 +1398,7 @@ public:
 		}
 
 		// Unpack (but not dcraw_process) so we keep the raw mosaic
-		if (!isUnpacked) {
-			isUnpacked = true;
-			int ret = processor_->unpack();
-			if (ret != LIBRAW_SUCCESS) {
-				throw std::runtime_error("LibRaw: unpack() failed with code " + std::to_string(ret));
-			}
-		}
+		unpackOnce();
 
 		auto &raw = processor_->imgdata.rawdata;
 		auto &sizes = processor_->imgdata.sizes;
@@ -1326,7 +1425,8 @@ public:
 private:
 	StreamLibRaw* processor_ = nullptr;
     std::vector<uint8_t> buffer;
-	bool isUnpacked = false;
+	bool isUnpacked = false, isProcessed = false, openedHalf = false, threadsAsked = false;
+	bool oddBayer = false, unpackedHalf = false;
 
 	void applySettings(const val& settings) {
 		// If 'settings' is null or undefined, just skip
@@ -1339,6 +1439,10 @@ private:
 		}
 
 		libraw_output_params_t &params = processor_->imgdata.params;
+
+		// At most this many threads (1 to 4, the default).
+		if (settings.hasOwnProperty("threads"))
+			rona::Pool::get().limit = std::max(1, std::min(settings["threads"].as<int>(), (int)rona::Pool::MAX_THREADS));
 
 		// -- ARRAYS --
 		if (settings.hasOwnProperty("greybox") && !settings["greybox"].isNull() && !settings["greybox"].isUndefined()) {
@@ -1523,20 +1627,10 @@ private:
 	}
 
     val toJSTypedArray(size_t bits, size_t data_size, uint8_t *data) {
-        if (bits == 16) {
-            unsigned length = (unsigned)data_size / 2;
-            val typedArrayCtor = val::global("Uint16Array");
-            val typedArray = typedArrayCtor.new_(val(length));
-            val memView = val(typed_memory_view(length, (uint16_t*)data));
-            typedArray.call<void>("set", memView);
-            return typedArray;
-        } else {
-            val typedArrayCtor = val::global("Uint8Array");
-            val typedArray = typedArrayCtor.new_(val((unsigned)data_size));
-            val memView = val(typed_memory_view(data_size, (uint8_t*)data));
-            typedArray.call<void>("set", memView);
-            return typedArray;
-        }
+        // slice() makes one copy into a new, unshared array (no zero fill first), which can be transferred.
+        if (bits == 16)
+            return val(typed_memory_view(data_size / 2, (uint16_t*)data)).call<val>("slice");
+        return val(typed_memory_view(data_size, data)).call<val>("slice");
     }
 
 	void setStringMember(char*& dest, const std::string& value) {
@@ -1582,5 +1676,8 @@ EMSCRIPTEN_BINDINGS(libraw_module) {
         .function("rawImageData", &WASMLibRaw::rawImageData)
 		.function("thumbnailData", &WASMLibRaw::thumbnailData)
 		.function("process", &WASMLibRaw::process)
+		.function("develop", &WASMLibRaw::develop)
+		.function("loadThreads", &WASMLibRaw::loadThreads)
+		.function("addThreads", &WASMLibRaw::addThreads)
 		.function("imageRows", &WASMLibRaw::imageRows);
 }
