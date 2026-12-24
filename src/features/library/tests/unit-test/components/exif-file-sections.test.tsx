@@ -97,6 +97,12 @@ describe("FileSection", () => {
 
   it("badges a RAW file as RAW", () => {
     render(<FileSection image={makeImageRecord("a", { isRaw: true, mimeType: "image/x-raw" })} />)
+    expect(screen.queryByText(/camera's preview/)).toBeNull()
+    cleanup()
+    render(<FileSection image={makeImageRecord("a", { isRaw: true, fromEmbeddedPreview: true })} />)
+    expect(screen.getByText(/camera's preview/)).toBeTruthy()
+    cleanup()
+    render(<FileSection image={makeImageRecord("a", { isRaw: true, mimeType: "image/x-raw" })} />)
     expect(screen.getByText("RAW")).toBeInTheDocument()
   })
 

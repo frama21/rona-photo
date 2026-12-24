@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "bun:test"
 import { useAppStore } from "@/app/stores"
+import { IMPORTABLE_EXTENSIONS } from "@/core/codecs/decode/constants"
 import { clearErrorLog, recordError } from "@/shared/services"
 import { buildDiagnostics, formatDiagnostics, sanitiseForDiagnostics } from "../../../helpers"
 
@@ -16,6 +17,11 @@ describe("sanitiseForDiagnostics (SRS-FTR-040: no file names, paths, photos or m
     )
     expect(sanitiseForDiagnostics("Sidecar side.xmp is malformed")).toBe("Sidecar [file] is malformed")
     expect(sanitiseForDiagnostics("Keyword 'Bali Trip 2026' rejected")).toBe("Keyword [value] rejected")
+  })
+
+  it("redacts the file name of every format the app imports", () => {
+    for (const ext of IMPORTABLE_EXTENSIONS)
+      expect(sanitiseForDiagnostics(`Cannot read IMG_1.${ext.toUpperCase()} here`)).toBe("Cannot read [file] here")
   })
 
   it("leaves ordinary error text alone", () => {

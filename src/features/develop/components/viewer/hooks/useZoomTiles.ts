@@ -8,6 +8,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { getOriginalBlob, grainSeedFor } from "@/shared/services/catalog"
 import { deviceHints } from "@/shared/services/catalog/helpers/import-profile.helpers"
 import { useAppStore } from "@/app/stores"
+import { rawDecodeFailed } from "@/core/codecs/decode/services"
 import { croppedDimensions } from "@/core/render"
 import { ZOOM_TILES_FROM, canZoomFullRes, planZoomTiles, zoomTileKey, ZoomTileCache } from "@/core/export"
 import { ZOOM_DEBOUNCE_MS } from "@/features/develop/constants"
@@ -107,6 +108,8 @@ export function useZoomTiles({ image, pipeline, geometry, suppressed }: UseZoomT
           source: original,
           sourceName: image.fileName,
           sourceFormat: zoomSourceFormat(image),
+          skipRawDecode: rawDecodeFailed(image.id),
+          asStored: !image.tiffManaged,
           sourceWidth: image.dimensions.width,
           sourceHeight: image.dimensions.height,
           gpuBackend: useAppStore.getState().ui.gpuBackend,

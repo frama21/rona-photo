@@ -4,6 +4,7 @@ import { act, cleanup, render, waitFor } from "@testing-library/react"
 import { mockModule } from "@/test/mock-module"
 import { resetStore } from "../../../../../test/store-test-utils"
 import type { ZoomOpened, ZoomTileRequest } from "@/core/export"
+import { markRawDecodeFailed } from "@/core/codecs/decode/services"
 
 type TileCallback = (rect: { x: number; y: number; width: number; height: number }, bitmap: ImageBitmap) => void
 const cancel = vi.fn()
@@ -111,6 +112,16 @@ describe("session", () => {
     mount(input({ image: imageB } as never))
     await requested()
     expect(openZoomSession.mock.calls[0][0].sourceFormat).toBe("raw")
+  })
+
+  it("decodes the photo the way the normal view did: a TIFF as imported, no second try of a failed RAW", async () => {
+    const { rerender } = mount(input({ image: { ...imageA, tiffManaged: true } } as never))
+    await requested()
+    expect(openZoomSession.mock.calls[0][0]).toMatchObject({ asStored: false, skipRawDecode: false })
+    markRawDecodeFailed("zoom-failed")
+    rerender(<Harness input={input({ image: { ...imageB, id: "zoom-failed" } } as never)} />)
+    await waitFor(() => expect(openZoomSession).toHaveBeenCalledTimes(2))
+    expect(openZoomSession.mock.calls[1][0]).toMatchObject({ asStored: true, skipRawDecode: true })
   })
 
   it("stays closed while not zoomed in, and while the display is not past the preview", async () => {
