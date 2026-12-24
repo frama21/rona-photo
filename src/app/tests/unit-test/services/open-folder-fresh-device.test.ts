@@ -145,8 +145,10 @@ describe("Open folder on a fresh device", () => {
   it("only a folder with no database becomes a new project", async () => {
     dirFiles.clear()
     scanned = []
-    const { outcome } = await openFolder()
+    const { outcome, catalog } = await openFolder()
     expect(outcome).toMatchObject({ kind: "new" })
-    expect(writeProjectDB).toHaveBeenCalledTimes(1)
+    // Counted for this project only: an autosave still pending from an earlier test may land here on a busy machine.
+    const writes = (writeProjectDB.mock.calls as unknown[][]).filter(([id]) => id === catalog().projectId)
+    expect(writes).toHaveLength(1)
   })
 })

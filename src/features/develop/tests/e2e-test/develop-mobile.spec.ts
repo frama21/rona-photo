@@ -36,8 +36,8 @@ test("the action bar is one centred group; with a panel open its names fade and 
   await expect(page.getByRole("region", { name: "Adjustments" })).toBeVisible()
   await expect(edit).toHaveAttribute("aria-pressed", "true")
   await expect(edit).toHaveAccessibleName("Edit") // the name stays as the accessible name (design guide, ActionBar)
+  await expect(edit.getByText("Edit")).toHaveCSS("opacity", "0") // the fade may start after the panel is there
   await settle(page)
-  expect(await edit.getByText("Edit").evaluate(e => getComputedStyle(e).opacity)).toBe("0")
   expect(await bar.evaluate(e => e.getBoundingClientRect().height)).toBeLessThan(closedHeight)
   expect(await edit.evaluate(e => getComputedStyle(e).color)).not.toBe(closedColor)
   expect((await edit.boundingBox())!.height).toBeGreaterThanOrEqual(36)
