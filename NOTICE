@@ -24,6 +24,31 @@ LibRaw 0.22.1
   Built as WebAssembly with LibRaw-Wasm (ISC, https://github.com/ybouane/LibRaw-Wasm)
   and RONA's wrapper scripts/libraw-wasm/libraw_wrapper.cpp, by
   scripts/build-libraw-wasm.sh, so the library can be rebuilt or replaced.
+  Modified: build.sh patches two LibRaw source files, and scripts/libraw-wasm/rona_threads.h
+  holds multi-threaded versions of LibRaw and dcraw loops, under LibRaw's licence.
+  X3F (Sigma Foveon) support: Copyright (c) 2010, Roland Karlsson, BSD-style
+  licence, src/core/codecs/decode/vendor/libraw/LICENSE.X3F-BSD.
+
+jxl-rs 0.8.0 (crates jxl, jxl_simd, jxl_transforms)
+  License: BSD-3-Clause
+  Copyright (c) the JPEG XL Project Authors. All rights reserved.
+  Licence text: src/core/codecs/decode/vendor/jxl/LICENSE
+  Built as WebAssembly by scripts/build-jxl-wasm.sh.
+  https://github.com/libjxl/jxl-rs
+
+hayro-jpeg2000 0.6.0 and fearless_simd 1.4.0
+  License: Apache-2.0 or MIT (at the licensee's choice)
+  Copyright (c) The Hayro Authors; Copyright (c) 2018 Raph Levien
+  Licence texts: src/core/codecs/decode/vendor/jp2/
+  Built as WebAssembly by scripts/build-jp2-wasm.sh.
+  https://github.com/LaurenzV/hayro
+
+GoPro GPR, VC-5 decoder only (commit 446c736)
+  License: Apache-2.0 or MIT (at the licensee's choice)
+  Copyright 2018 GoPro, Inc.
+  Licence texts: src/core/codecs/decode/vendor/vc5/
+  Built as WebAssembly, with two bounds checks added, by scripts/build-vc5-wasm.sh.
+  https://github.com/gopro/gpr
 
 libjpeg-turbo 3.0.4
   License: IJG, BSD-3-Clause and zlib
